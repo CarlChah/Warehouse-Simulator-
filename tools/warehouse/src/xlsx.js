@@ -1,4 +1,4 @@
-/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: stored zip. */
+/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: a plain zip, or a compressed one where the browser can. */
 const XLSX_MIN = (() => {
   const td = new TextDecoder();
   const u16 = (b, o) => b[o] | (b[o + 1] << 8);
@@ -73,12 +73,12 @@ const XLSX_MIN = (() => {
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   function zip(entries) {
     const parts = [], cds = []; let off = 0;
-    for (const { name, data } of entries) {
-      const nb = te.encode(name), crc = crc32(data), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
-      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
+    for (const { name, data: raw, packed } of entries) {
+      const data = packed || raw, mth = packed ? 8 : 0, nb = te.encode(name), crc = crc32(raw), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, mth, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, raw.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
       parts.push(h, data);
       const c = new Uint8Array(46 + nb.length), cv = new DataView(c.buffer);
-      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, mth, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, raw.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
       cds.push(c); off += h.length + data.length;
     }
     const cdSize = cds.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
@@ -88,7 +88,7 @@ const XLSX_MIN = (() => {
     return outb;
   }
   // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]
-  function write(sheets) {
+  function parts(sheets) {
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     const FMT = { int: 2, dec: 3, pct: 4, dec2: 5 };
     const entries = [];
@@ -123,7 +123,13 @@ const XLSX_MIN = (() => {
       { name: 'xl/_rels/workbook.xml.rels', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wrels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
       { name: 'xl/styles.xml', data: te.encode(styles) },
     );
-    return zip(entries);
+    return entries;
+  }
+  const write = sheets => zip(parts(sheets));
+  async function save(sheets) {   // the same workbook, about ten times smaller
+    const E = parts(sheets);
+    try { for (const e of E) e.packed = new Uint8Array(await new Response(new Blob([e.data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (err) { E.forEach(e => { delete e.packed; }); }
+    return zip(E);
   }
   // compact column encoding for embedding sheets in a page
   function pack(sheets, names) {
@@ -149,6 +155,6 @@ const XLSX_MIN = (() => {
     }
     return o;
   }
-  return { read, write, pack, unpack };
+  return { read, write, save, pack, unpack };
 })();
 if (typeof module !== 'undefined') module.exports = XLSX_MIN;

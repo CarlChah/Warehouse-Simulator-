@@ -79,11 +79,18 @@ const CASES = {
     const s = await p.evaluate(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return [c.clientWidth - b.clientWidth, c.clientHeight - b.clientHeight]; }); assert.deepStrictEqual(s, [0, 0]);
   },
   async upload(p) {
-    await go(p, '?view=2d'); await p.click('#start [data-k=mine]');
-    await p.setInputFiles('#file', { name: 'broken.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }); await p.waitForFunction(() => /[a-z]/i.test(document.querySelector('#start [data-filemsg]').textContent) && !/Reading/.test(document.querySelector('#start [data-filemsg]').textContent));
-    assert.strictEqual(await p.evaluate(() => WHS.app.src), 'sample', 'a file that cannot be used changes nothing');
-    await p.setInputFiles('#file', path.join(ROOT, 'templates', 'warehouse_sim_template.xlsx')); await p.waitForFunction(() => WHS.app.src === 'mine', null, { timeout: 15000 });
-    assert.match(await p.textContent('#start [data-filemsg]'), /Loaded/); await p.click('#start [data-a=go]'); assert.match(await p.textContent('#setbar [data-p=data]'), /warehouse_sim_template/);
+    const said = re => p.waitForFunction(r => new RegExp(r).test(document.querySelector('#dbox [data-filemsg]').textContent), re, { timeout: 15000 }), file = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+    await go(p, '?view=2d'); await p.click('#start [data-k=mine]'); assert(await p.isVisible('#dataBox')); for (const n of ['Products', 'Orders', 'Carriers', 'Inbound', 'Monthly', 'Settings']) assert.match(await p.textContent('.dneed'), new RegExp(n));
+    await p.setInputFiles('#file', file('broken.csv', 'a,b\n1,2\n')); await said('not loaded'); assert.strictEqual(await p.evaluate(() => WHS.app.src), 'sample', 'a file that cannot be used changes nothing');
+    await p.setInputFiles('#file', path.join(ROOT, 'templates', 'warehouse_sim_template.xlsx')); await said('is loaded'); assert.strictEqual(await p.evaluate(() => WHS.app.src), 'mine'); assert.match(await p.textContent('.dneed'), /✓ 900 items[\s\S]*✓ 1 day/);
+    await p.click('#dbox [data-a=done]'); await p.click('#start [data-a=go]'); assert.match(await p.textContent('#setbar [data-p=data]'), /Nov 16.*114 orders/);
+    // an export of orders alone, dropped on the running page
+    await p.click('#setbar [data-p=data]'); await p.click('#ownBtn');
+    const rows = ['Order,Item,Qty,Date']; for (let d = 2; d < 7; d++) for (let o = 0; o < 20 + 10 * d; o++) for (let l = 0; l < 4; l++) rows.push(`${d}-${o},SKU${(o * 7 + l * 3) % 40},${1 + (o + l) % 6},2026-11-0${d}`);
+    await p.evaluate(t => { const dt = new DataTransfer(); dt.items.add(new File([t], 'orders-export.csv')); for (const k of ['dragover', 'drop']) window.dispatchEvent(Object.assign(new DragEvent(k, { bubbles: true, cancelable: true, dataTransfer: dt }))); }, rows.join('\n')); await said('orders-export.csv is loaded');
+    await p.click('#dbox [data-a=done]'); assert.strictEqual(await p.locator('#dbars button').count(), 5); await p.click('#dbars button:last-child'); await p.waitForFunction(() => WHS.app.plan.date === '2026-11-06'); assert.strictEqual(await p.evaluate(() => WHS.app.plan.orders.length), 80);
+    await p.click('#sits [data-k=peak]'); assert.match(await p.textContent('#seasonHint'), /busiest one/); await p.click('#seasonSeg [data-s=avg]'); await p.waitForFunction(() => WHS.app.plan.date === null);
+    await p.click('#sampleBtn'); await p.waitForFunction(() => WHS.app.src === 'sample' && !WHS.app.data.orders);
   },
   async shift(p) {
     await go(p); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 60000 }); assert.match(await p.textContent('#endbar'), /lines picked/);

@@ -1,4 +1,4 @@
-/* Scorecards shared by Dock Control and the Warehouse Simulator: one set of KPI names, definitions and benchmarks,
+/* Scorecards used by the live dashboard and the report: one set of KPI names, definitions and benchmarks,
    the status of each value (meets / watch / misses), the headline for a day, and the labor rate both tools use.
    A day is only "on plan" when every benchmarked KPI meets its benchmark, so a day with delays never reads as fine. */
 const SCORE = (() => {

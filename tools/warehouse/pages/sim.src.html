@@ -74,7 +74,12 @@ details.panel summary::after{content:'+';margin-left:auto;font:500 16px var(--mo
 .floorbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .floorbar .sp{margin-left:auto}
 .cvbox{position:relative;height:min(64vh,640px);min-height:340px;background:#0e0f11;touch-action:none}
-canvas#cv{position:absolute;left:0;top:0;display:block;cursor:grab}canvas#cv.drag{cursor:grabbing}
+canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}canvas#cv.drag,canvas#cv3:active{cursor:grabbing}canvas#cv3{width:100%;height:100%;touch-action:none}
+.seg.dim button{font:600 13px var(--body);padding:6px 14px}.seg.dim button[aria-pressed=true]{background:var(--acc);color:#0c0d0f}
+.mapctl span{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mapctl [aria-pressed=true]{border-color:var(--acc);color:#cfe1fb}
+.cap3{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
+.cap3 button{all:unset;cursor:pointer;margin-left:10px;color:#8fb8f0;text-decoration:underline;font-weight:500}.cap3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);letter-spacing:.04em;z-index:2}
 .mapctl{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:4px}
 .mapctl button{cursor:pointer;background:rgba(20,21,24,.92);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;font:600 12px var(--body);color:var(--ink)}
 .mapctl button.z{width:28px;padding:4px 0}
@@ -231,11 +236,15 @@ html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guid
     <section class="panel floor" id="v-floor" role="tabpanel" aria-labelledby="tab-floor">
       <div class="floorbar">
         <div class="seg" role="group" aria-label="Show" id="show" hidden><button data-v="auto" aria-pressed="true">Automated</button><button data-v="man" aria-pressed="false">Manual baseline</button></div>
-        <div class="seg" role="group" aria-label="Color the racks by" id="view"><button data-v="pick" aria-pressed="true">Pick faces</button><button data-v="res" aria-pressed="false">Reserve fill</button></div>
+        <div class="seg dim" role="group" aria-label="2D or 3D floor" id="dim"><button data-d="2d" aria-pressed="true">2D</button><button data-d="3d" aria-pressed="false">3D</button></div>
+        <div class="seg" role="group" aria-label="Color the floor by" id="view"><button data-v="pick" aria-pressed="true">Pick faces</button><button data-v="res" aria-pressed="false">Reserve fill</button><button data-v="heat" aria-pressed="false" title="Where people and vehicles have traveled so far this shift">Traffic</button></div>
         <span class="hint sp" id="floorHint" style="margin:0">Drag to pan, scroll to zoom, click anyone to follow them</span>
       </div>
-      <div class="cvbox" id="box"><canvas id="cv" aria-label="Live warehouse floor"></canvas>
-        <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></div>
+      <div class="cvbox" id="box"><canvas id="cv" aria-label="Live warehouse floor"></canvas><canvas id="cv3" aria-label="Live warehouse floor in 3D" hidden></canvas>
+        <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><span id="ctl2"><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></span>
+          <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false">▶ Tour</button><button id="labels3" aria-pressed="true">Labels</button></span></div>
+        <div class="cap3" id="cap3" hidden></div>
+        <div class="load3" id="load3" hidden>Building the 3D warehouse…</div>
         <div class="tip" id="tip" hidden></div>
         <div class="endbar" id="endbar" hidden></div>
       </div>
@@ -250,6 +259,7 @@ html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guid
     <section class="panel"><h3>Events</h3><ul class="feed" id="feed"></ul></section>
   </aside>
 </div>
+<script>/*@@THREE@@*/</script>
 <script>
 /*@@MODULES@@*/
 (() => {
@@ -286,6 +296,20 @@ const cur = () => app.mode === 'auto' && app.show === 'auto' && app.auto ? app.a
 const nLanes = () => Math.min(6, app.data.carriers.length);
 const layoutSet = () => ({ ...app.set, nLanes: nLanes() });
 
+/* ================= traffic: seconds that people and vehicles spend moving over each 3 ft square ================= */
+const HC = 3;
+function stepSim(s, d) {
+  s.step(d);
+  const h = s.heat || (s.heat = { cols: Math.ceil(s.G.W / HC), rows: Math.ceil(s.G.H / HC), v: null }); if (!h.v) h.v = new Float32Array(h.cols * h.rows);
+  for (const a of s.agents) if (a.mode === 'move') { const c = Math.floor(a.x / HC), r = Math.floor(a.y / HC); if (c >= 0 && r >= 0 && c < h.cols && r < h.rows) h.v[r * h.cols + c] += d; }
+}
+function heatCanvas(s) {
+  const h = s.heat; if (!h || !h.v) return null; const c = h.c || (h.c = Object.assign(document.createElement('canvas'), { width: h.cols, height: h.rows })), g = c.getContext('2d'), im = g.createImageData(h.cols, h.rows);
+  const on = h.v.filter(x => x > 0).sort(), top = Math.max(4, on.length ? on[Math.floor(on.length * 0.97)] : 1);
+  for (let i = 0; i < h.v.length; i++) { const u = Math.min(1, Math.sqrt(h.v[i] / top)); if (u < 0.05) continue; const [r, q, b] = u < 0.5 ? [40 + 80 * u, 110 + 200 * u, 235 - 260 * u] : [80 + 340 * (u - 0.5), 210 - 260 * (u - 0.5), 105 - 150 * (u - 0.5)]; im.data[i * 4] = r; im.data[i * 4 + 1] = q; im.data[i * 4 + 2] = Math.max(0, b); im.data[i * 4 + 3] = 70 + 165 * u; }
+  g.putImageData(im, 0, 0); return c;
+}
+
 /* ================= sims ================= */
 function techCfg() {
   const t = app.tech, asrs = t.asrs || t.arms;
@@ -312,7 +336,7 @@ function restart(newSeed) {
       app.auto = new E.AutoSim(app.Ga, app.plan, cfg);
     } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
   }
-  for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { app.man.step(0.5); if (app.auto) app.auto.step(0.5); }
+  for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
   app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = ''; lastLog = '';
   buildMarkers(); renderFit(); renderSeason(); renderLegend(); updateCard(); fitView(true);
   if (app.tab === 'dash') renderDash(true);
@@ -580,7 +604,7 @@ function skipToEnd(then) {
   const sims = [app.man, app.auto].filter(Boolean), LEN = app.plan.shift.len;
   const chunk = () => {
     const t0 = performance.now();
-    while (performance.now() - t0 < 40 && sims.some(s => !s.ended)) for (const s of sims) if (!s.ended) s.step(0.5);
+    while (performance.now() - t0 < 40 && sims.some(s => !s.ended)) for (const s of sims) if (!s.ended) stepSim(s, 0.5);
     if (sims.some(s => !s.ended)) { $('#skip').textContent = `Running… ${Math.round(100 * sims[0].t / LEN)}%`; setTimeout(chunk, 0); }
     else { app.skipping = false; $('#skip').disabled = false; $('#skip').textContent = 'Skip to end'; rend.key = ''; updateKpis(); if (then) then(); }
   };
@@ -856,6 +880,7 @@ function drawTruck(g, T, sim, sel) {
 }
 function drawDyn(g, sim, now) {
   const G = sim.G;
+  if (app.view === 'heat') { if (!sim.heat || !sim.heat.at || now - sim.heat.at > 600) { heatCanvas(sim); if (sim.heat) sim.heat.at = now; } if (sim.heat && sim.heat.c) { g.save(); g.globalAlpha = 0.85; g.imageSmoothingEnabled = true; g.drawImage(sim.heat.c, 0, 0, sim.heat.cols * HC, sim.heat.rows * HC); g.restore(); } }
   if (sim.auto) {
     const A = G.A;
     for (const it of sim.items) { const p = sim.itemPos(it); drawPallet(g, p.x, p.y, it.pal, 3.2, sim.carriers); }
@@ -973,12 +998,58 @@ cv.addEventListener('pointerup', e => {
 cv.addEventListener('pointercancel', e => { endPtr(e); drag = null; });
 cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') $('#tip').hidden = true; });
 cv.addEventListener('wheel', e => { e.preventDefault(); const p = toWorld(e); zoomTo(rend.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.mx, p.my); }, { passive: false });
-$('#zin').addEventListener('click', () => zoomTo(rend.z * 1.4, rend.cssW / 2, rend.cssH / 2));
-$('#zout').addEventListener('click', () => zoomTo(rend.z / 1.4, rend.cssW / 2, rend.cssH / 2));
+$('#zin').addEventListener('click', () => view3.on ? view3.v.dolly(0.75) : zoomTo(rend.z * 1.4, rend.cssW / 2, rend.cssH / 2));
+$('#zout').addEventListener('click', () => view3.on ? view3.v.dolly(1.33) : zoomTo(rend.z / 1.4, rend.cssW / 2, rend.cssH / 2));
 $('#zfit').addEventListener('click', () => fitView(true));
 $('#zrack').addEventListener('click', () => { const G = W0(); viewArea(0, 0, G.W, G.RACK_Y1 + 8); });
 $('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK_Y1 - 6, G.W, G.H + 62); });
-new ResizeObserver(() => { if (app.tab === 'floor') resize(); }).observe($('#box'));
+new ResizeObserver(() => { if (app.tab === 'floor') { resize(); view3.size(); } }).observe($('#box'));
+
+/* ================= 3D floor ================= */
+const view3 = {
+  on: false, v: null, labels: true, ok: null,
+  can() { if (this.ok == null) this.ok = WHS_VIEW3D.supported(); return this.ok; },
+  size() { const b = $('#box'); if (this.v && this.on && b.clientWidth > 50) this.v.resize(b.clientWidth, b.clientHeight, window.devicePixelRatio || 1); },
+  set(on) {
+    if (on && !this.can()) { $('#floorHint').textContent = 'This browser has no 3D graphics (WebGL), so the floor stays in 2D.'; on = false; }
+    this.on = on; $$('#dim button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.d === '3d') === on));
+    $('#cv').hidden = on; $('#cv3').hidden = !on; $('#ctl2').hidden = on; $('#ctl3').hidden = !on; $('#tip').hidden = true; if (!on) $('#cap3').hidden = true;
+    if (on || this.can()) $('#floorHint').textContent = on ? (TOUCH ? 'One finger turns, two fingers move and zoom, tap anything to follow it' : 'Drag to turn, right-drag to move, scroll to zoom, click anyone or any truck to follow it') : (TOUCH ? 'Pinch to zoom, swipe sideways or use two fingers to move, tap anyone to see what they are doing' : 'Drag to pan, scroll to zoom, click anyone to follow them');
+    try { localStorage.setItem('whs.dim', on ? '3d' : '2d'); } catch (e) {}
+    if (!on) { rend.key = ''; resize(); return; }
+    if (this.v) { this.size(); return; }
+    $('#load3').hidden = false;
+    setTimeout(() => {
+      try {
+        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
+          onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Tour'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
+        $('#cv3').addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
+        this.size();
+      } catch (e) { console.error(e); this.ok = false; this.v = null; this.set(false); }
+      requestAnimationFrame(() => { $('#load3').hidden = true; });
+    }, 30);
+  },
+  frame(now) { if (!this.v || !cur()) return; $('#pCells').hidden = !cur().auto; this.v.draw(cur(), now); this.caption(); },
+  caption() { const f = this.v.following(), c = $('#cap3'); if (this.v.touring()) return; const k = f ? f.name || f.label : ''; if (c.dataset.k === k && c.hidden === !f) return; c.dataset.k = k; c.hidden = !f; if (f) c.innerHTML = `Following ${esc(k)} <button type="button" id="unfollow">Stop</button>`; },
+};
+$('#cap3').addEventListener('click', e => { if (e.target.id === 'unfollow') view3.v.follow(null); });
+$('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) view3.set(b.dataset.d === '3d'); });
+$('#ctl3').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !view3.v) return;
+  if (b.dataset.p) view3.v.preset(b.dataset.p); else if (b.id === 'tour') view3.v.tour(!view3.v.touring()); else { view3.labels = !view3.labels; b.setAttribute('aria-pressed', view3.labels); }
+});
+{
+  const c3 = $('#cv3'); let down = null;
+  const at = e => { const r = c3.getBoundingClientRect(); return { mx: e.clientX - r.left, my: e.clientY - r.top }; };
+  c3.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), n: (down && performance.now() - down.t < 400 ? down.n : 0) + (e.isPrimary ? 0 : 1) }; $('#tip').hidden = true; });
+  c3.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !view3.v) return; const p = at(e), h = view3.v.pick(p.mx, p.my); showTip(h, p); c3.style.cursor = h ? 'pointer' : ''; });
+  c3.addEventListener('pointerup', e => {
+    if (!down || down.n || !view3.v || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
+    const p = at(e), h = view3.v.pick(p.mx, p.my); app.sel = h; updateCard(); view3.v.follow(h && (h.agent || h.truck) || null);
+    if (e.pointerType !== 'mouse') { showTip(h, p); tipT = setTimeout(() => { $('#tip').hidden = true; }, 5000); }
+  });
+  c3.addEventListener('pointerleave', () => { $('#tip').hidden = true; });
+}
 
 /* ================= side panels ================= */
 function renderLegend() {
@@ -1474,9 +1545,9 @@ function frame(now) {
   const sims = [app.man, app.auto].filter(Boolean);
   if (app.playing && !app.skipping && sims.length) {
     let simDt = dt * app.speed; const t0 = performance.now();
-    while (simDt > 0 && performance.now() - t0 < 26) { const d = Math.min(0.5, simDt); for (const s of sims) s.step(d); simDt -= d; }
+    while (simDt > 0 && performance.now() - t0 < 26) { const d = Math.min(0.5, simDt); for (const s of sims) if (!s.ended) stepSim(s, d); simDt -= d; }
   }
-  if (app.tab === 'floor') drawFrame(now);
+  if (app.tab === 'floor') { if (view3.on) view3.frame(now); else drawFrame(now); }
   if (now - uiT > 250 && app.man) {
     uiT = now; const s = cur();
     $('#clock').textContent = s.clock(s.t); $('#tfill').style.width = (100 * s.t / s.plan.shift.len) + '%';
@@ -1501,8 +1572,9 @@ try { if (!localStorage.getItem('whs.guide') && !EMBED) $('#guide').hidden = fal
 $('#play').textContent = app.playing ? 'Pause' : 'Play';
 restart(false); renderHints(); renderDataHint(); renderTech();
 if (location.hash === '#dashboard') setTab('dash');
+{ const q = new URLSearchParams(location.search); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {} if (!EMBED && (q.get('view') === '3d' || (d === '3d' && q.get('view') !== '2d'))) view3.set(true); }
 requestAnimationFrame(frame);
-window.WHS = { app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
+window.WHS = { view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
 /*@@RECEIVE@@*/
 })();
 </script>

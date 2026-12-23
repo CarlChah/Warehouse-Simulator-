@@ -11,11 +11,25 @@ const CASES = {
   async start(p) {
     await go(p, '?view=2d'); assert(await p.isVisible('#start'), 'the start screen shows first');
     await p.click('#start [data-g=sc][data-k=double]'); await p.click('#start [data-g=sit][data-k=late]'); await p.click('#start [data-g=op][data-k=assist]');
+    await p.click('#start [data-g=crew][data-k=pickers][data-d="1"]'); await p.click('#start [data-goal="0.98"]'); assert.match(await p.textContent('#start .cstep >> nth=0'), /17/);
     await p.click('#start [data-a=go]'); assert(!(await p.isVisible('#start')), 'the start screen closes');
-    const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing]); assert.deepStrictEqual(s, ['double', 35, 'auto', true]);
+    const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing, WHS.app.set.pickers, WHS.app.goal]); assert.deepStrictEqual(s, ['double', 35, 'auto', true, 17, 0.98]); await p.waitForFunction(() => /goal 98%/.test(document.querySelector('#kpis').textContent));
     const t0 = await clock(p); await p.waitForTimeout(1600); assert.notStrictEqual(await clock(p), t0, 'the clock runs');
     await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.lateP), 8, 'leaving a kind of day restores the settings');
     await p.click('#setupBtn'); await p.click('#start [data-g=op][data-k=manual]'); await p.click('#start [data-a=tune]'); assert(await p.isVisible('#settings [data-p=building]'), 'fine-tune opens the building settings');
+  },
+  // the walkthrough: every stop lights up something on the screen, the card never leaves it, and the lit part can be used
+  async around(p) {
+    const stop = async (i, size) => { await p.waitForFunction(i => document.querySelector('.acard small').textContent.startsWith(i + ' of'), i); await p.waitForTimeout(450);
+      const o = await p.evaluate(() => { const c = document.querySelector('.acard').getBoundingClientRect(), r = document.querySelector('.aring').getBoundingClientRect(); return [c.left, c.top, innerWidth - c.right, innerHeight - c.bottom, r.width - 60, r.height - 30]; }); assert(o.every(v => v >= 0), `${size}, stop ${i}: the card or the light is off the screen ${o.map(Math.round)}`); };
+    for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
+      await p.setViewportSize({ width: w, height: h }); await go(p, '?view=2d'); await p.click('#start [data-a=tour]'); for (let i = 1; i <= 6; i++) { await stop(i, w); if (i < 6) await p.click(`.acard [data-n="${i}"].pri`); } await noOverflow(p, 'walkthrough');
+      assert.strictEqual(await p.evaluate(() => WHS.app.tab), 'best'); await p.keyboard.press('ArrowLeft'); await stop(5, w); await p.keyboard.press('Escape'); assert.strictEqual(await p.locator('.around').count(), 0);
+    }
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.click('#tourBtn'); await stop(1); await p.click('#start [data-k=mine]'); await p.waitForSelector('.acard', { state: 'hidden' });   // the data window gets the screen to itself
+    await p.click('#dbox [data-a=done]'); await stop(1);
+    await p.click('.acard [data-n="1"]'); await p.click('.acard [data-n="2"]'); await p.click('.acard [data-n="3"]'); await p.click('.acard [data-n="4"]'); await stop(5); await p.click('#setbar [data-p=pick]'); await p.click('#routeSeg [data-k=best]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.route), 'best', 'the lit part can be used');
+    await p.click('.acard [data-n="5"]'); await stop(6); await p.click('.acard [data-n=data]'); assert(await p.isVisible('#dataBox')); assert.strictEqual(await p.locator('.around').count(), 0);
   },
   async settings(p) {
     await go(p); await p.evaluate(() => document.querySelector('#play').click());

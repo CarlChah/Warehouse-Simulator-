@@ -503,9 +503,9 @@ const WHS_VIEW3D = (() => {
     }
 
     /* ---------- camera ---------- */
-    function frameBox(x0, z0, x1, z1, az, el, y1 = 0) {   // the closest spot from this direction that sees the whole box
+    function frameBox(x0, z0, x1, z1, az, el, y1 = 0, fit = 0.94) {   // the closest spot from this direction that sees the whole box
       const t = new T.Vector3((x0 + x1) / 2, y1 * 0.3, (z0 + z1) / 2), dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), k = cam.clone(); k.updateProjectionMatrix();
-      let d = 40; for (; d < 2600; d *= 1.04) { k.position.copy(t).addScaledVector(dir, d); k.lookAt(t); k.updateMatrixWorld(); let ok = true; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, y1]) { const p = new T.Vector3(x, y, z).project(k); if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.92 || p.z > 1) ok = false; } if (ok) break; }
+      let d = 40; for (; d < 2600; d *= 1.04) { k.position.copy(t).addScaledVector(dir, d); k.lookAt(t); k.updateMatrixWorld(); let ok = true; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, y1]) { const p = new T.Vector3(x, y, z).project(k); if (Math.abs(p.x) > fit || Math.abs(p.y) > fit || p.z > 1) ok = false; } if (ok) break; }
       return { p: t.clone().addScaledVector(dir, d), t };
     }
     function shot(name) {
@@ -518,7 +518,7 @@ const WHS_VIEW3D = (() => {
       }
       if (name === 'cells' && G.auto) { const c = G.A.CELL_X, cy = G.A.CELL_Y, n = sim.cells.length; return frameBox(c.src - 8, cy[Math.min(n - 1, 2)] - 13, c.acc + 6, cy[0] + 14, 0.75, 0.5, 10); }
       if (name === 'top') return frameBox(-4, -4, W + 8, H + 78, 0, 1.5);
-      return frameBox(0, 0, W, H + 66, 0.42, 0.66, 8);
+      return cam.aspect > 1.9 ? frameBox(0, 24, W, H + 40, 0.36, 0.56, 6, 1.02) : frameBox(0, 0, W, H + 66, 0.42, 0.66, 8);   // a wide stage gets a lower, closer view
     }
     function flyTo(s, ms = 1100) { S.fly = { p0: cam.position.clone(), t0: ctl.target.clone(), p1: s.p, t1: s.t, at: performance.now(), ms }; }
     const stopAuto = () => { if (S.tour) { S.tour = null; api.onTour(false); } };
@@ -556,9 +556,9 @@ const WHS_VIEW3D = (() => {
       return best;
     }
 
-    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
+    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
     function draw(sim, now) {
-      const dt = Math.min(0.1, (now - S.last) / 1000 || 0.016), first = !S.sim; S.last = now;
+      const dt = Math.min(0.1, Math.max(0.001, (now - S.last) / 1000 || 0.016)), first = !S.sim; S.last = now;
       if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
       // slower machines get fewer pixels instead of fewer frames
       if (dt > 0.045 && !document.hidden) S.slow++; else S.slow = Math.max(0, S.slow - 0.5); if (S.slow > 40 && S.pr > 0.5) { S.pr = Math.max(0.5, S.pr - 0.25); S.slow = 0; if (S.pr <= 0.75) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr); }

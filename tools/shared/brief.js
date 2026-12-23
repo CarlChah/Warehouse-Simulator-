@@ -62,7 +62,7 @@ const BRIEF = (() => {
 
   /* ---- building blocks ---- */
   const logo = '<svg width="14" height="14" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181b"/><g fill="#4b92f1"><rect x="8" y="17" width="8" height="30" rx="2"/><rect x="18" y="10" width="8" height="44" rx="2"/><rect x="28" y="21" width="8" height="22" rx="2"/><rect x="38" y="10" width="8" height="44" rx="2"/><rect x="48" y="17" width="8" height="30" rx="2"/></g></svg>';
-  const head = ({ tool, title, sub, meta }) => `<div class="b-head"><div><div class="b-kick">${logo}gehirn · ${esc(tool)}</div><h1>${esc(title)}</h1><div class="b-sub">${sub}</div></div><div class="b-meta">${meta.map(esc).join('<br>')}</div></div>`;
+  const head = ({ tool, title, sub, meta }) => `<div class="b-head"><div><div class="b-kick">${logo}${esc(tool)}</div><h1>${esc(title)}</h1><div class="b-sub">${sub}</div></div><div class="b-meta">${meta.map(esc).join('<br>')}</div></div>`;
   const tiles = (list, cols = 4) => `<div class="b-tiles" style="grid-template-columns:repeat(${cols},1fr)">${list.map(t => `<div class="b-tile ${t.cls || ''}"><div class="l">${esc(t.l)}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div><div class="s">${t.s || ''}</div></div>`).join('')}</div>`;
   const sec = (title, body) => `<div class="b-sec"><h2>${esc(title)}</h2>${body}</div>`;
   const takeaways = items => `<ol class="b-take">${items.filter(Boolean).map(x => `<li><span>${x}</span></li>`).join('')}</ol>`;

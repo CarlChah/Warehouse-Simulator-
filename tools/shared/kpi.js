@@ -51,7 +51,7 @@ const SCORE = (() => {
 
   /* ---------- labor rate, shared by the tools through the browser's storage ---------- */
   const LABOR0 = { wage: 26.02, benefits: 46 };
-  const KEY = 'gehirn.labor';
+  const KEY = 'whs.labor';
   function labor() {
     let v = null; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
     const wage = v && isFinite(v.wage) ? Math.min(80, Math.max(7.25, +v.wage)) : LABOR0.wage, benefits = v && isFinite(v.benefits) ? Math.min(100, Math.max(0, +v.benefits)) : LABOR0.benefits;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warehouse Simulator · gehirn</title>
+<title>Warehouse Simulator</title>
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,27 +14,31 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
 button,select,input{font:inherit;color:inherit}
 a{color:#8fb8f0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(12,13,15,.94);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
-.brand{display:flex;flex-direction:column;margin-right:auto}.brand b{font:700 25px/1 var(--display)}
-.brand small{color:var(--muted);font-size:12px;margin-top:3px}
-.clock{font:500 26px/1 var(--mono);letter-spacing:.02em;min-width:5ch;text-align:right}
-.btn{cursor:pointer;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:7px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none}
-.btn:hover{border-color:rgba(255,255,255,.34)}.btn.pri{background:var(--ink);color:#0c0d0f;border-color:transparent}.btn.pri:hover{background:#fff}
+.top{display:flex;align-items:center;gap:10px 18px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;white-space:nowrap}.brand b{font:700 22px/1 var(--display);letter-spacing:.005em}
+.sits{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 auto}
+.sits button{cursor:pointer;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 13px;font:500 13px var(--body);color:var(--ink2);white-space:nowrap;transition:background .15s,border-color .15s}
+.sits button:hover{border-color:rgba(255,255,255,.34)}.sits button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0c0d0f;font-weight:600}
+.acts{display:flex;gap:6px}
+.btn{cursor:pointer;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+.btn:hover{border-color:rgba(255,255,255,.34)}.btn.pri{background:var(--acc);color:#0b1018;border-color:transparent}.btn.pri:hover{background:#6aa6f5}.btn.ic{padding:7px 9px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}.seg button{cursor:pointer;border:0;background:transparent;padding:6px 10px;font:500 12.5px var(--mono);color:var(--muted)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
-.seg.wide{display:flex}.seg.wide button{flex:1;font:600 12.5px var(--body)}
-.seg.mode button{font:600 13px var(--body);padding:7px 14px}.seg.mode button[aria-pressed=true]{background:var(--acc);color:#0c0d0f}
-.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 18px 0;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);font-size:13.5px;color:var(--ink2)}
-.guide b{color:var(--ink);font-weight:600}.guide .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#0c0d0f;font:600 12px var(--mono);margin-right:6px}
-.guide button{margin-left:auto}
-.layout{display:grid;grid-template-columns:318px minmax(0,1fr) 296px;gap:14px;padding:14px 18px 40px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.panel h3,.panel summary{margin:0 0 12px;font:600 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px}
-.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);font:600 11.5px var(--mono);color:var(--ink);letter-spacing:0}
-details.panel summary{cursor:pointer;list-style:none;margin:0}details.panel summary::-webkit-details-marker{display:none}
-details.panel summary::after{content:'+';margin-left:auto;font:500 16px var(--mono);color:var(--muted)}details.panel[open] summary::after{content:'−'}details.panel[open] summary{margin-bottom:12px}
-.ctl,.side,.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{cursor:pointer;border:0;background:transparent;padding:6px 10px;font:500 12.5px var(--body);color:var(--muted);transition:background .15s,color .15s}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.13);color:var(--ink)}
+.seg.wide{display:flex}.seg.wide button{flex:1;font:600 13px var(--body);padding:8px 10px}
+.seg.mode button[aria-pressed=true],.seg.dim button[aria-pressed=true]{background:var(--acc);color:#0b1018}
+.setbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.setbar button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;padding:6px 10px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:border-color .15s,background .15s}
+.setbar button:hover{border-color:rgba(255,255,255,.3)}.setbar button[aria-expanded=true]{border-color:var(--acc);background:rgba(75,146,241,.12)}.setbar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbar i{grid-row:1/3;width:30px;height:30px;border-radius:8px;background:rgba(75,146,241,.13);color:#8fb8f0;display:grid;place-items:center}
+.setbar b{font:600 13.5px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.setbar span{font-size:12px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.drawer{width:352px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 16px}.dh h2{margin:0;font:600 20px/1 var(--display)}
+.x{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:400 22px/1 var(--body);color:var(--muted)}.x:hover{background:rgba(255,255,255,.08);color:var(--ink)}.x:focus-visible{outline:2px solid var(--acc)}
+.db{flex:1;overflow:auto;padding:0 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}
+.hint.first{margin:0 0 10px}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.more summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2);margin-bottom:8px}
 .f{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:9px 0}
 .f label{font-size:12.5px;color:var(--ink2)}.f output{font:500 12px var(--mono);color:var(--ink)}
 .f input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc)}
@@ -70,47 +74,81 @@ details.panel summary::after{content:'+';margin-left:auto;font:500 16px var(--mo
 .filebox{border:1px dashed var(--line2);border-radius:8px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .filebox .row{display:flex;gap:6px;flex-wrap:wrap}
 .msg{font-size:12.5px;color:var(--muted)}
-.floor{position:relative;padding:0;overflow:hidden}
-.floorbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-.floorbar .sp{margin-left:auto}
-.cvbox{position:relative;height:min(64vh,640px);min-height:340px;background:#0e0f11;touch-action:none}
+.floor{position:relative;min-width:0}
+.cvbox{position:relative;height:min(58vh,600px);min-height:300px;background:#0e0f11;touch-action:none;overflow:hidden}
 canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}canvas#cv.drag,canvas#cv3:active{cursor:grabbing}canvas#cv3{width:100%;height:100%;touch-action:none}
-.seg.dim button{font:600 13px var(--body);padding:6px 14px}.seg.dim button[aria-pressed=true]{background:var(--acc);color:#0c0d0f}
-.mapctl span{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mapctl [aria-pressed=true]{border-color:var(--acc);color:#cfe1fb}
-.cap3{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
+.stagebar{position:absolute;left:12px;right:12px;top:12px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.stagebar button{pointer-events:auto}
+.stagel{display:flex;gap:8px;flex-wrap:wrap}.stagel .seg{flex:none}.stagel .seg{background:rgba(16,17,20,.88)}.stagel .seg button{padding:7px 12px;font-weight:600;color:var(--ink2)}
+.stagel .seg button[aria-pressed=true]{color:var(--ink)}.stagel .seg.dim button[aria-pressed=true]{color:#0b1018}
+.floorhint{transition:opacity .4s;position:absolute;right:12px;bottom:10px;margin:0;z-index:1;font-size:12px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
+.cap3{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
 .cap3 button{all:unset;cursor:pointer;margin-left:10px;color:#8fb8f0;text-decoration:underline;font-weight:500}.cap3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);letter-spacing:.04em;z-index:2}
-.mapctl{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:4px}
-.mapctl button{cursor:pointer;background:rgba(20,21,24,.92);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;font:600 12px var(--body);color:var(--ink)}
-.mapctl button.z{width:28px;padding:4px 0}
-.tip{position:absolute;pointer-events:none;background:rgba(12,13,15,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;max-width:280px;z-index:3;line-height:1.4}
+.load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);z-index:2}
+.mapctl{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.mapctl span{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mapctl button{cursor:pointer;background:rgba(16,17,20,.88);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font:600 12.5px var(--body);color:var(--ink)}.mapctl button:hover{border-color:rgba(255,255,255,.36)}.mapctl button[aria-pressed=true],.mapctl button[aria-expanded=true]{border-color:var(--acc);color:#cfe1fb}
+.mapctl button.z{width:30px;padding:6px 0}
+.tip{position:absolute;pointer-events:none;background:rgba(12,13,15,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;max-width:280px;z-index:4;line-height:1.4}
 .tip b{font-weight:600}.tip .m{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
-.endbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(16,17,19,.96)}
-.endbar b{font:600 18px var(--display)}.endbar span{color:var(--ink2);font-size:13px}.endbar .btn{margin-left:auto}
-.track{position:relative;height:34px;margin:6px 12px 10px}
-.track .rail{position:absolute;left:0;right:0;top:15px;height:4px;background:rgba(255,255,255,.1);border-radius:2px}
+.float{position:absolute;z-index:3;background:rgba(16,17,20,.94);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card.float{left:12px;bottom:12px;width:272px;padding:12px 14px}.card .x{position:absolute;right:6px;top:6px}
+.legend.float{right:12px;top:52px;max-width:330px;padding:12px 14px;flex-direction:column;gap:7px}
+.toast{position:absolute;left:12px;bottom:12px;z-index:2;max-width:min(420px,70%);padding:8px 12px 8px 10px;border-radius:9px;background:rgba(58,18,18,.93);border:1px solid rgba(240,120,120,.4);font-size:13px;line-height:1.35;transition:opacity .4s}.toast time{font:500 12px var(--mono);color:#f3b6b6;margin-right:7px}.toast.off{opacity:0;pointer-events:none}
+.endbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:rgba(16,17,19,.96)}
+.endbar b{font:600 19px var(--display)}.endbar span{color:var(--ink2);font-size:13.5px;margin-right:auto}
+.transport{display:flex;align-items:center;gap:12px;padding:5px 14px;background:var(--panel2);border-block:1px solid var(--line)}
+.playbtn{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#0b1018}.playbtn:hover{background:#6aa6f5}.playbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.clock{font:600 27px/1 var(--display);font-variant-numeric:tabular-nums;min-width:4.6ch}
+.track{position:relative;height:34px;flex:1;min-width:120px;margin:0 4px}
+.track .rail{position:absolute;left:0;right:0;top:15px;height:4px;background:rgba(255,255,255,.12);border-radius:2px}
 .track .fill{position:absolute;left:0;top:15px;height:4px;background:var(--acc);border-radius:2px}
-.track .mk{position:absolute;top:6px;width:2px;height:22px;transform:translateX(-1px)}
-.track .mk i{position:absolute;top:-4px;left:4px;font:600 10px/1 var(--display);letter-spacing:.04em;white-space:nowrap;font-style:normal;text-transform:uppercase;color:var(--ink2)}
-.track .mk.r i{left:auto;right:4px}.track .mk.in i{top:auto;bottom:-4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:0 12px 12px}
-.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font:600 14px var(--body);color:var(--muted)}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.k{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
-.k .l{font-size:11.5px;color:var(--muted)}.k .v{font:600 26px/1.1 var(--display);font-variant-numeric:tabular-nums}.k .v small{font:500 12px var(--body);color:var(--muted);margin-left:3px}
-.k.bad .v{color:var(--serious)}.k.good .v{color:#4ade80}
-.feed{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:12.5px}
-.feed li{display:grid;grid-template-columns:44px 8px 1fr;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.track .mk{position:absolute;top:9px;width:3px;height:16px;border-radius:2px;transform:translateX(-1px)}.track .mk.in{top:19px;height:9px}.track .mk.out{top:6px;height:9px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.dashp{background:var(--bg);min-width:0}
+.tabs{display:flex;align-items:center;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs>button{cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;padding:9px 11px 8px;font:600 13.5px var(--body);color:var(--muted);white-space:nowrap}.tabs>button:hover{color:var(--ink)}
+.tabs>button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs .tools{margin-left:auto;display:flex;gap:6px;align-items:center;padding:4px 0}.tabs .tools .seg button{padding:5px 11px}.tabs .tools .btn{padding:5px 10px}
+.live{display:grid;grid-template-columns:minmax(410px,.92fr) minmax(0,2fr);gap:8px 12px;padding:8px 16px 12px;position:relative}
+.verdictline{grid-column:1/-1;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);min-height:29px}.verdictline>i{font-style:normal;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font:700 11px var(--body);flex:none}.verdictline i.good{background:#1f7a3f;color:#fff}.verdictline i.warn{background:#fab219;color:#1a1300}.verdictline i.bad{background:#d03b3b;color:#fff}.verdictline i.idle{background:#3a3d44;color:#fff}
+.verdictline b{color:var(--ink);font-weight:600}.verdictline .btn{padding:4px 10px;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;position:relative}
+.live .k{height:76px;overflow:hidden}
+.k .l{font-size:12px;line-height:1.3;color:var(--muted)}.live .k .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.live .k .l:first-child{color:var(--ink2)}.live .k:has(.dot) .l:first-child{padding-right:20px}.k .v{font:600 26px/1.12 var(--display);font-variant-numeric:tabular-nums}.k .v small{font:500 13px var(--body);color:var(--muted);margin-left:3px}
+.k.bad .v{color:#f29a7a}.k .dot{position:absolute;right:8px;top:8px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:700 10px/1 var(--body)}.dot.good{background:rgba(74,222,128,.18);color:#86efac}.dot.warn{background:rgba(250,178,25,.2);color:#fcd27a}.dot.bad{background:rgba(224,82,82,.26);color:#ffb3b3}
+.panels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-width:0}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;height:160px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pn h3{margin:0 0 5px;font:600 13px/1.3 var(--body);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.pn h3 small{font-weight:500;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.pn .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}
+.wk{display:grid;grid-template-columns:86px minmax(30px,1fr) 104px;gap:2px 9px;align-items:center;font-size:12.5px;padding:3.5px 0}.wk .t,.dp .t{height:8px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}.wk .t i,.dp .t i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.wk em,.dp em{font-style:normal;text-align:right;white-space:nowrap;color:var(--ink2);font-variant-numeric:tabular-nums}.wk em.risk,.dp em.risk{color:#fcd27a}.wk em.late,.dp em.late,.dp em.missed,.wk em.hot{color:#ff9d9d}.wk em.done,.dp em.done{color:#86efac}
+.wk .t i.hot{background:#ec835a}
+.dp{display:grid;grid-template-columns:42px minmax(0,1.3fr) minmax(16px,.6fr) 82px;gap:8px;align-items:center;font-size:12.5px;padding:3.5px 0}.dp time{font:500 12px var(--mono);color:var(--ink2)}.dp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}.door{border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:11.5px;line-height:1.3;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid #3a3d44}.door b{color:var(--ink);font-weight:600;font-size:12px}
+.pn svg{display:block;width:100%;height:100%}
+.feed{list-style:none;margin:0;padding:0;font-size:12.5px}
+.dp .t{min-width:0}
+.feed li{display:grid;grid-template-columns:40px 7px 1fr;gap:7px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line)}.feed li.alert{color:#ffb3b3}
 .feed time{font:500 11.5px var(--mono);color:var(--muted)}.feed i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.card .who{display:flex;align-items:center;gap:8px;font:600 19px/1 var(--display)}.card .who small{font:500 12.5px var(--body);color:var(--muted)}
+.pop{position:fixed;z-index:30;width:min(440px,calc(100vw - 24px));padding:14px 16px;background:#1a1b1f;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px}.pop h4{margin:0 0 6px;font:600 13px var(--body);color:var(--ink)}.pop h4+p{margin:0 0 8px;color:var(--muted);font-size:12.5px}.pop .cols{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-bottom:12px}.pop label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer;color:var(--ink2)}.pop input{accent-color:var(--acc)}.pop label:has(input:disabled){opacity:.45}
+.card .who{display:flex;align-items:center;gap:8px;font:600 19px/1.1 var(--display);padding-right:22px}.card .who small{font:500 12.5px var(--body);color:var(--muted)}
 .card .now{margin-top:6px;font-weight:600;font-size:13px}.card .job{color:var(--muted);font-size:12.5px}
-.card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 0}.card dl div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
-.card dt{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.card dd{margin:2px 0 0;font:500 13px var(--mono)}
-.dash{display:flex;flex-direction:column;gap:14px}
-.dash h4{margin:0 0 8px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.card dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 0}.card dl div{min-width:0}
+.card dt{font-size:11.5px;color:var(--muted)}.card dd{margin:1px 0 0;font:600 14px var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash{display:flex;flex-direction:column;gap:12px;padding:12px 16px 20px}
+.dash h4{margin:0 0 8px;font:600 17px/1.2 var(--display);color:var(--ink)}
+.start{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(9,10,12,.62);backdrop-filter:blur(7px);overflow:auto}
+.stbox{width:min(1080px,100%);background:#131417;border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.6);padding:26px 30px 22px}
+.stbox h1{margin:0;font:700 36px/1.05 var(--display);text-wrap:balance}.stbox .sub{margin:6px 0 18px;color:var(--ink2);font-size:15px;max-width:68ch}
+.stq{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}.stq>div:first-child b{display:block;font:600 15px/1.3 var(--body)}.stq>div:first-child span{font-size:12.5px;color:var(--muted)}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line2);border-radius:11px;padding:10px 12px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s}.opt:hover{border-color:rgba(255,255,255,.4)}.opt[aria-pressed=true]{border-color:var(--acc);background:rgba(75,146,241,.14);box-shadow:inset 0 0 0 1px var(--acc)}.opt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.opt b{font:600 14px/1.3 var(--body)}.opt span{font-size:12.5px;line-height:1.35;color:var(--muted)}.opt svg{height:34px;width:100%;margin-bottom:5px}
+.stfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}.stfoot p{margin:0 auto 0 0;color:var(--ink2);font-size:13.5px;line-height:1.5}.stfoot p b{color:var(--ink)}
+.stfoot .go{font-size:16px;padding:12px 22px;border-radius:10px}
+.need{margin-top:9px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.035);font-size:13px;color:var(--ink2);line-height:1.5}.need .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.need b{color:var(--ink)}
 .dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
 .krow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .tablewrap{overflow:auto;max-height:380px}
@@ -136,46 +174,56 @@ td small{color:var(--muted)}.good{color:#4ade80}.bad{color:#f29a9a}.warnc{color:
 .stdgrid h5{grid-column:1/-1;margin:8px 0 0;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 canvas#gantt{display:block;width:100%}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
-html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guide,.embed .ctl,.embed .side,.embed .tabs,.embed .floorbar,.embed .track,.embed .legend,.embed .mapctl,.embed #endbar{display:none!important}.embed .layout{display:block;padding:0}.embed .floor{border:0;border-radius:0;background:transparent}.embed .cvbox{height:100vh;min-height:0}
-@media (max-width:1300px){.layout{grid-template-columns:300px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.krow{grid-template-columns:repeat(3,1fr)}}
-.mob{display:none}#settings{scroll-margin-top:12px}
-@media (max-width:860px){.charts3{grid-template-columns:1fr}.layout{grid-template-columns:1fr;padding:12px 12px 32px}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow{grid-template-columns:repeat(2,1fr)}
-  /* phones: the floor first, then the live numbers, then the settings */
-  .top{position:static;padding:12px 14px}.main{order:1}.side{order:2}.ctl{order:3}.guide{display:none}.mob{display:inline-flex}
-  .cvbox{height:clamp(320px,100vw,62vh);touch-action:pan-y}
-  .btn{padding:10px 14px}.seg button{padding:10px 12px}.mapctl .btn{padding:8px 12px}
+html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .drawer,.embed .dashp,.embed .transport,.embed .stagebar,.embed .floorhint,.embed .toast,.embed #endbar{display:none!important}.embed .cvbox{height:100vh;min-height:0}
+.work{min-width:0}.stagerow{display:flex;min-width:0;min-height:0}.floor{flex:1}
+/* desktop: everything on one screen. The stage takes what the dashboard leaves; long tables scroll inside the dashboard. */
+@media (min-width:1000px) and (min-height:620px){html:not(.embed) body{height:100vh;display:flex;flex-direction:column;overflow:hidden}html:not(.embed) .work{flex:1;min-height:0;display:flex;flex-direction:column}
+  html:not(.embed) .stagerow{flex:1 1 0;min-height:200px}html:not(.embed) .floor{display:flex;flex-direction:column}html:not(.embed) .cvbox{flex:1;height:auto;min-height:0}
+  .dashp{flex:none;display:flex;flex-direction:column;min-height:0}.dash{height:45vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}}
+.full .top,.full .setbar,.full .drawer{display:none!important}
+@media (max-width:1250px){.live{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.pn{height:148px}.sits button{padding:6px 10px}}
+@media (max-width:999px){.setbar{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}.setbar button{flex:0 0 190px;scroll-snap-align:start}.top{flex-wrap:wrap}.sits{order:3;width:100%;margin:0}.acts{margin-left:auto}
+  .drawer{position:fixed;inset:0;width:auto;z-index:35;border:0}.drawer .dh{padding-top:16px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.krow{grid-template-columns:repeat(3,1fr)}.panels{grid-auto-flow:row}.pn{height:auto;max-height:230px}}
+@media (max-width:760px){.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top{padding:10px 12px}.brand b{font-size:20px}#setupBtn,#fullBtn{display:none}.setbar{padding:8px 12px}
+  .cvbox{height:clamp(320px,104vw,60vh)}.stagebar{position:static}.stagel{position:absolute;z-index:3;left:8px;top:8px;right:8px;gap:6px}.mapctl{position:absolute;z-index:3;bottom:8px;right:8px;left:8px}.floorhint{display:none}.stagel .seg button{padding:9px 11px}.mapctl button{padding:9px 11px}.mapctl button.z{width:36px;padding:9px 0}#labels3,.mapctl .z,#keyBtn{display:none}.verdictline{flex-wrap:nowrap}.verdictline>span{flex:1}
+  .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
+  .transport{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}.transport .track{order:9;flex:1 0 100%;margin:0}.transport .seg{margin-left:auto}.transport .btn,.transport .seg button{padding:9px 10px}
+  .tabs .tools{margin-left:8px}.live{padding:10px 12px 20px}.dash{padding:12px}
+  .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.stfoot p{display:none}.stfoot .btn{flex:1;justify-content:center;padding:12px}
+  .btn{padding:9px 12px}
   input[type=number],input[type=time],input[type=text],input[type=search],select{font-size:16px!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Warehouse Simulator</b><small>Storage layout, crews and automation · one shift on the floor</small></div>
-  <div class="seg mode" role="group" aria-label="Mode" id="mode"><button data-m="manual" aria-pressed="true">Manual</button><button data-m="auto" aria-pressed="false">Automated</button></div>
-  <div class="seg" role="group" aria-label="Speed" id="spd"><button data-s="15">15×</button><button data-s="60" aria-pressed="true">60×</button><button data-s="180">180×</button><button data-s="600">600×</button></div>
-  <button class="btn pri" id="play">Pause</button><button class="btn" id="restart">Restart day</button><button class="btn" id="skip" title="Run the rest of the shift instantly">Skip to end</button><button class="btn" id="briefBtn" title="A one-page summary with the key numbers and takeaways, to print or save as PDF">Design brief</button>
-  <div class="clock" id="clock" aria-label="Simulated time">07:00</div>
-  <a class="btn mob" href="#settings">Settings ↓</a>
+  <a class="brand" href="./" aria-label="Warehouse Simulator, start again"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4b92f1"/><path d="M10 27 32 13l22 14v25h-7V31H17v21h-7z" fill="#0c0d0f"/><rect x="21" y="35" width="10" height="8" rx="1.5" fill="#0c0d0f"/><rect x="33" y="35" width="10" height="8" rx="1.5" fill="#0c0d0f"/><rect x="21" y="45" width="10" height="8" rx="1.5" fill="#0c0d0f"/><rect x="33" y="45" width="10" height="8" rx="1.5" fill="#0c0d0f"/></svg><b>Warehouse Simulator</b></a>
+  <div class="sits" role="group" aria-label="What kind of day" id="sits"></div>
+  <div class="acts"><button class="btn" id="setupBtn" title="Back to the start screen">New setup</button><button class="btn" id="briefBtn" title="A one-page summary with the key numbers and takeaways, to print or save as PDF">Report</button><button class="btn ic" id="fullBtn" aria-label="Full screen" title="Full screen"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 5V1h4M10 1h4v4M14 10v4h-4M5 14H1v-4"/></svg></button></div>
 </header>
-<div class="guide" id="guide" hidden>
-  <span><span class="n">1</span><b>Pick a storage layout</b></span><span><span class="n">2</span><b>Set the building, dock and crew</b></span><span><span class="n">3</span><b>Watch the shift</b>, then open the Dashboard</span>
-  <span class="hint" style="margin:0">Every change replays the day. Switch to <b>Automated</b> to add robots and compare.</span>
-  <button class="btn" id="guideOk">Got it</button>
-</div>
-<div class="layout">
-  <aside class="ctl" id="settings">
-    <section class="panel"><h3><span class="step">1</span>Storage layout</h3>
+<nav class="setbar" id="setbar" aria-label="Setup"></nav>
+<div class="work" id="work">
+<div class="stagerow">
+  <aside class="drawer" id="settings" hidden aria-label="Settings">
+    <div class="dh"><h2 id="dTitle"></h2><button class="x" id="dClose" aria-label="Close settings">×</button></div>
+    <div class="db">
+    <section data-p="storage">
+      <p class="hint first">How pallets are stored. Every change replays the day straight away.</p>
       <div class="scen" id="scen" role="radiogroup" aria-label="Storage layout"></div>
       <div class="f" id="shareBox"><label for="share" id="shareL"></label><output id="o-share"></output><input type="range" id="share" min="10" max="90" step="5"></div>
       <p class="hint" id="shareHint"></p>
       <div class="fit" id="fit"></div>
       <p class="hint" id="fitHint"></p>
     </section>
-    <section class="panel" id="techPanel" hidden><h3><span class="step">2</span>Automate</h3>
-      <p class="hint" style="margin:0 0 8px">Pick the technologies. The automated warehouse runs the same day next to your manual one.</p>
+    <section data-p="tech" hidden>
+      <div class="seg wide mode" role="group" aria-label="Mode" id="mode"><button data-m="manual" aria-pressed="true">Manual crew</button><button data-m="auto" aria-pressed="false">Automated</button></div>
+      <p class="hint" id="modeHint">People do every move. Switch to Automated to add robots; both warehouses then run the same day, so you can compare them.</p>
+      <div id="techPanel" hidden>
       <div class="techs" id="techs"></div>
       <p class="hint warn" id="techWarn"></p>
+      </div>
     </section>
-    <section class="panel"><h3><span class="step" data-n="b">2</span>Building and dock</h3>
+    <section data-p="building" hidden>
       <div class="f"><label for="width">Building width</label><output id="o-width"></output><input type="range" id="width" min="220" max="600" step="10"></div>
       <div class="f"><label for="depth">Building depth</label><output id="o-depth"></output><input type="range" id="depth" min="180" max="480" step="10"></div>
       <div class="f"><label for="clear">Clear height</label><output id="o-clear"></output><input type="range" id="clear" min="20" max="40" step="1"></div>
@@ -187,7 +235,7 @@ html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guid
       <div class="f"><label for="wrappers">Stretch wrappers</label><output id="o-wrappers"></output><input type="range" id="wrappers" min="1" max="2" step="1"></div>
       <p class="hint" id="dockHint"></p>
     </section>
-    <section class="panel"><h3><span class="step" data-n="c">3</span>Crew</h3>
+    <section data-p="crew" hidden>
       <div class="f"><label for="receivers">Receivers</label><output id="o-receivers"></output><input type="range" id="receivers" min="1" max="8" step="1"></div>
       <div class="f"><label for="forklifts">Reach-truck drivers</label><output id="o-forklifts"></output><input type="range" id="forklifts" min="1" max="16" step="1"></div>
       <div class="f"><label for="pickers">Pickers</label><output id="o-pickers"></output><input type="range" id="pickers" min="1" max="40" step="1"></div>
@@ -196,7 +244,7 @@ html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guid
       <div class="f"><label for="wage">Warehouse wage</label><output id="o-wage"></output><input type="range" id="wage" min="15" max="45" step="0.25"></div>
       <p class="hint" id="laborHint"></p>
     </section>
-    <section class="panel"><h3><span class="step" data-n="d">4</span>Products and orders</h3>
+    <section data-p="data" hidden>
       <div class="seg wide" role="group" aria-label="Data" id="src"><button data-s="sample" aria-pressed="true">Sample data</button><button data-s="mine" aria-pressed="false">My data</button></div>
       <p class="hint" id="dataHint"></p>
       <div class="season" id="seasonBox">
@@ -218,54 +266,61 @@ html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guid
       </div>
       <div class="row" id="srcSample" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="newday">New sample day</button><button class="btn" id="tplS">Download this data (.xlsx)</button></div>
     </section>
-    <details class="panel"><summary>Shift and arrivals</summary>
+    <section data-p="shift" hidden>
       <div class="f"><label for="shiftStart">Shift start</label><input type="time" id="shiftStart" step="900"></div>
       <div class="f"><label for="shiftEnd">Shift end</label><input type="time" id="shiftEnd" step="900"></div>
       <label class="chk"><input type="checkbox" id="breaks"> Breaks and lunch (15 · 30 · 15 min, lunch in two waves)</label>
       <div class="f"><label for="arrSd">Truck arrival spread (± min)</label><output id="o-arrSd"></output><input type="range" id="arrSd" min="0" max="45" step="1"></div>
       <div class="f"><label for="lateP">Trucks more than 30 min late</label><output id="o-lateP"></output><input type="range" id="lateP" min="0" max="40" step="1"></div>
       <div class="f"><label for="maxPal">Max pallets per inbound trailer</label><output id="o-maxPal"></output><input type="range" id="maxPal" min="6" max="30" step="1"></div>
-    </details>
-    <details class="panel"><summary>Labor standards and machine speeds</summary>
+      <details class="more"><summary>Labor standards and machine speeds</summary>
       <div class="stdgrid" id="stdgrid"></div>
       <button class="btn" id="stdReset" style="margin-top:10px">Reset to defaults</button>
-    </details>
+      </details>
+    </section>
+    </div>
   </aside>
-  <main class="main">
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="floor" id="tab-floor">Floor</button><button role="tab" aria-selected="false" data-t="dash" id="tab-dash">Dashboard</button></div>
-    <section class="panel floor" id="v-floor" role="tabpanel" aria-labelledby="tab-floor">
-      <div class="floorbar">
-        <div class="seg" role="group" aria-label="Show" id="show" hidden><button data-v="auto" aria-pressed="true">Automated</button><button data-v="man" aria-pressed="false">Manual baseline</button></div>
-        <div class="seg dim" role="group" aria-label="2D or 3D floor" id="dim"><button data-d="2d" aria-pressed="true">2D</button><button data-d="3d" aria-pressed="false">3D</button></div>
-        <div class="seg" role="group" aria-label="Color the floor by" id="view"><button data-v="pick" aria-pressed="true">Pick faces</button><button data-v="res" aria-pressed="false">Reserve fill</button><button data-v="heat" aria-pressed="false" title="Where people and vehicles have traveled so far this shift">Traffic</button></div>
-        <span class="hint sp" id="floorHint" style="margin:0">Drag to pan, scroll to zoom, click anyone to follow them</span>
-      </div>
+    <section class="floor" id="v-floor" aria-label="Live warehouse">
       <div class="cvbox" id="box"><canvas id="cv" aria-label="Live warehouse floor"></canvas><canvas id="cv3" aria-label="Live warehouse floor in 3D" hidden></canvas>
+        <div class="stagebar"><div class="stagel">
+          <div class="seg dim" role="group" aria-label="2D or 3D floor" id="dim"><button data-d="2d" aria-pressed="true">2D</button><button data-d="3d" aria-pressed="false">3D</button></div>
+          <div class="seg" role="group" aria-label="Show" id="show" hidden><button data-v="auto" aria-pressed="true">Automated</button><button data-v="man" aria-pressed="false">Manual</button></div>
+          <div class="seg" role="group" aria-label="Color the floor by" id="view"><button data-v="pick" aria-pressed="true">Products</button><button data-v="res" aria-pressed="false" title="How full the reserve storage is">Storage fill</button><button data-v="heat" aria-pressed="false" title="Where people and vehicles have traveled so far this shift">Traffic</button></div>
+        </div>
         <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><span id="ctl2"><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></span>
-          <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false">▶ Tour</button><button id="labels3" aria-pressed="true">Labels</button></span></div>
+          <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false">▶ Tour</button><button id="labels3" aria-pressed="true">Labels</button></span><button id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button></div>
+        </div>
         <div class="cap3" id="cap3" hidden></div>
         <div class="load3" id="load3" hidden>Building the 3D warehouse…</div>
         <div class="tip" id="tip" hidden></div>
+        <div class="card float" id="card" hidden></div>
+        <div class="legend float" id="legend" hidden></div>
+        <p class="floorhint" id="floorHint">Drag to pan, scroll to zoom, click anyone to follow them</p>
         <div class="endbar" id="endbar" hidden></div>
       </div>
-      <div class="track" id="track" aria-hidden="true"><div class="rail"></div><div class="fill" id="tfill"></div></div>
-      <div class="legend" id="legend"></div>
+      <div class="transport">
+        <button class="playbtn" id="play" aria-label="Pause"></button>
+        <div class="clock" id="clock" aria-label="Simulated time">07:00</div>
+        <div class="track" id="track" aria-hidden="true"><div class="rail"></div><div class="fill" id="tfill"></div></div>
+        <div class="seg" role="group" aria-label="Speed" id="spd"><button data-s="15">15×</button><button data-s="60" aria-pressed="true">60×</button><button data-s="180">180×</button><button data-s="600">600×</button></div>
+        <button class="btn" id="skip" title="Run the rest of the shift instantly">Skip to end</button><button class="btn" id="restart" title="Run the same day again from the start">Restart</button>
+      </div>
     </section>
-    <section class="dash" id="v-dash" role="tabpanel" aria-labelledby="tab-dash" hidden></section>
-  </main>
-  <aside class="side">
-    <section class="panel"><h3 id="liveH">Today · live</h3><div id="kpiHead"></div><div class="kpis" id="kpis"></div></section>
-    <section class="panel card" id="card"><h3>Selected</h3><p class="hint">Tap or click a worker, vehicle, truck or pick face on the floor.</p></section>
-    <section class="panel"><h3>Events</h3><ul class="feed" id="feed"></ul></section>
-  </aside>
 </div>
+    <section class="dashp" id="dashp" aria-label="Dashboard">
+      <div class="tabs" role="tablist" aria-label="Dashboard" id="tabs"></div>
+      <div class="live" id="v-live" role="tabpanel"><div class="verdictline" id="kpiHead"></div><div class="kpis" id="kpis"></div><div class="panels" id="panels"></div></div>
+      <div class="dash" id="v-dash" role="tabpanel" hidden></div>
+    </section>
+</div>
+<div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
 <script>/*@@THREE@@*/</script>
 <script>
 /*@@MODULES@@*/
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS;
+const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS;
 const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -288,7 +343,7 @@ const app = {
   mode: 'manual', tech: { asrs: false, arms: false, af: true, amr: true, ptl: true, shuttle: false },
   fleet: { cranes: 0, height: 60, cells: 4, afs: 2, amrs: 2, autoForks: 3 },
   std: { ...E.STD0 }, perf: { ...E.TECH0 }, cost: { ...CO.COST0, wage: SCORE.labor().wage, burden: SCORE.labor().benefits },
-  seed: 20260214, speed: 60, playing: !reduceMotion, view: 'pick', show: 'auto', sel: null, tab: 'floor', basis: 'year',
+  seed: 20260214, speed: 60, playing: !reduceMotion, view: 'pick', show: 'auto', sel: null, tab: 'live', basis: 'year',
   man: null, auto: null, plan: null, endShown: false, skipping: false,
 };
 const asrsOn = () => app.mode === 'auto' && (app.tech.asrs || app.tech.arms);
@@ -299,7 +354,7 @@ const layoutSet = () => ({ ...app.set, nLanes: nLanes() });
 /* ================= traffic: seconds that people and vehicles spend moving over each 3 ft square ================= */
 const HC = 3;
 function stepSim(s, d) {
-  s.step(d);
+  s.step(d); OPS.tick(s);
   const h = s.heat || (s.heat = { cols: Math.ceil(s.G.W / HC), rows: Math.ceil(s.G.H / HC), v: null }); if (!h.v) h.v = new Float32Array(h.cols * h.rows);
   for (const a of s.agents) if (a.mode === 'move') { const c = Math.floor(a.x / HC), r = Math.floor(a.y / HC); if (c >= 0 && r >= 0 && c < h.cols && r < h.rows) h.v[r * h.cols + c] += d; }
 }
@@ -337,9 +392,9 @@ function restart(newSeed) {
     } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
   }
   for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
-  app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = ''; lastLog = '';
+  app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = '';
   buildMarkers(); renderFit(); renderSeason(); renderLegend(); updateCard(); fitView(true);
-  if (app.tab === 'dash') renderDash(true);
+  renderSetbar(); if (app.tab === 'live') renderLive(); else renderDash(true);
 }
 // cranes for the stock (10% spare) and for the moves an hour (25% spare), within what fits the building
 // pick cells for the peak month's lines an hour at 85% busy: about 80 lines an hour at a station with a picker, 105 with a robot arm
@@ -358,7 +413,7 @@ function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the yea
 let restartT = 0;
 // the layout is remembered in this browser so Pre-slotting can slot into it ("Simulator layout")
 const LAYOUT_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
-function saveLayout() { if (EMBED) return; try { localStorage.setItem('gehirn.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
 const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
 
 /* ================= step 1: storage layout ================= */
@@ -397,7 +452,7 @@ function renderSeason() {
     ? `<b>${sel.label}</b>, its average day: ${xx(sel.iOut)} the average day's cases, ${xx(sel.iIn)} its inbound pallets, ${xx(sel.iInv)} its stock.${sel === Z.peakOut ? ' The busiest outbound month.' : ''}`
     : `The average day. Outbound peaks in <b>${Z.peakOut.label}</b> (${xx(Z.peakOut.iOut)})${Z.peakInv ? `, stock in <b>${Z.peakInv.label}</b> (${xx(Z.peakInv.iInv)})` : ''}. Click a month to run its average day, or <b>Peak day</b> for a busy day in the peak month.`;
 }
-function setSeason(k) { app.basis = 'day'; if (app.set.season === k) { if (app.tab === 'dash') renderDash(true); return; } app.set.season = k; renderSeason(); replay(); }
+function setSeason(k) { app.basis = 'day'; if (app.set.season === k) { renderDash(true); return; } touch('season'); if (k === 'peak' ? app.sit === 'typical' : app.sit === 'peak') { app.sit = k === 'peak' ? 'peak' : 'typical'; if (k === 'peak') app.sitBase = { season: 'avg' }; renderSits(); } app.set.season = k; renderSeason(); replay(); }
 $('#sbars').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setSeason(b.dataset.m); });
 $('#sbars').addEventListener('keydown', e => { const Z = seasonNow(); if (!Z || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); const i = Math.max(0, Z.months.indexOf(Z.sel)), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + Z.months.length) % Z.months.length; setSeason(Z.months[j].key); $(`#sbars button[data-m="${Z.months[j].key}"]`).focus(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeason(b.dataset.s); });
@@ -492,18 +547,18 @@ function renderHints() {
 }
 function renderLabor() {
   const L = SCORE.labor(); app.cost.wage = L.wage; app.cost.burden = L.benefits; $('#wage').value = L.wage; $('#o-wage').textContent = '$' + L.wage.toFixed(2) + '/h';
-  $('#laborHint').innerHTML = `Plus ${L.benefits}% benefits and payroll taxes: <b>$${L.loaded.toFixed(2)} an hour</b> per person. ${L.custom ? '<button class="linkbtn" id="laborReset">Back to the US average</button>' : 'US warehouse average (BLS, Sep 2026).'} Shared with Dock Control.`;
+  $('#laborHint').innerHTML = `Plus ${L.benefits}% benefits and payroll taxes: <b>$${L.loaded.toFixed(2)} an hour</b> per person. ${L.custom ? '<button class="linkbtn" id="laborReset">Back to the US average</button>' : 'US warehouse average (BLS, Sep 2026).'}`;
   const r = $('#laborReset'); if (r) r.onclick = () => { SCORE.resetLabor(); renderLabor(); updateKpis(); renderDash(true); };
 }
 $('#wage').addEventListener('input', e => { SCORE.setLabor(+e.target.value, SCORE.labor().benefits); renderLabor(); updateKpis(); renderDash(true); });
-addEventListener('storage', e => { if (e.key === 'gehirn.labor') { renderLabor(); updateKpis(); renderDash(true); } });
+addEventListener('storage', e => { if (e.key === 'whs.labor') { renderLabor(); updateKpis(); renderDash(true); } });
 function renderCrewHint() {
   const a = app.mode === 'auto' ? (asrsOn() ? 'These people run the manual baseline; the AS/RS run uses its own fleet.' : app.tech.af ? 'Autonomous reach trucks replace the drivers in the automated run.' : '') : '';
-  $('#crewHint').textContent = a || 'Dock clerk and supervisor are always on. Utilization is on the Dashboard.';
+  $('#crewHint').textContent = a || 'Dock clerk and supervisor are always on.';
 }
 for (const k of Object.keys(SL)) {
   const el = $('#' + k); if (!el) continue;
-  el.addEventListener('input', () => { app.set[k] = +el.value; $('#o-' + k).textContent = SL[k](el.value); if (['width', 'depth', 'clear', 'nIn', 'nOut', 'mult'].includes(k)) renderScen(); replay(); setTimeout(renderHints, 200); });
+  el.addEventListener('input', () => { app.set[k] = +el.value; touch(k); $('#o-' + k).textContent = SL[k](el.value); if (['width', 'depth', 'clear', 'nIn', 'nOut', 'mult'].includes(k)) renderScen(); replay(); setTimeout(renderHints, 200); });
 }
 for (const k of ['shiftStart', 'shiftEnd']) $('#' + k).addEventListener('change', e => { const v = U.time(e.target.value); if (v == null) return; app.set[k] = v; if (app.set.shiftEnd - app.set.shiftStart < 240) { app.set.shiftEnd = app.set.shiftStart + 480; $('#shiftEnd').value = hhmm(app.set.shiftEnd); } replay(); });
 $('#breaks').addEventListener('change', e => { app.set.breaks = e.target.checked; replay(); });
@@ -550,8 +605,9 @@ function renderDataHint() {
 }
 $('#src').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSrc(b.dataset.s); });
 $('#newday').addEventListener('click', () => { restart(true); });
+const fileMsg = { set innerHTML(h) { $$('#fileMsg,[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };   // the drawer and the start screen show the same result
 async function loadFile(f) {
-  const msg = $('#fileMsg'), R0 = U.report(f.name);
+  const msg = fileMsg, R0 = U.report(f.name);
   msg.innerHTML = '<p class="vr-head">Reading…</p>';
   if (!U.file(R0, f.name, f.size, ['xlsx', 'csv'])) { msg.innerHTML = U.html(R0); return; }
   let res;
@@ -572,7 +628,7 @@ async function loadFile(f) {
   applyData(res, f.name);
 }
 function applyData(res, name) {
-  const msg = $('#fileMsg');
+  const msg = fileMsg;
   if (!res.report.ok || !res.data) { msg.innerHTML = U.html(res.report); return false; }
   app.data = res.data; Object.assign(app.set, res.data.settings || {});
   if (app.src !== 'mine') setSrc('mine');
@@ -580,7 +636,9 @@ function applyData(res, name) {
   const Z = SD.season(d.monthly, 'avg');
   if (!Z) app.set.season = 'avg';
   msg.innerHTML = U.html(res.report, `Loaded ${esc(name)}: ${fmt(d.skus.length)} SKUs, ${fmt(d.skus.reduce((a, s) => a + s.d, 0))} cases on an average day${Z ? `, ${d.monthly.length} months (outbound peaks in ${Z.peakOut.label} at ${xx(Z.peakOut.iOut)})` : ''}${d.own && d.own.settings ? `, ${d.own.settings} settings` : ''}. The simulator now runs your data.`);
+  app.sitBase = {}; app.sit = app.set.season === 'peak' ? 'peak' : 'typical'; renderSits();
   syncSliders(); renderScen(); renderSeason(); renderDataHint(); restart(false); renderTech(); if (d.own && d.own.settings) saveLayout();
+  if (app.starting) { const m = $('#fileMsg').innerHTML; renderStart(); fileMsg.innerHTML = m; }
   return true;
 }
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
@@ -589,15 +647,16 @@ $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f)
 function setMode(m) {
   app.mode = m; $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
   $('#show').hidden = m !== 'auto'; app.show = 'auto'; $$('#show button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'auto'));
-  $$('.step[data-n]').forEach(s => { s.textContent = { b: m === 'auto' ? 3 : 2, c: m === 'auto' ? 4 : 3, d: m === 'auto' ? 5 : 4 }[s.dataset.n]; });
+  $('#modeHint').textContent = m === 'auto' ? 'Pick the technologies. The automated warehouse runs the same day next to your manual one; switch between them on the stage.' : 'People do every move. Switch to Automated to add robots; both warehouses then run the same day, so you can compare them.';
   restart(false); renderTech(); renderCrewHint();
 }
 $('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== app.mode) setMode(b.dataset.m); });
-$('#show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.show = b.dataset.v; $$('#show button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; app.sel = null; lastLog = ''; renderLegend(); updateCard(); fitView(true); });
+$('#show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.show = b.dataset.v; $$('#show button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; app.sel = null; renderLegend(); updateCard(); fitView(true); });
 $('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.view = b.dataset.v; $$('#view button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; });
 $('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.speed = +b.dataset.s; $$('#spd button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-$('#play').addEventListener('click', () => { app.playing = !app.playing; $('#play').textContent = app.playing ? 'Pause' : 'Play'; });
-$('#restart').addEventListener('click', () => restart(false));
+function setPlay(on) { app.playing = on; const b = $('#play'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="${on ? 'M2 1h3.600v12H2zM8.400 1H12v12H8.400z' : 'M3 .8 13 7 3 13.200z'}"/></svg>`; }
+$('#play').addEventListener('click', () => { if (!app.playing && cur().ended) restart(false); setPlay(!app.playing); });
+$('#restart').addEventListener('click', () => { restart(false); setPlay(true); });
 $('#skip').addEventListener('click', () => skipToEnd());
 function skipToEnd(then) {
   if (app.skipping) return; app.skipping = true; $('#skip').disabled = true; $('#skip').textContent = 'Running…';
@@ -610,15 +669,6 @@ function skipToEnd(then) {
   };
   chunk();
 }
-$$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.t)));
-function setTab(t) {
-  app.tab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-  $('#v-floor').hidden = t !== 'floor'; $('#v-dash').hidden = t !== 'dash';
-  if (t === 'dash') renderDash(true); else { resize(); }
-  history.replaceState(null, '', t === 'dash' ? '#dashboard' : location.pathname + location.search);
-}
-$('#guideOk').addEventListener('click', () => { $('#guide').hidden = true; try { localStorage.setItem('whs.guide', '1'); } catch (e) {} });
-
 /* ================= rendering ================= */
 const C = {
   site: '#0e0f11', asphalt: '#141518', road: '#1a1b1f', floor: '#121316', grid: 'rgba(255,255,255,.03)', wall: '#c4c3bf', lane: 'rgba(255,255,255,.22)',
@@ -1003,7 +1053,7 @@ $('#zout').addEventListener('click', () => view3.on ? view3.v.dolly(1.33) : zoom
 $('#zfit').addEventListener('click', () => fitView(true));
 $('#zrack').addEventListener('click', () => { const G = W0(); viewArea(0, 0, G.W, G.RACK_Y1 + 8); });
 $('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK_Y1 - 6, G.W, G.H + 62); });
-new ResizeObserver(() => { if (app.tab === 'floor') { resize(); view3.size(); } }).observe($('#box'));
+new ResizeObserver(() => { resize(); view3.size(); }).observe($('#box'));
 
 /* ================= 3D floor ================= */
 const view3 = {
@@ -1015,7 +1065,7 @@ const view3 = {
     this.on = on; $$('#dim button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.d === '3d') === on));
     $('#cv').hidden = on; $('#cv3').hidden = !on; $('#ctl2').hidden = on; $('#ctl3').hidden = !on; $('#tip').hidden = true; if (!on) $('#cap3').hidden = true;
     if (on || this.can()) $('#floorHint').textContent = on ? (TOUCH ? 'One finger turns, two fingers move and zoom, tap anything to follow it' : 'Drag to turn, right-drag to move, scroll to zoom, click anyone or any truck to follow it') : (TOUCH ? 'Pinch to zoom, swipe sideways or use two fingers to move, tap anyone to see what they are doing' : 'Drag to pan, scroll to zoom, click anyone to follow them');
-    try { localStorage.setItem('whs.dim', on ? '3d' : '2d'); } catch (e) {}
+    
     if (!on) { rend.key = ''; resize(); return; }
     if (this.v) { this.size(); return; }
     $('#load3').hidden = false;
@@ -1033,7 +1083,7 @@ const view3 = {
   caption() { const f = this.v.following(), c = $('#cap3'); if (this.v.touring()) return; const k = f ? f.name || f.label : ''; if (c.dataset.k === k && c.hidden === !f) return; c.dataset.k = k; c.hidden = !f; if (f) c.innerHTML = `Following ${esc(k)} <button type="button" id="unfollow">Stop</button>`; },
 };
 $('#cap3').addEventListener('click', e => { if (e.target.id === 'unfollow') view3.v.follow(null); });
-$('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) view3.set(b.dataset.d === '3d'); });
+$('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view3.set(b.dataset.d === '3d'); try { localStorage.setItem('whs.dim', b.dataset.d); } catch (e) {} } });
 $('#ctl3').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !view3.v) return;
   if (b.dataset.p) view3.v.preset(b.dataset.p); else if (b.id === 'tour') view3.v.tour(!view3.v.touring()); else { view3.labels = !view3.labels; b.setAttribute('aria-pressed', view3.labels); }
@@ -1063,12 +1113,12 @@ function renderLegend() {
 }
 function buildMarkers() {
   const tr = $('#track'); tr.querySelectorAll('.mk').forEach(n => n.remove()); const P = app.plan, LEN = P.shift.len;
-  const add = (t, cls, color, label, title) => { const m = document.createElement('div'); m.className = 'mk ' + cls + (t / LEN > 0.86 ? ' r' : ''); m.style.left = (100 * t / LEN) + '%'; m.style.background = color; m.title = title; const i = document.createElement('i'); i.textContent = label; m.appendChild(i); tr.appendChild(m); };
+  const add = (t, cls, color, label, title) => { const m = document.createElement('div'); m.className = 'mk ' + cls + (t / LEN > 0.86 ? ' r' : ''); m.style.left = (100 * t / LEN) + '%'; m.style.background = color; m.title = title; tr.appendChild(m); };
   for (const t of P.inT) add(t.appt, 'in', C.inb, t.id, `${t.id} · ${t.vendor} · ${app.man.clock(t.appt)}`);
   for (const c of P.carriers) add(c.depart, 'out', c.color, c.short, `${c.name} cut-off ${app.man.clock(c.depart)}`);
 }
 function kpi(l, v, cls = '', small = '') { return `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}${small ? `<small>${small}</small>` : ''}</div></div>`; }
-// the shared scorecard (tools/shared/kpi.js): the same KPIs and benchmarks as Dock Control
+// the shared scorecard (tools/shared/kpi.js): the same KPIs and benchmarks everywhere
 const scoreOf = s => E.score(s, { loaded: SCORE.labor().loaded });
 const hm = h => h == null ? '—' : h < 1 ? Math.round(h * 60) + '<small>min</small>' : `${Math.floor(h)}<small>h</small>${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 function scoreTiles(s, k = scoreOf(s)) {
@@ -1093,36 +1143,25 @@ function whyLate(s, k = scoreOf(s)) {
   const w = k.wrapU ?? 0, nW = k.wrappers || 1;
   if (w >= 0.85) return `<p class="why"><b>Bottleneck: the stretch wrapper${nW > 1 ? 's' : ''}, ${Math.round(100 * w)}% busy.</b> Picked pallets queue to be wrapped and miss their trailers; pickers wait at the wrap queue, which is part of why they look busy. More pickers or loaders will not help. ${nW < 2 ? 'Try a second wrapper under Building and dock.' : 'Both wrappers are full: spread the cut-offs or add a shift.'}</p>`;
   if (c && c.u >= 0.85) return `<p class="why"><b>Bottleneck: ${esc(c.name.toLowerCase())}s, ${Math.round(100 * c.u)}% busy</b> across ${c.n}. Above about 85% the work queues and the last orders before each cut-off miss their trailer.${w >= 0.75 ? ` The wrapper${nW > 1 ? 's are' : ' is'} next at ${Math.round(100 * w)}%.` : ''}</p>`;
-  return `<p class="why"><b>Orders missed their trailer with no crew over 85% busy:</b> look at the cut-offs on the Dashboard timeline, where several departures fall close together.</p>`;
+  return `<p class="why"><b>Orders missed their trailer with no crew over 85% busy:</b> look at the timeline below, where several departures fall close together.</p>`;
 }
-function updateKpis() {
-  const s = cur(), k = scoreOf(s);
-  $('#liveH').textContent = app.mode === 'auto' ? (app.show === 'auto' ? 'Automated · live' : 'Manual baseline · live') : 'Today · live';
-  $('#kpiHead').innerHTML = SCORE.headHtml(SCORE.headline(E.benchItems(k), { live: !s.ended })) + whyLate(s, k);
-  $('#kpis').innerHTML = scoreTiles(s, k);
-}
+function updateKpis() { if (app.tab === 'live') renderLive(); }
+$('#card').addEventListener('click', e => { if (e.target.closest('[data-unsel]')) { app.sel = null; if (view3.v) view3.v.follow(null); updateCard(); } });
 function updateCard() {
   const el = $('#card'), sim = cur(), h = app.sel;
-  if (!h) { el.innerHTML = `<h3>Selected</h3><p class="hint">Tap or click a worker, vehicle, truck or pick face on the floor.</p>`; return; }
+  el.hidden = !h; if (!h) return; const X = '<button class="x" data-unsel aria-label="Close">×</button>'; toast.classList.add('off');
   if (h.agent) {
     const a = h.agent, busy = sim.t ? a.stats.busy / sim.t : 0;
     const status = a.mode === 'wait' ? '<span class="bad">waiting</span>' : a.mode === 'move' ? 'moving' : a.mode === 'work' ? 'working' : (a.job && /break|lunch/i.test(a.job.name) ? 'on break' : 'idle');
-    el.innerHTML = `<h3>Selected</h3><div class="who"><i class="sw" style="background:${C.role[a.role]}"></i>${esc(a.name)} <small>${esc(E.ROLE_NAME[a.role] || a.role)} · ${status}</small></div>
+    el.innerHTML = `${X}<div class="who"><i class="sw" style="background:${C.role[a.role]}"></i>${esc(a.name)} <small>${esc(E.ROLE_NAME[a.role] || a.role)} · ${status}</small></div>
       <div class="now">${esc(a.label)}</div><div class="job">${esc(a.job ? a.job.name : 'Idle')}</div>
       <dl><div><dt>Travel</dt><dd>${fmt(a.stats.travel)} ft</dd></div><div><dt>Busy</dt><dd>${pct(busy)}</dd></div><div><dt>Waiting</dt><dd>${(a.stats.wait / 60).toFixed(1)} min</dd></div><div><dt>Tasks</dt><dd>${a.stats.jobs}</dd></div></dl>`;
     return;
   }
-  if (h.truck) { const T = h.truck; el.innerHTML = `<h3>Selected</h3><div class="who"><i class="sw" style="background:${T.kind === 'in' ? C.inb : sim.carriers[T.carrier].color}"></i>${esc(T.id)} <small>${esc(T.partner)}</small></div><div class="now">${T.kind === 'in' ? `${T.total} pallets · ${T.remaining} still on the trailer` : `${T.loaded.length} pallets loaded · cut-off ${sim.clock(T.depart)}`}</div><div class="job">${{ sched: 'Not here yet', in: 'On the road', gate: 'At the gate', drive: 'Driving to its spot', back: 'Backing in', yard: 'Waiting in the yard', docked: `At ${T.door ? T.door.id : 'a door'}`, pull: 'Pulling out', out: 'Leaving', gone: 'Gone' }[T.ph]}</div><dl><div><dt>Appointment</dt><dd>${sim.clock(T.appt)}</dd></div><div><dt>Gate</dt><dd>${T.tl.gate != null ? sim.clock(T.tl.gate) : '—'}</dd></div><div><dt>Docked</dt><dd>${T.tl.dock != null ? sim.clock(T.tl.dock) : '—'}</dd></div><div><dt>Left</dt><dd>${T.tl.out != null ? sim.clock(T.tl.out) : '—'}</dd></div></dl>`; return; }
-  if (h.loc) el.innerHTML = `<h3>Selected</h3><div class="msg" style="color:var(--ink2)">${tipFor(h, sim)}</div>`;
+  if (h.truck) { const T = h.truck; el.innerHTML = `${X}<div class="who"><i class="sw" style="background:${T.kind === 'in' ? C.inb : sim.carriers[T.carrier].color}"></i>${esc(T.id)} <small>${esc(T.partner)}</small></div><div class="now">${T.kind === 'in' ? `${T.total} pallets · ${T.remaining} still on the trailer` : `${T.loaded.length} pallets loaded · cut-off ${sim.clock(T.depart)}`}</div><div class="job">${{ sched: 'Not here yet', in: 'On the road', gate: 'At the gate', drive: 'Driving to its spot', back: 'Backing in', yard: 'Waiting in the yard', docked: `At ${T.door ? T.door.id : 'a door'}`, pull: 'Pulling out', out: 'Leaving', gone: 'Gone' }[T.ph]}</div><dl><div><dt>Appointment</dt><dd>${sim.clock(T.appt)}</dd></div><div><dt>Gate</dt><dd>${T.tl.gate != null ? sim.clock(T.tl.gate) : '—'}</dd></div><div><dt>Docked</dt><dd>${T.tl.dock != null ? sim.clock(T.tl.dock) : '—'}</dd></div><div><dt>Left</dt><dd>${T.tl.out != null ? sim.clock(T.tl.out) : '—'}</dd></div></dl>`; return; }
+  if (h.loc) el.innerHTML = `${X}<div class="msg" style="color:var(--ink2)">${tipFor(h, sim)}</div>`;
 }
-let lastLog = '';
 const KIND = { in: C.inb, out: '#3987e5', fork: '#c98500', pick: '#d55181', alert: '#d03b3b', warn: '#fab219', info: '#8e8d89' };
-function updateFeed() {
-  const s = cur(), top = s.log[0], key = (top ? top.id : 0) + '|' + app.show + '|' + app.mode;
-  if (key === lastLog) return; lastLog = key;
-  $('#feed').innerHTML = s.log.slice(0, 40).map(e => `<li><time>${s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('');
-}
-
 /* ================= dashboard ================= */
 const HUMAN = ['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station'];
 function roleUtil(s, role) {
@@ -1298,9 +1337,9 @@ function simBrief() {
     { l: 'Orders on their trailer', v: pct(Y ? Math.min(...Y.rows.map(r => r.man.onTime ?? 1)) : m.onTime), s: Y ? 'worst month of the year, manual floor · benchmark ≥ 99%' : `${fmt(m.late)} orders missed their trailer on the ${dayLabel} · benchmark ≥ 99%`, cls: SCORE.status('onTime', 100 * (Y ? Math.min(...Y.rows.map(r => r.man.onTime ?? 1)) : (m.onTime ?? 1))) === 'good' ? 'good' : 'bad' },
     { l: 'Dock', v: `${app.set.nIn} + ${app.set.nOut}`, u: 'doors in + out', s: `${app.plan.inT.length + app.plan.outT.length} trucks a day · ${ds.turn ? Math.round(ds.turn / 60) + ' min turn' : 'turn —'}${ds.yarded ? ` · ${ds.yarded} waited in the yard` : ''}` },
   ];
-  let h = BRIEF.head({ tool: 'Warehouse Simulator', title: 'Warehouse design brief', sub: `${BRIEF.esc(app.data.name === 'Sample distributor' ? 'Sample consumer-goods distributor' : app.data.name)} · ${BRIEF.esc(sc.name)} racking in a ${fmt(G.W)} × ${fmt(G.H)} ft building${Z ? ` · sized on ${Z.months.length} months of history` : ''}`, meta: [BRIEF.today(), 'gehirn.cc/warehouse-sim', isAuto ? 'Manual and automated' : 'Manual floor'] });
+  let h = BRIEF.head({ tool: 'Warehouse Simulator', title: 'Warehouse design brief', sub: `${BRIEF.esc(app.data.name === 'Sample distributor' ? 'Sample consumer-goods distributor' : app.data.name)} · ${BRIEF.esc(sc.name)} racking in a ${fmt(G.W)} × ${fmt(G.H)} ft building${Z ? ` · sized on ${Z.months.length} months of history` : ''}`, meta: [BRIEF.today(), isAuto ? 'Manual and automated' : 'Manual floor'] });
   h += BRIEF.tiles(t);
-  // the scorecard of the simulated day, the same KPIs and benchmarks as Dock Control
+  // the scorecard of the simulated day, the same KPIs and benchmarks everywhere
   { const k = scoreOf(man), H = SCORE.headline(E.benchItems(k)), cl = st => st === 'good' ? 'good' : st ? 'bad' : '', mn = v => v == null ? '—' : Math.round(v) + ' min', S = key => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b.v); };
     h += BRIEF.sec(`Scorecard · ${dayLabel} · ${H.text}`, BRIEF.tiles([
       { l: 'Late outbound trailers', v: `${k.lateOut} of ${k.outs}`, s: 'left over 15 min after cut-off · benchmark none', cls: cl(S('lateOut')) },
@@ -1358,9 +1397,9 @@ function simBrief() {
     ['Labor cost', `$${(+app.cost.wage).toFixed(2)}/h + ${app.cost.burden}% benefits (BLS US averages unless changed) · ${app.plan.shift.shifts * app.cost.shifts} shift${app.plan.shift.shifts * app.cost.shifts > 1 ? 's' : ''} a day, ${(app.plan.shift.paid).toFixed(1)} paid hours each`],
     ...(R ? [['Payback basis', yearROI ? `Whole year (${R.year.days} working days)` : `${dayLabel} × ${app.cost.days} days`]] : []),
     ['Crew rule', 'each role at or under 85% busy, plus 8% cover for absence and at least one per role'],
-    ['Benchmarks', 'shared with Dock Control: orders on their trailer ≥ 99%, no late trailers, dock-to-stock ≤ 4 h (WERC), wait ≤ 30 min, turn ≤ 120 min, ≤ 10% of trucks past 2 h free, busiest crew ≤ 85%'],
+    ['Benchmarks', 'orders on their trailer ≥ 99%, no late trailers, dock-to-stock ≤ 4 h (WERC), wait ≤ 30 min, turn ≤ 120 min, ≤ 10% of trucks past 2 h free, busiest crew ≤ 85%'],
   ]));
-  h += BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.', `gehirn.cc · ${BRIEF.today()}`);
+  h += BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.', `Warehouse Simulator · ${BRIEF.today()}`);
   return h;
 }
 function openBrief() {
@@ -1452,18 +1491,17 @@ function runDays() {
   tick();
 }
 function renderDash(force) {
-  const el = $('#v-dash'); if (app.tab !== 'dash') return;
+  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; }
   const s = cur(), m = E.summary(s), ds = E.dockStats(s), ended = (!app.auto || app.auto.ended) && app.man.ended;
-  if (!force && el.dataset.t && Math.abs(+el.dataset.t - s.t) < 60 && !ended) { ganttDraw(s); return; }
-  el.dataset.t = s.t;
-  const P = s.plan, onTime = m.onTime;
-  let h = `<section class="panel"><h4>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated warehouse' : 'Manual baseline') : 'This shift'} · ${s.clock(s.t)}${s.ended ? ' · shift over' : ''}</h4>
-    ${SCORE.headHtml(SCORE.headline(E.benchItems(scoreOf(s)), { live: !s.ended }))}${whyLate(s)}<div class="krow">${scoreTiles(s)}</div>
-    ${!s.ended ? `<p class="note">Live numbers for the shift so far. <button class="btn" id="dSkip" style="margin-left:6px">Run the full day now</button></p>` : ''}</section>`;
-  h += seasonCard();
-  h += daysCard();
+  // a detail tab holds still while it is read; only the dock timeline follows the shift
+  const fresh = el.dataset.k === tab + app.show && !force; if (fresh && (tab !== 'dock' || Math.abs(+el.dataset.t - s.t) < 120)) return;
+  el.dataset.t = s.t; el.dataset.k = tab + app.show;
+  let h = '';
+  if (tab === 'year') h += seasonCard();
+  if (tab === 'days') h += daysCard();
   // manual vs automated
-  if (app.mode === 'auto' && app.auto) {
+  if (tab === 'auto' && !(app.mode === 'auto' && app.auto)) h += `<section class="panel"><h4>Manual vs automated</h4><p class="lead">Add robots and both warehouses run the same orders and trucks side by side. This tab then shows the people, service and payback of each.</p><button class="btn pri" id="goAuto">Switch on automation</button></section>`;
+  if (tab === 'auto' && app.mode === 'auto' && app.auto) {
     const Z = seasonNow(), yearB = !!Z && app.basis === 'year', bkey = yearB ? 'year' : app.set.season === 'avg' ? 'avg' : Z && Z.sel === Z.peakOut ? 'peak' : 'month';
     const basisSeg = Z ? `<div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="msg">Payback basis</span><div class="seg" role="group" aria-label="Payback basis" id="dBasis">${[['year', 'Whole year · 12 months'], ['avg', 'Average day'], ['peak', `Peak day · ${Z.peakOut.short}`], ...(bkey === 'month' ? [['month', `${Z.sel.short} day`]] : [])].map(([k, l]) => `<button data-b="${k}" aria-pressed="${bkey === k}">${l}</button>`).join('')}</div></div>` : '';
     if (!ended) h += `<section class="panel"><h4>Manual vs automated</h4>${basisSeg}<p class="lead">Both warehouses are running the same orders and trucks. The comparison and payback need the whole shift.</p><button class="btn pri" id="dSkip2">Run the full day now</button></section>`;
@@ -1505,18 +1543,17 @@ function renderDash(force) {
     }
   }
   // storage
-  h += `<section class="panel"><h4>Storage layouts · your products in this building</h4><p class="lead">Click a row to switch the layout. Denser racking fits more pallets but leaves fewer pick faces, so slow SKUs need reserve drops, and rear pallets need honeycomb moves.</p><div class="tablewrap">${scenTable()}</div>
+  if (tab === 'storage') h += `<section class="panel"><h4>Storage layouts · your products in this building</h4><p class="lead">Click a row to switch the layout. Denser racking fits more pallets but leaves fewer pick faces, so slow SKUs need reserve drops, and rear pallets need honeycomb moves.</p><div class="tablewrap">${scenTable()}</div>
     <p class="note">This shift on ${esc(SCEN.find(x => x.k === app.set.scenario).name)}: ${fmt(app.man.k.drops)} reserve drops, ${fmt(app.man.k.honey)} honeycomb moves, picker waits ${((app.man.k.waitDrop + app.man.k.waitRep) / 60).toFixed(0)} min, aisles blocked ${(app.man.k.aisleBlk / 60).toFixed(0)} pallet-minutes.</p></section>`;
-  // capacity
-  h += `<section class="panel"><h4>Capacity · how busy each resource is</h4>${utilBars(s)}</section>`;
   // dock and yard
-  h += `<section class="panel"><h4>Dock and yard</h4><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
+  if (tab === 'dock') h += `<section class="panel"><h4>Dock and yard</h4><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
     <canvas id="gantt" aria-label="Door and yard schedule"></canvas>
     <div class="legend" style="padding:8px 0 0"><span><i class="sw" style="background:#9085e9"></i>Inbound at a door</span>${s.carriers.map(c => `<span><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')}<span><i class="sw" style="background:rgba(250,178,25,.5)"></i>Waiting in the yard</span></div>
     <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Truck</th><th>Partner</th><th class="r">Appt</th><th class="r">Gate</th><th class="r">Door</th><th class="r">Left</th><th class="r">Turn</th></tr></thead><tbody>${s.trucks.slice().sort((x, y) => x.appt - y.appt).map(T => `<tr><td>${esc(T.id)}</td><td>${esc(T.partner)}</td><td class="r">${s.clock(T.appt)}</td><td class="r">${T.tl.gate != null ? s.clock(T.tl.gate) : '—'}</td><td class="r">${T.door ? T.door.id : T.tl.dock != null ? '✓' : '—'}</td><td class="r">${T.tl.out != null ? s.clock(T.tl.out) : '—'}</td><td class="r">${T.tl.out != null ? ((T.tl.out - T.tl.gate) / 60).toFixed(0) + ' min' : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
-  if (app.mode === 'auto') h += `<section class="panel"><h4>Sources</h4><ul class="src">${Object.values(CO.SOURCES).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></section>`;
-  el.innerHTML = h;
+  if (tab === 'auto' && app.mode === 'auto') h += `<section class="panel"><h4>Sources</h4><ul class="src">${Object.values(CO.SOURCES).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></section>`;
+  const top = el.scrollTop; el.innerHTML = h; el.scrollTop = top;
   ganttDraw(s);
+  const ga = $('#goAuto'); if (ga) ga.addEventListener('click', () => { setMode('auto'); openPanel('tech'); renderDash(true); });
   for (const id of ['dSkip', 'dSkip2']) { const b = $('#' + id); if (b) b.addEventListener('click', () => skipToEnd(() => renderDash(true))); }
   el.querySelectorAll('tr[data-scen]').forEach(tr => tr.addEventListener('click', () => { app.set.scenario = tr.dataset.scen; renderScen(); restart(false); renderTech(); }));
   const goMonth = k => { app.basis = 'day'; app.set.season = k; renderSeason(); restart(false); renderTech(); };
@@ -1538,6 +1575,205 @@ function renderDash(force) {
   const cr = $('#costReset'); if (cr) cr.addEventListener('click', () => { SCORE.resetLabor(); app.cost = { ...CO.COST0 }; renderLabor(); renderDash(true); });
 }
 
+/* ================= shift control: the live dashboard ================= */
+// Three ready-made views follow how control rooms split the work (floor, dock, management). Customize picks from the
+// same short catalog, at most 6 numbers and 3 panels, so the dashboard stays a dashboard.
+const VIEWS = {
+  floor: { name: 'Floor', tiles: ['onTime', 'risk', 'finish', 'lph', 'crew', 'cost'], panels: ['work', 'dep', 'crew'] },
+  dock: { name: 'Dock', tiles: ['risk', 'lateOut', 'd2s', 'wait', 'turn', 'held'], panels: ['doors', 'dep', 'events'] },
+  manager: { name: 'Manager', tiles: ['onTime', 'cost', 'lph', 'space', 'd2s', 'lateOut'], panels: ['work', 'hours', 'crew'] },
+};
+const MAX_TILES = 6, MAX_PANELS = 3;
+app.dash = { view: 'floor', tiles: null, panels: null };
+try { const d = JSON.parse(localStorage.getItem('whs.dash') || 'null'); if (d && (VIEWS[d.view] || d.view === 'custom')) app.dash = d; } catch (e) {}
+const one = (v, d = 1) => v == null || !isFinite(v) ? '—' : v.toFixed(d);
+const clk = (s, t) => t == null ? '—' : s.clock(Math.min(t, s.LEN + 12 * 3600));
+const stOf = (k, key) => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b && b.v); };
+// each number: label, how to read it, and value({ s, k, m, areas, deps }) -> { v, u, sub, st }
+const TILES = {
+  onTime: { l: 'Orders on time', d: 'Orders loaded before their trailer left', f: c => ({ v: c.k.onTime == null ? '—' : (100 * c.k.onTime).toFixed(c.k.onTime > 0.995 || c.k.onTime < 0.9 ? 0 : 1), u: '%', sub: `${fmt(c.m.loadedOrders)} of ${fmt(c.s.plan.orders.length)} loaded`, st: stOf(c.k, 'onTime') }) },
+  risk: { l: 'Orders at risk', end: 'Orders missed', d: 'Open orders that miss their trailer at the current pace', f: c => { const r = OPS.atRisk(c.deps), n = c.deps.filter(d => d.risk).length; return { v: c.s.ended ? fmt(c.k.late) : fmt(r), u: '', sub: c.s.ended ? 'missed today' : r ? `on ${n} trailer${n > 1 ? 's' : ''}${c.k.late ? ` · ${c.k.late} already missed` : ''}` : c.k.late ? `${c.k.late} already missed` : 'at the current pace', st: c.s.ended ? (c.k.late ? 'bad' : 'good') : r > 0 ? (r > 8 ? 'bad' : 'warn') : 'good' }; } },
+  finish: { l: 'Picking done by', d: 'Projected finish at the current pace', f: c => { const a = c.areas.find(x => x.key === 'pick'); return { v: a.left ? clk(c.s, a.eta) : 'Done', u: '', sub: a.left ? `due ${clk(c.s, a.due)}` : `${fmt(a.done)} lines`, st: { ok: 'good', done: 'good', risk: 'warn', late: 'bad' }[a.status] }; } },
+  lph: { l: 'Lines per labor hour', d: 'Order lines picked per hour of everyone on the shift', f: c => { const h = c.k.people * c.k.paidH * Math.min(1, c.s.t / c.s.LEN); return { v: h > 0 && c.s.t > 900 ? one(c.m.lines / h) : '—', u: '', sub: `${fmt(c.m.lines)} lines so far` }; } },
+  cost: { l: 'Labor cost per case', d: 'Paid labor so far over cases picked', f: c => ({ v: c.m.cases > 200 ? '$' + (c.k.labor / c.m.cases).toFixed(2) : '—', u: '', sub: `$${fmt(c.k.labor)} so far` }) },
+  crew: { l: 'Busiest resource', d: 'The crew or machine closest to its limit; above 85% work starts to queue', f: c => { const b = resources(c.s)[0]; return { v: Math.round(100 * b.u), u: '%', sub: b.name, st: b.u > 0.95 ? 'bad' : b.u > 0.85 ? 'warn' : 'good' }; } },
+  space: { l: 'Storage used', d: 'Pallet positions filled; over 90% slows putaway', f: c => { const n = c.s.G.slots ? c.s.G.slots.length : c.m.reserve, u = c.m.occ / Math.max(1, n); return { v: Math.round(100 * u), u: '%', sub: `${fmt(c.m.occ)} pallets`, st: u > 0.95 ? 'bad' : u > 0.9 ? 'warn' : 'good' }; } },
+  d2s: { l: 'Dock-to-stock', d: 'From the truck\'s arrival to the pallet put away', f: c => ({ v: c.k.d2s == null ? '—' : c.k.d2s < 1 ? Math.round(c.k.d2s * 60) : c.k.d2s.toFixed(1), u: c.k.d2s == null ? '' : c.k.d2s < 1 ? 'min' : 'h', sub: c.k.d2sOpen ? `${fmt(c.k.d2sOpen)} pallets not away` : 'target 4 h', st: stOf(c.k, 'd2s') }) },
+  wait: { l: 'Truck wait', d: 'Average minutes from the gate to a door', f: c => ({ v: c.k.wait == null ? '—' : Math.round(c.k.wait), u: 'min', sub: `longest ${c.k.maxWait == null ? '—' : Math.round(c.k.maxWait)} min`, st: stOf(c.k, 'wait') }) },
+  turn: { l: 'Truck turn time', d: 'Gate in to gate out', f: c => ({ v: c.k.turn == null ? '—' : Math.round(c.k.turn), u: 'min', sub: 'target 120 min', st: stOf(c.k, 'turn') }) },
+  held: { l: 'Held over 2 h', d: 'Trucks past the free time carriers allow, when detention starts', f: c => ({ v: String(c.k.held), u: `of ${c.k.live}`, sub: `$${fmt(c.k.detCost)} detention`, st: stOf(c.k, 'held') }) },
+  lateOut: { l: 'Late departures', d: 'Trailers out more than 15 min after cut-off', f: c => ({ v: String(c.k.lateOut), u: `of ${c.k.outs}`, sub: `${c.k.outsAll} leave today`, st: stOf(c.k, 'lateOut') }) },
+};
+const STW = { ok: 'on track', done: 'done', risk: 'tight', late: 'late', missed: 'missed', wait: 'starting' };
+const PANELS = {
+  work: { l: 'Work progress', d: 'Done, left and projected finish by area', f: c => ({ sub: 'finish at this pace', h: c.areas.map(a => `<div class="wk" title="${fmt(a.done)} of ${fmt(a.total)} ${a.unit}${a.rate ? `, ${fmt(a.rate)} an hour` : ''}, due ${clk(c.s, a.due)}"><span>${a.name}</span><span class="t"><i class="${a.status === 'late' ? 'hot' : ''}" style="width:${Math.round(100 * a.done / Math.max(1, a.total))}%"></i></span><em class="${a.status}">${a.status === 'done' ? '✓ done' : a.eta == null ? (c.s.ended ? `${fmt(a.left)} left` : STW.wait) : `${clk(c.s, a.eta)} ${STW[a.status]}`}</em></div>`).join('') + (c.s.auto ? '' : `<div class="wk"><span>Replenish</span><span style="color:var(--muted);grid-column:2/-1">${fmt(c.m.replen + c.m.drops)} done · ${fmt(c.s.tasks.filter(t => t.type === 'replen' || t.type === 'drop').length)} waiting</span></div>`) }) },
+  dep: { l: 'Departures', d: 'Each trailer against its cut-off', f: c => { const left = c.deps.filter(d => !d.left), miss = c.deps.filter(d => d.missed), list = c.s.ended ? miss.length ? miss : c.deps : left.length ? left : c.deps;
+    return { sub: c.s.ended ? `${miss.length ? `${miss.length} trailers left without orders` : 'all left complete'}` : `${left.length} to go`, h: list.slice(0, 8).map(d => `<div class="dp" title="${esc(d.name)}: ${d.loaded} of ${d.units} pallets loaded, ${d.orders} orders"><time>${c.s.clock(d.cutoff)}</time><span>${esc(d.name)}</span><span class="t"><i style="width:${Math.round(100 * d.loaded / Math.max(1, d.units))}%;background:${d.color}"></i></span><em class="${d.status}">${d.missed ? `${d.missed} missed` : d.risk ? `${d.risk} at risk` : d.status === 'done' ? '✓ loaded' : d.status === 'wait' ? 'starting' : d.status === 'late' ? 'left late' : `ready ${clk(c.s, d.eta)}`}</em></div>`).join('') }; } },
+  crew: { l: 'Crew and machines', d: 'How busy each one is', f: c => ({ sub: 'limit 85%', h: resources(c.s).map(r => `<div class="wk"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><span class="t"><i class="${r.u > 0.85 ? 'hot' : ''}" style="width:${Math.round(100 * clamp(r.u || 0, 0, 1))}%"></i></span><em class="${r.u > 0.85 ? 'hot' : ''}">× ${r.n} · ${pct(r.u)}</em></div>`).join('') }) },
+  doors: { l: 'Doors and yard', d: 'What is at each door now', f: c => { const y = c.s.stalls.filter(x => x.truck).length; return { sub: `${y} in the yard`, h: `<div class="doors">${c.s.doors.map(d => { const T = d.truck, col = !T ? '#3a3d44' : T.kind === 'in' ? C.inb : c.s.carriers[T.carrier].color; return `<div class="door" style="border-left-color:${col}" title="${T ? esc(T.partner) : 'free'}"><b>${d.id}</b> ${T ? esc(T.kind === 'in' ? T.id : c.s.carriers[T.carrier].short) : d.kind === 'in' ? 'inbound' : 'outbound'}<br>${!T ? 'free' : T.kind === 'in' ? `${T.total - T.remaining} of ${T.total} off` : `${T.loaded.length} on · ${c.s.clock(T.depart)}`}</div>`; }).join('')}</div>` }; } },
+  hours: { l: 'Lines picked by hour', d: 'Output through the shift', f: c => { const H = OPS.hourly(c.s), mx = Math.max(1, ...H.map(x => x.v || 0)), W = 300, n = H.length, bw = W / n; return { sub: `${fmt(c.m.lph)} an hour on average`, h: `<svg viewBox="0 0 ${W} 112" role="img" aria-label="Lines picked by hour">${H.map((x, i) => x.v == null ? `<rect x="${(i * bw + 2).toFixed(1)}" y="96" width="${(bw - 4).toFixed(1)}" height="2" fill="#3a3d44"/>` : `<rect x="${(i * bw + 2).toFixed(1)}" y="${(98 - 82 * x.v / mx).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(82 * x.v / mx).toFixed(1)}" rx="2" fill="${x.live ? '#2f5c99' : '#4b92f1'}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${(94 - 82 * x.v / mx).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c4c3bf">${fmt(x.v)}</text>`).join('')}${H.map((x, i) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="110" text-anchor="middle" font-size="9.5" fill="#8e8d89">${pad2(x.h)}</text>`).join('')}</svg>` }; } },
+  events: { l: 'Events', d: 'What just happened, problems in red', f: c => ({ sub: '', h: `<ul class="feed">${c.s.log.slice(0, 30).map(e => `<li class="${e.kind === 'alert' ? 'alert' : ''}"><time>${c.s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('')}</ul>` }) },
+};
+const dashSel = () => { const d = app.dash, v = VIEWS[d.view]; return v ? v : { tiles: (d.tiles || VIEWS.floor.tiles).filter(k => TILES[k]), panels: (d.panels || VIEWS.floor.panels).filter(k => PANELS[k]) }; };
+function busiestOf(s) { return E.crew(s).filter(c => c.human && c.role !== 'clerk' && c.role !== 'supervisor').map(c => ({ ...c, u: roleUtil(s, c.role) || 0 })).sort((a, b) => b.u - a.u)[0]; }
+const SHORT = { forklift: 'Reach trucks', autofork: 'Auto forklifts', shipper: 'Shippers', receiver: 'Receivers', picker: 'Pickers', driver: 'Drivers', mover: 'Movers', station: 'Stations', amr: 'AMRs', agv: 'Auto forklifts', tech: 'Technician' };
+function resources(s) {   // people, vehicles and fixed machines, busiest first
+  const a = E.crew(s).filter(c => c.role !== 'clerk' && c.role !== 'supervisor' && c.role !== 'tech').map(c => ({ name: SHORT[c.role] || c.name, n: c.n, u: roleUtil(s, c.role) || 0 }));
+  if (s.cranes && s.cranes.length) a.push({ name: 'AS/RS cranes', n: s.cranes.length, u: s.t ? s.cranes.reduce((x, c) => x + c.busyT, 0) / s.cranes.length / s.t : 0 });
+  if (s.tech.arms && s.cells) a.push({ name: 'Robot cells', n: s.cells.length, u: s.t ? s.cells.reduce((x, c) => x + c.busyT, 0) / s.cells.length / s.t : 0 });
+  a.push({ name: 'Wrapper', n: s.auto ? 1 : s.wrappers.length, u: s.t ? (s.k.wrapBusy || 0) / s.t : 0 });
+  return a.sort((x, y) => y.u - x.u);
+}
+// One recommendation at a time, with a button that applies it: the resource that holds the day back.
+function advice(s) {
+  if (s.auto || s.t < 5400) return null;
+  const k = scoreOf(s), w = k.wrapU || 0, b = busiestOf(s), late = (k.onTime ?? 1) < 0.99 || k.lateOut > 0, risk = OPS.atRisk(OPS.departures(s));
+  if (!late && !risk && w < 0.9 && (!b || b.u < 0.92)) return null;
+  if (w >= 0.85 && w >= (b ? b.u - 0.12 : 0) && s.wrappers.length < 2) return { text: `The stretch wrapper is the bottleneck, ${pct(w)} busy.`, act: 'Add a wrapper', key: 'wrappers', val: 2 };
+  if (b && b.u >= 0.85) { const key = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' }[b.role], el = key && $('#' + key), add = Math.max(1, Math.ceil(b.n * b.u / 0.8) - b.n);
+    if (key && app.set[key] + add <= +el.max && !(app.mode === 'auto' && app.show === 'auto')) return { text: `${b.name}s are the bottleneck, ${pct(b.u)} busy.`, act: `Add ${add} ${b.name.toLowerCase()}${add > 1 ? 's' : ''}`, key, val: app.set[key] + add };
+    return { text: `${b.name}s are the bottleneck, ${pct(b.u)} busy.` }; }
+  return null;
+}
+function liveCtx(s) { return { s, k: scoreOf(s), m: E.summary(s), areas: OPS.areas(s), deps: OPS.departures(s) }; }
+const ICO = { good: '✓', warn: '!', bad: '✕' };
+let adv = null;
+function renderLive() {
+  const s = cur(); if (!s) return; const c = liveCtx(s), sel = dashSel();
+  $('#kpis').innerHTML = sel.tiles.map(k => { const T = TILES[k], r = T.f(c); return `<div class="k${r.st === 'bad' ? ' bad' : ''}" title="${esc(T.d)}"><div class="l">${s.ended && T.end ? T.end : T.l}</div><div class="v">${r.v}${r.u && r.v !== '—' ? `<small>${r.u}</small>` : ''}</div><div class="l">${r.sub || ''}</div>${r.st ? `<span class="dot ${r.st}" aria-label="${{ good: 'on target', warn: 'close to the limit', bad: 'off target' }[r.st]}">${ICO[r.st]}</span>` : ''}</div>`; }).join('');
+  const risk = OPS.atRisk(c.deps), out = c.deps.filter(d => d.left).length, st = c.s.ended ? (c.k.late ? 'bad' : 'good') : risk > 8 ? 'bad' : risk || c.k.late ? 'warn' : s.t < 2700 ? 'idle' : 'good';
+  const line = s.ended ? (c.k.late ? `<b>${fmt(c.k.late)} of ${fmt(s.plan.orders.length)} orders missed their trailer</b> today.` : `<b>Every order made its trailer.</b>`)
+    : s.t < 2700 ? `<b>Shift just started.</b> ${fmt(s.plan.orders.length)} orders on ${c.deps.length} trailers today.` : risk ? `<b>${fmt(risk)} orders at risk</b> at the current pace.` : `<b>On track.</b> ${out ? `${out} of ${c.deps.length} trailers gone${c.k.late ? `, ${fmt(c.k.late)} orders missed` : ', nothing missed'}.` : 'Every trailer is ready before its cut-off at this pace.'}`;
+  adv = advice(s);
+  const h = `<i class="${st}">${ICO[st] || '•'}</i><span>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated: ' : 'Manual: ') : ''}${line}${adv ? ` ${esc(adv.text)}` : ''}</span>${adv && adv.act ? `<button class="btn" id="advBtn" title="Applies it and replays the same day">${adv.act}</button>` : ''}`;
+  if ($('#kpiHead').dataset.h !== h) { $('#kpiHead').innerHTML = h; $('#kpiHead').dataset.h = h; }
+  const box = $('#panels'), key = sel.panels.join();
+  if (box.dataset.k !== key) { box.dataset.k = key; box.innerHTML = sel.panels.map(p => `<section class="pn" data-pn="${p}"><h3><span>${PANELS[p].l}</span><small></small></h3><div class="bd"></div></section>`).join(''); }
+  for (const p of sel.panels) { const el = box.querySelector(`[data-pn=${p}]`), r = PANELS[p].f(c), bd = el.lastElementChild; if (bd._h !== r.h) { bd._h = r.h; bd.innerHTML = r.h; } el.querySelector('small').textContent = r.sub || ''; }
+}
+$('#kpiHead').addEventListener('click', e => { if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
+
+const TABS = [['live', 'Live'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['days', 'Repeat days'], ['auto', 'Manual vs automated']];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
+    ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
+}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) setTab(b.dataset.t); else if (b.id === 'custBtn') openCustomize(b); else if (VIEWS[b.dataset.v]) { app.dash = { ...app.dash, view: b.dataset.v }; saveDash(); }
+});
+function saveDash() { try { localStorage.setItem('whs.dash', JSON.stringify(app.dash)); } catch (e) {} renderTabs(); renderLive(); }
+function setTab(t) {
+  app.tab = TABS.some(x => x[0] === t) ? t : 'live'; renderTabs();
+  $('#v-live').hidden = app.tab !== 'live'; $('#v-dash').hidden = app.tab === 'live';
+  if (app.tab === 'live') renderLive(); else { renderDash(true); $('#v-dash').scrollTop = 0; }
+}
+let pop = null;
+const closePop = () => { if (pop) { pop.remove(); pop = null; } };
+function openCustomize(btn) {
+  if (pop) return closePop();
+  const draw = () => { const S = dashSel(), t = new Set(S.tiles), p = new Set(S.panels), box = (kind, k, o, set, max) => `<label title="${esc(o.d)}"><input type="checkbox" data-${kind}="${k}" ${set.has(k) ? 'checked' : set.size >= max ? 'disabled' : ''}>${o.l}</label>`;
+    pop.innerHTML = `<h4>Numbers</h4><p>Up to ${MAX_TILES}. Untick one to swap it.</p><div class="cols">${Object.entries(TILES).map(([k, o]) => box('tile', k, o, t, MAX_TILES)).join('')}</div><h4>Panels</h4><p>Up to ${MAX_PANELS}.</p><div class="cols" style="margin:0">${Object.entries(PANELS).map(([k, o]) => box('panel', k, o, p, MAX_PANELS)).join('')}</div>`; };
+  pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Customize the dashboard'); draw(); document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect(); pop.style.left = clamp(r.right - pop.offsetWidth, 12, innerWidth - pop.offsetWidth - 12) + 'px'; pop.style.top = Math.max(12, Math.min(r.top - pop.offsetHeight - 8, innerHeight - pop.offsetHeight - 12)) + 'px';
+  pop.addEventListener('change', e => {
+    const S = dashSel(), d = { view: 'custom', tiles: S.tiles.slice(), panels: S.panels.slice() }, i = e.target, k = i.dataset.tile || i.dataset.panel, list = i.dataset.tile ? d.tiles : d.panels, order = Object.keys(i.dataset.tile ? TILES : PANELS);
+    if (i.checked) { if (!list.includes(k)) list.push(k); list.sort((a, b) => order.indexOf(a) - order.indexOf(b)); } else list.splice(list.indexOf(k), 1);
+    app.dash = d; saveDash(); draw();
+  });
+  const f = pop.querySelector('input'); if (f) f.focus();
+}
+document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
+});
+function toggleKey(on) { $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
+$('#keyBtn').addEventListener('click', () => toggleKey($('#legend').hidden));
+$('#box').addEventListener('pointerdown', () => { $('#floorHint').style.opacity = 0; }, { once: true });   // the hint goes once it has been used
+// the latest problem, shown on the stage for a few seconds
+const toast = document.createElement('div'); toast.className = 'toast off'; toast.setAttribute('role', 'status'); $('#box').appendChild(toast);
+let toastId = 0, toastT = 0;
+function updateFeed() {
+  const s = cur(), e = s.log.find(x => x.kind === 'alert'), key = e ? e.id + app.show + app.mode : 0;
+  if (!e || key === toastId || s.t - e.t > 600) return; toastId = key; if (app.skipping || app.sel) return;
+  toast.innerHTML = `<time>${s.clock(e.t)}</time>${esc(e.text)}`; toast.classList.remove('off'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.add('off'), 5000);
+}
+
+/* ================= setup: the kind of day, the setup bar and its drawer ================= */
+const SITS = [
+  { k: 'typical', name: 'Typical day', sub: 'Average volume, trucks mostly on time', patch: () => ({}) },
+  { k: 'peak', name: 'Peak day', sub: 'A busy day in the busiest month', patch: () => seasonNow() ? { season: 'peak' } : { mult: Math.min(3, +(app.set.mult * 1.3).toFixed(1)) } },
+  { k: 'late', name: 'Trucks running late', sub: 'One in three arrives over 30 min late', patch: () => ({ lateP: 35, arrSd: 30 }) },
+  { k: 'short', name: 'Short crew', sub: 'A quarter of the crew is out', patch: () => Object.fromEntries(['receivers', 'forklifts', 'pickers', 'shippers'].map(k => [k, Math.max(1, Math.floor(app.set[k] * 0.75))])) },
+  { k: 'surge', name: '40% more orders', sub: 'A promotion lands on a normal day', patch: () => ({ mult: Math.min(3, +(app.set.mult * 1.4).toFixed(1)) }) },
+];
+app.sit = 'typical'; app.sitBase = {}; app.panel = null; app.starting = false;
+const touch = k => { delete app.sitBase[k]; };   // a value the person sets by hand stays when the kind of day changes
+function setSit(k, run = true) {
+  Object.assign(app.set, app.sitBase); app.sitBase = {}; app.sit = k;
+  const p = SITS.find(x => x.k === k).patch(); for (const x in p) { app.sitBase[x] = app.set[x]; app.set[x] = p[x]; }
+  if (k === 'peak') app.basis = 'day';
+  syncSliders(); renderSits(); renderScen(); renderSeason(); if (run) { restart(false); renderTech(); } else renderSetbar();
+}
+function renderSits() { $('#sits').innerHTML = SITS.map(s => `<button type="button" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join(''); }
+$('#sits').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.k !== app.sit) { setSit(b.dataset.k); setPlay(true); } });
+const IC = p => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TNAME = { asrs: 'AS/RS', arms: 'robot arms', af: 'auto forklifts', amr: 'AMRs', ptl: 'pick-to-light', shuttle: 'shuttles' };
+const techOn = () => Object.keys(TNAME).filter(k => app.tech[k] && !techState(k).dis && !(k === 'asrs' && app.tech.arms));
+const PANES = [
+  { k: 'storage', name: 'Storage', ic: IC('<path d="M2.5 2v14M15.5 2v14M2.5 7h13M2.5 13h13M5 4.5h3V7H5zM10 10h3v3h-3z"/>'), v: () => [SCEN.find(x => x.k === app.set.scenario).name, `${fmt((app.Gm || SITE.build(layoutSet())).stats.positions)} pallet positions`] },
+  { k: 'tech', name: 'Automation', ic: IC('<path d="M3 15h7M6.5 15V9.5L11 5M11 5l3.5 2M11 5l.5-3M14.5 7v3"/><circle cx="6.5" cy="9.5" r="1.3"/><circle cx="11" cy="5" r="1.3"/>'), v: () => app.mode === 'auto' ? ['Automated', techOn().map(k => TNAME[k]).join(', ') || 'nothing chosen yet'] : ['Manual crew', 'click to add robots'] },
+  { k: 'building', name: 'Building and dock', ic: IC('<path d="M2 16V6l7-4 7 4v10M5 16V9.5h8V16M5 12.7h8"/>'), v: () => [`${fmt(app.set.width)} × ${fmt(app.set.depth)} ft`, `${app.set.nIn} in, ${app.set.nOut} out doors · ${app.set.clear} ft clear`] },
+  { k: 'crew', name: 'Crew', ic: IC('<circle cx="6.5" cy="5.5" r="2.7"/><path d="M1.5 15.5c0-3 2-5 5-5s5 2 5 5M12 3.2a2.5 2.5 0 0 1 0 4.8M13.5 11c1.9.6 3 2.200 3 4.500"/>'), v: () => [`${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} on the floor`, `${app.set.pickers} pickers, ${app.set.forklifts} drivers, ${app.set.shippers} loaders`] },
+  { k: 'data', name: 'Orders and data', ic: IC('<path d="M3 4.500c0-1.400 2.700-2.500 6-2.500s6 1.100 6 2.500S12.300 7 9 7 3 5.900 3 4.500zM3 4.500v9C3 14.900 5.700 16 9 16s6-1.100 6-2.500v-9M3 9c0 1.400 2.700 2.500 6 2.500S15 10.400 15 9"/>'), v: () => [app.data.name === 'Sample distributor' ? 'Sample data' : app.data.name, app.plan ? `${fmt(app.plan.orders.length)} orders, ${fmt(app.plan.d.pickLines)} lines` : 'or upload yours'] },
+  { k: 'shift', name: 'Shift and standards', ic: IC('<circle cx="9" cy="9" r="7"/><path d="M9 4.800V9l2.800 1.800"/>'), v: () => [`${hhmm(app.set.shiftStart)} to ${hhmm(app.set.shiftEnd)}`, app.set.breaks ? 'breaks and lunch' : 'no breaks'] },
+];
+function renderSetbar() {
+  const bar = $('#setbar'); if (!bar.children.length) bar.innerHTML = PANES.map(p => `<button type="button" data-p="${p.k}" aria-controls="settings" title="${p.name}"><i>${p.ic}</i><b></b><span></span></button>`).join('');
+  for (const p of PANES) { const b = bar.querySelector(`[data-p=${p.k}]`), [v, s] = p.v(); b.setAttribute('aria-expanded', app.panel === p.k); b.setAttribute('aria-label', `${p.name}: ${v}, ${s}`); b.children[1].textContent = v; b.children[2].textContent = s; }
+}
+function openPanel(k) {
+  const was = app.panel; app.panel = k; $('#settings').hidden = !k;
+  if (k) { $$('#settings section[data-p]').forEach(x => { x.hidden = x.dataset.p !== k; }); $('#dTitle').textContent = PANES.find(p => p.k === k).name; $('#settings .db').scrollTop = 0; $('#dClose').focus({ preventScroll: true }); }
+  else if (was) $(`#setbar [data-p=${was}]`).focus({ preventScroll: true });
+  renderSetbar();
+}
+$('#setbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPanel(app.panel === b.dataset.p ? null : b.dataset.p); });
+$('#dClose').addEventListener('click', () => openPanel(null));
+$('#fullBtn').addEventListener('click', () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
+
+/* ================= start screen: choose the setup, then watch the day ================= */
+const OPSM = [
+  { k: 'manual', name: 'Manual crew', sub: 'Pickers, reach trucks, pallet jacks', on: () => app.mode === 'manual', go: () => { app.mode = 'manual'; } },
+  { k: 'assist', name: 'Crew with robots', sub: 'Mobile robots, driverless trucks and pick-to-light help the crew', on: () => app.mode === 'auto' && !asrsOn(), go: () => { app.mode = 'auto'; Object.assign(app.tech, { asrs: false, arms: false, af: true, amr: true, ptl: true }); } },
+  { k: 'auto', name: 'Fully automated', sub: 'Crane storage up to 60 ft high and robot arms that build the pallets', on: () => app.mode === 'auto' && asrsOn(), go: () => { app.mode = 'auto'; Object.assign(app.tech, { asrs: true, arms: true, af: true, amr: true }); } },
+];
+let stData = false;
+function renderStart() {
+  const G = SITE.build(layoutSet()), n = app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers, d = app.data, sf = sfNow(), sample = d.name === 'Sample distributor';
+  const opt = (g, k, on, b, sub, svg = '') => `<button type="button" class="opt" data-g="${g}" data-k="${k}" aria-pressed="${on}">${svg}<b>${b}</b><span>${sub}</span></button>`;
+  const keep = $('#stbox').scrollTop;
+  $('#stbox').innerHTML = `<h1 id="stTitle">Set up a warehouse and watch it run a day</h1><p class="sub">Every truck, person and pallet is simulated. Choose the basics here; you can change anything while it runs.</p>
+    <div class="stq"><div><b>Who does the work</b></div><div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div></div>
+    <div class="stq"><div><b>Storage</b><span>How pallets are racked</span></div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div></div>
+    <div class="stq"><div><b>Kind of day</b></div><div class="opts">${SITS.map(s => opt('sit', s.k, app.sit === s.k, s.name, s.sub)).join('')}</div></div>
+    <div class="stq"><div><b>Orders and products</b></div><div><div class="opts">${opt('src', 'sample', sample && !stData, 'Sample distributor', `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day`)}${opt('src', 'mine', !sample || stData, sample ? 'Your own data' : esc(d.name), sample ? 'Upload an Excel or CSV file' : `${fmt(d.skus.length)} products loaded`)}</div>
+      ${stData || !sample ? `<div class="need"><b>What the file needs.</b> One row per product: SKU, cases shipped a day, order lines a day and cases per pallet. Stock on hand, carriers with cut-off times, inbound trucks and 12 months of history are optional and make the day more exact. The template has every column explained, and the file never leaves your browser.<div class="row"><button class="btn pri" data-a="upload">Upload file</button><button class="btn" data-a="tpl">Download the template</button></div><div class="msg" data-filemsg></div></div>` : ''}</div></div>
+    <div class="stfoot"><p><b>${fmt(G.stats.positions)}</b> pallet positions, <b>${n}</b> people on the floor, <b>${fmt(d.skus.reduce((a, s) => a + s.d, 0) * app.set.mult * sf.out)}</b> cases to ship, <b>${app.set.nIn + app.set.nOut}</b> dock doors</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Start the shift</button></div>`;
+  $('#stbox').scrollTop = keep;
+}
+function openStart() { app.starting = true; app.bg = 0; setPlay(false); openPanel(null); closePop(); renderStart(); $('#start').hidden = false; $('#stbox [data-a=go]').focus({ preventScroll: true }); }
+function closeStart(panel) { app.starting = false; $('#start').hidden = true; setMode(app.mode); setPlay(!reduceMotion || !panel); if (panel) openPanel(panel); }
+$('#setupBtn').addEventListener('click', openStart);
+$('#start').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const { g, k, a } = b.dataset;
+  if (a === 'go') return closeStart(); if (a === 'tune') return closeStart('building'); if (a === 'upload') return $('#file').click(); if (a === 'tpl') return downloadTemplate();
+  if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { app.set.scenario = k; renderScen(); } else if (g === 'sit') setSit(k, false);
+  else if (g === 'src') { stData = k === 'mine'; if (k === 'sample' && app.data.name !== 'Sample distributor') { app.data = SD.sampleData(); syncSliders(); setSrc('sample', true); } }
+  renderStart(); const f = $(`#stbox [data-g="${g}"][data-k="${k}"]`); if (f) f.focus({ preventScroll: true });
+});
+
 /* ================= loop ================= */
 let last = performance.now(), uiT = 0;
 function frame(now) {
@@ -1547,35 +1783,33 @@ function frame(now) {
     let simDt = dt * app.speed; const t0 = performance.now();
     while (simDt > 0 && performance.now() - t0 < 26) { const d = Math.min(0.5, simDt); for (const s of sims) if (!s.ended) stepSim(s, d); simDt -= d; }
   }
-  if (app.tab === 'floor') { if (view3.on) view3.frame(now); else drawFrame(now); }
-  if (now - uiT > 250 && app.man) {
+  if (!app.starting || app.bg++ < 60) { if (view3.on) view3.frame(now); else drawFrame(now); }   // behind the start screen the floor holds still
+  if (now - uiT > 250 && app.man && !app.starting) {
     uiT = now; const s = cur();
     $('#clock').textContent = s.clock(s.t); $('#tfill').style.width = (100 * s.t / s.plan.shift.len) + '%';
     updateKpis(); updateFeed(); if (app.sel && app.sel.agent) updateCard();
-    if (app.tab === 'dash') renderDash(false);
+    if (app.tab !== 'live') renderDash(false);
     if (sims.every(x => x.ended) && !app.endShown) { if (EMBED) { app.endShown = true; setTimeout(() => restart(true), 2500); } else showEnd(); }
   }
   requestAnimationFrame(frame);
 }
 function showEnd() {
-  app.endShown = true; updateKpis(); const s = cur(), m = E.summary(s), bar = $('#endbar');
-  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines, ${pct(m.onTime)} of orders on time${m.late ? `, ${m.late} missed the truck` : ''}.${app.mode === 'auto' ? ' The Dashboard compares manual and automated.' : ''}</span><button class="btn pri" id="endDash">Open the Dashboard</button><button class="btn" id="endAgain">Run another day</button>`;
+  app.endShown = true; updateKpis(); setPlay(false); const s = cur(), m = E.summary(s), bar = $('#endbar'); toast.classList.add('off');
+  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
   bar.hidden = false;
-  $('#endDash').addEventListener('click', () => { bar.hidden = true; setTab('dash'); });
-  $('#endAgain').addEventListener('click', () => restart(true));
 }
+$('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto') { $('#endbar').hidden = true; setTab('auto'); } else { restart(k === 'new'); setPlay(true); } });
 
 /* ================= start ================= */
 if (EMBED) { document.documentElement.classList.add('embed'); app.speed = 30; }
 syncSliders(); renderLabor(); renderScen(); renderStd(); setSrc('sample');
-try { if (!localStorage.getItem('whs.guide') && !EMBED) $('#guide').hidden = false; } catch (e) { if (!EMBED) $('#guide').hidden = false; }
-$('#play').textContent = app.playing ? 'Pause' : 'Play';
+renderSits(); renderTabs(); setPlay(app.playing);
 restart(false); renderHints(); renderDataHint(); renderTech();
-if (location.hash === '#dashboard') setTab('dash');
-{ const q = new URLSearchParams(location.search); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {} if (!EMBED && (q.get('view') === '3d' || (d === '3d' && q.get('view') !== '2d'))) view3.set(true); }
+// 3D unless the browser cannot draw it or the person chose 2D before. ?go opens straight on the running floor, ?view=2d or 3d picks the view.
+{ const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
+  if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
-/*@@RECEIVE@@*/
+window.WHS = { OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
 })();
 </script>
 </body>

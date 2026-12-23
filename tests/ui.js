@@ -1,0 +1,78 @@
+// Clicks through the built page the way a person would, in a headless browser.
+// Usage: node build.js && node tests/ui.js [case ...]     needs Playwright with Chromium
+const path = require('path'), assert = require('assert');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..'), URL_ = 'file://' + path.join(ROOT, 'index.html');
+const clock = p => p.textContent('#clock');
+const go = async (p, q = '?go&view=2d') => { await p.goto(URL_ + q); await p.waitForFunction(() => window.WHS && WHS.app.man); };
+const noOverflow = async (p, what) => { const o = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert(o <= 0, `${what}: the page is ${o}px wider than the screen`); };
+
+const CASES = {
+  async start(p) {
+    await go(p, '?view=2d'); assert(await p.isVisible('#start'), 'the start screen shows first');
+    await p.click('#start [data-g=sc][data-k=double]'); await p.click('#start [data-g=sit][data-k=late]'); await p.click('#start [data-g=op][data-k=assist]');
+    await p.click('#start [data-a=go]'); assert(!(await p.isVisible('#start')), 'the start screen closes');
+    const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing]); assert.deepStrictEqual(s, ['double', 35, 'auto', true]);
+    const t0 = await clock(p); await p.waitForTimeout(1600); assert.notStrictEqual(await clock(p), t0, 'the clock runs');
+    await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.lateP), 8, 'leaving a kind of day restores the settings');
+    await p.click('#setupBtn'); await p.click('#start [data-g=op][data-k=manual]'); await p.click('#start [data-a=tune]'); assert(await p.isVisible('#settings [data-p=building]'), 'fine-tune opens the building settings');
+  },
+  async settings(p) {
+    await go(p); await p.evaluate(() => document.querySelector('#play').click());
+    for (const k of ['storage', 'tech', 'building', 'crew', 'data', 'shift']) { await p.click(`#setbar [data-p=${k}]`); assert(await p.isVisible(`#settings section[data-p=${k}]`), k + ' opens'); }
+    await p.click('#setbar [data-p=crew]'); await p.fill('#pickers', '20'); await p.waitForFunction(() => WHS.app.man.agents.filter(a => a.role === 'picker').length === 20, null, { timeout: 5000 });
+    assert.match(await p.textContent('#setbar [data-p=crew]'), /20 pickers/);
+    await p.click('#sits [data-k=short]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.pickers), 15); await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.pickers), 20);
+    await p.keyboard.press('Escape'); assert(!(await p.isVisible('#settings')), 'Escape closes the settings');
+    await p.click('#setbar [data-p=storage]'); await p.click('#scen [data-k=dense]'); await p.waitForFunction(() => WHS.app.Gm.stats.rowsQ > 0, null, { timeout: 5000 });
+  },
+  async dashboard(p) {
+    await go(p); await p.evaluate(() => { document.querySelector('#play').click(); for (let i = 0; i < 24000; i++) WHS.stepSim(WHS.app.man, 0.5); });
+    for (const v of ['dock', 'manager', 'floor']) { await p.click(`#dviews [data-v=${v}]`); assert.strictEqual(await p.locator('#kpis .k').count(), 6); assert.strictEqual(await p.locator('#panels .pn').count(), 3); }
+    await p.click('#custBtn'); assert(await p.isDisabled('.pop [data-tile=wait]'), 'the seventh number waits for a free place'); await p.uncheck('.pop [data-tile=cost]'); await p.check('.pop [data-tile=wait]');
+    assert.match(await p.textContent('#kpis'), /Truck wait/); assert.doesNotMatch(await p.textContent('#kpis'), /Labor cost/); await p.keyboard.press('Escape');
+    for (const t of ['dock', 'storage', 'year', 'days', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
+    const fit = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); assert(fit <= 0, 'everything fits one screen on a desktop');
+  },
+  async view3d(p) {
+    await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 });
+    for (const k of ['aisle', 'dock', 'yard', 'top', 'overview']) { await p.click(`#ctl3 [data-p=${k}]`); await p.waitForTimeout(80); }
+    await p.click('#tour'); await p.waitForTimeout(300); assert((await p.textContent('#cap3')).length > 3, 'the tour names what it shows'); await p.click('#tour');
+    await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForTimeout(600); assert.match(await p.textContent('#cap3'), /Following/); await p.click('#unfollow');
+    await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForTimeout(300);
+    const s = await p.evaluate(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return [c.clientWidth - b.clientWidth, c.clientHeight - b.clientHeight]; }); assert.deepStrictEqual(s, [0, 0]);
+  },
+  async upload(p) {
+    await go(p, '?view=2d'); await p.click('#start [data-k=mine]');
+    await p.setInputFiles('#file', { name: 'broken.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }); await p.waitForFunction(() => /[a-z]/i.test(document.querySelector('#start [data-filemsg]').textContent) && !/Reading/.test(document.querySelector('#start [data-filemsg]').textContent));
+    assert.strictEqual(await p.evaluate(() => WHS.app.src), 'sample', 'a file that cannot be used changes nothing');
+    await p.setInputFiles('#file', path.join(ROOT, 'templates', 'warehouse_sim_template.xlsx')); await p.waitForFunction(() => WHS.app.src === 'mine', null, { timeout: 15000 });
+    assert.match(await p.textContent('#start [data-filemsg]'), /Loaded/); await p.click('#start [data-a=go]'); assert.match(await p.textContent('#setbar [data-p=data]'), /warehouse_sim_template/);
+  },
+  async shift(p) {
+    await go(p); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 60000 }); assert.match(await p.textContent('#endbar'), /lines picked/);
+    const s = await p.evaluate(() => ({ late: WHS.app.man.k.late, lines: WHS.app.man.k.lines, plan: WHS.app.plan.d.pickLines, adv: WHS.advice(WHS.app.man) })); assert(s.lines > 0.9 * s.plan, 'the day gets picked');
+    if (s.adv && s.adv.act) { await p.click('#advBtn'); assert.strictEqual(await p.evaluate(k => WHS.app.set[k], s.adv.key), s.adv.val, 'the advice button applies the change'); }
+    await p.click('#restart'); assert(!(await p.isVisible('#endbar')));
+  },
+  async automated(p) {
+    await go(p); await p.click('#setbar [data-p=tech]'); await p.click('#mode [data-m=auto]'); await p.check('#techs [data-tech=arms]'); await p.waitForFunction(() => WHS.app.auto && WHS.app.auto.auto, null, { timeout: 8000 });
+    await p.click('#show [data-v=man]'); await p.click('#show [data-v=auto]'); await p.evaluate(() => { WHS.app.basis = 'day'; }); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 90000 });
+    await p.click('#endbar [data-e=auto]'); await p.waitForFunction(() => /payback/i.test(document.querySelector('#v-dash').textContent), null, { timeout: 5000 });
+    assert.doesNotMatch(await p.textContent('#v-dash'), /NaN|undefined|Infinity/, 'every figure is a number');
+  },
+  async phone(p) {
+    await p.setViewportSize({ width: 390, height: 844 }); await go(p, '?view=2d'); await noOverflow(p, 'start'); await p.click('#start [data-a=go]'); await noOverflow(p, 'live');
+    await p.click('#setbar [data-p=storage]'); assert(await p.isVisible('#settings')); await p.click('#dClose');
+    for (const t of ['dock', 'storage', 'year', 'days', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
+  },
+};
+
+(async () => {
+  const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CASES), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  let bad = 0; const queue = names.slice();
+  const worker = async () => { while (queue.length) { const n = queue.shift(), t = Date.now(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.message));
+    try { await CASES[n](p); assert.strictEqual(errs.length, 0, 'page errors: ' + errs.join(' | ')); console.log(`ok    ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { bad++; console.log(`FAIL  ${n}: ${e.message.slice(0, 900)}${errs.length ? '\n      page errors: ' + errs.join(' | ') : ''}`); }
+    await p.close(); } };
+  await Promise.all([worker(), worker(), worker()]); await b.close(); console.log(bad ? `${bad} of ${names.length} failed` : `all ${names.length} passed`); process.exit(bad ? 1 : 0);
+})();

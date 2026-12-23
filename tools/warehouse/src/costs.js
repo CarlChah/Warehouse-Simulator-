@@ -3,7 +3,8 @@
 const WHS_COSTS = (() => {
   const COST0 = {
     wage: 26.02, burden: 46, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
-    rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation reach: 55000, jack: 8000, wrapper: 15000,
+    rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation
+    reach: 55000, jack: 8000, wrapper: 15000,
     crane: 1000000, asrsPos: 300, cell: 450000, station: 60000, af: 150000, fork: 40000, amr: 60000, conveyor: 1000, qa: 150000, inline: 180000, disp: 40000,
     ptlFace: 150, ptlBase: 40000, shuttlePos: 1200,
     ctrl: 12, integ: 40, integAssist: 15, cont: 15, maint: 6, energy: 60000,

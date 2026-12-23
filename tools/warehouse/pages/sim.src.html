@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse Simulator · gehirn</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0d0f;--panel:#141518;--panel2:#101113;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--ink:#ecebe8;--ink2:#c4c3bf;--muted:#8e8d89;--acc:#4b92f1;--good:#0ca30c;--warn:#fab219;--serious:#ec835a;--crit:#d03b3b;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
+button,select,input{font:inherit;color:inherit}
+a{color:#8fb8f0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(12,13,15,.94);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.brand{display:flex;flex-direction:column;margin-right:auto}.brand b{font:700 25px/1 var(--display)}
+.brand small{color:var(--muted);font-size:12px;margin-top:3px}
+.clock{font:500 26px/1 var(--mono);letter-spacing:.02em;min-width:5ch;text-align:right}
+.btn{cursor:pointer;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:7px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:rgba(255,255,255,.34)}.btn.pri{background:var(--ink);color:#0c0d0f;border-color:transparent}.btn.pri:hover{background:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}.seg button{cursor:pointer;border:0;background:transparent;padding:6px 10px;font:500 12.5px var(--mono);color:var(--muted)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
+.seg.wide{display:flex}.seg.wide button{flex:1;font:600 12.5px var(--body)}
+.seg.mode button{font:600 13px var(--body);padding:7px 14px}.seg.mode button[aria-pressed=true]{background:var(--acc);color:#0c0d0f}
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 18px 0;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);font-size:13.5px;color:var(--ink2)}
+.guide b{color:var(--ink);font-weight:600}.guide .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#0c0d0f;font:600 12px var(--mono);margin-right:6px}
+.guide button{margin-left:auto}
+.layout{display:grid;grid-template-columns:318px minmax(0,1fr) 296px;gap:14px;padding:14px 18px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h3,.panel summary{margin:0 0 12px;font:600 15px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);font:600 11.5px var(--mono);color:var(--ink);letter-spacing:0}
+details.panel summary{cursor:pointer;list-style:none;margin:0}details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:'+';margin-left:auto;font:500 16px var(--mono);color:var(--muted)}details.panel[open] summary::after{content:'−'}details.panel[open] summary{margin-bottom:12px}
+.ctl,.side,.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.f{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:9px 0}
+.f label{font-size:12.5px;color:var(--ink2)}.f output{font:500 12px var(--mono);color:var(--ink)}
+.f input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc)}
+.f input[type=time],.f input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;font:500 12.5px var(--mono);width:96px}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:8px 0}.chk input{accent-color:var(--acc)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}.hint.warn{color:#fcd27a}.hint:empty{display:none}.hint b{color:var(--ink2);font-weight:600}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sc{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 7px 7px;display:flex;flex-direction:column;gap:3px;text-align:left;color:var(--muted)}
+.sc svg{width:100%;height:auto;display:block;border-radius:4px;background:#0e0f11}
+.sc b{font:600 13px var(--body);color:var(--ink)}.sc span{font:500 11px/1.25 var(--body)}.sc em{font:500 10.5px var(--mono);font-style:normal;color:var(--ink2)}
+.sc:hover{border-color:var(--line2)}.sc[aria-checked=true]{border-color:var(--acc);background:rgba(75,146,241,.1)}
+.season{margin:10px 0 6px;padding:10px 10px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.season .sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--ink2)}.season .sh output{font:500 12px var(--mono);color:var(--ink)}
+.sbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:56px;margin:8px 0 3px}
+.sbars button{height:100%;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.sbars i{display:block;background:#2f5c99;border-radius:3px 3px 0 0;min-height:3px}.sbars button:hover i{background:#3b74c4}.sbars button[aria-checked=true] i{background:var(--acc)}
+.slab{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font:500 10px var(--mono);color:var(--muted);text-align:center}.slab .on{color:var(--ink)}.slab .pk{text-decoration:underline;text-underline-offset:2px}
+.charts3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.chart{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 10px 6px}.chart h5{margin:0 0 2px;font:600 12.5px var(--body);color:var(--ink2);text-transform:none;letter-spacing:0}.chart small{color:var(--muted);font-size:11px}
+.chart svg.plot{display:block;width:100%;height:auto;margin-top:4px}.chart small svg{display:inline-block;width:16px;height:6px;vertical-align:middle;margin:0 4px 0 0}.chart svg [data-m]{cursor:pointer}
+.dtip{position:fixed;pointer-events:none;background:rgba(12,13,15,.97);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.4;z-index:20;max-width:260px}
+.hint b.bad{color:#f29a9a}.tablewrap.tall{max-height:none}
+.fit{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.fit div{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 7px}.fit b{display:block;font:600 19px/1.1 var(--display)}.fit span{font-size:11px;color:var(--muted)}
+.fit .bad b{color:var(--serious)}.fit .ok b{color:#4ade80}
+.techs{display:flex;flex-direction:column;gap:6px}
+.tc{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 10px}
+.tc[data-on=true]{border-color:var(--acc);background:rgba(75,146,241,.08)}.tc[data-dis=true]{opacity:.55}
+.tc label.h{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;cursor:pointer}
+.tc label.h input{accent-color:var(--acc);margin:2px 0 0}.tc b{font-size:13px;font-weight:600}.tc .perf{font:500 11px var(--mono);color:#8fb8f0;white-space:nowrap}
+.tc p{margin:4px 0 0 26px;font-size:12px;color:var(--muted);line-height:1.35}.tc .q{margin:6px 0 0 26px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.tc .q input{flex:1;accent-color:var(--acc)}.tc .q output{font:500 12px var(--mono);min-width:2ch;text-align:right}
+.filebox{border:1px dashed var(--line2);border-radius:8px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.filebox .row{display:flex;gap:6px;flex-wrap:wrap}
+.msg{font-size:12.5px;color:var(--muted)}
+.floor{position:relative;padding:0;overflow:hidden}
+.floorbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.floorbar .sp{margin-left:auto}
+.cvbox{position:relative;height:min(64vh,640px);min-height:340px;background:#0e0f11;touch-action:none}
+canvas#cv{position:absolute;left:0;top:0;display:block;cursor:grab}canvas#cv.drag{cursor:grabbing}
+.mapctl{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:4px}
+.mapctl button{cursor:pointer;background:rgba(20,21,24,.92);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;font:600 12px var(--body);color:var(--ink)}
+.mapctl button.z{width:28px;padding:4px 0}
+.tip{position:absolute;pointer-events:none;background:rgba(12,13,15,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;max-width:280px;z-index:3;line-height:1.4}
+.tip b{font-weight:600}.tip .m{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+.endbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(16,17,19,.96)}
+.endbar b{font:600 18px var(--display)}.endbar span{color:var(--ink2);font-size:13px}.endbar .btn{margin-left:auto}
+.track{position:relative;height:34px;margin:6px 12px 10px}
+.track .rail{position:absolute;left:0;right:0;top:15px;height:4px;background:rgba(255,255,255,.1);border-radius:2px}
+.track .fill{position:absolute;left:0;top:15px;height:4px;background:var(--acc);border-radius:2px}
+.track .mk{position:absolute;top:6px;width:2px;height:22px;transform:translateX(-1px)}
+.track .mk i{position:absolute;top:-4px;left:4px;font:600 10px/1 var(--display);letter-spacing:.04em;white-space:nowrap;font-style:normal;text-transform:uppercase;color:var(--ink2)}
+.track .mk.r i{left:auto;right:4px}.track .mk.in i{top:auto;bottom:-4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:0 12px 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font:600 14px var(--body);color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.k .l{font-size:11.5px;color:var(--muted)}.k .v{font:600 26px/1.1 var(--display);font-variant-numeric:tabular-nums}.k .v small{font:500 12px var(--body);color:var(--muted);margin-left:3px}
+.k.bad .v{color:var(--serious)}.k.good .v{color:#4ade80}
+.feed{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:12.5px}
+.feed li{display:grid;grid-template-columns:44px 8px 1fr;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.feed time{font:500 11.5px var(--mono);color:var(--muted)}.feed i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.card .who{display:flex;align-items:center;gap:8px;font:600 19px/1 var(--display)}.card .who small{font:500 12.5px var(--body);color:var(--muted)}
+.card .now{margin-top:6px;font-weight:600;font-size:13px}.card .job{color:var(--muted);font-size:12.5px}
+.card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 0}.card dl div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+.card dt{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.card dd{margin:2px 0 0;font:500 13px var(--mono)}
+.dash{display:flex;flex-direction:column;gap:14px}
+.dash h4{margin:0 0 8px;font:600 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
+.krow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tablewrap{overflow:auto;max-height:380px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+td.r,th.r{text-align:right}tr.sel td{background:rgba(75,146,241,.1)}tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.04)}
+td small{color:var(--muted)}.good{color:#4ade80}.bad{color:#f29a9a}.warnc{color:#fcd27a}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;font-size:12.5px}
+.bar .t{height:10px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden;position:relative}.bar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+.bar .t i.hot{background:var(--serious)}.bar .t u{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.55)}
+.bar .n{font:500 12px var(--mono);color:var(--ink2);text-align:right}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.verdict{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.verdict .hot b{color:#f29a9a}
+.verdict div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2)}.verdict b{display:block;font:600 24px/1.1 var(--display)}.verdict span{font-size:12px;color:var(--muted)}
+.src{font-size:12px;color:var(--muted)}.src li{margin:3px 0}
+.costs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.costs label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--ink2)}
+.costs input{width:92px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;text-align:right;font:500 12px var(--mono)}
+.costs h5{grid-column:1/-1;margin:8px 0 2px;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stdgrid{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12px;color:var(--ink2)}.stdgrid input{width:70px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:2px 6px;text-align:right;font:500 12px var(--mono)}
+.stdgrid h5{grid-column:1/-1;margin:8px 0 0;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+canvas#gantt{display:block;width:100%}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+html.embed,html.embed body{overflow:hidden}.embed .gnav,.embed .top,.embed .guide,.embed .ctl,.embed .side,.embed .tabs,.embed .floorbar,.embed .track,.embed .legend,.embed .mapctl,.embed #endbar{display:none!important}.embed .layout{display:block;padding:0}.embed .floor{border:0;border-radius:0;background:transparent}.embed .cvbox{height:100vh;min-height:0}
+@media (max-width:1300px){.layout{grid-template-columns:300px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.krow{grid-template-columns:repeat(3,1fr)}}
+.mob{display:none}#settings{scroll-margin-top:12px}
+@media (max-width:860px){.charts3{grid-template-columns:1fr}.layout{grid-template-columns:1fr;padding:12px 12px 32px}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow{grid-template-columns:repeat(2,1fr)}
+  /* phones: the floor first, then the live numbers, then the settings */
+  .top{position:static;padding:12px 14px}.main{order:1}.side{order:2}.ctl{order:3}.guide{display:none}.mob{display:inline-flex}
+  .cvbox{height:clamp(320px,100vw,62vh);touch-action:pan-y}
+  .btn{padding:10px 14px}.seg button{padding:10px 12px}.mapctl .btn{padding:8px 12px}
+  input[type=number],input[type=time],input[type=text],input[type=search],select{font-size:16px!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Warehouse Simulator</b><small>Storage layout, crews and automation · one shift on the floor</small></div>
+  <div class="seg mode" role="group" aria-label="Mode" id="mode"><button data-m="manual" aria-pressed="true">Manual</button><button data-m="auto" aria-pressed="false">Automated</button></div>
+  <div class="seg" role="group" aria-label="Speed" id="spd"><button data-s="15">15×</button><button data-s="60" aria-pressed="true">60×</button><button data-s="180">180×</button><button data-s="600">600×</button></div>
+  <button class="btn pri" id="play">Pause</button><button class="btn" id="restart">Restart day</button><button class="btn" id="skip" title="Run the rest of the shift instantly">Skip to end</button><button class="btn" id="briefBtn" title="A one-page summary with the key numbers and takeaways, to print or save as PDF">Design brief</button>
+  <div class="clock" id="clock" aria-label="Simulated time">07:00</div>
+  <a class="btn mob" href="#settings">Settings ↓</a>
+</header>
+<div class="guide" id="guide" hidden>
+  <span><span class="n">1</span><b>Pick a storage layout</b></span><span><span class="n">2</span><b>Set the building, dock and crew</b></span><span><span class="n">3</span><b>Watch the shift</b>, then open the Dashboard</span>
+  <span class="hint" style="margin:0">Every change replays the day. Switch to <b>Automated</b> to add robots and compare.</span>
+  <button class="btn" id="guideOk">Got it</button>
+</div>
+<div class="layout">
+  <aside class="ctl" id="settings">
+    <section class="panel"><h3><span class="step">1</span>Storage layout</h3>
+      <div class="scen" id="scen" role="radiogroup" aria-label="Storage layout"></div>
+      <div class="f" id="shareBox"><label for="share" id="shareL"></label><output id="o-share"></output><input type="range" id="share" min="10" max="90" step="5"></div>
+      <p class="hint" id="shareHint"></p>
+      <div class="fit" id="fit"></div>
+      <p class="hint" id="fitHint"></p>
+    </section>
+    <section class="panel" id="techPanel" hidden><h3><span class="step">2</span>Automate</h3>
+      <p class="hint" style="margin:0 0 8px">Pick the technologies. The automated warehouse runs the same day next to your manual one.</p>
+      <div class="techs" id="techs"></div>
+      <p class="hint warn" id="techWarn"></p>
+    </section>
+    <section class="panel"><h3><span class="step" data-n="b">2</span>Building and dock</h3>
+      <div class="f"><label for="width">Building width</label><output id="o-width"></output><input type="range" id="width" min="220" max="600" step="10"></div>
+      <div class="f"><label for="depth">Building depth</label><output id="o-depth"></output><input type="range" id="depth" min="180" max="480" step="10"></div>
+      <div class="f"><label for="clear">Clear height</label><output id="o-clear"></output><input type="range" id="clear" min="20" max="40" step="1"></div>
+      <div class="f"><label for="pitch">Level height (beam to beam)</label><output id="o-pitch"></output><input type="range" id="pitch" min="48" max="84" step="2"></div>
+      <p class="hint" id="bldHint"></p>
+      <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="10" step="1"></div>
+      <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="10" step="1"></div>
+      <div class="f"><label for="stalls">Yard stalls</label><output id="o-stalls"></output><input type="range" id="stalls" min="0" max="20" step="1"></div>
+      <div class="f"><label for="wrappers">Stretch wrappers</label><output id="o-wrappers"></output><input type="range" id="wrappers" min="1" max="2" step="1"></div>
+      <p class="hint" id="dockHint"></p>
+    </section>
+    <section class="panel"><h3><span class="step" data-n="c">3</span>Crew</h3>
+      <div class="f"><label for="receivers">Receivers</label><output id="o-receivers"></output><input type="range" id="receivers" min="1" max="8" step="1"></div>
+      <div class="f"><label for="forklifts">Reach-truck drivers</label><output id="o-forklifts"></output><input type="range" id="forklifts" min="1" max="16" step="1"></div>
+      <div class="f"><label for="pickers">Pickers</label><output id="o-pickers"></output><input type="range" id="pickers" min="1" max="40" step="1"></div>
+      <div class="f"><label for="shippers">Shippers / loaders</label><output id="o-shippers"></output><input type="range" id="shippers" min="1" max="10" step="1"></div>
+      <p class="hint" id="crewHint"></p>
+      <div class="f"><label for="wage">Warehouse wage</label><output id="o-wage"></output><input type="range" id="wage" min="15" max="45" step="0.25"></div>
+      <p class="hint" id="laborHint"></p>
+    </section>
+    <section class="panel"><h3><span class="step" data-n="d">4</span>Products and orders</h3>
+      <div class="seg wide" role="group" aria-label="Data" id="src"><button data-s="sample" aria-pressed="true">Sample data</button><button data-s="mine" aria-pressed="false">My data</button></div>
+      <p class="hint" id="dataHint"></p>
+      <div class="season" id="seasonBox">
+        <div class="sh"><span>Day to simulate</span><output id="o-season"></output></div>
+        <div id="sbarsWrap"><div class="sbars" id="sbars" role="radiogroup" aria-label="Month to simulate (its average day)"></div><div class="slab" id="slab" aria-hidden="true"></div></div>
+        <div class="seg wide" role="group" aria-label="Average day or peak day" id="seasonSeg" style="margin-top:8px"><button data-s="avg" aria-pressed="true">Average day</button><button data-s="peak" aria-pressed="false">Peak month</button></div>
+        <p class="hint" id="seasonHint"></p>
+      </div>
+      <div class="f"><label for="mult">Volume</label><output id="o-mult"></output><input type="range" id="mult" min="0.5" max="3" step="0.1"></div>
+      <div class="f"><label for="lpo">Lines per order</label><output id="o-lpo"></output><input type="range" id="lpo" min="1" max="12" step="0.1"></div>
+      <div class="f"><label for="backlog">Orders waiting at shift start</label><output id="o-backlog"></output><input type="range" id="backlog" min="0" max="100" step="5"></div>
+      <div id="srcMine" hidden>
+        <div class="filebox">
+          <span class="msg">Download the template (it holds the data you see now), replace the rows with your products, carriers and last 12 months, then upload it.</span>
+          <div class="row"><button class="btn" id="tpl">Template (.xlsx)</button><button class="btn" id="csv">Products (.csv)</button><button class="btn" id="csvM">Monthly (.csv)</button><label class="btn pri" for="file">Upload file</label><input type="file" id="file" accept=".xlsx,.csv" hidden></div>
+          <div class="msg" id="fileMsg" role="status" aria-live="polite"></div>
+          <div id="fileHelp"></div>
+        </div>
+      </div>
+      <div class="row" id="srcSample" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="newday">New sample day</button><button class="btn" id="tplS">Download this data (.xlsx)</button></div>
+    </section>
+    <details class="panel"><summary>Shift and arrivals</summary>
+      <div class="f"><label for="shiftStart">Shift start</label><input type="time" id="shiftStart" step="900"></div>
+      <div class="f"><label for="shiftEnd">Shift end</label><input type="time" id="shiftEnd" step="900"></div>
+      <label class="chk"><input type="checkbox" id="breaks"> Breaks and lunch (15 · 30 · 15 min, lunch in two waves)</label>
+      <div class="f"><label for="arrSd">Truck arrival spread (± min)</label><output id="o-arrSd"></output><input type="range" id="arrSd" min="0" max="45" step="1"></div>
+      <div class="f"><label for="lateP">Trucks more than 30 min late</label><output id="o-lateP"></output><input type="range" id="lateP" min="0" max="40" step="1"></div>
+      <div class="f"><label for="maxPal">Max pallets per inbound trailer</label><output id="o-maxPal"></output><input type="range" id="maxPal" min="6" max="30" step="1"></div>
+    </details>
+    <details class="panel"><summary>Labor standards and machine speeds</summary>
+      <div class="stdgrid" id="stdgrid"></div>
+      <button class="btn" id="stdReset" style="margin-top:10px">Reset to defaults</button>
+    </details>
+  </aside>
+  <main class="main">
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="floor" id="tab-floor">Floor</button><button role="tab" aria-selected="false" data-t="dash" id="tab-dash">Dashboard</button></div>
+    <section class="panel floor" id="v-floor" role="tabpanel" aria-labelledby="tab-floor">
+      <div class="floorbar">
+        <div class="seg" role="group" aria-label="Show" id="show" hidden><button data-v="auto" aria-pressed="true">Automated</button><button data-v="man" aria-pressed="false">Manual baseline</button></div>
+        <div class="seg" role="group" aria-label="Color the racks by" id="view"><button data-v="pick" aria-pressed="true">Pick faces</button><button data-v="res" aria-pressed="false">Reserve fill</button></div>
+        <span class="hint sp" id="floorHint" style="margin:0">Drag to pan, scroll to zoom, click anyone to follow them</span>
+      </div>
+      <div class="cvbox" id="box"><canvas id="cv" aria-label="Live warehouse floor"></canvas>
+        <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="endbar" id="endbar" hidden></div>
+      </div>
+      <div class="track" id="track" aria-hidden="true"><div class="rail"></div><div class="fill" id="tfill"></div></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="dash" id="v-dash" role="tabpanel" aria-labelledby="tab-dash" hidden></section>
+  </main>
+  <aside class="side">
+    <section class="panel"><h3 id="liveH">Today · live</h3><div id="kpiHead"></div><div class="kpis" id="kpis"></div></section>
+    <section class="panel card" id="card"><h3>Selected</h3><p class="hint">Tap or click a worker, vehicle, truck or pick face on the floor.</p></section>
+    <section class="panel"><h3>Events</h3><ul class="feed" id="feed"></ul></section>
+  </aside>
+</div>
+<script>
+/*@@MODULES@@*/
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS;
+const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e3 ? Math.round(Math.abs(v) / 1000).toLocaleString('en-US') + 'K' : Math.round(Math.abs(v)));
+const hhmm = m => pad2(Math.floor(m / 60) % 24) + ':' + pad2(Math.round(m) % 60);
+document.head.insertAdjacentHTML('beforeend', `<style>${U.CSS}${SCORE.CSS}.linkbtn{all:unset;cursor:pointer;color:#8fb8f0;text-decoration:underline}tr.worst td{background:rgba(208,59,59,.08)}.why{margin:6px 0 10px;padding:8px 11px;border-left:3px solid #e07a4f;background:rgba(224,122,79,.08);border-radius:0 7px 7px 0;font-size:13px;color:var(--ink2)}.why b{color:var(--ink)}</style>`);
+const EMBED = new URLSearchParams(location.search).has('embed');   // ?embed: just the live floor, looping sample days (home page preview)
+
+/* ================= state ================= */
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SCEN = [
+  { k: 'single', name: 'Single-deep', sub: 'Every pallet reachable; most pick faces' },
+  { k: 'double', name: 'Double-deep', sub: 'Two deep, fewer aisles; honeycomb moves' },
+  { k: 'mixed', name: 'Mixed', sub: 'Singles for picking, doubles for reserve' },
+  { k: 'dense', name: 'High density', sub: 'Adds 3- and 4-deep push-back lanes' },
+];
+const app = {
+  data: SD.sampleData(), src: 'sample', set: { ...SD.DEFAULTS },
+  mode: 'manual', tech: { asrs: false, arms: false, af: true, amr: true, ptl: true, shuttle: false },
+  fleet: { cranes: 0, height: 60, cells: 4, afs: 2, amrs: 2, autoForks: 3 },
+  std: { ...E.STD0 }, perf: { ...E.TECH0 }, cost: { ...CO.COST0, wage: SCORE.labor().wage, burden: SCORE.labor().benefits },
+  seed: 20260214, speed: 60, playing: !reduceMotion, view: 'pick', show: 'auto', sel: null, tab: 'floor', basis: 'year',
+  man: null, auto: null, plan: null, endShown: false, skipping: false,
+};
+const asrsOn = () => app.mode === 'auto' && (app.tech.asrs || app.tech.arms);
+const cur = () => app.mode === 'auto' && app.show === 'auto' && app.auto ? app.auto : app.man;
+const nLanes = () => Math.min(6, app.data.carriers.length);
+const layoutSet = () => ({ ...app.set, nLanes: nLanes() });
+
+/* ================= sims ================= */
+function techCfg() {
+  const t = app.tech, asrs = t.asrs || t.arms;
+  if (asrs) return { tech: { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle }, cells: app.fleet.cells, afs: app.fleet.afs, amrs: app.fleet.amrs, std: app.std, perf: app.perf };
+  const deep = app.set.scenario !== 'single';
+  return { receivers: app.set.receivers, forklifts: t.af ? app.fleet.autoForks : app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers, amrs: app.fleet.amrs,
+    tech: { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, std: app.std, perf: app.perf };
+}
+function restart(newSeed) {
+  if (newSeed) app.seed = (Math.random() * 1e9) >>> 0;
+  app.plan = E.makePlan(app.seed, app.data, { ...app.set, sf: sfNow() });
+  app.Gm = SITE.build(layoutSet());
+  app.man = new E.Sim(app.Gm, app.plan, { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers, std: app.std, perf: app.perf });
+  app.auto = null;
+  if (app.mode === 'auto') {
+    const cfg = techCfg();
+    if (cfg.tech.asrs) {
+      const probe = SITE.buildAsrs({ ...layoutSet(), cranes: 99, asrsHeight: app.fleet.height }), maxN = probe.stats.maxCranes;
+      app.cranesAuto = asrsSize(probe.stats);
+      const n = app.fleet.cranes ? Math.min(app.fleet.cranes, maxN) : app.cranesAuto; app.asrsN = n;
+      app.Ga = SITE.buildAsrs({ ...layoutSet(), cranes: n, asrsHeight: app.fleet.height });
+      app.fleet.cells = cellsSize(app.Ga.A.nCellMax); cfg.cells = app.fleet.cells;
+      if (!app.fleet.amrsSet) { app.fleet.amrs = clamp(Math.ceil(app.fleet.cells / 2), 2, 8); cfg.amrs = app.fleet.amrs; }   // a mover for every two cells: finished pallets out, empty pallets in
+      app.auto = new E.AutoSim(app.Ga, app.plan, cfg);
+    } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
+  }
+  for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { app.man.step(0.5); if (app.auto) app.auto.step(0.5); }
+  app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = ''; lastLog = '';
+  buildMarkers(); renderFit(); renderSeason(); renderLegend(); updateCard(); fitView(true);
+  if (app.tab === 'dash') renderDash(true);
+}
+// cranes for the stock (10% spare) and for the moves an hour (25% spare), within what fits the building
+// pick cells for the peak month's lines an hour at 85% busy: about 80 lines an hour at a station with a picker, 105 with a robot arm
+function cellsSize(nMax) {
+  const P = app.plan, hrs = P.shift.len / 3600, Z = seasonNow(), sf = P.sf || { lines: 1 };
+  const lines = Z ? P.d.pickLines / sf.lines * Math.max(...Z.months.map(m => m.iLines)) : P.d.pickLines;
+  return clamp(Math.ceil(lines / hrs / ((app.tech.arms ? 105 : 80) * 0.85)), 2, nMax);
+}
+function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the year's peak stock and peak moves, not the month on screen
+  const P = app.plan, hrs = P.shift.len / 3600, Z = seasonNow(), sf = P.sf || { out: 1, lines: 1, in: 1, inv: 1 }, top = k => Math.max(...Z.months.map(m => m[k]));
+  let stock = P.skus.reduce((a, s) => a + s.stock, 0), lines = P.d.pickLines, pin = P.d.palletsIn;
+  if (Z) { stock = stock / sf.inv * top('iInv'); lines = lines / sf.lines * top('iLines'); pin = pin / sf.in * top('iIn'); }
+  const moves = (lines + pin) / hrs;
+  return clamp(Math.max(Math.ceil(stock * 1.1 / st.perAisle), Math.ceil(moves * 1.25 / app.perf.asrsCycles)), 2, st.maxCranes);
+}
+let restartT = 0;
+// the layout is remembered in this browser so Pre-slotting can slot into it ("Simulator layout")
+const LAYOUT_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
+function saveLayout() { if (EMBED) return; try { localStorage.setItem('gehirn.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
+
+/* ================= step 1: storage layout ================= */
+function scenSvg(k) {
+  const types = SITE.rowTypes({ ...app.set, scenario: k }, 12), D = SITE.DEPTH, aw = 4.2;
+  let w = 0; types.forEach((t, j) => { if (j > 0) w += j % 2 ? aw : 0.3; w += D[t]; });
+  const s = 58 / w; let x = 1, h = '';
+  const col = { S: '#8fb8f0', D: '#4b92f1', T: '#2f6fd1', Q: '#2558a8' };
+  types.forEach((t, j) => { if (j > 0) x += (j % 2 ? aw : 0.3) * s; h += `<rect x="${x.toFixed(2)}" y="3" width="${(D[t] * s).toFixed(2)}" height="26" rx=".4" fill="${col[t]}"/>`; x += D[t] * s; });
+  return `<svg viewBox="0 0 60 36" aria-hidden="true">${h}<rect x="1" y="31" width="58" height="3" rx="1" fill="#2a2c31"/></svg>`;
+}
+/* ---- seasonality: the simulated month against the average day ---- */
+const sfNow = () => SD.dayFactors(app.data.monthly, app.set.season, app.set.peakDay ?? 1.15);
+const seasonNow = () => SD.season(app.data.monthly, app.set.season);
+const xx = v => v.toFixed(2) + '×';
+// the average day at the current volume: cases, inbound pallets and stock
+function seasonBase() { const m = app.set.mult || 1, sk = app.data.skus; return { out: sk.reduce((a, s) => a + s.d, 0) * m, lines: sk.reduce((a, s) => a + s.l, 0) * m, inb: sk.reduce((a, s) => a + s.d / Math.max(1, s.cpp), 0) * m, inv: sk.reduce((a, s) => a + (s.stock ?? 0), 0) * m }; }
+const stockPallets = (inv = sfNow().inv) => Math.round(app.data.skus.reduce((a, s) => a + (s.stock ?? 0), 0) * (app.set.mult || 1) * inv);
+const peakStock = () => { const Z = seasonNow(); return Z && Z.peakInv ? stockPallets(Z.peakInv.iInv) : null; };
+// reserve fill for a layout's stats and a stock in pallets (pick faces hold about 90% of a pallet each)
+const resFull = (st, stock) => { const faceFill = Math.min(st.faces, app.data.skus.length) * 0.9; return st.reserve ? Math.max(0, stock - faceFill) / st.reserve : 0; };
+function renderSeason() {
+  const Z = seasonNow(), on = !!Z;
+  $('#sbarsWrap').hidden = !on; $('#seasonSeg').hidden = !on;
+  if (!on) { $('#o-season').textContent = 'Average day'; $('#seasonHint').innerHTML = 'No 12-month history in this data, so every month runs the average day. Add the <b>Monthly</b> sheet of the template (outbound, inbound and stock for the last 12 months) to simulate the peak and size storage for it.'; return; }
+  if (app.set.season !== 'avg' && !Z.sel) app.set.season = 'avg';
+  const sel = Z.sel, B = seasonBase(), mx = Math.max(...Z.months.map(m => m.iOut));
+  $('#sbars').innerHTML = Z.months.map(m => `<button type="button" role="radio" aria-checked="${sel === m}" aria-label="${m.label}" data-m="${m.key}" title="${m.label}: ${fmt(B.out * m.iOut)} cases a day (${xx(m.iOut)}) · ${fmt(B.inb * m.iIn)} inbound pallets a day · ${fmt(B.inv * m.iInv)} pallets in stock"><i style="height:${Math.max(6, Math.round(m.iOut / mx * 100))}%"></i></button>`).join('');
+  $('#slab').innerHTML = Z.months.map(m => `<span class="${sel === m ? 'on' : ''} ${Z.peakOut === m ? 'pk' : ''}">${m.short[0]}</span>`).join('');
+  $$('#seasonSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === 'peak' ? app.set.season === 'peak' : app.set.season === 'avg'); if (b.dataset.s === 'peak') b.textContent = `Peak day · ${Z.peakOut.short}`; });
+  const pk = app.set.season === 'peak', pd = app.set.peakDay ?? 1.15;
+  $('#o-season').textContent = pk ? `Peak day · ${sel.label}` : sel ? `${sel.label} · average day` : 'Average day';
+  $('#seasonHint').innerHTML = pk
+    ? `<b>Peak day</b>: a busy day in ${sel.label}, the busiest outbound month: ${xx(sel.iOut * pd)} the average day's cases and ${xx(sel.iIn * pd)} its inbound pallets (the month's average day × ${pd.toFixed(2)}).`
+    : sel
+    ? `<b>${sel.label}</b>, its average day: ${xx(sel.iOut)} the average day's cases, ${xx(sel.iIn)} its inbound pallets, ${xx(sel.iInv)} its stock.${sel === Z.peakOut ? ' The busiest outbound month.' : ''}`
+    : `The average day. Outbound peaks in <b>${Z.peakOut.label}</b> (${xx(Z.peakOut.iOut)})${Z.peakInv ? `, stock in <b>${Z.peakInv.label}</b> (${xx(Z.peakInv.iInv)})` : ''}. Click a month to run its average day, or <b>Peak day</b> for a busy day in the peak month.`;
+}
+function setSeason(k) { app.basis = 'day'; if (app.set.season === k) { if (app.tab === 'dash') renderDash(true); return; } app.set.season = k; renderSeason(); replay(); }
+$('#sbars').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setSeason(b.dataset.m); });
+$('#sbars').addEventListener('keydown', e => { const Z = seasonNow(); if (!Z || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); const i = Math.max(0, Z.months.indexOf(Z.sel)), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + Z.months.length) % Z.months.length; setSeason(Z.months[j].key); $(`#sbars button[data-m="${Z.months[j].key}"]`).focus(); });
+$('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeason(b.dataset.s); });
+function scenStats(k) { const G = SITE.build({ ...layoutSet(), scenario: k }); return G.stats; }
+function renderScen() {
+  const el = $('#scen');
+  el.innerHTML = SCEN.map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
+  const sc = app.set.scenario, box = $('#shareBox');
+  box.hidden = !(sc === 'mixed' || sc === 'dense');
+  const key = sc === 'dense' ? 'deepShare' : 'ddShare', sl = $('#share');
+  sl.min = sc === 'dense' ? 10 : 10; sl.max = sc === 'dense' ? 60 : 90; sl.value = app.set[key];
+  $('#shareL').textContent = sc === 'dense' ? 'Rows that are 3-4 deep push-back' : 'Rows that are double-deep';
+  $('#o-share').textContent = app.set[key] + '%';
+  $('#shareHint').innerHTML = sc === 'mixed' ? 'Double-deep rows sit on the receiving side; single-deep pick rows sit near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
+}
+function renderFit() {
+  const G = app.Gm, st = G.stats, s = app.man, stock = s.resNeed, full = st.reserve ? stock / st.reserve : 0;
+  const types = [['S', 'single'], ['D', 'double'], ['T', '3-deep'], ['Q', '4-deep']].filter(([t]) => st['rows' + t]).map(([t, n]) => `${st['rows' + t]} ${n}`).join(' · ');
+  $('#fit').innerHTML = `<div><b>${fmt(st.positions)}</b><span>pallet positions</span></div><div class="${s.nResOnly ? 'bad' : 'ok'}"><b>${fmt(st.faces)}</b><span>pick faces for ${fmt(app.plan.skus.filter(x => x.l > 0).length)} SKUs</span></div><div class="${s.unplaced ? 'bad' : full > 0.9 ? 'bad' : 'ok'}"><b>${pct(full)}</b><span>reserve full</span></div>`;
+  const Z = seasonNow(), pk = peakStock(), pf = pk != null ? resFull(st, pk) : null;
+  const peakTxt = pk != null && Z.sel !== Z.peakInv ? ` At the ${Z.peakInv.short} stock peak (${fmt(pk)} pallets): <b class="${pf > 0.9 ? 'bad' : ''}">${pct(pf)} reserve full</b>${pf > 0.9 ? ', past the 90% working limit' : ''}.` : '';
+  $('#fitHint').innerHTML = `${st.aisles} aisles · ${types} rows · ${G.levels} levels high.` + peakTxt + (s.unplaced ? ` <b class="bad">${fmt(s.unplaced)} pallets have no position</b>: try a denser layout, a bigger building or a taller clear height.` : s.nResOnly ? ` <b>${fmt(s.nResOnly)} slow SKUs have no pick face</b>, so their picks need reserve drops into the aisle.` : ' Every SKU has a pick face.');
+}
+$('#scen').addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || b.dataset.k === app.set.scenario) return; app.set.scenario = b.dataset.k; renderScen(); replay(); });
+$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const i = SCEN.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; app.set.scenario = SCEN[(i + d + SCEN.length) % SCEN.length].k; renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
+$('#share').addEventListener('input', e => { const k = app.set.scenario === 'dense' ? 'deepShare' : 'ddShare'; app.set[k] = +e.target.value; $('#o-share').textContent = app.set[k] + '%'; replay(); });
+$('#share').addEventListener('change', renderScen);
+
+/* ================= step 2: automate ================= */
+const TECHS = [
+  { k: 'asrs', name: 'AS/RS', perf: p => `${p.asrsCycles} cycles/h`, what: () => 'Stacker cranes store and retrieve every pallet in narrow aisles. Picking moves to stations at the front, so receivers, reach trucks and walking pickers are replaced.' },
+  { k: 'arms', name: 'Robotic arms', perf: p => `${p.robotCpm} cases/min`, what: () => 'Robot cells pick cases from source pallets the AS/RS delivers and build the order pallets. Turning this on adds the AS/RS.' },
+  { k: 'af', name: 'Automated forklifts', perf: p => `${p.afRatio} per truck`, what: () => asrsOn() ? 'Driverless forklifts unload inbound trailers onto the infeed and load outbound trailers from the lanes.' : 'Driverless reach trucks do putaway, replenishment and drops. No driver and no breaks, but slower: about 1.5 replace one manual truck.' },
+  { k: 'amr', name: 'AMRs / AGVs', perf: p => `${p.amrSpeed} ft/s`, what: () => asrsOn() ? 'Mobile robots carry finished order pallets from the cells to the wrapper and bring empty pallets back.' : 'Mobile robots carry received pallets to the aisle ends and wrapped pallets to the carrier lanes.' },
+  { k: 'ptl', name: 'Pick-to-light', perf: p => `−${p.ptlCut}% per line`, what: () => asrsOn() ? 'Put-to-light at the goods-to-person stations.' : 'A light at each pick face shows what and how many to pick, so pickers stop scanning and searching.' },
+  { k: 'shuttle', name: 'Pallet shuttles', perf: p => `${p.shuttleSec} s per deep move`, what: () => asrsOn() ? 'Shuttle-equipped cranes reach rear positions without relocating the front pallet.' : 'Shuttle cars run the deep lanes, so rear pallets come out without honeycomb moves.' },
+];
+function techState(k) {
+  const t = app.tech, a = asrsOn();
+  if (k === 'ptl' && t.arms) return { dis: true, why: 'Robots do the picking, so there is nothing to light.' };
+  if (k === 'shuttle' && !a && app.set.scenario === 'single') return { dis: true, why: 'Single-deep racks have no deep lanes. Pick a denser layout first.' };
+  return { dis: false };
+}
+function fleetRow(k) {
+  const f = app.fleet, a = asrsOn(), maxN = a && app.Ga && app.Ga.stats ? app.Ga.stats.maxCranes : 9, maxC = a && app.Ga && app.Ga.A ? app.Ga.A.nCellMax : 4;
+  const q = (key, label, min, max) => `<div class="q"><span>${label}</span><input type="range" data-fleet="${key}" min="${min}" max="${max}" step="1" value="${f[key]}" aria-label="${label}"><output>${f[key]}</output></div>`;
+  if (k === 'asrs') { const n = app.Ga && app.Ga.auto ? app.Ga.aisles.length : f.cranes; return `<div class="q"><span>Height</span><input type="range" data-fleet="height" min="30" max="100" step="5" value="${f.height}" aria-label="AS/RS height"><output>${f.height} ft</output></div><div class="q"><span>Crane aisles</span><input type="range" data-fleet="cranes" min="2" max="${maxN}" step="1" value="${n}" aria-label="Crane aisles"><output>${n}</output></div><p style="margin-top:2px">${f.cranes ? `<a href="#" data-autosize="1">Size it for me</a> (${app.cranesAuto || '?'} for your ${seasonNow() ? 'peak ' : ''}stock and moves)` : `Sized for your ${seasonNow() ? 'peak ' : ''}stock and moves: ${n} aisles.`} ${app.fleet.cells ? `${app.fleet.cells} pick cells and ${app.fleet.amrs} pallet movers for the ${seasonNow() ? 'peak month\'s ' : ''}order lines.` : ''}${f.height > app.set.clear ? ` Taller than the ${app.set.clear} ft building, so it would stand in a high-bay extension (building cost not included).` : ''}</p>`; }
+  if (k === 'arms') return '';
+  if (k === 'af') return a ? q('afs', 'Trailer forklifts', 1, 6) : q('autoForks', 'Autonomous reach trucks', 1, 10);
+  if (k === 'amr') return q('amrs', 'Robots', 1, 8);
+  return '';
+}
+function renderTech() {
+  const panel = $('#techPanel'); panel.hidden = app.mode !== 'auto';
+  if (app.mode !== 'auto') return;
+  $('#techs').innerHTML = TECHS.map(T => {
+    const st = techState(T.k), on = app.tech[T.k] && !st.dis;
+    return `<div class="tc" data-on="${on}" data-dis="${st.dis}"><label class="h"><input type="checkbox" data-tech="${T.k}" ${on ? 'checked' : ''} ${st.dis ? 'disabled' : ''}><b>${T.name}</b><span class="perf">${T.perf(app.perf)}</span></label><p>${esc(st.dis ? st.why : T.what())}</p>${on ? fleetRow(T.k) : ''}${T.k === 'asrs' && on ? `<div class="q"><span>${app.tech.arms ? 'Robot cells' : 'Pick stations'}</span><input type="range" data-fleet="cells" min="1" max="${app.Ga && app.Ga.A ? app.Ga.A.nCellMax : 4}" step="1" value="${app.fleet.cells}" aria-label="Cells"><output>${app.fleet.cells}</output></div>` : ''}</div>`;
+  }).join('');
+  const any = Object.entries(app.tech).some(([k, v]) => v && !techState(k).dis);
+  $('#techWarn').textContent = any ? (asrsOn() && app.Ga && app.Ga.auto ? `${fmt(app.Ga.stats.positions)} AS/RS positions, ${app.Ga.A.AS.levels} levels in ${app.Ga.aisles.length} aisles${app.auto && app.auto.unplaced ? `, but ${fmt(app.auto.unplaced)} pallets do not fit: add aisles or height` : ''}. Your crew settings still run the manual baseline.` : '') : 'Nothing is automated yet: tick at least one technology.';
+}
+$('#techs').addEventListener('change', e => {
+  if (e.target.closest('[data-fleet]')) { setTimeout(() => { renderTech(); }, 300); return; }
+  const c = e.target.closest('[data-tech]'); if (!c) return;
+  const k = c.dataset.tech; app.tech[k] = c.checked;
+  if (k === 'arms' && c.checked) app.tech.asrs = true;
+  if (k === 'asrs' && !c.checked) app.tech.arms = false;
+  if (k === 'af' && c.checked && !asrsOn()) app.fleet.autoForks = Math.max(app.fleet.autoForks, Math.ceil(app.set.forklifts * app.perf.afRatio));
+  renderTech(); renderCrewHint(); replay();
+});
+$('#techs').addEventListener('input', e => { const r = e.target.closest('[data-fleet]'); if (!r) return; app.fleet[r.dataset.fleet] = +r.value; if (r.dataset.fleet === 'amrs') app.fleet.amrsSet = true; r.nextElementSibling.textContent = r.value + (r.dataset.fleet === 'height' ? ' ft' : ''); replay(false); });
+$('#techs').addEventListener('click', e => { const a = e.target.closest('[data-autosize]'); if (!a) return; e.preventDefault(); app.fleet.cranes = 0; replay(); });
+
+/* ================= sliders ================= */
+const SL = {
+  width: v => `${v} ft`, depth: v => `${v} ft`, clear: v => `${v} ft`, pitch: v => `${v} in`, nIn: v => v, nOut: v => v, stalls: v => v, wrappers: v => v,
+  receivers: v => v, forklifts: v => v, pickers: v => v, shippers: v => v,
+  mult: v => `${(+v).toFixed(1)}×`, lpo: v => (+v).toFixed(1), backlog: v => `${v}%`, arrSd: v => `±${v} min`, lateP: v => `${v}%`, maxPal: v => v,
+};
+function syncSliders() {
+  for (const [k, f] of Object.entries(SL)) { const el = $('#' + k); if (!el) continue; el.value = app.set[k]; $('#o-' + k).textContent = f(app.set[k]); }
+  $('#shiftStart').value = hhmm(app.set.shiftStart); $('#shiftEnd').value = hhmm(app.set.shiftEnd); $('#breaks').checked = !!app.set.breaks;
+  renderHints();
+}
+function renderHints() {
+  const G = app.Gm || SITE.build(layoutSet());
+  $('#bldHint').innerHTML = `${fmt(G.W)} × ${fmt(G.H)} ft · ${fmt(G.W * G.H)} sq ft · ${G.levels} beam levels of ${G.pitchIn} in, so pallets up to ${G.pitchIn - 8} in tall fit a level${G.widened ? ` · <b>widened ${G.widened} ft</b> so the dock fits` : ''}.`;
+  const pin = app.plan ? app.plan.d.palletsIn : 0;
+  $('#dockHint').innerHTML = `${app.plan ? `${app.plan.inT.length} inbound trucks (${fmt(pin)} pallets) and ${app.plan.outT.length} carrier trailers today.` : ''} A door turns 2-3 trailers a shift.`;
+  renderCrewHint();
+}
+function renderLabor() {
+  const L = SCORE.labor(); app.cost.wage = L.wage; app.cost.burden = L.benefits; $('#wage').value = L.wage; $('#o-wage').textContent = '$' + L.wage.toFixed(2) + '/h';
+  $('#laborHint').innerHTML = `Plus ${L.benefits}% benefits and payroll taxes: <b>$${L.loaded.toFixed(2)} an hour</b> per person. ${L.custom ? '<button class="linkbtn" id="laborReset">Back to the US average</button>' : 'US warehouse average (BLS, Sep 2026).'} Shared with Dock Control.`;
+  const r = $('#laborReset'); if (r) r.onclick = () => { SCORE.resetLabor(); renderLabor(); updateKpis(); renderDash(true); };
+}
+$('#wage').addEventListener('input', e => { SCORE.setLabor(+e.target.value, SCORE.labor().benefits); renderLabor(); updateKpis(); renderDash(true); });
+addEventListener('storage', e => { if (e.key === 'gehirn.labor') { renderLabor(); updateKpis(); renderDash(true); } });
+function renderCrewHint() {
+  const a = app.mode === 'auto' ? (asrsOn() ? 'These people run the manual baseline; the AS/RS run uses its own fleet.' : app.tech.af ? 'Autonomous reach trucks replace the drivers in the automated run.' : '') : '';
+  $('#crewHint').textContent = a || 'Dock clerk and supervisor are always on. Utilization is on the Dashboard.';
+}
+for (const k of Object.keys(SL)) {
+  const el = $('#' + k); if (!el) continue;
+  el.addEventListener('input', () => { app.set[k] = +el.value; $('#o-' + k).textContent = SL[k](el.value); if (['width', 'depth', 'clear', 'nIn', 'nOut', 'mult'].includes(k)) renderScen(); replay(); setTimeout(renderHints, 200); });
+}
+for (const k of ['shiftStart', 'shiftEnd']) $('#' + k).addEventListener('change', e => { const v = U.time(e.target.value); if (v == null) return; app.set[k] = v; if (app.set.shiftEnd - app.set.shiftStart < 240) { app.set.shiftEnd = app.set.shiftStart + 480; $('#shiftEnd').value = hhmm(app.set.shiftEnd); } replay(); });
+$('#breaks').addEventListener('change', e => { app.set.breaks = e.target.checked; replay(); });
+
+/* ================= labor standards ================= */
+function renderStd() {
+  let h = '', g = '';
+  for (const [grp, key, label, unit] of E.STD_META) {
+    if (grp !== g) { h += `<h5>${esc(grp)}</h5>`; g = grp; }
+    const v = unit === '%' ? Math.round(app.std[key] * 100) : app.std[key];
+    h += `<label for="std-${key}">${esc(label)}${unit ? ` (${unit})` : ''}</label><input type="number" id="std-${key}" data-std="${key}" step="${unit === 'ft/s' ? 0.1 : 1}" value="${v}">`;
+  }
+  h += '<h5>Automation performance</h5>';
+  for (const [key, label] of [['asrsCycles', 'AS/RS crane dual cycles per hour'], ['robotCpm', 'Robot cell cases per minute'], ['afRatio', 'Autonomous trucks per manual truck'], ['amrSpeed', 'AMR speed (ft/s)'], ['ptlCut', 'Pick-to-light time saved per line (%)'], ['shuttleSec', 'Shuttle seconds per deep move'], ['manualCount', 'Manual cycle count locations per hour']])
+    h += `<label for="perf-${key}">${esc(label)}</label><input type="number" id="perf-${key}" data-perf="${key}" step="${key === 'afRatio' || key === 'amrSpeed' ? 0.1 : 1}" value="${app.perf[key]}">`;
+  $('#stdgrid').innerHTML = h;
+}
+$('#stdgrid').addEventListener('change', e => {
+  const i = e.target; const v = +i.value; if (!isFinite(v) || v <= 0 && i.dataset.std !== 'qaShare') { i.value = i.dataset.std ? app.std[i.dataset.std] : app.perf[i.dataset.perf]; return; }
+  if (i.dataset.std) app.std[i.dataset.std] = i.dataset.std === 'qaShare' ? clamp(v, 0, 100) / 100 : v; else app.perf[i.dataset.perf] = v;
+  if (i.dataset.perf === 'asrsCycles') app.perf.asrsCycles = clamp(v, 5, 60);
+  renderTech(); replay();
+});
+$('#stdReset').addEventListener('click', () => { app.std = { ...E.STD0 }; app.perf = { ...E.TECH0 }; renderStd(); renderTech(); replay(); });
+
+/* ================= step 4: data ================= */
+const dl = (bytes, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+const tplName = () => app.src === 'mine' && app.data.name && app.data.name !== 'Sample distributor' ? app.data.name.replace(/\.(xlsx|csv)$/i, '') + '_simulator.xlsx' : 'warehouse_sim_template.xlsx';
+function downloadTemplate() { dl(XLSX_MIN.write(SD.sheets(app.data, app.set)), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+$('#tpl').addEventListener('click', downloadTemplate); $('#tplS').addEventListener('click', downloadTemplate);
+$('#csv').addEventListener('click', () => dl(SD.csv(app.data), 'warehouse_sim_products.csv', 'text/csv'));
+$('#csvM').addEventListener('click', () => dl(SD.monthlyCsv(app.data.monthly && app.data.monthly.length ? app.data : SD.sampleData()), 'warehouse_sim_monthly.csv', 'text/csv'));
+$('#fileHelp').innerHTML = U.helpHtml([['Only Products is required', 'Carriers, Inbound, Monthly and Settings are optional; when Carriers or Inbound are missing the sample\'s are used.'], ['Monthly: one row per month', 'The last 12 months: Month, Working days (blank = weekdays), Outbound cases, Order lines, Inbound pallets, Inventory pallets at month end. Each calendar month once.'], ['Two CSVs', 'Upload Products as a .csv, then the Monthly .csv to add the season to it.']]);
+function setSrc(s, keep) {
+  app.src = s; $$('#src button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  $('#srcMine').hidden = s !== 'mine'; $('#srcSample').style.display = s === 'mine' ? 'none' : 'flex';
+  if (s === 'sample' && !keep && (app.data.name !== 'Sample distributor' || app.data.own)) { app.data = SD.sampleData(); syncSliders(); renderScen(); renderSeason(); replay(); }
+  renderDataHint();
+}
+function renderDataHint() {
+  const d = app.data, n = d.skus.length, c = d.skus.reduce((a, s) => a + s.d, 0), l = d.skus.reduce((a, s) => a + s.l, 0);
+  const nm = d.monthly && d.monthly.length >= 3 ? d.monthly.length : 0;
+  $('#dataHint').innerHTML = `${d.name === 'Sample distributor' ? 'Sample: a consumer-goods distributor' : `<b>${esc(d.name)}</b>`} · ${fmt(n)} SKUs, ${fmt(c)} cases and ${fmt(l)} order lines on an average day, ${fmt(stockPallets(1))} pallets in stock, ${d.carriers.length} carriers, ${nm ? `${nm} months of history` : '<b>no monthly history</b>'}.`;
+}
+$('#src').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSrc(b.dataset.s); });
+$('#newday').addEventListener('click', () => { restart(true); });
+async function loadFile(f) {
+  const msg = $('#fileMsg'), R0 = U.report(f.name);
+  msg.innerHTML = '<p class="vr-head">Reading…</p>';
+  if (!U.file(R0, f.name, f.size, ['xlsx', 'csv'])) { msg.innerHTML = U.html(R0); return; }
+  let res;
+  try {
+    if (/\.csv$/i.test(f.name)) {
+      res = SD.parseCsvText(await f.text(), f.name, { skus: app.data.skus });
+      if (res.monthly || res.isMonthly) {   // a Monthly CSV: add the season to the data already loaded
+        if (!res.report.ok || !res.monthly) { msg.innerHTML = U.html(res.report); return; }
+        app.data = { ...app.data, monthly: res.monthly, own: { ...(app.data.own || {}), monthly: true } };
+        if (app.src !== 'mine') setSrc('mine', true);
+        const Z = SD.season(res.monthly, 'avg');
+        msg.innerHTML = U.html(res.report, `Loaded ${esc(f.name)}: ${res.monthly.length} months added to ${esc(app.data.name)}. Outbound peaks in ${Z.peakOut.label} (${xx(Z.peakOut.iOut)} the average day)${Z.peakInv ? `, stock in ${Z.peakInv.label}` : ''}.`);
+        renderSeason(); renderDataHint(); restart(false); renderTech(); return;
+      }
+    }
+    else { let sh; try { sh = await XLSX_MIN.read(await f.arrayBuffer()); } catch (e) { U.unreadable(R0, f.name, e); msg.innerHTML = U.html(R0); return; } res = SD.parse(sh, f.name); }
+  } catch (e) { U.unreadable(R0, f.name, e); msg.innerHTML = U.html(R0); return; }
+  applyData(res, f.name);
+}
+function applyData(res, name) {
+  const msg = $('#fileMsg');
+  if (!res.report.ok || !res.data) { msg.innerHTML = U.html(res.report); return false; }
+  app.data = res.data; Object.assign(app.set, res.data.settings || {});
+  if (app.src !== 'mine') setSrc('mine');
+  const d = res.data;
+  const Z = SD.season(d.monthly, 'avg');
+  if (!Z) app.set.season = 'avg';
+  msg.innerHTML = U.html(res.report, `Loaded ${esc(name)}: ${fmt(d.skus.length)} SKUs, ${fmt(d.skus.reduce((a, s) => a + s.d, 0))} cases on an average day${Z ? `, ${d.monthly.length} months (outbound peaks in ${Z.peakOut.label} at ${xx(Z.peakOut.iOut)})` : ''}${d.own && d.own.settings ? `, ${d.own.settings} settings` : ''}. The simulator now runs your data.`);
+  syncSliders(); renderScen(); renderSeason(); renderDataHint(); restart(false); renderTech(); if (d.own && d.own.settings) saveLayout();
+  return true;
+}
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+
+/* ================= mode, transport, tabs ================= */
+function setMode(m) {
+  app.mode = m; $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  $('#show').hidden = m !== 'auto'; app.show = 'auto'; $$('#show button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'auto'));
+  $$('.step[data-n]').forEach(s => { s.textContent = { b: m === 'auto' ? 3 : 2, c: m === 'auto' ? 4 : 3, d: m === 'auto' ? 5 : 4 }[s.dataset.n]; });
+  restart(false); renderTech(); renderCrewHint();
+}
+$('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== app.mode) setMode(b.dataset.m); });
+$('#show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.show = b.dataset.v; $$('#show button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; app.sel = null; lastLog = ''; renderLegend(); updateCard(); fitView(true); });
+$('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.view = b.dataset.v; $$('#view button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; });
+$('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.speed = +b.dataset.s; $$('#spd button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#play').addEventListener('click', () => { app.playing = !app.playing; $('#play').textContent = app.playing ? 'Pause' : 'Play'; });
+$('#restart').addEventListener('click', () => restart(false));
+$('#skip').addEventListener('click', () => skipToEnd());
+function skipToEnd(then) {
+  if (app.skipping) return; app.skipping = true; $('#skip').disabled = true; $('#skip').textContent = 'Running…';
+  const sims = [app.man, app.auto].filter(Boolean), LEN = app.plan.shift.len;
+  const chunk = () => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 40 && sims.some(s => !s.ended)) for (const s of sims) if (!s.ended) s.step(0.5);
+    if (sims.some(s => !s.ended)) { $('#skip').textContent = `Running… ${Math.round(100 * sims[0].t / LEN)}%`; setTimeout(chunk, 0); }
+    else { app.skipping = false; $('#skip').disabled = false; $('#skip').textContent = 'Skip to end'; rend.key = ''; updateKpis(); if (then) then(); }
+  };
+  chunk();
+}
+$$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.t)));
+function setTab(t) {
+  app.tab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  $('#v-floor').hidden = t !== 'floor'; $('#v-dash').hidden = t !== 'dash';
+  if (t === 'dash') renderDash(true); else { resize(); }
+  history.replaceState(null, '', t === 'dash' ? '#dashboard' : location.pathname + location.search);
+}
+$('#guideOk').addEventListener('click', () => { $('#guide').hidden = true; try { localStorage.setItem('whs.guide', '1'); } catch (e) {} });
+
+/* ================= rendering ================= */
+const C = {
+  site: '#0e0f11', asphalt: '#141518', road: '#1a1b1f', floor: '#121316', grid: 'rgba(255,255,255,.03)', wall: '#c4c3bf', lane: 'rgba(255,255,255,.22)',
+  rackLine: '#59647a', upright: '#3d4656', deep: '#1d222b', deepHatch: 'rgba(143,184,240,.16)', empty: '#121316', emptyLine: 'rgba(255,255,255,.22)',
+  A: '#4b92f1', B: '#3b74c4', C: '#2f5c99', D: '#264973', tape: '#e8a90c', alert: '#d03b3b', ink: '#ecebe8', muted: '#8e8d89', dim: '#5d5c59',
+  wood: '#8a6a45', woodDark: '#5a4329', load: '#c9a06a', inb: '#9085e9',
+  role: { receiver: '#9085e9', forklift: '#c98500', autofork: '#c98500', picker: '#d55181', shipper: '#3987e5', clerk: '#199e70', supervisor: '#8e8d89', amr: '#199e70', agv: '#c98500', driver: '#c98500', mover: '#199e70', tech: '#d95926', station: '#d55181' },
+};
+const FD = "'Barlow Condensed','Arial Narrow',sans-serif", FM = "'IBM Plex Mono',ui-monospace,monospace";
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const rend = { base: 3, z: 1, vx: 0, vy: 0, cssW: 0, cssH: 0, dpr: 1, st: document.createElement('canvas'), key: '' };
+rend.sctx = rend.st.getContext('2d');
+const SC = () => rend.base * rend.z, px = n => n / SC();
+const W0 = () => cur().G;
+function clampView() {
+  const G = W0(), s = SC(), vw = rend.cssW / s, vh = rend.cssH / s, ww = G.WX1 - G.WX0, wh = G.WY1 - G.WY0;
+  rend.vx = vw >= ww ? G.WX0 - (vw - ww) / 2 : clamp(rend.vx, G.WX0, G.WX1 - vw);
+  rend.vy = vh >= wh ? G.WY0 - (vh - wh) / 2 : clamp(rend.vy, G.WY0, G.WY1 - vh);
+}
+function resize() {
+  const box = $('#box'), cw = box.clientWidth, ch = box.clientHeight; if (cw < 50 || !app.man) return;
+  const G = W0(), ww = G.WX1 - G.WX0, wh = G.WY1 - G.WY0;
+  rend.base = Math.min(cw / ww, ch / wh); rend.cssW = cw; rend.cssH = ch; rend.dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [cv, rend.st]) { c.width = Math.round(cw * rend.dpr); c.height = Math.round(ch * rend.dpr); }
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; clampView(); rend.key = '';
+}
+function fitView(reset) { resize(); if (reset) { rend.z = 1; const G = W0(); rend.vx = G.WX0; rend.vy = G.WY0; clampView(); if (EMBED) viewArea(-2, -2, G.W + 6, G.H + 30); } rend.key = ''; }
+function zoomTo(z, mx, my) { const s0 = SC(), wx = rend.vx + mx / s0, wy = rend.vy + my / s0; rend.z = clamp(z, 1, 8); const s1 = SC(); rend.vx = wx - mx / s1; rend.vy = wy - my / s1; clampView(); rend.key = ''; }
+function viewArea(x0, y0, x1, y1) { rend.z = clamp(Math.min(rend.cssW / ((x1 - x0) * rend.base), rend.cssH / ((y1 - y0) * rend.base)), 1, 8); const s = SC(); rend.vx = (x0 + x1) / 2 - rend.cssW / s / 2; rend.vy = (y0 + y1) / 2 - rend.cssH / s / 2; clampView(); rend.key = ''; }
+const setT = g => { const s = SC() * rend.dpr; g.setTransform(s, 0, 0, s, -rend.vx * s, -rend.vy * s); };
+function txt(g, s, x, y, size, o = {}) { g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; g.fillStyle = o.c || C.ink; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); }
+function tag(g, s, x, y, size, o = {}) { g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; const w = g.measureText(s).width, hg = size / SC(); const x0 = o.a === 'right' ? x - w : o.a === 'center' ? x - w / 2 : x; g.fillStyle = o.bg || C.floor; g.fillRect(x0 - px(3), y - hg * 0.82, w + px(6), hg * 1.02); txt(g, s, x, y, size, o); }
+function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+const line = (g, x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+const mix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(',')})`; };
+
+function drawSite(g, G, sim) {
+  g.fillStyle = C.site; g.fillRect(G.WX0, G.WY0, G.WX1 - G.WX0, G.WY1 - G.WY0);
+  g.fillStyle = C.asphalt; g.fillRect(G.W + 6, 10, 34, G.H - 26);
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = px(1);
+  for (let y = 14; y < G.H - 18; y += 9) { line(g, G.W + 6, y, G.W + 18, y); line(g, G.W + 28, y, G.W + 40, y); }
+  const cc = ['#3a3d44', '#2c2f35', '#4a4d55', '#33363d'];
+  for (let r = 0, i = 0; r < Math.floor((G.H - 34) / 9); r++) if ((r * 7) % 3) { const x = r % 2 ? G.W + 29 : G.W + 7; g.fillStyle = cc[i++ % cc.length]; rr(g, x, 15 + r * 9 + 1, 10, 6.4, 1.6); g.fill(); }
+  g.save(); g.translate(G.W + 23.5, 60); g.rotate(Math.PI / 2); txt(g, 'STAFF PARKING', 0, 0, 9, { a: 'center', c: C.dim }); g.restore();
+  g.fillStyle = C.asphalt; g.fillRect(G.WX0, G.H, G.WX1 - G.WX0, G.WY1 - G.H);
+  g.fillStyle = C.road; g.fillRect(G.WX0, G.ROAD_Y - 7.5, G.WX1 - G.WX0, 15);
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = px(1.2); line(g, G.WX0, G.ROAD_Y - 7.5, G.WX1, G.ROAD_Y - 7.5); line(g, G.WX0, G.ROAD_Y + 7.5, G.WX1, G.ROAD_Y + 7.5);
+  g.fillStyle = 'rgba(255,255,255,.25)';
+  for (let x = 10; x < G.WX1 - 20; x += 46) { g.beginPath(); g.moveTo(x, G.ROAD_Y); g.lineTo(x + 6, G.ROAD_Y - 2.4); g.lineTo(x + 6, G.ROAD_Y + 2.4); g.closePath(); g.fill(); }
+  g.setLineDash([px(6), px(4)]); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = px(1);
+  for (const d of G.DOORS) for (const xx of [d.x - 5.5, d.x + 5.5]) line(g, xx, G.H + 1, xx, G.H + 60);
+  g.setLineDash([]);
+  G.STALLS.forEach((x, i) => { g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = px(1.1); g.strokeRect(x - 5, G.H + 2, 10, 57); txt(g, `Y${i + 1}`, x, G.H + 61.5, 8.5, { a: 'center', c: C.dim }); });
+  if (G.STALLS.length) tag(g, 'YARD · DROP STALLS', G.STALLS[0] - 5, G.H + 66, 9, { c: C.muted, bg: C.road });
+  tag(g, 'TRUCK COURT', 31, G.H + 6.4, 9, { c: C.dim, bg: C.asphalt });
+  tag(g, '◀ EXIT', 2, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road }); tag(g, 'ENTRY ◀', G.WX1 - 20, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road });
+  g.fillStyle = '#2a2c31'; g.fillRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8); g.strokeStyle = C.wall; g.lineWidth = px(1); g.strokeRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8);
+  txt(g, 'GATE', G.GATE_X + 5, G.ROAD_Y - 20.6, 8.5, { a: 'center', c: C.muted });
+}
+function drawOffices(g, G) {
+  const O = G.OFF;
+  g.fillStyle = '#191a1e'; g.fillRect(O.x0, O.y0, O.x1 - O.x0, O.y1 - O.y0);
+  const fills = { ship: '#1c2230', mgr: '#1c2230', lobby: '#22201c', meet: '#201d29', brk: '#1d241c', wc: '#1b2224' };
+  for (const [k, r] of Object.entries(G.ROOMS)) { g.fillStyle = fills[k]; g.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
+  g.strokeStyle = C.wall; g.lineCap = 'square';
+  for (const [x0, y0, x1, y1] of G.OWALLS) { const outer = (x0 === x1 && (x0 === O.x0 || x0 === O.x1)) || (y0 === y1 && y0 === O.y0); g.lineWidth = px(outer ? 2 : 1.2); line(g, x0, y0, x1, y1); }
+  g.lineCap = 'butt';
+  if (SC() < 4.2) { txt(g, 'OFFICES', (O.x0 + O.x1) / 2, O.y0 + 10.5, 9, { a: 'center', c: C.muted }); return; }
+  const R = G.ROOMS;
+  txt(g, 'SHIP / RECEIVE', (R.ship.x0 + R.ship.x1) / 2, R.ship.y1 - 2.4, 7.5, { a: 'center', c: C.muted });
+  txt(g, 'OPS MANAGER', (R.mgr.x0 + R.mgr.x1) / 2, R.mgr.y1 - 2.4, 7.5, { a: 'center', c: C.muted });
+  txt(g, 'BREAK ROOM', (R.brk.x0 + R.brk.x1) / 2, R.brk.y1 - 1.8, 7.5, { a: 'center', c: C.muted });
+  txt(g, 'LOBBY', (R.lobby.x0 + R.lobby.x1) / 2, R.lobby.y1 - 1.8, 7, { a: 'center', c: C.dim });
+  txt(g, 'MEETING', (R.meet.x0 + R.meet.x1) / 2, R.meet.y1 - 1.8, 7, { a: 'center', c: C.dim });
+}
+function drawRacks(g, G, sim) {
+  const S = sim.plan.skus, view = app.view;
+  for (const bay of G.bays) {
+    const ln = bay.line, d = ln.x1 - ln.x0, faceLeft = ln.side === 'E', fw = Math.min(d, SITE.DEPTH.S);
+    for (let p = 1; p <= 2; p++) {
+      const y0 = p === 1 ? bay.y0 + G.BAY_W / 2 : bay.y0, y1 = p === 1 ? bay.y1 : bay.y0 + G.BAY_W / 2, yy = y0 + 0.22, hh = y1 - y0 - 0.44;
+      const sl = bay.slots.filter(s => s.pos === p);
+      if (view === 'res') { const occ = sl.length ? sl.filter(s => s.sku >= 0).length / sl.length : 0; g.fillStyle = mix('#1b1d22', '#d97b1c', occ); g.fillRect(ln.x0 + 0.15, yy, d - 0.3, hh); continue; }
+      const fx = faceLeft ? ln.x0 : ln.x1 - fw, bx0 = faceLeft ? ln.x0 + fw : ln.x0, loc = bay.ground[p - 1];
+      if (d > fw + 0.1) { g.fillStyle = C.deep; g.fillRect(bx0 + 0.1, yy, d - fw - 0.2, hh); }
+      g.fillStyle = loc.sku >= 0 ? mix('#16181c', C[S[loc.sku].cls], 0.22 + 0.6 * clamp(loc.qty / Math.max(1, loc.cap), 0, 1)) : C.empty; g.fillRect(fx + 0.12, yy, fw - 0.24, hh);
+      if (loc.sku < 0) { g.strokeStyle = C.emptyLine; g.lineWidth = px(1); g.setLineDash([px(2), px(2)]); g.strokeRect(fx + 0.3, yy + 0.2, fw - 0.6, hh - 0.4); g.setLineDash([]); }
+    }
+  }
+  for (const ln of G.lines) {
+    if (ln.type !== 'S' && view === 'pick') {
+      g.save(); g.beginPath(); g.rect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0); g.clip();
+      g.strokeStyle = C.deepHatch; g.lineWidth = px(1); g.beginPath();
+      for (let k = -20; k < (G.RACK_Y1 - G.RACK_Y0) + 20; k += 1.8) { g.moveTo(ln.x0, G.RACK_Y0 + k); g.lineTo(ln.x1, G.RACK_Y0 + k - (ln.x1 - ln.x0)); }
+      g.stroke(); g.restore();
+    }
+    g.strokeStyle = C.upright; g.lineWidth = px(1);
+    g.beginPath(); for (let b = 0; b <= G.NB; b++) { const y = G.RACK_Y1 - b * G.BAY_W; g.moveTo(ln.x0, y); g.lineTo(ln.x1, y); } g.stroke();
+    g.strokeStyle = C.rackLine; g.lineWidth = px(1.1); g.strokeRect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0);
+    if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = ln.x0 + (ln.x1 - ln.x0) * k / ln.deep; line(g, x, G.RACK_Y0, x, G.RACK_Y1); } g.setLineDash([]); }
+    if (ln.deep > 2 && SC() > 2.2) { g.save(); g.translate((ln.x0 + ln.x1) / 2, (G.RACK_Y0 + G.RACK_Y1) / 2); g.rotate(-Math.PI / 2); g.fillStyle = 'rgba(12,13,15,.85)'; g.fillRect(-19, -2, 38, 4); txt(g, `PUSH-BACK · ${ln.deep} DEEP`, 0, 0.2, 8.5, { a: 'center', b: 'middle', c: '#8fb8f0' }); g.restore(); }
+  }
+  for (const a of G.aisles) { g.fillStyle = C.tape; rr(g, a.cx - 3.1, G.RACK_Y1 + 2.4, 6.2, 4.6, 0.6); g.fill(); txt(g, pad2(a.n), a.cx, G.RACK_Y1 + 4.85, 10.5, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
+  if (sim.tech.amr) for (const arr of G.pd) for (const p of arr) { g.strokeStyle = 'rgba(25,158,112,.5)'; g.lineWidth = px(1); g.setLineDash([px(2), px(2)]); g.strokeRect(p.x - 1.9, p.y - 1.9, 3.8, 3.8); g.setLineDash([]); }
+  txt(g, 'REAR CROSS-AISLE', 6, 6.2, 9, { c: C.dim });
+  tag(g, 'FRONT CROSS-AISLE · MAIN TRAVEL', 3, (G.RACK_Y1 + G.DOCK_Y0) / 2 + 3.6, 9, { c: C.dim });
+}
+function convLine(g, pts, w = 2.6) {
+  g.strokeStyle = '#2b2e35'; g.lineWidth = w; g.lineCap = 'square'; g.lineJoin = 'miter';
+  g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) g.lineTo(p.x, p.y); g.stroke(); g.lineCap = 'butt';
+  g.strokeStyle = '#4b5160'; g.lineWidth = px(0.8);
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2; line(g, a.x + nx, a.y + ny, b.x + nx, b.y + ny); line(g, a.x - nx, a.y - ny, b.x - nx, b.y - ny); }
+}
+function drawAsrs(g, G, sim) {
+  const A = G.A, AS = A.AS, view = app.view, S = sim.plan.skus, CV = A.CV;
+  for (const a of G.aisles) {
+    for (const [side, xr] of [['W', a.rackW], ['E', a.rackE]]) {
+      for (let j = 0; j < AS.slots; j++) {
+        const y1 = AS.y1 - j * AS.sp, y0 = y1 - AS.sp, cells = sim.order[a.k].filter(f => f.side === side && f.j === j);
+        let occ = 0; const cnt = { A: 0, B: 0, C: 0, D: 0 };
+        for (const f of cells) for (const s of [f, f.back]) if (s.pal) { occ++; const c = s.pal.buffer ? 'D' : S[s.pal.sku].cls; cnt[c]++; }
+        const fr = occ / (cells.length * 2 || 1);
+        if (view === 'res') g.fillStyle = mix('#1b1d22', '#d97b1c', fr);
+        else { const top = Object.entries(cnt).sort((p, q) => q[1] - p[1])[0]; g.fillStyle = occ ? mix('#16181c', C[top[0]], 0.25 + 0.6 * fr) : '#16181c'; }
+        g.fillRect(xr[0] + 0.12, y0 + 0.12, xr[1] - xr[0] - 0.24, AS.sp - 0.24);
+      }
+      g.strokeStyle = C.rackLine; g.lineWidth = px(1); g.strokeRect(xr[0], AS.y0, xr[1] - xr[0], AS.y1 - AS.y0);
+      g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); line(g, (xr[0] + xr[1]) / 2, AS.y0, (xr[0] + xr[1]) / 2, AS.y1); g.setLineDash([]);
+    }
+    g.strokeStyle = '#4b5160'; g.lineWidth = px(1); line(g, a.cx, AS.y0 - 1, a.cx, CV.pd + 1);
+    g.fillStyle = C.tape; rr(g, a.cx - 2.6, AS.y0 - 7.2, 5.2, 4.2, 0.6); g.fill(); txt(g, pad2(a.n), a.cx, AS.y0 - 5.05, 9.5, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 });
+  }
+  tag(g, `UNIT-LOAD AS/RS · ${G.aisles.length} CRANE AISLES · ${AS.levels} LEVELS, DOUBLE-DEEP · ${fmt(G.stats.positions)} POSITIONS`, AS.x0, 3.6, 9, { c: C.muted, bg: C.floor });
+  const cl = pts => convLine(g, pts), lastY = A.CELL_Y[sim.cells.length - 1] - 4;
+  cl([{ x: AS.x0 + 2, y: CV.ret }, { x: CV.spine, y: CV.ret }]); cl([{ x: AS.x0 + 2, y: CV.sto }, { x: CV.back, y: CV.sto }]);
+  for (const a of G.aisles) { cl([{ x: a.cx - 1.5, y: CV.sto }, { x: a.cx - 1.5, y: CV.pd - 1 }]); cl([{ x: a.cx + 1.5, y: CV.pd - 1 }, { x: a.cx + 1.5, y: CV.ret }]); }
+  cl([{ x: CV.spine, y: CV.ret }, { x: CV.spine, y: lastY }]); cl([{ x: CV.back, y: CV.sto }, { x: CV.back, y: lastY }]);
+  for (const c of sim.cells) cl([{ x: CV.back, y: c.y }, { x: A.CELL_X.src + 2, y: c.y }]);
+  cl([{ x: A.WIN3.x, y: CV.ret }, { x: A.WIN3.x, y: A.WRAP3.y - A.WRAP3.r }]); cl([A.INF3, { x: A.QA3.x, y: CV.sto }]);
+  const nL = Math.min(G.LANES.length, sim.carriers.length), lastLane = G.LANES[nL - 1] + 4.7;
+  const laneTag = L => { const cs = sim.carriers.filter(c => c.lane === L); return cs.length > 1 ? `${cs[0].short} +${cs.length - 1}` : cs[0] ? cs[0].short : ''; };
+  cl([{ x: A.WRAP3.x + A.WRAP3.r, y: A.WRAP3.y }, { x: A.SORT_X, y: A.WRAP3.y }, { x: A.SORT_X, y: A.SORT3 }, { x: Math.max(lastLane, A.SORT_X), y: A.SORT3 }]);
+  sim.carriers.slice(0, nL).forEach((c, ci) => { const lx = G.LANES[ci]; cl([{ x: lx + 4.7, y: A.SORT3 }, { x: lx + 4.7, y: A.LANE3.bot }]); g.strokeStyle = c.color; g.lineWidth = px(1.3); g.strokeRect(lx + 2.6, A.LANE3.top - 0.6, 4.2, A.LANE3.bot - A.LANE3.top + 0.6); tag(g, laneTag(ci), lx + 4.7, A.LANE3.bot + 3.4, 8.5, { a: 'center', c: C.ink }); });
+  tag(g, 'PALLET SORTER → CARRIER LANES', A.SORT_X + 2, A.SORT3 - 2.4, 8.5, { c: '#8fb8f0' });
+  g.fillStyle = 'rgba(144,133,233,.14)'; g.fillRect(A.QA3.x - 5.5, A.QA3.y - 3, 11, 6); g.strokeStyle = C.inb; g.lineWidth = px(1.2); g.strokeRect(A.QA3.x - 5.5, A.QA3.y - 3, 11, 6);
+  tag(g, 'AUTOMATIC QA · LPN', A.QA3.x + 7, A.QA3.y + 1, 8.5, { c: '#c5bdf7' }); tag(g, 'INFEED', A.INF3.x + 6, A.INF3.y + 1, 8.5, { c: '#c5bdf7' });
+  for (const c of sim.cells) {
+    g.fillStyle = 'rgba(213,81,129,.06)'; g.fillRect(A.CELL_X.src - 3, c.y - 13.5, 31, 27);
+    g.strokeStyle = '#d55181'; g.lineWidth = px(1.1); g.setLineDash([px(4), px(3)]); g.strokeRect(A.CELL_X.src - 3, c.y - 13.5, 31, 27); g.setLineDash([]);
+    if (sim.tech.arms) { g.fillStyle = '#3a3d44'; g.beginPath(); g.arc(A.CELL_X.robot, c.y, 2.2, 0, 7); g.fill(); }
+    for (const b of c.b) { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = px(1); g.strokeRect(A.CELL_X.build - 2.4, b.y - 2.4, 4.8, 4.8); }
+    txt(g, `${sim.tech.arms ? 'ROBOT CELL' : 'PICK STATION'} ${c.k + 1}`, A.CELL_X.src - 1.6, c.y - 11.4, 8, { c: '#e7a3be' });
+  }
+  txt(g, 'PALLET DISPENSER', A.DISP3.x, A.DISP3.y - 6.2, 7.5, { a: 'center', c: C.muted });
+  g.fillStyle = '#2a2c31'; g.beginPath(); g.arc(A.WRAP3.x, A.WRAP3.y, A.WRAP3.r, 0, 7); g.fill(); g.strokeStyle = C.wall; g.lineWidth = px(1); g.stroke();
+  txt(g, 'IN-LINE WRAPPER', A.WRAP3.x - 4.6, A.WRAP3.y + 6.4, 8, { c: C.muted });
+  tag(g, 'FRONT-END CONVEYORS · RETRIEVE ↑ STORE ↓', 3, CV.sto + 4.6, 8.5, { c: C.dim });
+}
+function drawStatic(sim) {
+  const g = rend.sctx, G = sim.G;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C.site; g.fillRect(0, 0, rend.st.width, rend.st.height); setT(g);
+  drawSite(g, G, sim);
+  g.fillStyle = C.floor; g.fillRect(0, 0, G.W, G.H);
+  g.strokeStyle = C.grid; g.lineWidth = px(1);
+  g.beginPath(); for (let x = 10; x < G.W; x += 10) { g.moveTo(x, 0); g.lineTo(x, G.H); } for (let y = 10; y < G.H; y += 10) { g.moveTo(0, y); g.lineTo(G.W, y); } g.stroke();
+  g.strokeStyle = 'rgba(232,169,12,.55)'; g.lineWidth = px(1.6); line(g, 1, G.RACK_Y1 + 1, G.W - 1, G.RACK_Y1 + 1); line(g, 1, G.DOCK_Y0 + 1, G.W - 1, G.DOCK_Y0 + 1);
+  const Z = G.ZONES, zone = (z, fill, stroke) => { g.fillStyle = fill; g.fillRect(z.x, z.y, z.w, z.h); g.strokeStyle = stroke || 'rgba(255,255,255,.14)'; g.lineWidth = px(1); g.setLineDash([px(4), px(3)]); g.strokeRect(z.x, z.y, z.w, z.h); g.setLineDash([]); };
+  zone(Z.mhe, 'rgba(201,133,0,.07)', 'rgba(201,133,0,.35)');
+  g.save(); g.translate(Z.mhe.x + Z.mhe.w - 1.6, Z.mhe.y + 2); g.rotate(Math.PI / 2); txt(g, sim.auto ? 'FORKLIFT CHARGING' : sim.tech.af ? 'AUTONOMOUS TRUCK CHARGING' : 'MHE · CHARGING', 0, 0, 9, { c: '#c98500' }); g.restore();
+  drawOffices(g, G);
+  if (sim.auto) drawAsrs(g, G, sim);
+  else {
+    zone(Z.inb, 'rgba(144,133,233,.05)'); zone(Z.wrap, 'rgba(255,255,255,.02)');
+    g.strokeStyle = 'rgba(144,133,233,.25)'; g.lineWidth = px(1); for (const s of sim.inSpots) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8);
+    tag(g, 'INBOUND STAGING · QA', Z.inb.x + 1.2, Z.inb.y - 1.2, 10, { c: '#c5bdf7' });
+    g.strokeStyle = 'rgba(255,255,255,.14)'; for (const s of sim.wrapSpots) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8);
+    tag(g, 'WRAP', Z.wrap.x + 1.2, Z.wrap.y - 1.2, 10, { c: C.muted });
+    txt(g, 'WRAP QUEUE', Z.wrap.x + 1.2, G.DOCK_Y0 + 21.8, 8, { c: C.dim });
+    if (sim.tech.amr) { g.strokeStyle = 'rgba(25,158,112,.45)'; for (const s of sim.outBuf) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8); }
+    const nL = Math.min(G.LANES.length, sim.carriers.length), laneTag = L => { const cs = sim.carriers.filter(c => c.lane === L); return cs.length > 1 ? `${cs[0].short} +${cs.length - 1}` : cs[0] ? cs[0].short : ''; };
+    sim.carriers.slice(0, nL).forEach((c, ci) => { const lx = G.LANES[ci]; g.fillStyle = c.color + '14'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c.color; g.lineWidth = px(1.1); g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tag(g, laneTag(ci), lx + 4.7, G.DOCK_Y0 + 3.4, 9, { a: 'center', c: C.ink }); });
+    txt(g, 'OUTBOUND STAGING BY CARRIER', Z.outb.x + Z.outb.w, Z.outb.y + Z.outb.h + 3.6, 9.5, { a: 'right', c: '#8fb8f0' });
+    drawRacks(g, G, sim);
+  }
+  g.strokeStyle = C.wall; g.lineWidth = px(2.6); g.lineCap = 'square';
+  g.beginPath(); g.moveTo(0, G.H); g.lineTo(0, 0); g.lineTo(G.W, 0); g.lineTo(G.W, G.H); g.stroke();
+  const gaps = [[G.GARAGE.x0, G.GARAGE.x1], [G.STAFF_DOOR.x0, G.STAFF_DOOR.x1], ...G.DOORS.map(d => [d.x - 4.5, d.x + 4.5])].sort((a, b) => a[0] - b[0]);
+  g.beginPath(); let x0 = 0; for (const [a, b] of gaps) { g.moveTo(x0, G.H); g.lineTo(a, G.H); x0 = b; } g.moveTo(x0, G.H); g.lineTo(G.W, G.H); g.stroke(); g.lineCap = 'butt';
+  for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5' }); }
+  const sy = G.WY1 - 3.5; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
+  g.beginPath(); g.moveTo(2, sy); g.lineTo(42, sy); for (const xx of [2, 22, 42]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
+  for (const [xx, l] of [[2, '0'], [22, '20'], [42, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500 });
+}
+function drawPallet(g, x, y, p, sz = 3.6, carriers) {
+  const h = sz / 2;
+  g.fillStyle = C.wood; g.fillRect(x - h, y - h, sz, sz);
+  if (p.kind === 'out') {
+    const fr = clamp(p.cases / 40, 0, 1); if (fr > 0) { const s = (0.8 + 2.3 * Math.sqrt(fr)) * sz / 3.6; g.fillStyle = C.load; g.fillRect(x - s / 2, y - s / 2, s, s); }
+    const cs = carriers || (cur() && cur().carriers); if (cs && cs[p.carrier]) { g.fillStyle = cs[p.carrier].color; g.fillRect(x - h, y - h, sz * 0.24, sz); }
+  } else { g.fillStyle = C.load; g.fillRect(x - h + 0.35, y - h + 0.35, sz - 0.7, sz - 0.7); }
+  if (p.lpn) { g.fillStyle = '#fff'; g.fillRect(x - 0.9, y + 0.4, 1.8, 0.8); }
+  if (p.wrapped) { g.fillStyle = 'rgba(200,225,255,.35)'; g.fillRect(x - h, y - h, sz, sz); }
+  g.strokeStyle = C.woodDark; g.lineWidth = px(1); g.strokeRect(x - h, y - h, sz, sz);
+}
+function drawVehicle(g, role, x, y, h, carry, faded) {
+  const col = C.role[role] || '#999';
+  g.save(); g.translate(x, y); g.rotate(h); if (faded) g.globalAlpha = 0.5;
+  g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1);
+  if (role === 'amr') {
+    g.fillStyle = col; rr(g, -2.3, -2.0, 4.6, 4.0, 0.9); g.fill(); g.stroke(); if (carry) drawPallet(g, 0, 0, carry, 3.4); else { g.fillStyle = '#d6f5ea'; g.beginPath(); g.arc(1.2, 0, 0.6, 0, 7); g.fill(); }
+  } else if (role === 'forklift' || role === 'autofork' || role === 'agv' || role === 'driver') {
+    g.fillStyle = '#9a9994'; g.fillRect(1.6, -1.3, 3.8, 0.38); g.fillRect(1.6, 0.92, 3.8, 0.38);
+    if (carry) drawPallet(g, 3.5, 0, carry);
+    g.fillStyle = col; rr(g, -4.4, -1.95, 5.6, 3.9, 0.7); g.fill(); g.stroke();
+    if (role === 'autofork' || role === 'agv') { g.strokeStyle = '#8fb8f0'; g.lineWidth = px(1.2); g.beginPath(); g.arc(-1.6, 0, 1.0, 0, 7); g.stroke(); g.fillStyle = '#8fb8f0'; g.beginPath(); g.arc(-1.6, 0, 0.35, 0, 7); g.fill(); }
+    else { g.fillStyle = 'rgba(12,13,15,.75)'; g.fillRect(-3.3, -1.15, 2.1, 2.3); }
+    g.fillStyle = '#0c0d0f'; g.fillRect(1.1, -1.75, 0.55, 3.5);
+  } else {
+    g.fillStyle = '#6b6a66'; g.fillRect(-5.7, -1.15, 3.7, 0.32); g.fillRect(-5.7, 0.83, 3.7, 0.32);
+    if (carry) drawPallet(g, -3.85, 0, carry);
+    g.fillStyle = col; rr(g, -2.0, -1.45, 3.0, 2.9, 0.55); g.fill(); g.stroke();
+    if (!faded) { g.fillStyle = '#0c0d0f'; g.beginPath(); g.arc(0.25, 0, 0.72, 0, Math.PI * 2); g.fill(); }
+  }
+  g.restore();
+}
+function drawAgent(g, a, now, sel) {
+  const col = C.role[a.role] || '#999';
+  if (a.parkAt) drawVehicle(g, a.role, a.parkAt.x, a.parkAt.y, a.parkAt.h, null, true);
+  if (a.onFoot) { g.fillStyle = col; g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1); g.beginPath(); g.arc(a.x, a.y, 1.15, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#ecebe8'; g.beginPath(); g.arc(a.x + Math.cos(a.hd) * 0.45, a.y + Math.sin(a.hd) * 0.45, 0.42, 0, Math.PI * 2); g.fill(); }
+  else drawVehicle(g, a.role, a.x, a.y, a.hd, a.carry, false);
+  const st = a.job && a.job.steps[a.si];
+  if (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen')) { const pulse = 0.5 + 0.5 * Math.sin(now / 180); g.strokeStyle = C.alert; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, 4.2 + pulse * 0.9, 0, Math.PI * 2); g.stroke(); }
+  else if (a.mode === 'work' && st && st.d > 0) {
+    const fr = clamp(a.stepT / st.d, 0, 1), r = a.onFoot ? 2.6 : 4.1;
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = st.kind === 'lift' ? '#e8a90c' : '#ecebe8'; g.beginPath(); g.arc(a.x, a.y, r, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); g.stroke();
+    if (st.kind === 'lift' && st.lvl > 0) { g.fillStyle = '#0c0d0f'; rr(g, a.x + 3.4, a.y - 5.6, 3.6, 2.6, 0.5); g.fill(); txt(g, '↑' + LV[st.lvl], a.x + 5.2, a.y - 4.25, 9, { a: 'center', b: 'middle', c: '#ffd34d', w: 700 }); }
+  } else if (a.cong) { g.fillStyle = '#e08a00'; g.beginPath(); g.arc(a.x + 2.6, a.y - 2.6, 0.9, 0, Math.PI * 2); g.fill(); }
+  const w = a.name.length > 2 ? 5.2 : 4.4, lx = a.x - w / 2, ly = a.y + (a.onFoot ? 1.8 : 3.4);
+  g.fillStyle = col; rr(g, lx, ly, w, 2.8, 0.6); g.fill();
+  txt(g, a.name, a.x, ly + 1.45, 9, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 });
+  if (sel) { g.strokeStyle = '#ecebe8'; g.lineWidth = px(1.5); g.beginPath(); g.arc(a.x, a.y, a.onFoot ? 4 : 6.4, 0, Math.PI * 2); g.stroke(); }
+}
+function drawTruck(g, T, sim, sel) {
+  const col = T.kind === 'in' ? C.inb : sim.carriers[T.carrier].color;
+  g.save(); g.translate(T.rx, T.ry); g.rotate(T.phi);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0.6, -3.7, 57, 8.5);
+  g.fillStyle = '#26282d'; g.fillRect(0, -4.25, 45, 8.5); g.strokeStyle = sel ? '#ecebe8' : '#4b4e56'; g.lineWidth = px(sel ? 2 : 1.1); g.strokeRect(0, -4.25, 45, 8.5);
+  g.fillStyle = col; g.fillRect(38.5, -4.25, 1.8, 8.5);
+  const n = T.kind === 'in' ? T.pallets.length : T.loaded.length;
+  g.fillStyle = T.kind === 'in' ? C.load : col;
+  for (let k = 0; k < Math.min(n, 26); k++) { const cx = 37 - Math.floor(k / 2) * 2.75, cy = k % 2 ? 1.95 : -1.95; g.fillRect(cx - 1.2, cy - 1.6, 2.4, 3.2); }
+  g.fillStyle = '#3a3d44'; rr(g, 46, -4, 11, 8, 1.2); g.fill(); g.fillStyle = '#6f8fb0'; g.fillRect(55, -3.2, 1.1, 6.4);
+  g.restore();
+  const cx = T.rx + Math.cos(T.phi) * 22, cy = T.ry + Math.sin(T.phi) * 22;
+  g.font = `700 ${8.5 / SC()}px ${FD}`; const w = g.measureText(T.label).width;
+  g.fillStyle = 'rgba(12,13,15,.9)'; g.fillRect(cx - w / 2 - px(3), cy - px(6), w + px(6), px(12));
+  txt(g, T.label, cx, cy + px(0.5), 8.5, { a: 'center', b: 'middle', c: C.ink, w: 700 });
+}
+function drawDyn(g, sim, now) {
+  const G = sim.G;
+  if (sim.auto) {
+    const A = G.A;
+    for (const it of sim.items) { const p = sim.itemPos(it); drawPallet(g, p.x, p.y, it.pal, 3.2, sim.carriers); }
+    for (const c of sim.cranes) {
+      const a = c.a; for (let i = 0; i < c.inQ.length; i++) drawPallet(g, a.cx - 1.5, A.CV.pd - 1.2, c.inQ[i], 2.8, sim.carriers);
+      g.fillStyle = '#d95926'; g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1); rr(g, a.cx - 2.5, c.y - 1.6, 5, 3.2, 0.4); g.fill(); g.stroke();
+      g.fillStyle = '#0c0d0f'; g.fillRect(a.cx - 2.5, c.y - 0.25, 5, 0.5);
+      if (c.carry) drawPallet(g, a.cx, c.y, c.carry, 2.6, sim.carriers);
+      if (c.cur && c.lvl > 0.05) { g.fillStyle = '#0c0d0f'; rr(g, a.cx + 2.8, c.y - 4.6, 3.4, 2.4, 0.4); g.fill(); txt(g, '↑' + LV[Math.round(c.lvl)], a.cx + 4.5, c.y - 3.35, 8, { a: 'center', b: 'middle', c: '#ffd34d', w: 700 }); }
+    }
+    if (sim.qa.pal) { drawPallet(g, A.QA3.x, A.QA3.y, sim.qa.pal, 3.4); const fr = clamp(sim.qa.t / 35, 0, 1); g.strokeStyle = C.inb; g.lineWidth = px(2); g.beginPath(); g.arc(A.QA3.x, A.QA3.y, 3.6, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); g.stroke(); }
+    for (const cell of sim.cells) {
+      cell.src.forEach((p, i) => drawPallet(g, A.CELL_X.src - i * 4.4, cell.y, p, 3.4, sim.carriers));
+      for (const b of cell.b) if (b.pal) { drawPallet(g, A.CELL_X.build, b.y, b.pal.empty ? { kind: 'res', cases: 0 } : b.pal, 3.8, sim.carriers); if (b.done) { g.strokeStyle = '#4ade80'; g.lineWidth = px(2); g.strokeRect(A.CELL_X.build - 2.4, b.y - 2.4, 4.8, 4.8); } }
+      if (sim.tech.arms) {
+        const arm = cell.arm; let tx = A.CELL_X.robot + 4, ty = cell.y;
+        if (arm) { const u = (arm.t / 9) % 1, sw = 0.5 - 0.5 * Math.cos(u * Math.PI * 2); tx = A.CELL_X.src + (A.CELL_X.build - A.CELL_X.src) * sw; ty = cell.y + (arm.b.y - cell.y) * sw; }
+        g.strokeStyle = '#d95926'; g.lineWidth = 1.1; g.lineCap = 'round'; const mx = (A.CELL_X.robot + tx) / 2 + (ty - cell.y) * 0.25, my = (cell.y + ty) / 2 - 2.6;
+        g.beginPath(); g.moveTo(A.CELL_X.robot, cell.y); g.lineTo(mx, my); g.lineTo(tx, ty); g.stroke(); g.lineCap = 'butt';
+        g.fillStyle = arm ? C.load : '#6b6a66'; g.fillRect(tx - 0.9, ty - 0.9, 1.8, 1.8);
+        g.fillStyle = '#d95926'; g.beginPath(); g.arc(A.CELL_X.robot, cell.y, 1.2, 0, 7); g.fill();
+      }
+    }
+    sim.wrapIn.forEach((p, i) => drawPallet(g, A.WIN3.x, A.WRAP3.y - A.WRAP3.r - 2.4 - i * 4, p, 3.2, sim.carriers));
+    const w = sim.wrap3; if (w.pal) { g.save(); g.translate(A.WRAP3.x, A.WRAP3.y); g.rotate(w.phase === 'wrap' ? sim.t * 2.2 : 0); drawPallet(g, 0, 0, w.pal, 3.2, sim.carriers); g.restore(); if (w.phase === 'wrap') { g.strokeStyle = 'rgba(143,184,240,.85)'; g.lineWidth = px(1.6); g.beginPath(); g.arc(A.WRAP3.x, A.WRAP3.y, A.WRAP3.r + 0.5, sim.t * 2.2, sim.t * 2.2 + 1.6); g.stroke(); } }
+    sim.lanes.forEach((L, ci) => L.forEach((p, i) => { const q = sim.lanePos(ci, i); drawPallet(g, q.x, q.y, p, 3.4, sim.carriers); }));
+    for (let k = 0; k < 3; k++) { g.fillStyle = k % 2 ? '#a07a4c' : C.wood; g.fillRect(A.DISP3.x - 2.2 + k * 0.2, A.DISP3.y - 4.6 - k * 0.2, 4.4, 4.4); }
+  } else {
+    for (const d of sim.drops) {
+      const a = d.aisleObj; g.fillStyle = 'rgba(208,59,59,.16)'; g.fillRect(a.x0, d.y - 2.6, a.x1 - a.x0, 5.2);
+      g.strokeStyle = C.alert; g.lineWidth = px(1.2); g.setLineDash([px(3), px(2)]); g.strokeRect(a.x0, d.y - 2.6, a.x1 - a.x0, 5.2); g.setLineDash([]);
+      drawPallet(g, d.x, d.y, { kind: 'res' }); g.strokeStyle = C.alert; g.lineWidth = px(1.6); g.strokeRect(d.x - 1.8, d.y - 1.8, 3.6, 3.6);
+    }
+    for (const s of sim.inSpots) if (s.p) { drawPallet(g, s.x, s.y, s.p, 3.4); if (s.p.stage === 'qa') { g.fillStyle = C.inb; g.beginPath(); g.arc(s.x + 1.3, s.y - 1.3, 0.6, 0, 7); g.fill(); } }
+    for (const arr of [sim.wrapSpots, sim.laneSpots, sim.outBuf]) for (const s of arr) if (s.p) drawPallet(g, s.x, s.y, s.p, 3.4, sim.carriers);
+    for (const arr of sim.pdSpots) for (const s of arr) if (s.p) drawPallet(g, s.x, s.y, s.p, 3.2);
+    const E0 = G.EMPTY_STACK; for (let k = 0; k < 3; k++) { const x = E0.x - 1.8 + k * 0.25, y = E0.y - 1.8 - k * 0.25; g.fillStyle = k % 2 ? '#a07a4c' : C.wood; g.fillRect(x, y, 3.6, 3.6); g.strokeStyle = C.woodDark; g.lineWidth = px(1); g.strokeRect(x, y, 3.6, 3.6); }
+    for (const w of sim.wrappers) { const WR = w;
+    g.fillStyle = '#2a2c31'; g.beginPath(); g.arc(WR.x, WR.y, WR.r, 0, Math.PI * 2); g.fill(); g.strokeStyle = C.wall; g.lineWidth = px(1); g.stroke();
+    if (w.p) { g.save(); g.translate(WR.x, WR.y); g.rotate(w.spin ? sim.t * 2.2 : 0); drawPallet(g, 0, 0, w.p, 3.4, sim.carriers); g.restore(); if (w.spin) { g.strokeStyle = 'rgba(143,184,240,.85)'; g.lineWidth = px(1.6); g.beginPath(); g.arc(WR.x, WR.y, WR.r + 0.5, sim.t * 2.2, sim.t * 2.2 + 1.6); g.stroke(); } }
+    }
+    const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { a: 'center', c: C.muted });
+  }
+  const passing = sim.trucks.some(T => (T.ph === 'drive' || T.ph === 'in') && T.rx - G.RIG < G.GATE_X + 4 && T.rx > G.GATE_X - 2);
+  g.strokeStyle = '#d03b3b'; g.lineWidth = px(2.4); g.save(); g.translate(G.GATE_X, G.ROAD_Y - 8); g.rotate(passing ? -Math.PI / 2.4 : 0); line(g, 0, 0, 0, 15); g.restore();
+  for (const T of sim.trucks) if (T.ph !== 'sched' && T.ph !== 'gone') drawTruck(g, T, sim, app.sel && app.sel.truck === T);
+  if (app.sel && app.sel.loc) { const b = app.sel.loc.bay; g.strokeStyle = '#ecebe8'; g.lineWidth = px(2); g.strokeRect(b.x0 - .2, b.y0, b.x1 - b.x0 + .4, G.BAY_W); }
+  const fa = app.sel && app.sel.agent;
+  if (fa && fa.mode === 'move' && fa.path) {
+    g.strokeStyle = 'rgba(236,235,232,.6)'; g.lineWidth = px(1.4); g.setLineDash([px(5), px(4)]);
+    g.beginPath(); g.moveTo(fa.x, fa.y); for (let k = fa.pi; k < fa.path.length; k++) g.lineTo(fa.path[k].x, fa.path[k].y); g.stroke(); g.setLineDash([]);
+  }
+  for (const a of sim.agents) drawAgent(g, a, now, a === fa);
+
+}
+function drawFrame(now) {
+  const sim = cur(); if (!sim || !rend.cssW) return;
+  const key = `${app.mode}|${app.show}|${app.view}|${cv.width}|${cv.height}|${rend.z.toFixed(4)}|${rend.vx.toFixed(3)}|${rend.vy.toFixed(3)}|${sim.plan.seed}|${sim.G.W}`;
+  if (rend.key !== key || (sim.dirtyRes && now - (rend.resT || 0) > (app.view === 'res' ? 400 : 1200))) { drawStatic(sim); rend.key = key; sim.dirtyRes = false; rend.resT = now; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(rend.st, 0, 0); setT(ctx);
+  const G = sim.G; ctx.save(); ctx.beginPath(); ctx.rect(G.WX0, G.WY0, G.WX1 - G.WX0, G.WY1 - G.WY0); ctx.clip(); drawDyn(ctx, sim, now); ctx.restore();
+}
+
+/* ================= floor interaction ================= */
+const toWorld = e => { const r = cv.getBoundingClientRect(), s = SC(); return { x: rend.vx + (e.clientX - r.left) / s, y: rend.vy + (e.clientY - r.top) / s, mx: e.clientX - r.left, my: e.clientY - r.top }; };
+function hit(p) {
+  const sim = cur(), G = sim.G;
+  let best = null, bd = 1e9;
+  for (const a of sim.agents) { const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < Math.max(4, px(14)) && d < bd) { bd = d; best = { agent: a }; } }
+  if (best) return best;
+  for (const T of sim.trucks) { if (T.ph === 'sched' || T.ph === 'gone') continue; const dx = p.x - T.rx, dy = p.y - T.ry, c = Math.cos(-T.phi), s = Math.sin(-T.phi), lx = dx * c - dy * s, ly = dx * s + dy * c; if (lx >= -1 && lx <= 58 && Math.abs(ly) <= 5) return { truck: T }; }
+  if (!sim.auto) for (const loc of G.pickLocs) { const b = loc.bay; if (p.x >= b.x0 - 0.3 && p.x <= b.x1 + 0.3 && p.y >= (loc.pos === 1 ? b.y0 + G.BAY_W / 2 : b.y0) && p.y <= (loc.pos === 1 ? b.y1 : b.y0 + G.BAY_W / 2)) return { loc }; }
+  return null;
+}
+function tipFor(h, sim) {
+  if (h.agent) { const a = h.agent; return `<b>${esc(a.name)}</b> · ${esc(E.ROLE_NAME[a.role] || a.role)}<br>${esc(a.label)}`; }
+  if (h.truck) { const T = h.truck; return `<b>${esc(T.id)}</b> · ${esc(T.partner)}<br>${T.kind === 'in' ? `${T.total} pallets inbound` : `cut-off ${sim.clock(T.depart)}`} · appt ${sim.clock(T.appt)}`; }
+  if (h.loc) {
+    const l = h.loc, S = sim.plan.skus, bay = l.bay, res = bay.slots.filter(s => s.pos === l.pos), used = res.filter(s => s.sku >= 0).length;
+    const k = l.sku >= 0 ? S[l.sku] : null;
+    return `<b>${esc(l.code)}</b> · ${bay.line.type === 'S' ? 'single-deep' : bay.line.type === 'D' ? 'double-deep' : `push-back ${bay.line.deep} deep`}<br>${k ? `${esc(k.id)} · class ${k.cls}<br><span class="m">${esc(k.desc || '')}</span><br>${fmt(l.qty)} of ${fmt(l.cap)} cases in the face · ${k.l.toFixed(1)} lines/day` : 'Empty pick face'}<br><span class="m">Reserve above: ${used} of ${res.length} positions used</span>`;
+  }
+  return '';
+}
+let drag = null, pinch = null, tipT = 0;
+const ptrs = new Map(), TOUCH = matchMedia('(pointer: coarse)').matches;
+if (TOUCH) $('#floorHint').textContent = 'Pinch to zoom, swipe sideways or use two fingers to move, tap anyone to see what they are doing';
+const mid2 = () => { const [a, b] = [...ptrs.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+function showTip(h, p) {
+  const tip = $('#tip'); clearTimeout(tipT);
+  if (!h) { tip.hidden = true; cv.style.cursor = ''; return; }
+  tip.innerHTML = tipFor(h, cur()); tip.hidden = false;
+  tip.style.left = Math.max(4, Math.min(p.mx + 14, rend.cssW - 290)) + 'px'; tip.style.top = Math.max(4, p.my - 10) + 'px';
+}
+cv.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { pinch = { ...mid2(), z: rend.z }; drag = null; $('#tip').hidden = true; return; }   // two fingers: pinch to zoom, move to pan
+  drag = { x: e.clientX, y: e.clientY, vx: rend.vx, vy: rend.vy, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) {
+    const m = mid2(), r = cv.getBoundingClientRect(); zoomTo(pinch.z * m.d / pinch.d, m.x - r.left, m.y - r.top);
+    const sc = SC(); rend.vx -= (m.x - pinch.x) / sc; rend.vy -= (m.y - pinch.y) / sc; pinch.x = m.x; pinch.y = m.y; clampView(); rend.key = ''; return;
+  }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; cv.classList.add('drag'); } if (drag.moved) { rend.vx = drag.vx - dx / SC(); rend.vy = drag.vy - dy / SC(); clampView(); rend.key = ''; $('#tip').hidden = true; return; } }
+  if (e.pointerType !== 'mouse') return;   // no hover on touch screens: a tap shows the same card
+  const p = toWorld(e), h = hit(p); showTip(h, p); if (h) cv.style.cursor = 'pointer';
+});
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', e => {
+  const was = drag, alone = ptrs.size === 1; endPtr(e); drag = null;
+  if (was && !was.moved && alone) { const p = toWorld(e), h = hit(p); app.sel = h; updateCard(); if (e.pointerType !== 'mouse') { showTip(h, p); tipT = setTimeout(() => { $('#tip').hidden = true; }, 5000); } }
+});
+cv.addEventListener('pointercancel', e => { endPtr(e); drag = null; });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') $('#tip').hidden = true; });
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = toWorld(e); zoomTo(rend.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.mx, p.my); }, { passive: false });
+$('#zin').addEventListener('click', () => zoomTo(rend.z * 1.4, rend.cssW / 2, rend.cssH / 2));
+$('#zout').addEventListener('click', () => zoomTo(rend.z / 1.4, rend.cssW / 2, rend.cssH / 2));
+$('#zfit').addEventListener('click', () => fitView(true));
+$('#zrack').addEventListener('click', () => { const G = W0(); viewArea(0, 0, G.W, G.RACK_Y1 + 8); });
+$('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK_Y1 - 6, G.W, G.H + 62); });
+new ResizeObserver(() => { if (app.tab === 'floor') resize(); }).observe($('#box'));
+
+/* ================= side panels ================= */
+function renderLegend() {
+  const sim = cur(), roles = [...new Set(sim.agents.map(a => a.role))];
+  const sw = (c, l) => `<span><i class="sw" style="background:${c}"></i>${l}</span>`;
+  let h = roles.map(r => sw(C.role[r], E.ROLE_NAME[r])).join('');
+  if (sim.auto) h += sw('#d95926', 'AS/RS crane');
+  h += sw(C.inb, 'Inbound') + (sim.carriers.length <= 6 ? sim.carriers.map(c => sw(c.color, esc(c.name))).join('') : sim.carriers.slice(0, 6).map(c => sw(c.color, esc(c.name))).join('') + `<span>+${sim.carriers.length - 6} later departures share these ${Math.min(6, sim.carriers.length)} staging lanes</span>`);
+  if (!sim.auto) h += `<span><i class="sw" style="background:${C.A}"></i>Pick face, class A → D darker</span><span><i class="sw" style="border:1px dashed rgba(255,255,255,.4)"></i>Empty face</span>`;
+  $('#legend').innerHTML = h;
+}
+function buildMarkers() {
+  const tr = $('#track'); tr.querySelectorAll('.mk').forEach(n => n.remove()); const P = app.plan, LEN = P.shift.len;
+  const add = (t, cls, color, label, title) => { const m = document.createElement('div'); m.className = 'mk ' + cls + (t / LEN > 0.86 ? ' r' : ''); m.style.left = (100 * t / LEN) + '%'; m.style.background = color; m.title = title; const i = document.createElement('i'); i.textContent = label; m.appendChild(i); tr.appendChild(m); };
+  for (const t of P.inT) add(t.appt, 'in', C.inb, t.id, `${t.id} · ${t.vendor} · ${app.man.clock(t.appt)}`);
+  for (const c of P.carriers) add(c.depart, 'out', c.color, c.short, `${c.name} cut-off ${app.man.clock(c.depart)}`);
+}
+function kpi(l, v, cls = '', small = '') { return `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}${small ? `<small>${small}</small>` : ''}</div></div>`; }
+// the shared scorecard (tools/shared/kpi.js): the same KPIs and benchmarks as Dock Control
+const scoreOf = s => E.score(s, { loaded: SCORE.labor().loaded });
+const hm = h => h == null ? '—' : h < 1 ? Math.round(h * 60) + '<small>min</small>' : `${Math.floor(h)}<small>h</small>${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+function scoreTiles(s, k = scoreOf(s)) {
+  const m = E.summary(s), P = s.plan, st = key => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b.v); }, mn = v => v == null ? '—' : Math.round(v);
+  const busiest = E.crew(s).filter(c => c.human && c.role !== 'clerk' && c.role !== 'supervisor').map(c => ({ c, u: roleUtil(s, c.role) || 0 })).sort((a, b) => b.u - a.u)[0];
+  const T = (l, v, sub, sst) => `<div class="k${sst === 'bad' ? ' bad' : ''}"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${sub}</div>${SCORE.pill(sst)}</div>`;
+  return [
+    T('Orders on their trailer', k.onTime == null ? '—' : `${(100 * k.onTime).toFixed(k.onTime > 0.995 || k.onTime < 0.9 ? 0 : 1)}<small>%</small>`, `${fmt(m.loadedOrders)} of ${fmt(P.orders.length)} loaded · ${fmt(m.late)} missed${m.held ? ` · ${fmt(m.held)} pallets held` : ''}`, st('onTime')),
+    T('Late outbound trailers', `${k.lateOut}<small>of ${k.outs}</small>`, 'left over 15 min after cut-off', st('lateOut')),
+    T('Dock-to-stock', hm(k.d2s), `truck arrival to putaway${k.d2sOpen ? ` · ${fmt(k.d2sOpen)} pallets not yet put away` : ''} · ${SCORE.fmtB('d2s')}`, st('d2s')),
+    T('Average wait, gate to door', `${mn(k.wait)}<small>min</small>`, `longest ${mn(k.maxWait)} min · turn ${mn(k.turn)} min`, SCORE.status('wait', k.wait) === 'good' && SCORE.status('turn', k.turn) !== 'good' ? st('turn') : st('wait')),
+    T('Held past free time', `${Math.round(100 * k.heldPct)}<small>%</small>`, `${k.held} of ${k.live} trucks over 2 h · $${fmt(k.detCost)} detention`, st('held')),
+    T('Busiest crew', `${Math.round(100 * k.crewU)}<small>%</small>`, `${busiest ? `${esc(busiest.c.name)} × ${busiest.c.n}` : ''}${k.wrapU != null ? ` · wrapper${k.wrappers > 1 ? 's' : ''} ${Math.round(100 * k.wrapU)}% busy` : ''}`, st('crew')),
+    T('Labor so far', '$' + fmt(k.labor), `${k.people} people at $${k.loaded.toFixed(2)}/h${m.cases ? ` · $${(k.labor / m.cases).toFixed(2)} a case` : ''}`),
+    T('Order lines picked', fmt(m.lines), `of ${fmt(P.d.pickLines)} · ${fmt(m.cph)} cases an hour`),
+  ].join('');
+}
+// Where the day lost time: the most loaded crew or machine, when orders miss their trailer or trailers leave late.
+function whyLate(s, k = scoreOf(s)) {
+  if ((s.G && s.G.auto) || s.t < 2 * 3600 || ((k.onTime ?? 1) >= 0.99 && !k.lateOut)) return '';
+  const c = E.crew(s).filter(c => c.human && c.role !== 'clerk' && c.role !== 'supervisor').map(c => ({ name: c.name, n: c.n, u: roleUtil(s, c.role) || 0 })).sort((a, b) => b.u - a.u)[0];
+  const w = k.wrapU ?? 0, nW = k.wrappers || 1;
+  if (w >= 0.85) return `<p class="why"><b>Bottleneck: the stretch wrapper${nW > 1 ? 's' : ''}, ${Math.round(100 * w)}% busy.</b> Picked pallets queue to be wrapped and miss their trailers; pickers wait at the wrap queue, which is part of why they look busy. More pickers or loaders will not help. ${nW < 2 ? 'Try a second wrapper under Building and dock.' : 'Both wrappers are full: spread the cut-offs or add a shift.'}</p>`;
+  if (c && c.u >= 0.85) return `<p class="why"><b>Bottleneck: ${esc(c.name.toLowerCase())}s, ${Math.round(100 * c.u)}% busy</b> across ${c.n}. Above about 85% the work queues and the last orders before each cut-off miss their trailer.${w >= 0.75 ? ` The wrapper${nW > 1 ? 's are' : ' is'} next at ${Math.round(100 * w)}%.` : ''}</p>`;
+  return `<p class="why"><b>Orders missed their trailer with no crew over 85% busy:</b> look at the cut-offs on the Dashboard timeline, where several departures fall close together.</p>`;
+}
+function updateKpis() {
+  const s = cur(), k = scoreOf(s);
+  $('#liveH').textContent = app.mode === 'auto' ? (app.show === 'auto' ? 'Automated · live' : 'Manual baseline · live') : 'Today · live';
+  $('#kpiHead').innerHTML = SCORE.headHtml(SCORE.headline(E.benchItems(k), { live: !s.ended })) + whyLate(s, k);
+  $('#kpis').innerHTML = scoreTiles(s, k);
+}
+function updateCard() {
+  const el = $('#card'), sim = cur(), h = app.sel;
+  if (!h) { el.innerHTML = `<h3>Selected</h3><p class="hint">Tap or click a worker, vehicle, truck or pick face on the floor.</p>`; return; }
+  if (h.agent) {
+    const a = h.agent, busy = sim.t ? a.stats.busy / sim.t : 0;
+    const status = a.mode === 'wait' ? '<span class="bad">waiting</span>' : a.mode === 'move' ? 'moving' : a.mode === 'work' ? 'working' : (a.job && /break|lunch/i.test(a.job.name) ? 'on break' : 'idle');
+    el.innerHTML = `<h3>Selected</h3><div class="who"><i class="sw" style="background:${C.role[a.role]}"></i>${esc(a.name)} <small>${esc(E.ROLE_NAME[a.role] || a.role)} · ${status}</small></div>
+      <div class="now">${esc(a.label)}</div><div class="job">${esc(a.job ? a.job.name : 'Idle')}</div>
+      <dl><div><dt>Travel</dt><dd>${fmt(a.stats.travel)} ft</dd></div><div><dt>Busy</dt><dd>${pct(busy)}</dd></div><div><dt>Waiting</dt><dd>${(a.stats.wait / 60).toFixed(1)} min</dd></div><div><dt>Tasks</dt><dd>${a.stats.jobs}</dd></div></dl>`;
+    return;
+  }
+  if (h.truck) { const T = h.truck; el.innerHTML = `<h3>Selected</h3><div class="who"><i class="sw" style="background:${T.kind === 'in' ? C.inb : sim.carriers[T.carrier].color}"></i>${esc(T.id)} <small>${esc(T.partner)}</small></div><div class="now">${T.kind === 'in' ? `${T.total} pallets · ${T.remaining} still on the trailer` : `${T.loaded.length} pallets loaded · cut-off ${sim.clock(T.depart)}`}</div><div class="job">${{ sched: 'Not here yet', in: 'On the road', gate: 'At the gate', drive: 'Driving to its spot', back: 'Backing in', yard: 'Waiting in the yard', docked: `At ${T.door ? T.door.id : 'a door'}`, pull: 'Pulling out', out: 'Leaving', gone: 'Gone' }[T.ph]}</div><dl><div><dt>Appointment</dt><dd>${sim.clock(T.appt)}</dd></div><div><dt>Gate</dt><dd>${T.tl.gate != null ? sim.clock(T.tl.gate) : '—'}</dd></div><div><dt>Docked</dt><dd>${T.tl.dock != null ? sim.clock(T.tl.dock) : '—'}</dd></div><div><dt>Left</dt><dd>${T.tl.out != null ? sim.clock(T.tl.out) : '—'}</dd></div></dl>`; return; }
+  if (h.loc) el.innerHTML = `<h3>Selected</h3><div class="msg" style="color:var(--ink2)">${tipFor(h, sim)}</div>`;
+}
+let lastLog = '';
+const KIND = { in: C.inb, out: '#3987e5', fork: '#c98500', pick: '#d55181', alert: '#d03b3b', warn: '#fab219', info: '#8e8d89' };
+function updateFeed() {
+  const s = cur(), top = s.log[0], key = (top ? top.id : 0) + '|' + app.show + '|' + app.mode;
+  if (key === lastLog) return; lastLog = key;
+  $('#feed').innerHTML = s.log.slice(0, 40).map(e => `<li><time>${s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('');
+}
+
+/* ================= dashboard ================= */
+const HUMAN = ['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station'];
+function roleUtil(s, role) {
+  if (role === 'station' && s.cells) return s.t ? s.cells.reduce((a, c) => a + c.busyT, 0) / (s.t * s.cells.length) : null;
+  return E.util(s, role);
+}
+// headcount from a full day: each role at or under 85% busy, plus cover for absence (about 8% of scheduled days),
+// and never fewer than one per role on the shift
+const ABSENCE = 0.08;
+function needed(s) {
+  const out = [];
+  for (const c of E.crew(s)) {
+    if (!c.human || c.role === 'clerk' || c.role === 'supervisor' || c.role === 'tech') continue;
+    const u = roleUtil(s, c.role), floor = c.n * (u || 0) / 0.85;
+    const need = c.role === 'station' ? c.n : Math.max(1, Math.ceil(floor / (1 - ABSENCE) - 0.05));
+    out.push({ ...c, u, need, floorNeed: Math.max(1, Math.ceil(floor - 1e-9)) });
+  }
+  return out;
+}
+function utilBars(s) {
+  const rows = E.crew(s).filter(c => c.role !== 'clerk' && c.role !== 'supervisor');
+  return `<div class="bars">${rows.map(c => { const u = roleUtil(s, c.role); return `<div class="bar"><span>${esc(c.name)} × ${c.n}</span><span class="t"><i class="${u > 0.85 ? 'hot' : ''}" style="width:${Math.round(clamp(u || 0, 0, 1) * 100)}%"></i><u style="left:85%"></u></span><span class="n">${pct(u)} busy</span></div>`; }).join('')}
+    ${s.auto ? `<div class="bar"><span>AS/RS cranes × ${s.cranes.length}</span><span class="t"><i style="width:${Math.round(clamp(s.t ? s.cranes.reduce((a, c) => a + c.busyT, 0) / s.cranes.length / s.t : 0, 0, 1) * 100)}%"></i><u style="left:85%"></u></span><span class="n">${pct(s.t ? s.cranes.reduce((a, c) => a + c.busyT, 0) / s.cranes.length / s.t : 0)} busy</span></div>` : ''}</div><p class="note">The line marks 85%, the most a crew sustains over a shift. Breaks are taken out of the time available.</p>`;
+}
+function ganttDraw(s) {
+  const c = $('#gantt'); if (!c) return;
+  const rows = [...s.doors.map(d => ({ label: `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, log: d.log, kind: d.kind })), ...s.stalls.map(y => ({ label: y.id, log: y.log, kind: 'yard' }))];
+  const w = c.clientWidth || 600, rh = 18, top = 22, h = top + rows.length * rh + 8, dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px'; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const LEN = s.plan.shift.len, x0 = 64, xw = w - x0 - 8, X = t => x0 + xw * clamp(t / LEN, 0, 1);
+  g.fillStyle = '#141518'; g.fillRect(0, 0, w, h); g.font = `500 11px ${FM}`; g.textBaseline = 'middle';
+  for (let hr = 0; hr * 3600 <= LEN; hr++) { const x = X(hr * 3600); g.strokeStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(x, top - 4); g.lineTo(x, h); g.stroke(); g.fillStyle = '#8e8d89'; g.textAlign = 'center'; g.fillText(s.clock(hr * 3600), x, 10); }
+  rows.forEach((r, i) => {
+    const y = top + i * rh; g.fillStyle = '#c4c3bf'; g.textAlign = 'left'; g.fillText(r.label, 6, y + rh / 2);
+    for (const l of r.log) { const T = l.T, col = T.kind === 'in' ? '#9085e9' : s.carriers[T.carrier].color; g.fillStyle = r.kind === 'yard' ? 'rgba(250,178,25,.5)' : col; const xa = X(l.t0), xb = X(Math.min(l.t1 ?? s.t, s.t)); g.fillRect(xa, y + 3, Math.max(2, xb - xa), rh - 6); if (xb - xa > 34) { g.fillStyle = '#0c0d0f'; g.fillText(T.label, xa + 3, y + rh / 2); } }
+  });
+  const xn = X(s.t); g.strokeStyle = '#ecebe8'; g.beginPath(); g.moveTo(xn, top - 4); g.lineTo(xn, h); g.stroke();
+}
+function scenRows() {
+  const stock = stockPallets(), pk = peakStock();
+  return SCEN.map(sc => { const G = SITE.build({ ...layoutSet(), scenario: sc.k }), st = G.stats; return { sc, st, full: resFull(st, stock), peak: pk != null ? resFull(st, pk) : null, cost: CO.rackCapex(G, app.cost), short: Math.max(0, app.data.skus.filter(s => s.l > 0).length - st.faces) }; });
+}
+function scenTable(rows = scenRows()) {
+  const cur0 = app.set.scenario, Z = seasonNow(), pkH = Z && Z.peakInv ? `<th class="r">At the ${Z.peakInv.short} peak</th>` : '';
+  const cls = f => f > 1 ? 'bad' : f > 0.9 ? 'warnc' : '';
+  return `<table><thead><tr><th>Layout</th><th class="r">Aisles</th><th class="r">Pick faces</th><th class="r">Positions</th><th class="r">Reserve full${Z && Z.sel ? ` · ${Z.sel.short}` : ''}</th>${pkH}<th class="r">SKUs without a face</th><th class="r">Racking</th></tr></thead><tbody>${rows.map(r => `<tr class="click${r.sc.k === cur0 ? ' sel' : ''}" data-scen="${r.sc.k}"><td>${r.sc.name}</td><td class="r">${r.st.aisles}</td><td class="r">${fmt(r.st.faces)}</td><td class="r">${fmt(r.st.positions)}</td><td class="r ${cls(r.full)}">${pct(r.full)}</td>${pkH ? `<td class="r ${cls(r.peak)}">${pct(r.peak)}</td>` : ''}<td class="r ${r.short ? 'warnc' : ''}">${fmt(r.short)}</td><td class="r">${money(r.cost)}</td></tr>`).join('')}</tbody></table>`;
+}
+/* ---- seasonality card ---- */
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), n = v / p; return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10].find(k => n <= k) || 10) * p; }
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function monthChart(o) {   // o: { title, sub, months, val, sel, peak, avg, fmtV, tip, lines: [{v, label, dash, col}], over }
+  const W = 300, H = 136, L = 38, R = 8, T = 14, B = 20, n = o.months.length, vals = o.months.map(o.val);
+  const top = niceMax(Math.max(...vals, ...(o.lines || []).map(l => l.v)) * 1.06), y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / n;
+  let g = '';
+  for (const t of [0, top / 2, top]) g += `<line x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${L - 5}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end" fill="#8e8d89" font-size="9" font-family="IBM Plex Mono,monospace">${o.fmtV(t)}</text>`;
+  o.months.forEach((m, i) => {
+    const v = vals[i], x = L + i * bw + 2, w = Math.max(2, bw - 4), yy = y(v), h = Math.max(1, H - B - yy), r = Math.min(3, w / 2, h);
+    const col = o.over && o.over(m) ? '#ec835a' : m === o.sel ? '#4b92f1' : '#2f5c99';
+    g += `<path data-m="${m.key}" data-tip="${esc(o.tip(m))}" d="M${x},${H - B} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + w - r} Q${x + w},${yy} ${x + w},${yy + r} V${H - B} Z" fill="${col}"/>`;
+    g += `<rect data-m="${m.key}" data-tip="${esc(o.tip(m))}" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/>`;
+    g += `<text x="${(x + w / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${m === o.sel ? '#ecebe8' : '#8e8d89'}" font-size="9" font-family="IBM Plex Mono,monospace">${m.short}</text>`;
+    if (m === o.peak) g += `<text x="${(x + w / 2).toFixed(1)}" y="${(yy - 4).toFixed(1)}" text-anchor="middle" fill="#ecebe8" font-size="9.5" font-family="IBM Plex Mono,monospace">${o.fmtV(v)}</text>`;
+  });
+  for (const l of o.lines || []) g += `<line x1="${L}" x2="${W - R}" y1="${y(l.v).toFixed(1)}" y2="${y(l.v).toFixed(1)}" stroke="${l.col || '#c4c3bf'}" stroke-width="1.3" ${l.dash ? 'stroke-dasharray="4 3"' : ''} pointer-events="none"/>`;
+  const key = (o.lines || []).map(l => `<span style="white-space:nowrap"><svg viewBox="0 0 16 6" aria-hidden="true"><line x1="0" x2="16" y1="3" y2="3" stroke="${l.col || '#c4c3bf'}" stroke-width="1.5" ${l.dash ? 'stroke-dasharray="4 3"' : ''}/></svg>${esc(l.label)}</span>`).join(' · ');
+  return `<div class="chart"><h5>${esc(o.title)}</h5><small>${key || esc(o.sub)}${key && o.sub ? ` · ${esc(o.sub)}` : ''}</small><svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)} by month">${g}</svg></div>`;
+}
+const crewKey = () => JSON.stringify([app.data.name, app.data.skus.length, app.data.monthly && app.data.monthly.length, app.data.monthly && app.data.monthly.map(m => m.out + ':' + (m.inv || 0)).join(','), app.seed, { ...app.set, season: 0 }, app.std, app.perf]);
+function seasonCard() {
+  const Z = seasonNow();
+  if (!Z) return `<section class="panel"><h4>Seasonality · sizing for the peak</h4><p class="lead">This data has no monthly history, so the simulator runs one average day all year and storage is sized for the average stock. A building sized for the average runs out of room and crew in the busy months.</p><p class="lead">Add the <b>Monthly</b> sheet of the template: one row per month for the last 12 months, with outbound cases, order lines, inbound pallets and pallets on hand at month end. The simulator then shows the peak, sizes storage for it and runs any month.</p></section>`;
+  const B = seasonBase(), cur0 = SCEN.find(x => x.k === app.set.scenario), G = app.Gm, st = G.stats, sel = Z.sel;
+  const faceFill = Math.min(st.faces, app.data.skus.length) * 0.9, capStock = faceFill + st.reserve, lim = faceFill + 0.9 * st.reserve;
+  const pk = peakStock(), pf = pk != null ? resFull(st, pk) : null, rows = scenRows(), fits = rows.filter(r => r.peak != null && r.peak <= 0.9);
+  const trough = Z.months.reduce((b, m) => m.iOut < b.iOut ? m : b, Z.months[0]);
+  const over = Z.peakInv ? Z.months.filter(m => resFull(st, stockPallets(m.iInv)) > 0.9) : [];
+  const tile = (v, l, cls = '') => `<div class="${cls}"><b>${v}</b><span>${l}</span></div>`;
+  let h = `<section class="panel" id="seasonCard"><h4>Seasonality · sizing for the peak</h4>
+    <p class="lead">${app.data.name === 'Sample distributor' ? 'The sample\'s last 12 months' : `Last ${Z.months.length} months from ${esc(app.data.name)}`}: flows per working day, stock at month end, scaled to your Products day${(app.set.mult || 1) !== 1 ? ` × ${(+app.set.mult).toFixed(1)} volume` : ''}. Simulating <b>${sel ? sel.label : 'the average day'}</b>; click a bar to run another month.</p>
+    <div class="verdict">${tile(`${fmt(B.out * Z.peakOut.iOut)}`, `cases a day in ${Z.peakOut.short}, the outbound peak · ${xx(Z.peakOut.iOut)} the average`)}${tile(`${fmt(B.inb * Z.peakIn.iIn)}`, `pallets received a day in ${Z.peakIn.short}, the inbound peak · ${xx(Z.peakIn.iIn)} the average`)}${Z.peakInv ? tile(fmt(pk), `pallets in stock at the ${Z.peakInv.short} peak · ${xx(Z.peakInv.iInv)} the average`) : tile('—', 'no stock snapshots on the Monthly sheet')}${pf != null ? tile(pct(pf), `${cur0.name} reserve full at the peak`, pf > 0.9 ? 'hot' : '') : ''}</div>
+    <div class="charts3">
+      ${monthChart({ title: 'Outbound · cases per day', sub: '', months: Z.months, val: m => B.out * m.iOut, sel, peak: Z.peakOut, fmtV: v => fmt(v), tip: m => `${m.label}: ${fmt(B.out * m.iOut)} cases and ${fmt(B.lines * m.iLines)} lines a day · ${xx(m.iOut)} the average · ${m.days} working days`, lines: [{ v: B.out, label: `average ${fmt(B.out)}`, dash: true, col: '#8e8d89' }] })}
+      ${monthChart({ title: 'Inbound · pallets received per day', sub: Z.has.inb ? '' : 'follows outbound (no inbound column)', months: Z.months, val: m => B.inb * m.iIn, sel, peak: Z.peakIn, fmtV: v => fmt(v), tip: m => `${m.label}: ${fmt(B.inb * m.iIn)} pallets a day · ${xx(m.iIn)} the average`, lines: [{ v: B.inb, label: `average ${fmt(B.inb)}`, dash: true, col: '#8e8d89' }] })}
+      ${monthChart({ title: 'Stock · pallets on hand at month end', sub: Z.peakInv ? 'orange = over 90%' : 'flat: no stock snapshots on the Monthly sheet', months: Z.months, val: m => B.inv * m.iInv, sel, peak: Z.peakInv, fmtV: v => fmt(v), over: m => Z.peakInv && resFull(st, stockPallets(m.iInv)) > 0.9, tip: m => `${m.label}: ${fmt(B.inv * m.iInv)} pallets · ${cur0.name} reserve ${pct(resFull(st, stockPallets(m.iInv)))} full`, lines: Z.peakInv ? [{ v: capStock, label: `${cur0.name} holds ${fmt(capStock)}` }, { v: lim, label: `90% ${fmt(lim)}`, dash: true, col: '#fcd27a' }] : [] })}
+    </div>`;
+  // what it means
+  const p = [];
+  if (Z.peakInv) {
+    if (pf <= 0.9) p.push(`<b>Storage.</b> ${cur0.name} holds the ${Z.peakInv.label} stock peak (${fmt(pk)} pallets) with reserve ${pct(pf)} full, inside the 90% a rack runs well at.`);
+    else {
+      const need = Math.ceil((st.faces + Math.max(0, pk - faceFill) / 0.9) / 10) * 10;
+      p.push(`<b>Storage.</b> At the ${Z.peakInv.label} peak (${fmt(pk)} pallets, ${xx(Z.peakInv.iInv)} the average) ${cur0.name} is ${pct(pf)} reserve full${over.length > 1 ? ` and over 90% in ${over.map(m => m.short).join(', ')}` : ''}; above about 90%, putaway slows and pallets end up in aisles. Plan for about <b>${fmt(need)} positions</b>. ${fits.length ? `${andList(fits.map(r => `${r.sc.name} (${fmt(r.st.positions)} positions)`))} hold${fits.length === 1 ? 's' : ''} the peak in this building.` : 'None of the four layouts holds it in this building: add depth or clear height, or plan overflow storage for the peak months.'}`);
+    }
+  } else p.push('<b>Storage.</b> The Monthly sheet has no stock snapshots, so storage is checked against the Products stock only. Add Inventory pallets at month end to size for the peak.');
+  const atPeak = sel === Z.peakOut;
+  p.push(`<b>Throughput.</b> Outbound peaks in ${Z.peakOut.label} at ${xx(Z.peakOut.iOut)} the average day; size pickers, shippers and outbound doors on that day. ${atPeak ? 'That is the day running now, so the crew and dock results below are for the peak.' : `<button class="btn" data-season="${Z.peakOut.key}">Simulate ${Z.peakOut.short}</button>`}`);
+  if (Z.peakIn !== Z.peakOut && Z.peakIn.iIn > 1.05) p.push(`<b>Receiving.</b> Inbound peaks earlier, in ${Z.peakIn.label} (${xx(Z.peakIn.iIn)}), as stock builds ahead of the outbound peak: receivers, putaway drivers and inbound doors need their peak a month before the pickers do. ${sel === Z.peakIn ? '' : `<button class="btn" data-season="${Z.peakIn.key}">Simulate ${Z.peakIn.short}</button>`}`);
+  p.push(`<b>Swing.</b> The busiest month ships ${xx(Z.peakOut.iOut / Math.max(0.01, trough.iOut))} the slowest (${trough.short}). Covering the gap with temps or overtime is usually cheaper than a crew sized for the peak all year. Busy days inside a month run above its average: test them with the Volume lever (1.1 to 1.2×).`);
+  h += p.map(x => `<p class="lead">${x}</p>`).join('');
+  // crew month by month
+  const cp = yearReady(false) ? app.year : null;
+  if (!cp) h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="crewPlanBtn"${app.yearRun ? ' disabled' : ''}>${app.yearRun ? '<span data-yearprog>Simulating the months…</span>' : 'Plan the crew month by month'}</button><span class="msg">Runs each of the ${Z.months.length} months on this building and layout (about 10 seconds) and finds the people each role needs at 85% busy.</span></div>`;
+  else {
+    const roles = [['receiver', 'Receivers'], ['forklift', 'Reach-truck drivers'], ['picker', 'Pickers'], ['shipper', 'Shippers']];
+    const mx = Math.max(...cp.rows.map(r => r.man.total)), mn = Math.min(...cp.rows.map(r => r.man.total));
+    h += `<h4 style="margin-top:14px">Crew by month · manual floor, ${esc(cur0.name)}</h4><div class="tablewrap tall"><table><thead><tr><th>Month</th><th class="r">Cases a day</th>${roles.map(([, l]) => `<th class="r">${l}</th>`).join('')}<th class="r">People</th><th class="r">On time</th><th class="r">Reserve full</th></tr></thead><tbody>${cp.rows.map(r => `<tr class="click${r.m.key === (sel && sel.key) ? ' sel' : ''}" data-season-row="${r.m.key}"><td>${r.m.label}${r.m.key === Z.peakOut.key ? ' <small>outbound peak</small>' : r.m.key === (Z.peakInv && Z.peakInv.key) ? ' <small>stock peak</small>' : ''}</td><td class="r">${fmt(r.cases)}</td>${roles.map(([k]) => `<td class="r">${r.man.need[k] ?? '—'}${r.man.capped[k] ? '+' : ''}</td>`).join('')}<td class="r"><b>${r.man.total}</b></td><td class="r ${r.man.onTime != null && r.man.onTime < 0.98 ? 'bad' : ''}">${pct(r.man.onTime)}</td><td class="r ${r.man.full > 1 ? 'bad' : r.man.full > 0.9 ? 'warnc' : ''}">${pct(r.man.full)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="note">People each role needs to stay at or under 85% busy, from a full simulated day of each month, plus 8% cover for absence and at least one per role. ${mx > mn ? `The quietest month needs <b>${mn}</b> people and the busiest <b>${mx}</b>: a core crew of ${mn} with ${mx - mn} flexible (temps or overtime) in the busy months.` : `Every month needs <b>${mx}</b> people.`} A + means the role was at its slider maximum, so it may need more.</p>`;
+  }
+  return h + '</section>';
+}
+// One simulated day for every month: the manual floor (crew plan) and, in Automated mode, the automated floor (whole-year payback).
+const autoKey = () => app.mode === 'auto' ? JSON.stringify([app.tech, app.fleet, app.perf, app.asrsN || 0]) : null;
+const yearReady = withAuto => { const Y = app.year; return !!Y && Y.key === crewKey() && (!withAuto || (Y.autoKey && Y.autoKey === autoKey())); };
+function autoSimFor(plan, crew) {   // the automated warehouse of the current settings, on another day's plan
+  const cfg = techCfg();
+  if (cfg.tech.asrs) { const G = SITE.buildAsrs({ ...layoutSet(), cranes: app.asrsN, asrsHeight: app.fleet.height }); cfg.cells = clamp(app.fleet.cells, 1, G.A.nCellMax); return new E.AutoSim(G, plan, cfg); }
+  return new E.Sim(SITE.build(layoutSet()), plan, { ...cfg, receivers: crew.receivers, forklifts: app.tech.af ? app.fleet.autoForks : crew.forklifts, pickers: crew.pickers, shippers: crew.shippers });
+}
+function runYear(withAuto) {
+  const Z = seasonNow(); if (!Z || app.yearRun) return;
+  const key = crewKey(), ak = withAuto ? autoKey() : null, rows = [], maxC = { receivers: 4, forklifts: 8, pickers: 12, shippers: 4 };
+  const roleN = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' };
+  app.yearRun = { k: 0, n: Z.months.length, auto: withAuto };
+  const prog = () => { const r = app.yearRun; if (!r) return; const t = `Simulating ${Z.months[Math.min(r.k, r.n - 1)].short} · ${Math.min(r.k + 1, r.n)} of ${r.n}${r.auto ? ', both floors' : ''}`; document.querySelectorAll('[data-yearprog]').forEach(el => el.textContent = t); };
+  const pack = (s, crew) => { const nd = needed(s), sm = E.summary(s); return { need: Object.fromEntries(nd.map(r => [r.role, r.need])), capped: Object.fromEntries(nd.map(r => [r.role, !!crew && roleN[r.role] && crew[roleN[r.role]] >= maxC[roleN[r.role]] && r.u > 0.85])), total: nd.reduce((a, r) => a + r.need, 0), onTime: sm.onTime, lines: sm.lines, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0 }; };
+  let k = 0;
+  const next = () => {
+    if (k >= Z.months.length) { app.yearRun = null; app.year = { key, autoKey: ak, rows }; renderDash(true); if (app.briefWait) { const f = app.briefWait; app.briefWait = null; f(); } return; }
+    app.yearRun.k = k; prog();
+    const m = Z.months[k], f = SD.factors(app.data.monthly, m.key), set = { ...app.set, season: m.key, sf: f };
+    const g = Math.max(f.out, f.in), crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
+    const plan = E.makePlan(app.seed, app.data, set), s = new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf }), sa = withAuto ? autoSimFor(plan, crew) : null;
+    const run = () => {
+      const t0 = performance.now(); while (performance.now() - t0 < 35 && (!s.ended || (sa && !sa.ended))) { if (!s.ended) s.step(0.5); if (sa && !sa.ended) sa.step(0.5); }
+      if (!s.ended || (sa && !sa.ended)) { prog(); setTimeout(run, 0); return; }
+      rows.push({ m, days: m.days || 21, cases: plan.d.day, man: pack(s, crew), auto: sa ? pack(sa, null) : null });
+      k++; setTimeout(next, 0);
+    };
+    run();
+  };
+  next();
+}
+// Manual vs automated over the whole year: person-days month by month, equipment for the peak crew
+function compareYear() {
+  const R = compare(), Y = app.year, C0 = app.cost, rows = Y.rows;
+  const days = rows.reduce((a, r) => a + r.days, 0), pdB = rows.reduce((a, r) => a + r.man.total * r.days, 0), pdA = rows.reduce((a, r) => a + r.auto.total * r.days, 0);
+  const roleMax = role => Math.max(1, ...rows.map(r => r.man.need[role] || 0));
+  const crewPk = { receivers: roleMax('receiver'), forklifts: roleMax('forklift'), pickers: roleMax('picker'), shippers: roleMax('shipper') };
+  const capB = CO.manualCapex(app.Gm, crewPk, C0), capA = CO.autoCapex(app.Ga, app.auto.cfg, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewPk, C0));
+  const base = { ...R.base, people: pdB / days, pd: pdB, days, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0) };
+  const auto = { ...R.auto, people: pdA / days, pd: pdA, days, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (app.auto.auto ? 0 : 1) };
+  const hours = app.plan.shift.len / 3600, linesY = w => rows.reduce((a, r) => a + r[w].lines * r.days, 0);
+  const yr = { days, avgB: pdB / days, avgA: pdA / days, peakB: Math.max(...rows.map(r => r.man.total)), peakA: Math.max(...rows.map(r => r.auto.total)), lowB: Math.min(...rows.map(r => r.man.total)), lowA: Math.min(...rows.map(r => r.auto.total)),
+    worstB: Math.min(...rows.map(r => r.man.onTime ?? 1)), worstA: Math.min(...rows.map(r => r.auto.onTime ?? 1)), lphB: linesY('man') / (pdB * hours), lphA: linesY('auto') / (Math.max(1, pdA) * hours), crewPk };
+  return { ...R, capB, capA, base, auto, roi: CO.roi(base, auto, C0), year: yr, peopleB: +(pdB / days).toFixed(1), peopleA: +(pdA / days).toFixed(1) };
+}
+/* ================= one-page design brief ================= */
+const plain = h => String(h).replace(/<button[\s\S]*?<\/button>/g, '').replace(/\s+/g, ' ').trim();
+function simBrief() {
+  const Z = seasonNow(), G = app.Gm, st = G.stats, man = app.man, sc = SCEN.find(x => x.k === app.set.scenario), B = seasonBase(), m = E.summary(man), ds = E.dockStats(man);
+  const Y = yearReady(false) ? app.year : null, isAuto = app.mode === 'auto' && app.auto && app.auto.ended;
+  const yearROI = isAuto && Z && yearReady(true), R = isAuto ? (yearROI ? compareYear() : compare()) : null;
+  const pk = peakStock(), stockNow = pk != null ? pk : stockPallets(), pf = resFull(st, stockNow), rows = scenRows();
+  const mnB = Y ? Math.min(...Y.rows.map(r => r.man.total)) : null, mxB = Y ? Math.max(...Y.rows.map(r => r.man.total)) : null;
+  const dayPeople = needed(man).reduce((a, r) => a + r.need, 0), dayLabel = Z && Z.sel ? `${Z.sel.label} day` : 'average day';
+  const t = [
+    { l: 'Building', v: `${fmt(G.W)} × ${fmt(G.H)}`, u: 'ft', s: `${fmt(G.W * G.H)} sq ft · ${app.set.clear} ft clear · ${G.levels} beam levels` },
+    { l: 'Storage', v: fmt(st.positions), u: 'positions', s: `${sc.name} · ${fmt(st.faces)} pick faces · ${st.aisles} aisles` },
+    { l: Z && Z.peakInv ? `Stock peak · ${Z.peakInv.short}` : 'Stock on hand', v: fmt(stockNow), u: 'pallets', s: `reserve ${pct(pf)} full${pf > 0.9 ? ', past the 90% working limit' : ''}`, cls: pf > 0.9 ? 'bad' : 'good' },
+    { l: 'Outbound', v: fmt(B.out), u: 'cases a day', s: Z ? `peak ${fmt(B.out * Z.peakOut.iOut)} in ${Z.peakOut.short} (${xx(Z.peakOut.iOut)}) · ${fmt(B.lines)} lines a day` : `${fmt(B.lines)} order lines a day` },
+    { l: 'Inbound', v: fmt(B.inb), u: 'pallets a day', s: Z ? `peak ${fmt(B.inb * Z.peakIn.iIn)} in ${Z.peakIn.short} (${xx(Z.peakIn.iIn)})` : `${app.plan.inT.length} inbound trucks a day` },
+    { l: 'Crew per shift', v: Y ? (mnB === mxB ? `${mxB}` : `${mnB}–${mxB}`) : `${dayPeople}`, u: 'people', s: Y ? (mxB > mnB ? `quiet month to peak: a core of ${mnB} plus ${mxB - mnB} flexible` : 'the same every month') : `at 85% busy on the ${dayLabel}` },
+    { l: 'Orders on their trailer', v: pct(Y ? Math.min(...Y.rows.map(r => r.man.onTime ?? 1)) : m.onTime), s: Y ? 'worst month of the year, manual floor · benchmark ≥ 99%' : `${fmt(m.late)} orders missed their trailer on the ${dayLabel} · benchmark ≥ 99%`, cls: SCORE.status('onTime', 100 * (Y ? Math.min(...Y.rows.map(r => r.man.onTime ?? 1)) : (m.onTime ?? 1))) === 'good' ? 'good' : 'bad' },
+    { l: 'Dock', v: `${app.set.nIn} + ${app.set.nOut}`, u: 'doors in + out', s: `${app.plan.inT.length + app.plan.outT.length} trucks a day · ${ds.turn ? Math.round(ds.turn / 60) + ' min turn' : 'turn —'}${ds.yarded ? ` · ${ds.yarded} waited in the yard` : ''}` },
+  ];
+  let h = BRIEF.head({ tool: 'Warehouse Simulator', title: 'Warehouse design brief', sub: `${BRIEF.esc(app.data.name === 'Sample distributor' ? 'Sample consumer-goods distributor' : app.data.name)} · ${BRIEF.esc(sc.name)} racking in a ${fmt(G.W)} × ${fmt(G.H)} ft building${Z ? ` · sized on ${Z.months.length} months of history` : ''}`, meta: [BRIEF.today(), 'gehirn.cc/warehouse-sim', isAuto ? 'Manual and automated' : 'Manual floor'] });
+  h += BRIEF.tiles(t);
+  // the scorecard of the simulated day, the same KPIs and benchmarks as Dock Control
+  { const k = scoreOf(man), H = SCORE.headline(E.benchItems(k)), cl = st => st === 'good' ? 'good' : st ? 'bad' : '', mn = v => v == null ? '—' : Math.round(v) + ' min', S = key => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b.v); };
+    h += BRIEF.sec(`Scorecard · ${dayLabel} · ${H.text}`, BRIEF.tiles([
+      { l: 'Late outbound trailers', v: `${k.lateOut} of ${k.outs}`, s: 'left over 15 min after cut-off · benchmark none', cls: cl(S('lateOut')) },
+      { l: 'Dock-to-stock', v: k.d2s == null ? '—' : k.d2s < 1 ? Math.round(k.d2s * 60) + ' min' : k.d2s.toFixed(1) + ' h', s: 'truck arrival to putaway · benchmark ≤ 4 h', cls: cl(S('d2s')) },
+      { l: 'Wait, gate to door', v: mn(k.wait), s: `longest ${mn(k.maxWait)} · turn ${mn(k.turn)} · benchmark ≤ 30 min`, cls: cl(S('wait')) },
+      { l: 'Held past free time', v: pct(k.heldPct), s: `${k.held} of ${k.live} trucks · $${fmt(k.detCost)} detention · benchmark ≤ 10%`, cls: cl(S('held')) },
+      { l: 'Busiest crew', v: pct(k.crewU), s: 'benchmark ≤ 85% busy', cls: cl(S('crew')) },
+      { l: 'Labor', v: money(k.labor), u: 'a day', s: `${k.people} people × ${k.paidH.toFixed(1)} paid h at $${k.loaded.toFixed(2)} · $${m.cases ? (k.labor / m.cases).toFixed(2) : '—'} a case` },
+    ]));
+  }
+  if (R) {
+    const techs = Object.entries(app.auto.tech).filter(([k, v]) => v).map(([k]) => ({ asrs: 'AS/RS', arms: 'robotic arms', af: 'automated forklifts', amr: 'AMRs', ptl: 'pick-to-light', shuttle: 'shuttles' }[k])).filter(Boolean), Yr = R.year;
+    h += BRIEF.sec(`Automation · ${yearROI ? 'whole year' : dayLabel}`, BRIEF.tiles([
+      { l: 'Technologies', v: `${techs.length}`, u: techs.length === 1 ? 'system' : 'systems', s: BRIEF.esc(techs.join(', ')) },
+      { l: 'Extra capital', v: money(R.roi.delta), s: `automated ${money(R.capA.total)} vs manual ${money(R.capB.total)}` },
+      { l: 'People per shift', v: Yr ? `${Yr.avgB.toFixed(1)} → ${Yr.avgA.toFixed(1)}` : `${R.peopleB} → ${R.peopleA}`, s: Yr ? `year average · peak ${Yr.peakB} → ${Yr.peakA}` : `on the ${dayLabel}` },
+      { l: `Payback · ${app.plan.shift.shifts * app.cost.shifts} shift${app.plan.shift.shifts * app.cost.shifts > 1 ? 's' : ''}`, v: R.roi.pay == null ? 'none' : R.roi.pay < 0.05 ? 'now' : `${R.roi.pay.toFixed(1)} yr`, s: `${money(R.roi.save1)} saved in year 1 · NPV ${money(R.roi.npv)} over ${app.cost.years} yr`, cls: R.roi.pay != null && R.roi.pay <= 5 ? 'good' : 'bad' },
+    ]));
+  }
+  if (Z) {
+    const lab = Z.months.map(x => x.short[0]), capStock = Math.min(st.faces, app.data.skus.length) * 0.9 + st.reserve, lim = capStock - 0.1 * st.reserve;
+    const list = [
+      BRIEF.chart({ h: 140, title: 'Outbound cases per day', labels: lab, series: [{ name: 'Cases', values: Z.months.map(x => B.out * x.iOut), col: '#9cc0ef' }], color: i => Z.months[i] === Z.peakOut ? '#1f6fd6' : '#9cc0ef', label: i => Z.months[i] === Z.peakOut ? fmt(B.out * Z.peakOut.iOut) : '', lines: [{ v: B.out, label: `average ${fmt(B.out)}`, col: '#7a7d82', dash: true }] }),
+      BRIEF.chart({ h: 140, title: 'Stock at month end, pallets', labels: lab, series: [{ name: 'Stock', values: Z.months.map(x => stockPallets(x.iInv)), col: '#9cc0ef' }], color: i => resFull(st, stockPallets(Z.months[i].iInv)) > 0.9 ? '#e07a4f' : '#9cc0ef', label: i => Z.peakInv && Z.months[i] === Z.peakInv ? fmt(stockPallets(Z.peakInv.iInv)) : '', lines: Z.peakInv ? [{ v: capStock, label: `${sc.name} holds ${fmt(capStock)}`, col: '#16181b' }, { v: lim, label: '90%', col: '#b7791f', dash: true }] : [], caption: Z.peakInv ? 'orange: over 90%' : 'no stock history' }),
+    ];
+    if (Y) list.push(BRIEF.chart({ h: 140, title: 'People per shift by month', labels: lab, series: [{ name: 'Manual', values: Y.rows.map(r => r.man.total), col: '#9cc0ef' }, ...(Y.rows[0].auto ? [{ name: 'Automated', values: Y.rows.map(r => r.auto.total), col: '#1f6fd6' }] : [])], color: Y.rows[0].auto ? null : (i => Y.rows[i].man.total === mxB && mxB > mnB ? '#1f6fd6' : '#9cc0ef'), fmt: v => String(Math.round(v)) }));
+    h += BRIEF.sec('The year', BRIEF.charts(list));
+  }
+  // takeaways
+  const tk = [], fits = rows.filter(r => (r.peak ?? r.full) <= 0.9), cheapest = fits.slice().sort((a, b) => a.cost - b.cost)[0];
+  if (Z && Z.peakInv) tk.push(pf <= 0.9 ? `<b>Storage holds the peak.</b> ${sc.name} keeps reserve at ${pct(pf)} in ${Z.peakInv.label}, the highest stock of the year (${fmt(pk)} pallets).` : `<b>Storage runs out in ${Z.peakInv.short}.</b> At ${fmt(pk)} pallets ${sc.name} is ${pct(pf)} reserve full; plan for about ${fmt(Math.ceil((st.faces + Math.max(0, pk - Math.min(st.faces, app.data.skus.length) * 0.9) / 0.9) / 10) * 10)} positions.`);
+  else tk.push(`<b>Storage.</b> ${sc.name} is ${pct(pf)} reserve full at today's stock; add monthly history to check the peak.`);
+  if (cheapest) tk.push(cheapest.sc.k === app.set.scenario ? `<b>${sc.name} is the right racking.</b> It is the lowest-cost of the four layouts that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'} under 90% (${money(cheapest.cost)} of racking${cheapest.short ? `; ${fmt(cheapest.short)} slow SKUs share reserve instead of a pick face` : ', and every SKU gets a pick face'}).` : `<b>${cheapest.sc.name} is the lowest-cost racking that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'}:</b> ${money(cheapest.cost)} for ${fmt(cheapest.st.positions)} positions${cheapest.short ? `, with ${fmt(cheapest.short)} slow SKUs picked from reserve` : ''}.`);
+  else tk.push('<b>No layout holds the stock in this building.</b> Add depth or clear height, or plan overflow storage for the peak months.');
+  if (Z) { const pr = Y && Y.rows.find(r => r.m.key === Z.peakOut.key); tk.push(`<b>Size the crew and outbound doors on ${Z.peakOut.label}.</b> It ships ${xx(Z.peakOut.iOut)} the average day (${fmt(B.out * Z.peakOut.iOut)} cases)${pr ? `, and the manual floor needs ${pr.man.total} people per shift: ${['picker', 'shipper', 'forklift', 'receiver'].filter(k => pr.man.need[k]).map(k => BRIEF.plural(pr.man.need[k], ...{ picker: ['picker', 'pickers'], shipper: ['shipper', 'shippers'], forklift: ['reach-truck driver', 'reach-truck drivers'], receiver: ['receiver', 'receivers'] }[k])).join(', ')}` : ''}.`); }
+  if (Z && Z.peakIn !== Z.peakOut && Z.peakIn.iIn > 1.05) tk.push(`<b>Receiving peaks a month earlier,</b> in ${Z.peakIn.label} (${xx(Z.peakIn.iIn)}), as stock builds: plan receivers, putaway and inbound doors for it.`);
+  if (Y && mxB > mnB) tk.push(`<b>Staff a core of ${mnB} and flex ${mxB - mnB} more.</b> The busiest month ships ${xx(Z.peakOut.iOut / Math.min(...Z.months.map(x => x.iOut)))} the slowest; temps or overtime cover the swing more cheaply than a peak crew all year.`);
+  if (R) tk.push(`<b>Automation:</b> ${plain(insight(R))}`);
+  else if (m.late) tk.push(`<b>${fmt(m.late)} orders missed their truck</b> on the ${dayLabel}: add pickers or shippers, or release orders earlier.`);
+  h += BRIEF.sec('Takeaways', BRIEF.takeaways(tk.slice(0, 6)));
+  const pkH = Z && Z.peakInv ? `Reserve at ${Z.peakInv.short} peak` : 'Reserve full', cl = f => f > 1 ? 'bad' : f > 0.9 ? 'bad' : '';
+  h += BRIEF.sec('Storage layouts in this building', BRIEF.table([['Layout'], ['Aisles', 'r'], ['Pick faces', 'r'], ['Positions', 'r'], [pkH, 'r'], ['SKUs without a face', 'r'], ['Racking', 'r']],
+    rows.map(r => [r.sc.name + (r.sc.k === app.set.scenario ? ' (chosen)' : ''), r.st.aisles, fmt(r.st.faces), fmt(r.st.positions), { v: pct(r.peak ?? r.full), cls: cl(r.peak ?? r.full) || 'good' }, fmt(r.short), money(r.cost)]), rows.findIndex(r => r.sc.k === app.set.scenario)));
+  const months = Z ? `${Z.months.length} months, ${Z.months[0].label} to ${Z.months[Z.months.length - 1].label}` : 'none (one average day all year)';
+  h += BRIEF.sec('Design basis', BRIEF.basis([
+    ['Data', `${app.data.name === 'Sample distributor' ? 'Sample distributor' : app.data.name} · ${fmt(app.data.skus.length)} SKUs`],
+    ['History', months],
+    ['Layout', `${sc.name}${app.set.scenario === 'mixed' ? ` · ${app.set.ddShare}% double-deep rows` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
+    ['Building', `${fmt(G.W)} × ${fmt(G.H)} ft, ${app.set.clear} ft clear`],
+    ['Doors and yard', `${app.set.nIn} inbound, ${app.set.nOut} outbound, ${app.set.stalls} yard stalls, ${app.set.wrappers || 1} stretch wrapper${(app.set.wrappers || 1) > 1 ? 's' : ''}`],
+    ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
+    ['Shift', `${hhmm(app.set.shiftStart)}–${hhmm(app.set.shiftEnd)}${app.set.breaks ? ', breaks and lunch' : ', no breaks'}`],
+    ['Volume', `${(+app.set.mult).toFixed(1)}× your data · ${(+app.set.lpo).toFixed(1)} lines per order`],
+    ['Day simulated', Z && Z.sel ? Z.sel.label : 'Average day'],
+    ['Labor cost', `$${(+app.cost.wage).toFixed(2)}/h + ${app.cost.burden}% benefits (BLS US averages unless changed) · ${app.plan.shift.shifts * app.cost.shifts} shift${app.plan.shift.shifts * app.cost.shifts > 1 ? 's' : ''} a day, ${(app.plan.shift.paid).toFixed(1)} paid hours each`],
+    ...(R ? [['Payback basis', yearROI ? `Whole year (${R.year.days} working days)` : `${dayLabel} × ${app.cost.days} days`]] : []),
+    ['Crew rule', 'each role at or under 85% busy, plus 8% cover for absence and at least one per role'],
+    ['Benchmarks', 'shared with Dock Control: orders on their trailer ≥ 99%, no late trailers, dock-to-stock ≤ 4 h (WERC), wait ≤ 30 min, turn ≤ 120 min, ≤ 10% of trucks past 2 h free, busiest crew ≤ 85%'],
+  ]));
+  h += BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.', `gehirn.cc · ${BRIEF.today()}`);
+  return h;
+}
+function openBrief() {
+  const btn = $('#briefBtn'); if (btn.disabled) return;
+  const withAuto = app.mode === 'auto' && !!app.auto, needYear = () => !!seasonNow() && !yearReady(withAuto);
+  const name = app.data.name === 'Sample distributor' ? 'sample' : app.data.name.replace(/\.(xlsx|csv)$/i, '');
+  const done = () => { btn.disabled = false; btn.textContent = 'Design brief'; };
+  const go = () => {
+    if (needYear()) { app.briefWait = go; btn.innerHTML = '<span data-yearprog>Simulating the months…</span>'; if (!app.yearRun) runYear(withAuto); return; }
+    done(); BRIEF.open(simBrief(), { file: `Warehouse design brief - ${name} - ${BRIEF.stamp()}` });
+  };
+  btn.disabled = true;
+  if (app.man.ended && (!app.auto || app.auto.ended)) go(); else if (!app.skipping) { btn.textContent = 'Running the day…'; skipToEnd(go); } else done();
+}
+$('#briefBtn').addEventListener('click', openBrief);
+let dtip = null;
+function chartTip(e) {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { if (dtip) dtip.hidden = true; return; }
+  if (!dtip) { dtip = document.createElement('div'); dtip.className = 'dtip'; document.body.appendChild(dtip); }
+  dtip.textContent = t.dataset.tip; dtip.hidden = false;
+  const x = Math.min(innerWidth - 270, e.clientX + 12), y = Math.max(8, e.clientY - 44); dtip.style.left = x + 'px'; dtip.style.top = y + 'px';
+}
+function costInputs() {
+  let h = '', g = '';
+  for (const [grp, key, label, unit, step, src] of CO.META) {
+    if (grp !== g) { h += `<h5>${esc(grp)}</h5>`; g = grp; }
+    h += `<label title="${src === 'assumed' ? 'Assumption' : esc(CO.SOURCES[src][0])}">${esc(label)}${unit ? ` (${unit})` : ''}<input type="number" data-cost="${key}" step="${step}" value="${app.cost[key]}"></label>`;
+  }
+  return h;
+}
+function compare() {
+  const b = app.man, a = app.auto, C0 = app.cost, hours = app.plan.shift.paid ?? app.plan.shift.len / 3600;
+  const nb = needed(b), na = needed(a);
+  const peopleB = nb.reduce((x, r) => x + r.need, 0), peopleA = na.reduce((x, r) => x + r.need, 0);
+  const crewB = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
+  const capB = CO.manualCapex(app.Gm, crewB, C0);
+  const cfgA = a.cfg, capA = CO.autoCapex(app.Ga, cfgA, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewB, C0));
+  const countB = CO.countHours(b.G.stats.positions, C0), countA = a.auto ? 0 : CO.countHours(a.G.stats.positions, C0);
+  const base = { people: peopleB, techs: 0, hours, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0), energy: 0, countH: countB };
+  const auto = { people: peopleA, techs: capA.tech, hours, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (a.auto ? 0 : 1), energy: capA.energy, countH: countA };
+  return { nb, na, peopleB, peopleA, capB, capA, base, auto, roi: CO.roi(base, auto, C0), mb: E.summary(b), ma: E.summary(a), countB, countA };
+}
+function insight(R) {
+  const left = R.na.slice().sort((a, b) => b.need - a.need)[0], roi = R.roi, out = [];
+  if (roi.pay != null && roi.pay <= 5) out.push(`<b>Pays back in ${roi.pay.toFixed(1)} years</b> on the operation as simulated (${app.plan.shift.shifts} shift${app.plan.shift.shifts > 1 ? 's' : ''} a day).`);
+  else if (roi.save1 <= 0) out.push('<b>Running costs outweigh the labor saved</b>: maintenance on the new equipment costs more than the people it frees.');
+  else out.push(`<b>Saves ${money(roi.save1)} a year</b>, too little to repay ${money(roi.delta)} within ${app.cost.years} years.`);
+  if (left && left.need >= 2) out.push(`The automated floor still needs ${left.need} ${left.name.toLowerCase()}${left.need > 1 && !/s$/.test(left.name) ? 's' : ''}: automating that work is where the next saving is.`);
+  if (R.peopleB - R.peopleA <= 1) out.push('Automation pays when it removes whole roles; more shifts, higher volume or higher wages all shorten the payback.');
+  return out.join(' ');
+}
+/* ---------- many days: the same floor over several days ---------- */
+app.nDays = 5; app.daysRes = null;
+function daysCard() {
+  const lab = app.set.season === 'avg' ? 'the average day' : app.set.season === 'peak' ? 'the peak day' : `${(seasonNow() && seasonNow().sel ? seasonNow().sel.label : 'this month')}'s average day`;
+  let h = `<section class="panel" id="daysCard"><h4>Many days · ${app.mode === 'auto' && app.show === 'auto' ? 'automated floor' : 'manual floor'}</h4>
+    <p class="lead">One day can be lucky. Run several days like ${esc(lab)}, each with its own orders and arrivals and about ±7% volume, and see the average, the worst day and how often the floor meets every benchmark.</p>
+    <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg" role="group" aria-label="Days to run" id="nDays">${[5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} days</button>`).join('')}</div><button class="btn pri" id="runDays">Run the days</button><span class="msg" id="daysProg">${app.nDays === 5 ? 'about 15 seconds' : 'about 30 seconds'}</span></div>`;
+  if (app.daysRes) h += daysTable(app.daysRes);
+  return h + '</section>';
+}
+function daysTable(R) {
+  const res = R.rows, avg = f => { const v = res.map(r => f(r.k)).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, mn = v => v == null ? '—' : Math.round(v);
+  const metAll = res.filter(r => SCORE.headline(E.benchItems(r.k)).st === 'good').length, worst = res.slice().sort((a, b) => (a.k.onTime ?? 1) - (b.k.onTime ?? 1) || (b.k.d2s ?? 0) - (a.k.d2s ?? 0))[0];
+  const late = res.reduce((a, r) => a + r.k.late, 0), lateT = res.reduce((a, r) => a + r.k.lateOut, 0), outs = res.reduce((a, r) => a + r.k.outs, 0);
+  const H = SCORE.headline([{ key: 'onTime', v: 100 * avg(k => k.onTime) }, { key: 'lateOut', v: outs ? 100 * lateT / outs : null }, { key: 'd2s', v: avg(k => k.d2s) }, { key: 'wait', v: avg(k => k.wait) }, { key: 'turn', v: avg(k => k.turn) }, { key: 'held', v: 100 * avg(k => k.heldPct) }, { key: 'crew', v: 100 * avg(k => k.crewU) }]);
+  let h = `<div class="verdict"><div><b>${metAll} of ${res.length}</b><span>days meeting every benchmark</span></div><div><b>${(100 * avg(k => k.onTime)).toFixed(1)}%</b><span>orders on their trailer, average · ${fmt(late)} missed in all</span></div><div><b>${esc(worst.label)}</b><span>worst day · ${(100 * (worst.k.onTime ?? 1)).toFixed(1)}% on time · dock-to-stock ${hm(worst.k.d2s).replace(/<[^>]+>/g, ' ')}</span></div><div><b>$${fmt(avg(k => k.labor))}</b><span>labor, average day</span></div></div>`;
+  h += SCORE.headHtml({ ...H, text: `Across the ${res.length} days: ${H.text}` });
+  h += `<div class="tablewrap"><table><thead><tr><th>Day</th><th class="r">Cases</th><th class="r">On their trailer</th><th class="r">Missed</th><th class="r">Late trailers</th><th class="r">Dock-to-stock</th><th class="r">Wait</th><th class="r">Busiest crew</th><th class="r">Wrapper</th><th class="r">Labor</th><th>Benchmarks</th></tr></thead><tbody>`;
+  for (const r of res) { const k = r.k, hd = SCORE.headline(E.benchItems(k)); h += `<tr${r === worst ? ' class="worst"' : ''}><td>${esc(r.label)}</td><td class="r">${fmt(k.cases)}</td><td class="r">${k.onTime == null ? '—' : (100 * k.onTime).toFixed(1) + '%'}</td><td class="r">${fmt(k.late)}</td><td class="r">${k.lateOut} of ${k.outs}</td><td class="r">${hm(k.d2s).replace(/<[^>]+>/g, ' ')}</td><td class="r">${mn(k.wait)} min</td><td class="r">${Math.round(100 * k.crewU)}%</td><td class="r">${k.wrapU != null ? Math.round(100 * k.wrapU) + '%' : '—'}</td><td class="r">$${fmt(k.labor)}</td><td>${hd.met ?? 0} of ${hd.n ?? 7} ${SCORE.pill(hd.st)}</td></tr>`; }
+  return h + '</tbody></table></div>';
+}
+function runDays() {
+  const n = app.nDays, autoFloor = app.mode === 'auto' && app.show === 'auto' && app.auto, rows = []; let k = 0, sim = null, t0 = 0;
+  const btn = $('#runDays'); if (btn) btn.disabled = true;
+  const start = () => {
+    const set = { ...app.set, mult: (app.set.mult || 1) * SD.dayVar(k), sf: sfNow() }, plan = E.makePlan((SD.SAMPLE_SEED + 7919 * k) >>> 0, app.data, set);
+    const crew = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
+    sim = autoFloor ? autoSimFor(plan, crew) : new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf });
+  };
+  const tick = () => {
+    if (!sim) start();
+    t0 = performance.now(); while (performance.now() - t0 < 35 && !sim.ended) sim.step(0.5);
+    const p = $('#daysProg'); if (p) p.textContent = `Day ${k + 1} of ${n} · ${sim.clock(sim.t)}`;
+    if (sim.ended) { rows.push({ label: `Day ${k + 1}`, k: scoreOf(sim) }); k++; sim = null; if (k >= n) { app.daysRes = { rows, auto: !!autoFloor }; renderDash(true); return; } }
+    setTimeout(tick, 0);
+  };
+  tick();
+}
+function renderDash(force) {
+  const el = $('#v-dash'); if (app.tab !== 'dash') return;
+  const s = cur(), m = E.summary(s), ds = E.dockStats(s), ended = (!app.auto || app.auto.ended) && app.man.ended;
+  if (!force && el.dataset.t && Math.abs(+el.dataset.t - s.t) < 60 && !ended) { ganttDraw(s); return; }
+  el.dataset.t = s.t;
+  const P = s.plan, onTime = m.onTime;
+  let h = `<section class="panel"><h4>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated warehouse' : 'Manual baseline') : 'This shift'} · ${s.clock(s.t)}${s.ended ? ' · shift over' : ''}</h4>
+    ${SCORE.headHtml(SCORE.headline(E.benchItems(scoreOf(s)), { live: !s.ended }))}${whyLate(s)}<div class="krow">${scoreTiles(s)}</div>
+    ${!s.ended ? `<p class="note">Live numbers for the shift so far. <button class="btn" id="dSkip" style="margin-left:6px">Run the full day now</button></p>` : ''}</section>`;
+  h += seasonCard();
+  h += daysCard();
+  // manual vs automated
+  if (app.mode === 'auto' && app.auto) {
+    const Z = seasonNow(), yearB = !!Z && app.basis === 'year', bkey = yearB ? 'year' : app.set.season === 'avg' ? 'avg' : Z && Z.sel === Z.peakOut ? 'peak' : 'month';
+    const basisSeg = Z ? `<div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="msg">Payback basis</span><div class="seg" role="group" aria-label="Payback basis" id="dBasis">${[['year', 'Whole year · 12 months'], ['avg', 'Average day'], ['peak', `Peak day · ${Z.peakOut.short}`], ...(bkey === 'month' ? [['month', `${Z.sel.short} day`]] : [])].map(([k, l]) => `<button data-b="${k}" aria-pressed="${bkey === k}">${l}</button>`).join('')}</div></div>` : '';
+    if (!ended) h += `<section class="panel"><h4>Manual vs automated</h4>${basisSeg}<p class="lead">Both warehouses are running the same orders and trucks. The comparison and payback need the whole shift.</p><button class="btn pri" id="dSkip2">Run the full day now</button></section>`;
+    else if (yearB && !yearReady(true)) {
+      if (!app.yearRun) setTimeout(() => runYear(true), 0);
+      h += `<section class="panel"><h4>Manual vs automated · whole year</h4>${basisSeg}<p class="lead"><b data-yearprog>Starting the 12 months…</b> Every month runs on both floors, so labor follows the season and the payback covers a whole year (about 20 seconds). <b>Average day</b> and <b>Peak day</b> answer straight away.</p></section>`;
+    }
+    else {
+      const R = yearB ? compareYear() : compare(), roi = R.roi, Y = R.year, techs = Object.entries(app.auto.tech).filter(([k, v]) => v).map(([k]) => ({ asrs: 'AS/RS', arms: 'robotic arms', af: 'automated forklifts', amr: 'AMRs', ptl: 'pick-to-light', shuttle: 'pallet shuttles' }[k])).filter(Boolean);
+      const row = (l, vb, va, good) => `<tr><td>${l}</td><td class="r">${vb}</td><td class="r ${good === 1 ? 'good' : good === -1 ? 'bad' : ''}">${va}</td></tr>`;
+      const sgn = (x, y, lowGood) => x === y ? 0 : (lowGood ? (y < x ? 1 : -1) : (y > x ? 1 : -1));
+      h += `<section class="panel"><h4>Manual vs automated · ${Y ? 'whole year' : Z && Z.sel ? `${Z.sel.label} day` : 'same day'}</h4>
+        ${basisSeg}
+        <p class="lead">Automated with <b>${esc(techs.join(', ') || 'nothing yet')}</b>. ${Y ? `Labor is month by month: each month's simulated day sets the people each floor needs to stay at or under 85% busy (plus 8% cover for absence), times that month's working days (${Y.days} a year). Manual equipment is sized for the peak crew.` : `Headcount keeps every role at or under 85% busy, plus 8% cover for absence, on ${Z && Z.sel ? `the ${Z.sel.label} day` : 'the average day'}, repeated for every working day${Z && Z.sel ? `, so yearly labor is ${Z.sel.iOut > 1.02 ? 'above' : Z.sel.iOut < 0.98 ? 'below' : 'close to'} a real year` : ''}.${Z ? ' <b>Whole year</b> runs all 12 months.' : ''}`}</p>
+        <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="msg">Labor as simulated: <b>${app.plan.shift.shifts} shift${app.plan.shift.shifts > 1 ? 's' : ''}</b> (${hhmm(app.set.shiftStart)}–${hhmm(app.set.shiftEnd)}, ${(app.plan.shift.paid).toFixed(1)} paid hours a person). If the same day also ran on more shifts, with the volume to match: payback at 2 · 3 shifts ${[2, 3].map(k => { const r = CO.roi(R.base, R.auto, { ...app.cost, shifts: k }); return r.pay == null ? 'none' : r.pay < 0.05 ? 'now' : r.pay.toFixed(1) + ' yr'; }).join(' · ')}</span></div>
+        <div class="verdict"><div><b>${Y ? `${Y.avgB.toFixed(1)} → ${Y.avgA.toFixed(1)}` : `${R.peopleB} → ${R.peopleA}`}</b><span>${Y ? `people per shift, year average · peak ${Y.peakB} → ${Y.peakA}` : 'people on the floor per shift'}</span></div><div><b>${money(roi.save1)}</b><span>savings in year 1</span></div><div><b>${money(roi.delta)}</b><span>extra capital</span></div><div><b>${roi.pay == null ? 'none' : roi.pay < 0.05 ? 'now' : roi.pay.toFixed(1) + ' yr'}</b><span>payback · NPV ${money(roi.npv)} over ${app.cost.years} yr</span></div></div>
+        <p class="lead">${insight(R)}</p>
+        <div class="tablewrap"><table><thead><tr><th>Metric</th><th class="r">Manual</th><th class="r">Automated</th></tr></thead><tbody>
+          ${Y ? `${row('People per shift, year average', Y.avgB.toFixed(1), Y.avgA.toFixed(1), sgn(Y.avgB, Y.avgA, true))}
+          ${row('People per shift, peak month', Y.peakB, Y.peakA, sgn(Y.peakB, Y.peakA, true))}
+          ${row('Orders on time, worst month', pct(Y.worstB), pct(Y.worstA), sgn(+Y.worstB.toFixed(3), +Y.worstA.toFixed(3)))}
+          ${row('Lines per labor hour, year', Y.lphB.toFixed(1), Y.lphA.toFixed(1), sgn(Y.lphB, Y.lphA))}` : `${row('People needed per shift', R.peopleB, R.peopleA, sgn(R.peopleB, R.peopleA, true))}
+          ${row('Lines picked', fmt(R.mb.lines), fmt(R.ma.lines), sgn(R.mb.lines, R.ma.lines))}
+          ${row('Orders on time', pct(R.mb.onTime), pct(R.ma.onTime), sgn(+(R.mb.onTime || 0).toFixed(3), +(R.ma.onTime || 0).toFixed(3)))}
+          ${row('Lines per labor hour', (R.mb.lines / (R.peopleB * app.plan.shift.len / 3600)).toFixed(1), (R.ma.lines / (Math.max(1, R.peopleA) * app.plan.shift.len / 3600)).toFixed(1), 1)}`}
+          ${row('Pallet positions', fmt(R.mb.positions), fmt(R.ma.positions), sgn(R.mb.positions, R.ma.positions))}
+          ${row('Reserve drops · honeycomb moves', `${R.mb.drops} · ${R.mb.honey}`, `${R.ma.drops} · ${R.ma.honey}`, sgn(R.mb.drops + R.mb.honey, R.ma.drops + R.ma.honey, true))}
+          ${row('Cycle counting', `${R.countB.toFixed(1)} h a day`, R.countA ? `${R.countA.toFixed(1)} h a day` : 'tracked by the AS/RS', R.countA < R.countB ? 1 : 0)}
+          ${row('Capital cost', money(R.capB.total), money(R.capA.total), 0)}
+          ${row('Labor per year', money(roi.rows[0].lb), money(roi.rows[0].la), sgn(roi.rows[0].lb, roi.rows[0].la, true))}
+          ${row('Maintenance and energy per year', money(roi.rows[0].ob), money(roi.rows[0].oa), sgn(roi.rows[0].ob, roi.rows[0].oa, true))}
+        </tbody></table></div>
+        ${Y ? `<p class="note" style="margin-top:10px">The crew bars below are for the day on the floor (${esc(Z.sel ? Z.sel.label : 'average day')}); the month-by-month crew is in Seasonality.</p>` : ''}
+        <div class="cmpgrid" style="margin-top:12px"><div><h4>Crew, manual</h4>${R.nb.map(r => `<div class="bar"><span>${esc(r.name)}</span><span class="t"><i class="${r.u > 0.85 ? 'hot' : ''}" style="width:${Math.round(clamp(r.u || 0, 0, 1) * 100)}%"></i><u style="left:85%"></u></span><span class="n">${r.n} → ${r.need} needed</span></div>`).join('')}</div>
+        <div><h4>Crew, automated</h4>${R.na.length ? R.na.map(r => `<div class="bar"><span>${esc(r.name)}</span><span class="t"><i class="${r.u > 0.85 ? 'hot' : ''}" style="width:${Math.round(clamp(r.u || 0, 0, 1) * 100)}%"></i><u style="left:85%"></u></span><span class="n">${r.n} → ${r.need} needed</span></div>`).join('') : '<p class="note">No floor crew: the machines do the moves.</p>'}${R.capA.tech ? '<p class="note">Plus one controls technician per shift.</p>' : ''}</div></div>
+        <details style="margin-top:12px"><summary class="msg" style="cursor:pointer">Capital cost of the automated design</summary><div class="tablewrap"><table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Total</th></tr></thead><tbody>${R.capA.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="r">${fmt(r.qty)}</td><td class="r">${money(r.unit)}</td><td class="r">${money(r.total)}</td></tr>`).join('')}${R.capA.extra.map(([l, v]) => `<tr><td>${esc(l)}</td><td></td><td></td><td class="r">${money(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td class="r"><b>${money(R.capA.total)}</b></td></tr></tbody></table></div></details>
+        <details style="margin-top:8px"><summary class="msg" style="cursor:pointer">Cost assumptions (edit any value)</summary><div class="costs" id="costs">${costInputs()}</div><button class="btn" id="costReset" style="margin-top:8px">Reset costs</button></details>
+        <p class="note">Results are model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.</p></section>`;
+    }
+  }
+  // storage
+  h += `<section class="panel"><h4>Storage layouts · your products in this building</h4><p class="lead">Click a row to switch the layout. Denser racking fits more pallets but leaves fewer pick faces, so slow SKUs need reserve drops, and rear pallets need honeycomb moves.</p><div class="tablewrap">${scenTable()}</div>
+    <p class="note">This shift on ${esc(SCEN.find(x => x.k === app.set.scenario).name)}: ${fmt(app.man.k.drops)} reserve drops, ${fmt(app.man.k.honey)} honeycomb moves, picker waits ${((app.man.k.waitDrop + app.man.k.waitRep) / 60).toFixed(0)} min, aisles blocked ${(app.man.k.aisleBlk / 60).toFixed(0)} pallet-minutes.</p></section>`;
+  // capacity
+  h += `<section class="panel"><h4>Capacity · how busy each resource is</h4>${utilBars(s)}</section>`;
+  // dock and yard
+  h += `<section class="panel"><h4>Dock and yard</h4><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
+    <canvas id="gantt" aria-label="Door and yard schedule"></canvas>
+    <div class="legend" style="padding:8px 0 0"><span><i class="sw" style="background:#9085e9"></i>Inbound at a door</span>${s.carriers.map(c => `<span><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')}<span><i class="sw" style="background:rgba(250,178,25,.5)"></i>Waiting in the yard</span></div>
+    <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Truck</th><th>Partner</th><th class="r">Appt</th><th class="r">Gate</th><th class="r">Door</th><th class="r">Left</th><th class="r">Turn</th></tr></thead><tbody>${s.trucks.slice().sort((x, y) => x.appt - y.appt).map(T => `<tr><td>${esc(T.id)}</td><td>${esc(T.partner)}</td><td class="r">${s.clock(T.appt)}</td><td class="r">${T.tl.gate != null ? s.clock(T.tl.gate) : '—'}</td><td class="r">${T.door ? T.door.id : T.tl.dock != null ? '✓' : '—'}</td><td class="r">${T.tl.out != null ? s.clock(T.tl.out) : '—'}</td><td class="r">${T.tl.out != null ? ((T.tl.out - T.tl.gate) / 60).toFixed(0) + ' min' : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  if (app.mode === 'auto') h += `<section class="panel"><h4>Sources</h4><ul class="src">${Object.values(CO.SOURCES).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul></section>`;
+  el.innerHTML = h;
+  ganttDraw(s);
+  for (const id of ['dSkip', 'dSkip2']) { const b = $('#' + id); if (b) b.addEventListener('click', () => skipToEnd(() => renderDash(true))); }
+  el.querySelectorAll('tr[data-scen]').forEach(tr => tr.addEventListener('click', () => { app.set.scenario = tr.dataset.scen; renderScen(); restart(false); renderTech(); }));
+  const goMonth = k => { app.basis = 'day'; app.set.season = k; renderSeason(); restart(false); renderTech(); };
+  el.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => goMonth(b.dataset.season)));
+  el.querySelectorAll('tr[data-season-row]').forEach(tr => tr.addEventListener('click', () => goMonth(tr.dataset.seasonRow)));
+  const sc = $('#seasonCard'); if (sc) { sc.addEventListener('click', e => { const t = e.target.closest('svg [data-m]'); if (t) { if (dtip) dtip.hidden = true; goMonth(t.dataset.m); } }); sc.addEventListener('mousemove', chartTip); sc.addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; }); }
+  const cpb = $('#crewPlanBtn'); if (cpb) cpb.addEventListener('click', () => { runYear(app.mode === 'auto' && !!app.auto); renderDash(true); });
+  const cs = $('#costs'); if (cs) cs.addEventListener('change', e => { const k = e.target.dataset.cost; const v = +e.target.value; if (k && isFinite(v) && v >= 0) { app.cost[k] = v; if (k === 'wage' || k === 'burden') { SCORE.setLabor(app.cost.wage, app.cost.burden); renderLabor(); } renderDash(true); } });
+  const bs = $('#dBasis'); if (bs) bs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.b === 'month') return;
+    if (b.dataset.b === 'year') { app.basis = 'year'; renderDash(true); return; }
+    app.basis = 'day'; const k = b.dataset.b;
+    if (app.set.season !== k) { app.set.season = k; renderSeason(); restart(false); renderTech(); }
+    if (!(app.man.ended && (!app.auto || app.auto.ended))) skipToEnd(() => renderDash(true)); else renderDash(true);
+  });
+
+  const nd = $('#nDays'); if (nd) nd.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.nDays = +b.dataset.n; renderDash(true); });
+  const rd = $('#runDays'); if (rd) rd.addEventListener('click', runDays);
+  const cr = $('#costReset'); if (cr) cr.addEventListener('click', () => { SCORE.resetLabor(); app.cost = { ...CO.COST0 }; renderLabor(); renderDash(true); });
+}
+
+/* ================= loop ================= */
+let last = performance.now(), uiT = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const sims = [app.man, app.auto].filter(Boolean);
+  if (app.playing && !app.skipping && sims.length) {
+    let simDt = dt * app.speed; const t0 = performance.now();
+    while (simDt > 0 && performance.now() - t0 < 26) { const d = Math.min(0.5, simDt); for (const s of sims) s.step(d); simDt -= d; }
+  }
+  if (app.tab === 'floor') drawFrame(now);
+  if (now - uiT > 250 && app.man) {
+    uiT = now; const s = cur();
+    $('#clock').textContent = s.clock(s.t); $('#tfill').style.width = (100 * s.t / s.plan.shift.len) + '%';
+    updateKpis(); updateFeed(); if (app.sel && app.sel.agent) updateCard();
+    if (app.tab === 'dash') renderDash(false);
+    if (sims.every(x => x.ended) && !app.endShown) { if (EMBED) { app.endShown = true; setTimeout(() => restart(true), 2500); } else showEnd(); }
+  }
+  requestAnimationFrame(frame);
+}
+function showEnd() {
+  app.endShown = true; updateKpis(); const s = cur(), m = E.summary(s), bar = $('#endbar');
+  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines, ${pct(m.onTime)} of orders on time${m.late ? `, ${m.late} missed the truck` : ''}.${app.mode === 'auto' ? ' The Dashboard compares manual and automated.' : ''}</span><button class="btn pri" id="endDash">Open the Dashboard</button><button class="btn" id="endAgain">Run another day</button>`;
+  bar.hidden = false;
+  $('#endDash').addEventListener('click', () => { bar.hidden = true; setTab('dash'); });
+  $('#endAgain').addEventListener('click', () => restart(true));
+}
+
+/* ================= start ================= */
+if (EMBED) { document.documentElement.classList.add('embed'); app.speed = 30; }
+syncSliders(); renderLabor(); renderScen(); renderStd(); setSrc('sample');
+try { if (!localStorage.getItem('whs.guide') && !EMBED) $('#guide').hidden = false; } catch (e) { if (!EMBED) $('#guide').hidden = false; }
+$('#play').textContent = app.playing ? 'Pause' : 'Play';
+restart(false); renderHints(); renderDataHint(); renderTech();
+if (location.hash === '#dashboard') setTab('dash');
+requestAnimationFrame(frame);
+window.WHS = { app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
+/*@@RECEIVE@@*/
+})();
+</script>
+</body>
+</html>

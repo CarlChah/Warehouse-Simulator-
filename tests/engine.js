@@ -3,12 +3,13 @@
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
+   slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -65,7 +66,14 @@ const FIND = {
   'crew with robots': [base({}, { tech: { af: true, amr: true, ptl: true }, amrs: 2, autoForks: 3 }), { crew: false, how: false }, 1, r => bad(r.best.job.auto.amrs >= 1)],
   'automated': [base({}, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 12, cells: 6, afs: 2, amrs: 3, height: 60 }), {}, 1, r => bad(r.best.r.onTime > 0.9, 'the automated floor should ship on time')],
 };
+// the smallest crew that reaches the service level, everything else left alone
+async function crew() {
+  const from = base({ pickMethod: 'wave', route: 'best' }), r = await LAB.crewFor({ base: from, target: 0.98, ks: [0, 3], run: async jobs => jobs.map(j => LAB.run(j, DATA)) }), ok = new Set(['pickers', 'receivers', 'forklifts', 'shippers', 'wrappers']);
+  bad(r.held && r.best.all.onTime >= 0.98, `the crew it picked ships ${r.best.all.onTime}`); bad(r.best.all.people < r.first.people, 'today\'s crew has people to spare'); for (const [k] of LAB.diff(from, r.best.job)) bad(ok.has(k), `${k} is not crew`);
+  return { tested: 'the smallest', onTime: r.best.all.onTime, from: r.first.onTime, cost: r.best.all.cost, was: r.first.cost };
+}
 async function find(name) {
+  if (name === 'crew size') return crew();
   const [b, allow, days, check] = FIND[name], events = []; let n = 0;
   const r = await LAB.search({ base: b, target: 0.99, allow, days, budget: 14, lim: { cranes: 14, cells: 10 }, tell: e => events.push(e.type), run: async (jobs, each) => jobs.map((j, i) => { structuredClone(j); if (n++ > 60) throw new Error('never ends'); const x = LAB.run(j, DATA); if (each) each(i, x); return x; }) });
   const G = x => LAB.goal(x, 0.99); bad(r && r.first && r.best && r.tested >= 1, 'no result'); bad(G(r.best.all) <= G(r.first.all) + 1e-6, 'the setup it picked is worse than the one it started from'); check(r);
@@ -94,6 +102,18 @@ if (!isMainThread && workerData[0] === 'find') {
     console.log(`ok   routes: 400 trips, 4 policies; S-shape ${(100 * sum.sshape / sum.best - 100).toFixed(0)}% longer than the shortest path, return ${(100 * sum.return / sum.best - 100).toFixed(0)}%, largest gap ${(100 * sum.gap / sum.best - 100).toFixed(0)}%`);
   }
   if (on('days')) { const a = audit(day({})), b = audit(day({})); bad(a.lines === b.lines && a.late === b.late && a.miles === b.miles, 'the same day twice gave two results'); console.log('ok   the same day twice gives the same result'); }
+  if (on('slot')) {
+    const site = o => SITE.build({ ...D, ...o }), feet = {}, at = p => new E.Sim(site(), E.makePlan(5, p.data || DATA, { ...D, ...p.set, sf: 1 }), {});
+    for (const [what, o, route] of [['selective', {}, 'sshape'], ['shortest path', {}, 'best'], ['small building', { dockDoors: 6 }, 'sshape']]) {
+      const G = site(o), P = E.makePlan(5, DATA, { ...D, ...o, route, placement: 'smart', sf: 1 }), want = P.skus.filter(x => x.l > 0 && x.v > 0), was = SLOT.today(G, want), fit = SLOT.smartFaces(G, want, P.learn, route), one = (m, n) => { bad(new Set(m.map(x => x[0])).size === m.length && new Set(m.map(x => x[1])).size === m.length, `${what}: a product or a face is used twice ${n}`); };
+      one(was.map(([i, l]) => [i, l.i]), 'today'); one(fit.faces, 'after'); bad(fit.faces.length === was.length && fit.faces.every(([, f]) => f >= 0 && f < G.pickLocs.length), `${what}: a product lost its face`); bad(fit.after < 0.9 * fit.before, `${what}: trips only went from ${Math.round(fit.before)} to ${Math.round(fit.after)} ft`); feet[what] = 1 - fit.after / fit.before;
+    }
+    // pick locations in the data are used as they are when they exist in the building, and in their order when they do not
+    const G = site(), L = G.pickLocs, mine = SD.sampleData(); mine.skus = mine.skus.slice(0, 200).map((s, i) => ({ ...s, loc: L[(i * 7) % L.length].code })); let m = SLOT.today(G, mine.skus.map((s, i) => ({ ...s, i }))); bad(m.length === 200 && m.every(([i, l]) => l.code === mine.skus[i].loc), 'the pick locations in the data were not used');
+    m = SLOT.today(G, mine.skus.map((s, i) => ({ i, loc: `Z${String(i).padStart(3, '0')}` }))); const seq = m.sort((a, b) => a[0] - b[0]).map(([, l]) => l.code); bad(seq.every((c, i) => !i || SLOT.byCode(seq[i - 1], c) < 0), 'unknown codes should keep their order');
+    for (const placement of ['today', 'velocity', 'family', 'smart', 'random']) { const s = at({ set: { placement } }), used = s.ss.flatMap(q => q.locs.map(l => l.i)); bad(used.length > 500 && new Set(used).size === used.length, `${placement}: a pick face holds two products`); }
+    console.log(`ok   slot: trips ${Object.entries(feet).map(([k, v]) => `${Math.round(100 * v)}% shorter (${k})`).join(', ')}`);
+  }
   if (on('data')) {
     const X = require(SRC + 'xlsx.js'), plan = E.makePlan(SD.SAMPLE_SEED, DATA, { ...D }), rows = SD.orderRows(DATA, plan), say = (what, r) => bad(r.report.ok, `${what}: ${r.report.errors.map(e => e.text).join(' ')}`);
     const same = (data, date) => { const P = E.makePlan(5, data, { ...D, orderDay: date }), day = data.orders.days.find(x => x.date === date); bad(P.orders.length === day.orders.length && P.d.lines === day.lines, 'the replayed day has other orders'); bad(day.orders.every(o => P.orders.some(q => q.no === o.id)), 'order numbers changed'); return P; };
@@ -113,7 +133,7 @@ if (!isMainThread && workerData[0] === 'find') {
     const h = { ...SD.sampleData() }; h.orders = LAB.history(h, D, 20, 7); bad(h.orders.days.length === 20 && new Set(h.orders.days.map(x => x.date)).size === 20, 'twenty different days'); const P0 = same(h, h.orders.days[19].date), J = LAB.build({ ...base({ orderDay: h.orders.days[19].date }), k: 1 }, h); bad(J.plan.date === h.orders.days[0].date && P0.date !== J.plan.date, 'the next real day follows');
     console.log(`ok   data: template of ${Math.round(book.length / 1024)} KB, messy export, blanks, leftovers and four weeks of history`);
   }
-  const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : []), ...(on('find') ? Object.keys(FIND).map(n => ['find', n]) : [])]; let i = 0;
+  const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : []), ...(on('find') ? ['crew size', ...Object.keys(FIND)].map(n => ['find', n]) : [])]; let i = 0;
   await Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, async () => {
     while (i < jobs.length) {
       const j = jobs[i++]; const m = await new Promise((res, rej) => { const w = new Worker(__filename, { workerData: j }); w.once('message', res); w.once('error', rej); });

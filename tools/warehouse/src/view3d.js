@@ -1,0 +1,586 @@
+/* The 3D floor view. It draws the same simulation as the 2D floor: nothing here changes a result.
+   Floor plan feet map straight to the scene: x is east, z is south (the plan's y) and y is up. The building floor sits at 0
+   and the yard 4 ft lower, so a trailer's deck lines up with the dock.
+   create(canvas, api) returns { draw, resize, pick, preset, tour, ... }; it needs the THREE global from vendor/three.min.js. */
+const WHS_VIEW3D = (() => {
+  const T = typeof THREE !== 'undefined' ? THREE : null;
+  const YARD = -4, DECK = 0.02;
+  const PAL = {
+    floor: '#84888d', slab: '#6c7075', asphalt: '#3d4046', road: '#33363b', grass: '#8a9286', wall: '#d5d9dd', wallBand: '#3b74c4', curb: '#a9adb2',
+    post: '#2d5b9e', beam: '#dd7a1f', tape: '#e8a90c', wood: '#a37b4d', load: '#c9a06a', inb: '#9085e9', out: '#3987e5', alert: '#d03b3b', dark: '#1c1e22', steel: '#8d9299', white: '#eef0f2', glass: '#24384d',
+    belt: '#2f3238', rail: '#7d8490', crane: '#e0662a', A: '#4b92f1', B: '#3b74c4', C: '#2f5c99', D: '#264973',
+  };
+  const CARTON = ['#c9a06a', '#bf955f', '#d2ad7c', '#b98e58', '#cda777', '#c49b69'];
+  const TRACTOR = ['#c23b32', '#2e5fa3', '#e3e6e9', '#3b3f46', '#2c7a5b', '#d2892b'];
+  const FD = "'Barlow Condensed','Arial Narrow',sans-serif";
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const angTo = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
+  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+
+  function supported() {
+    if (!T) return false;
+    try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- one mesh out of many simple shapes, with a color per shape ---------- */
+  class Builder {
+    constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.v = 0; this.m = new T.Matrix4(); this.col = new T.Color(); }
+    add(geo, m, color) {
+      const g = geo, P = g.attributes.position, N = g.attributes.normal, e = m.elements, c = this.col.set(color);
+      for (let k = 0; k < P.count; k++) {
+        const x = P.getX(k), y = P.getY(k), z = P.getZ(k), a = N.getX(k), b = N.getY(k), d = N.getZ(k);
+        this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);
+        // the shapes are only stretched along their own axes, so dividing by the squared scale gives the true normal
+        const sx = e[0] * e[0] + e[1] * e[1] + e[2] * e[2] || 1, sy = e[4] * e[4] + e[5] * e[5] + e[6] * e[6] || 1, sz = e[8] * e[8] + e[9] * e[9] + e[10] * e[10] || 1;
+        const nx = e[0] * a / sx + e[4] * b / sy + e[8] * d / sz, ny = e[1] * a / sx + e[5] * b / sy + e[9] * d / sz, nz = e[2] * a / sx + e[6] * b / sy + e[10] * d / sz, l = Math.hypot(nx, ny, nz) || 1;
+        this.n.push(nx / l, ny / l, nz / l); this.c.push(c.r, c.g, c.b);
+      }
+      const I = g.index; for (let k = 0; k < I.count; k++) this.i.push(this.v + I.getX(k));
+      this.v += P.count; return this;
+    }
+    box(x0, y0, z0, x1, y1, z1, color) { return this.add(UNIT.box, this.m.makeScale(x1 - x0, y1 - y0, z1 - z0).setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color); }
+    cyl(x, y0, y1, z, r, color, geo) { return this.add(geo || UNIT.cyl, this.m.makeScale(r, y1 - y0, r).setPosition(x, (y0 + y1) / 2, z), color); }
+    wheel(x, y, z, r, w, color) { const m = new T.Matrix4().makeRotationX(Math.PI / 2); m.multiply(new T.Matrix4().makeScale(r, w, r)); m.setPosition(x, y, z); return this.add(UNIT.cyl, m, color); }
+    ball(x, y, z, r, color, sy = 1) { return this.add(UNIT.ball, this.m.makeScale(r, r * sy, r).setPosition(x, y, z), color); }
+    geo() {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i);
+      return g;
+    }
+  }
+  let UNIT = null;
+  const unit = () => UNIT || (UNIT = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(1, 1, 1, 14), ball: new T.SphereGeometry(1, 12, 8), cone: new T.ConeGeometry(1, 1, 7) });
+
+  /* ---------- people and vehicles; the front of each points along +x ---------- */
+  const SKIN = '#c58f6b', PANTS = '#2b3442';
+  function person(b, x, y, vest, hat) {
+    b.box(x - 0.3, y, -0.55, x + 0.3, y + 2.7, -0.08, PANTS); b.box(x - 0.3, y, 0.08, x + 0.3, y + 2.7, 0.55, PANTS);
+    b.box(x - 0.4, y + 2.6, -0.72, x + 0.4, y + 4.75, 0.72, vest); b.box(x - 0.43, y + 3.3, -0.75, x + 0.43, y + 3.55, 0.75, '#e9ecc0');
+    b.box(x - 0.2, y + 2.9, -1.05, x + 0.7, y + 4.5, -0.74, vest); b.box(x - 0.2, y + 2.9, 0.74, x + 0.7, y + 4.5, 1.05, vest);
+    b.ball(x, y + 5.3, 0, 0.5, SKIN, 1.1); b.ball(x, y + 5.55, 0, 0.58, hat || '#f2f3f4', 0.75);
+  }
+  function geoPallet() {   // wood under cartons; the texture holds both, so one instance color tints the load
+    const g = new T.BoxGeometry(3.3, 1, 3.5), w = new T.BoxGeometry(3.45, 0.16, 3.7), P = [], N = [], U = [], I = []; let v = 0;
+    const put = (geo, y, u0, u1) => { const p = geo.attributes.position, n = geo.attributes.normal, t = geo.attributes.uv; for (let k = 0; k < p.count; k++) { P.push(p.getX(k), p.getY(k) + y, p.getZ(k)); N.push(n.getX(k), n.getY(k), n.getZ(k)); U.push(u0 + t.getX(k) * (u1 - u0), t.getY(k)); } for (let k = 0; k < geo.index.count; k++) I.push(v + geo.index.getX(k)); v += p.count; };
+    put(w, 0.08, 0.76, 0.99); g.scale(1, 0.84, 1); put(g, 0.58, 0.01, 0.74);
+    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); o.setIndex(I);
+    return o;   // 1 ft high at scale 1
+  }
+  function texPallet() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 192; const g = c.getContext('2d');
+    g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, 192, 192);
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const o = (r % 2) * 24, s = 232 + Math.round(hash(r * 7 + k) * 22); g.fillStyle = `rgb(${s},${s},${s})`; g.fillRect(k * 48 - o + 1, r * 48 + 1, 46, 46); g.fillStyle = 'rgba(90,60,30,.22)'; g.fillRect(k * 48 - o + 1, r * 48 + 22, 46, 4); }
+    g.strokeStyle = 'rgba(70,45,20,.55)'; g.lineWidth = 2; for (let r = 0; r <= 4; r++) { g.beginPath(); g.moveTo(0, r * 48); g.lineTo(192, r * 48); g.stroke(); }
+    g.fillStyle = '#b9976c'; g.fillRect(192, 0, 64, 192); g.fillStyle = '#5a4329'; for (let k = 0; k < 4; k++) g.fillRect(192, k * 48 + 30, 64, 14);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  function vehicleGeos() {
+    const V = {}, mk = f => { const b = new Builder(); f(b); return b.geo(); };
+    const jack = col => mk(b => {
+      b.box(-2, 0.35, -1.4, 0.9, 1.5, 1.4, col); b.box(-2, 1.5, -1.4, -1.2, 3.6, 1.4, col); b.box(-1.9, 3.6, -1.1, -1.3, 4, 1.1, PAL.dark); b.box(-1.15, 1.5, -1.2, 0.85, 1.58, 1.2, PAL.dark);
+      b.box(-5.7, 0.18, -1.15, -2, 0.42, -0.5, PAL.steel); b.box(-5.7, 0.18, 0.5, -2, 0.42, 1.15, PAL.steel);
+      for (const z of [-1.15, 1.15]) { b.wheel(0.3, 0.45, z, 0.45, 0.3, PAL.dark); b.wheel(-5, 0.2, z * 0.7, 0.2, 0.4, PAL.dark); }
+    });
+    const reach = (col, auto) => mk(b => {
+      b.box(-4.4, 0.35, -1.95, -0.6, 2.6, 1.95, col); b.box(-4.4, 2.6, -1.95, -3.4, 4.2, 1.95, col); b.box(-0.6, 0.35, -1.95, 1.2, 1.2, -1.2, PAL.dark); b.box(-0.6, 0.35, 1.2, 1.2, 1.2, 1.95, PAL.dark);
+      b.box(-4.42, 1.2, -1.97, -0.58, 1.45, 1.97, '#f4c430');
+      for (const [x, z] of [[-4.1, -1.7], [-4.1, 1.7], [-0.7, -1.7], [-0.7, 1.7]]) b.box(x - 0.1, 2.6, z - 0.1, x + 0.1, 7.5, z + 0.1, PAL.dark);
+      for (let k = 0; k < 5; k++) b.box(-4.2, 7.4, -1.8 + k * 0.85, -0.6, 7.55, -1.6 + k * 0.85, PAL.dark);
+      for (const z of [-1.1, 1.1]) b.box(1, 0.4, z - 0.16, 1.45, 9.5, z + 0.16, '#3a3d44');
+      b.box(1, 9.2, -1.2, 1.4, 9.5, 1.2, '#3a3d44');
+      for (const z of [-1.75, 1.75]) { b.wheel(0.9, 0.5, z, 0.5, 0.45, PAL.dark); b.wheel(-3.6, 0.6, z, 0.6, 0.45, PAL.dark); }
+      if (auto) { b.cyl(-2.3, 7.55, 8.3, 0, 0.55, '#8fd0ff'); b.box(-3.3, 2.6, -1.4, -0.9, 3.5, 1.4, PAL.dark); b.box(-0.62, 1.6, -1.6, -0.5, 2.2, 1.6, '#8fd0ff'); }
+      else { b.box(-3.2, 2.6, -0.7, -1.7, 2.9, 0.7, PAL.dark); b.cyl(-2.4, 7.55, 8.05, 0, 0.35, '#ffb02e'); }
+    });
+    V.fork = mk(b => { b.box(1.4, 0.1, -1.3, 1.7, 3.4, 1.3, PAL.steel); b.box(1.6, 0.05, -1.2, 5.3, 0.26, -0.7, '#b8bdc4'); b.box(1.6, 0.05, 0.7, 5.3, 0.26, 1.2, '#b8bdc4'); });
+    V.mast = mk(b => { for (const z of [-0.85, 0.85]) b.box(1.05, 0, z - 0.12, 1.35, 1, z + 0.12, PAL.steel); });   // stretched to the fork height
+    V.amr = mk(b => { b.box(-2.3, 0.25, -2, 2.3, 1, 2, '#e8ecee'); b.box(-2.34, 0.45, -2.04, 2.34, 0.65, 2.04, '#35e0a1'); b.box(-1.9, 1, -1.6, 1.9, 1.1, 1.6, PAL.dark); });
+    V.jack = jack; V.reach = reach;
+    V.rider = vest => mk(b => person(b, 0, 0, vest));
+    return V;
+  }
+
+  /* ---------- tractor and 45 ft trailer body; x = 0 is the trailer's rear doors ---------- */
+  function truckGeos() {
+    const mk = f => { const b = new Builder(); f(b); return b.geo(); }, g = YARD;
+    const under = mk(b => {
+      b.box(0, -0.35, -4.2, 45, 0, 4.2, '#a08a68'); b.box(1, -1.1, -1.8, 44, -0.35, -1.2, '#2b2d31'); b.box(1, -1.1, 1.2, 44, -0.35, 1.8, '#2b2d31');
+      b.box(0, -0.9, -4.2, 0.3, 0, 4.2, '#2b2d31'); b.box(0.1, g + 1.6, -3, 0.3, g + 2, 3, '#c23b32');
+      for (const x of [5, 9.2]) for (const z of [-3.4, 3.4]) { b.wheel(x, g + 1.7, z, 1.7, 1.5, '#17181a'); b.wheel(x, g + 1.7, z, 0.8, 1.56, '#9aa0a6'); }
+      for (const z of [-2.6, 2.6]) b.box(34, g + 0.2, z - 0.2, 34.5, -0.4, z + 0.2, '#6b7078');
+      b.box(14, g + 1.4, -4.15, 32, -0.5, -4.05, '#c4c8cc'); b.box(14, g + 1.4, 4.05, 32, -0.5, 4.15, '#c4c8cc');
+    });
+    const shell = mk(b => {
+      b.box(0.2, 0, -4.25, 45, 9.4, -4.05, PAL.white); b.box(0.2, 0, 4.05, 45, 9.4, 4.25, PAL.white); b.box(44.8, 0, -4.25, 45, 9.4, 4.25, PAL.white);
+      for (let x = 3; x < 44; x += 4) { b.box(x, 0.3, -4.3, x + 0.12, 9.2, -4.25, '#cfd4d8'); b.box(x, 0.3, 4.25, x + 0.12, 9.2, 4.3, '#cfd4d8'); }
+      b.box(36, 8, -2.6, 45.8, 8.05, 2.6, PAL.white);
+    });
+    const roof = mk(b => b.box(0.2, 9.4, -4.25, 45, 9.55, 4.25, '#f7f8f9'));
+    const doors = mk(b => { b.box(0, 0.1, -4.2, 0.2, 9.4, -0.05, '#dfe3e6'); b.box(0, 0.1, 0.05, 0.2, 9.4, 4.2, '#dfe3e6'); for (const z of [-2.6, -1, 1, 2.6]) b.box(-0.08, 0.3, z - 0.06, 0, 9.2, z + 0.06, '#8d9299'); });
+    const band = mk(b => { b.box(37, 0.05, -4.32, 40, 9.35, -4.24, '#ffffff'); b.box(37, 0.05, 4.24, 40, 9.35, 4.32, '#ffffff'); b.box(10, 6.2, -4.31, 37, 7.4, -4.24, '#ffffff'); b.box(10, 6.2, 4.24, 37, 7.4, 4.31, '#ffffff'); });
+    const frame = mk(b => {
+      b.box(40.5, g + 2.2, -1.6, 57, g + 3, 1.6, '#222428');
+      for (const x of [43, 47]) for (const z of [-3.2, 3.2]) { b.wheel(x, g + 1.7, z, 1.7, 1.7, '#17181a'); b.wheel(x, g + 1.7, z, 0.8, 1.76, '#b6bbc0'); }
+      for (const z of [-3.5, 3.5]) { b.wheel(54.6, g + 1.7, z, 1.7, 1, '#17181a'); b.wheel(54.6, g + 1.7, z, 0.85, 1.06, '#b6bbc0'); }
+      for (const z of [-3.4, 3.4]) b.wheel(0, 0, 0, 0.001, 0.001, '#000');
+      b.box(48.8, g + 1.4, -4, 52.4, g + 3.3, -2.6, '#aeb4ba'); b.box(48.8, g + 1.4, 2.6, 52.4, g + 3.3, 4, '#aeb4ba');
+      b.box(57, g + 1.1, -3.9, 57.5, g + 2.6, 3.9, '#c9ced3');
+      b.cyl(46.4, g + 4, 8.6, -3.7, 0.28, '#c9ced3'); b.cyl(46.4, g + 4, 8.6, 3.7, 0.28, '#c9ced3');
+      b.box(53.2, 1.5, -3.5, 53.45, 4.7, 3.5, PAL.glass); b.box(50.4, 1.7, -3.93, 52.8, 4.4, -3.85, PAL.glass); b.box(50.4, 1.7, 3.85, 52.8, 4.4, 3.93, PAL.glass);
+      b.box(57.1, g + 2.8, -1.9, 57.25, 1.2, 1.9, '#3a3d42'); b.box(51.5, 1.4, -4.7, 51.9, 3.4, -4.1, '#1c1e22'); b.box(51.5, 1.4, 4.1, 51.9, 3.4, 4.7, '#1c1e22');
+    });
+    const cab = mk(b => {   // painted parts, white here so the material color shows
+      b.box(46.6, g + 3, -3.9, 53.2, 5.6, 3.9, '#ffffff'); b.box(46.6, 5.6, -3.5, 51.4, 8.6, 3.5, '#ffffff'); b.box(53.2, g + 2.6, -3, 57.1, 1.4, 3, '#ffffff');
+      b.box(53, g + 2.2, -3.95, 56.4, g + 3.7, -3, '#ffffff'); b.box(53, g + 2.2, 3, 56.4, g + 3.7, 3.95, '#ffffff');
+    });
+    const lights = mk(b => { b.box(57.12, g + 2.9, -2.95, 57.3, g + 3.7, -2.05, '#ffffff'); b.box(57.12, g + 2.9, 2.05, 57.3, g + 3.7, 2.95, '#ffffff'); for (const z of [-2.4, -1.2, 0, 1.2, 2.4]) b.box(51.3, 8.6, z - 0.2, 51.6, 8.8, z + 0.2, '#ffc46b'); });
+    const tail = mk(b => { b.box(-0.05, -0.8, -4, 0.05, -0.3, -3, '#ff3b30'); b.box(-0.05, -0.8, 3, 0.05, -0.3, 4, '#ff3b30'); });
+    return { under, shell, roof, doors, band, frame, cab, lights, tail };
+  }
+
+  /* ---------- text ---------- */
+  const texCache = new Map();
+  function labelTex(text, o) {
+    const key = text + '|' + (o.bg || '') + '|' + (o.fg || '') + '|' + (o.bar || '') + '|' + (o.sub || '');
+    let e = texCache.get(key); if (e) { texCache.delete(key); texCache.set(key, e); return e; }
+    const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 44, f1 = `700 ${fs}px ${FD}`, f2 = `600 30px ${FD}`;
+    g.font = f1; let w = g.measureText(text).width; if (o.sub) { g.font = f2; w = Math.max(w, g.measureText(o.sub).width); }
+    const pad = 18, h = o.sub ? 96 : 60; c.width = Math.ceil(w + pad * 2 + (o.bar ? 10 : 0)); c.height = h;
+    g.fillStyle = o.bg || 'rgba(14,15,18,.9)'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, c.width, h, 12); else g.rect(0, 0, c.width, h); g.fill();
+    let x = pad; if (o.bar) { g.fillStyle = o.bar; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, 12, h, [12, 0, 0, 12]); else g.rect(0, 0, 12, h); g.fill(); x += 10; }
+    g.fillStyle = o.fg || '#f3f2ef'; g.textBaseline = 'middle'; g.font = f1; g.fillText(text, x, o.sub ? 34 : h / 2 + 2);
+    if (o.sub) { g.font = f2; g.fillStyle = o.subFg || '#c4c3bf'; g.fillText(o.sub, x, 72); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; e = { t, r: c.width / h, h };
+    texCache.set(key, e);
+    if (texCache.size > 420) { const [k, old] = texCache.entries().next().value; texCache.delete(k); old.t.dispose(); }
+    return e;
+  }
+  function board(text, w, h, bg, fg) {   // a painted sign
+    const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); let fs = c.height * 0.78; g.font = `700 ${fs}px ${FD}`; const mw = g.measureText(text).width; if (mw > 230) { fs *= 230 / mw; g.font = `700 ${fs}px ${FD}`; }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, c.height / 2 + fs * 0.05);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false }));
+  }
+
+  /* ================= the view ================= */
+  function create(canvas, api) {
+    unit();
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    const scene = new T.Scene(); scene.background = new T.Color('#aebdca'); scene.fog = new T.Fog('#aebdca', 700, 2200);
+    const cam = new T.PerspectiveCamera(42, 1.6, 2, 4000);
+    const ctl = new T.OrbitControls(cam, canvas);
+    Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, maxPolarAngle: 1.52, minDistance: 12, maxDistance: 1500, screenSpacePanning: false, zoomToCursor: true });
+    const hemi = new T.HemisphereLight('#eaf2fb', '#6a6660', 1.7), sun = new T.DirectionalLight('#fff1dc', 2.2);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
+    scene.add(hemi, sun, sun.target);
+
+    const M = {
+      vc: new T.MeshLambertMaterial({ vertexColors: true }), paint: {}, load: null,
+      shell: new T.MeshLambertMaterial({ vertexColors: true }), ghost: new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false }),
+      caster: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+      lamp: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lampOff: new T.MeshLambertMaterial({ vertexColors: true }),
+    };
+    M.load = new T.MeshLambertMaterial({ map: texPallet() });
+    const paint = c => M.paint[c] || (M.paint[c] = new T.MeshLambertMaterial({ color: c, vertexColors: true }));
+    const GP = geoPallet(), VG = vehicleGeos(), TG = truckGeos(), roleGeo = {};
+    const geoFor = (role, col) => roleGeo[role] || (roleGeo[role] = {
+      veh: role === 'amr' ? VG.amr : ['forklift', 'autofork', 'agv', 'driver'].includes(role) ? VG.reach(col, role === 'autofork' || role === 'agv') : VG.jack(col), rider: VG.rider(col) });
+    const fx = new T.Group(); scene.add(fx);
+
+    const S = { sim: null, key: '', stat: null, w: 0, h: 0, stock: null, agents: new Map(), trucks: new Map(), doors: [], walls: [], dyn: null, tags: null, last: 0, fps: 60, slow: 0, pr: 1, fly: null, follow: null, tour: null, user: false, cells: [], cranes: [], wrap: [], lift: new Map() };
+    const m4 = new T.Matrix4(), q4 = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(), col = new T.Color(), UP = new T.Vector3(0, 1, 0), ZERO = new T.Matrix4().makeScale(0, 0, 0);
+
+    /* pallets that move: staged, carried, on conveyors and in trailers */
+    const DYN = 1400, dynM = new T.InstancedMesh(GP, M.load, DYN); dynM.instanceMatrix.setUsage(T.DynamicDrawUsage); dynM.castShadow = true; dynM.frustumCulled = false; dynM.setColorAt(0, col.set('#fff'));
+    const tagGeo = new T.BoxGeometry(3.5, 0.5, 3.72); const tagM = new T.InstancedMesh(tagGeo, new T.MeshLambertMaterial(), DYN); tagM.instanceMatrix.setUsage(T.DynamicDrawUsage); tagM.frustumCulled = false; tagM.setColorAt(0, col);
+    scene.add(dynM, tagM); let nDyn = 0, nTag = 0;
+    const C_WRAP = new T.Color('#dfe9f0'), CART = CARTON.map(c => new T.Color(c));
+    // a pallet p at (x, y, z), turned by rot; carriers color the band on outbound pallets
+    function pallet(p, x, y, z, rot, carriers, light) {
+      if (nDyn >= DYN) return;
+      let h = 4.2, c = CART[Math.abs((p.sku ?? p.carrier ?? 0) | 0) % 6];
+      if (p.kind === 'out') h = p.empty || !p.cases ? 0.4 : p.full ? 4.4 : 0.9 + 3.9 * Math.sqrt(clamp(p.cases / 40, 0, 1));
+      q4.setFromAxisAngle(UP, rot || 0); dynM.setMatrixAt(nDyn, m4.compose(v3.set(x, y, z), q4, s3.set(1, h, 1)));
+      col.copy(c); if (p.wrapped) col.lerp(C_WRAP, 0.6); if (light) col.lerp(C_WRAP, light); dynM.setColorAt(nDyn++, col);
+      if (p.kind === 'out' && carriers && carriers[p.carrier] && h > 1) { tagM.setMatrixAt(nTag, m4.compose(v3.set(x, y + h * 0.55, z), q4, s3.set(1, 1, 1))); tagM.setColorAt(nTag++, col.set(carriers[p.carrier].color)); }
+    }
+
+    /* selection ring, route line, follow marker */
+    const ring = new T.Mesh(new T.RingGeometry(4.2, 5, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide, toneMapped: false })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 5; ring.visible = false;
+    const pathGeo = new T.BufferGeometry(); pathGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(3 * 300), 3)); const pathL = new T.Line(pathGeo, new T.LineBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: 0.95, toneMapped: false, depthTest: false })); pathL.frustumCulled = false; pathL.visible = false; pathL.renderOrder = 4;
+    const selBox = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: 0.35, depthTest: false, toneMapped: false })); selBox.visible = false; selBox.renderOrder = 5;
+    fx.add(ring, pathL, selBox);
+    const alertGeo = new T.RingGeometry(3.6, 4.8, 28), alertMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.9, side: T.DoubleSide, toneMapped: false, depthWrite: false }), alerts = [];
+    const alertAt = (i, x, z, k) => { let a = alerts[i]; if (!a) { a = new T.Mesh(alertGeo, alertMat); a.rotation.x = -Math.PI / 2; alerts.push(a); fx.add(a); } a.visible = true; a.position.set(x, 0.12, z); a.scale.setScalar(0.8 + 0.35 * k); };
+    const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [];
+
+    function sprite(size) { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false, fog: false })); s.userData.size = size; s.renderOrder = 10; s.center.set(0.5, 0); return s; }
+    function setLabel(s, text, o = {}) { const k = text + (o.sub || '') + (o.bg || '') + (o.bar || ''); if (s.userData.k === k) return; s.userData.k = k; const e = labelTex(text, o), h = s.userData.size * e.h / 60; s.material.map = e.t; s.material.needsUpdate = true; s.userData.dim = [h * e.r, h]; sizeLabel(s); }
+    // label size in screen pixels, whatever the window height
+    function sizeLabel(s) { const d = s.userData.dim; if (!d) return; const k = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, S.h || 600); s.scale.set(d[0] * k, d[1] * k, 1); }
+
+    function dispose(g) { g.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); if (o.userData.own && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); scene.remove(g); }
+    const own = m => { m.userData.own = true; return m; };
+
+    /* ---------- the floor, painted once per layout ---------- */
+    function floorTex(G, sim) {
+      const k = Math.min(4096 / G.W, 4096 / G.H, 11), c = document.createElement('canvas'); c.width = Math.round(G.W * k); c.height = Math.round(G.H * k);
+      const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = PAL.floor; g.fillRect(0, 0, G.W, G.H);
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${hash(i) > 0.5 ? '255,255,255' : '0,0,0'},${0.004 + 0.01 * hash(i + 3)})`; const r = 3 + 16 * hash(i + 9); g.beginPath(); g.ellipse(G.W * hash(i * 3 + 1), G.H * hash(i * 5 + 2), r, r * 0.6, 3 * hash(i), 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(30,32,36,.2)'; g.lineWidth = 0.14; g.beginPath(); for (let x = 20; x < G.W; x += 20) { g.moveTo(x, 0); g.lineTo(x, G.H); } for (let y = 20; y < G.H; y += 20) { g.moveTo(0, y); g.lineTo(G.W, y); } g.stroke();
+      const Z = G.ZONES, tx = (s, x, y, size, cl, a = 'left') => { g.font = `700 ${size}px ${FD}`; g.fillStyle = cl; g.textAlign = a; g.fillText(s, x, y); };
+      const zone = (z, fill, line) => { g.fillStyle = fill; g.fillRect(z.x, z.y, z.w, z.h); g.strokeStyle = line; g.lineWidth = 0.4; g.strokeRect(z.x, z.y, z.w, z.h); };
+      g.fillStyle = PAL.tape; g.fillRect(1, G.RACK_Y1 + 0.8, G.W - 2, 0.4); g.fillRect(1, G.DOCK_Y0 + 0.8, G.W - 2, 0.4);
+      zone(Z.mhe, 'rgba(201,133,0,.22)', PAL.tape); tx('CHARGING', Z.mhe.x + 0.8, Z.mhe.y - 0.8, 2.6, '#5d4300');
+      g.fillStyle = '#c3b9a7'; g.fillRect(G.OFF.x0, G.OFF.y0, G.OFF.x1 - G.OFF.x0, G.OFF.y1 - G.OFF.y0);
+      const rf = { ship: '#aebccf', mgr: '#aebccf', lobby: '#cfc6b4', meet: '#bdb5cf', brk: '#b5c8ae', wc: '#b5c5c8' }; for (const [n, r] of Object.entries(G.ROOMS)) { g.fillStyle = rf[n]; g.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
+      if (!sim.auto) {
+        zone(Z.inb, 'rgba(144,133,233,.2)', PAL.inb); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 0.15; for (const s of sim.inSpots) g.strokeRect(s.x - 1.95, s.y - 1.95, 3.9, 3.9);
+        tx('INBOUND STAGING', Z.inb.x + 0.5, Z.inb.y + Z.inb.h + 3, 3, '#3d3583');
+        zone(Z.wrap, 'rgba(255,255,255,.12)', 'rgba(255,255,255,.55)'); for (const s of sim.wrapSpots) g.strokeRect(s.x - 1.95, s.y - 1.95, 3.9, 3.9);
+        for (const a of G.aisles) { g.fillStyle = PAL.tape; g.fillRect(a.cx - 3.2, G.RACK_Y1 + 2.4, 6.4, 5); tx(String(a.n).padStart(2, '0'), a.cx, G.RACK_Y1 + 6.4, 4.6, '#1c1e22', 'center'); }
+        g.strokeStyle = 'rgba(232,169,12,.6)'; g.lineWidth = 0.25; for (const a of G.aisles) { g.beginPath(); g.moveTo(a.x0 + 0.5, G.RACK_Y0); g.lineTo(a.x0 + 0.5, G.RACK_Y1); g.moveTo(a.x1 - 0.5, G.RACK_Y0); g.lineTo(a.x1 - 0.5, G.RACK_Y1); g.stroke(); }
+        g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) g.fillRect(l.x0 - 0.3, G.RACK_Y0 - 0.3, l.x1 - l.x0 + 0.6, G.RACK_Y1 - G.RACK_Y0 + 0.6);
+      } else { g.fillStyle = 'rgba(12,14,18,.3)'; const A = G.A.AS; g.fillRect(A.x0 - 0.5, A.y0 - 1, A.x1 - A.x0 + 1, A.y1 - A.y0 + 2); }
+      const nL = Math.min(G.LANES.length, sim.carriers.length);
+      for (let i = 0; i < nL; i++) { const c0 = sim.carriers[i], lx = G.LANES[i]; g.fillStyle = c0.color + '55'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c0.color; g.lineWidth = 0.5; g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tx(c0.short, lx + 4.7, G.DOCK_Y0 + 39, 2.4, '#1c1e22', 'center'); }
+      // hazard stripes at the dock edge
+      for (const d of G.DOORS) { for (let x = -4.5; x < 4.5; x += 1.5) { g.fillStyle = Math.round((x + 4.5) / 1.5) % 2 ? '#1c1e22' : PAL.tape; g.fillRect(d.x + x, G.H - 1.6, 1.5, 1.2); } tx(d.id, d.x, G.H - 2.6, 3.2, d.kind === 'in' ? '#3d3583' : '#174a86', 'center'); }
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+    }
+
+    /* ---------- everything that stands still ---------- */
+    function buildStatic(sim) {
+      if (S.stat) dispose(S.stat);
+      for (const a of S.agents.values()) scene.remove(a.g); S.agents.clear(); for (const t of S.trucks.values()) scene.remove(t.g); S.trucks.clear(); S.lift.clear();
+      const G = sim.G, W = G.W, H = G.H, R = S.stat = new T.Group(), b = new Builder(), cast = new Builder(); scene.add(R);
+      S.doors = []; S.walls = []; S.cells = []; S.cranes = []; S.wrap = [];
+      const levels = G.auto ? G.A.AS.levels : G.levels, pitch = G.auto ? G.A.AS.pitch : G.pitch;
+      const top = G.auto ? levels * pitch + 6 : (G.levels - 1) * G.pitch + 5, clear = Math.max(G.auto ? G.stats.height : (G.set.clear || 32), top) + 2; S.top = top; S.clear = clear;
+
+      /* ground, road, yard */
+      const flat = (x0, z0, x1, z1, y, c) => b.box(x0, y - 0.1, z0, x1, y, z1, c);
+      flat(-1600, -1500, 2200, 2000, YARD - 0.12, PAL.grass);
+      flat(-12, H, G.WX1 + 14, G.ROAD_Y + 8, YARD, PAL.asphalt); flat(W, 6, W + 44, H + 4, YARD, PAL.asphalt);
+      flat(-1600, G.ROAD_Y - 8, 2200, G.ROAD_Y + 8, YARD + 0.04, PAL.road);
+      for (let x = -700; x < W + 900; x += 24) flat(x, G.ROAD_Y + 7.4, x + 12, G.ROAD_Y + 7.7, YARD + 0.08, '#c9ccd0');
+      for (const d of G.DOORS) for (const s of [-5.6, 5.4]) flat(d.x + s, H + 2, d.x + s + 0.3, H + 60, YARD + 0.05, '#d9b21c');
+      G.STALLS.forEach((x, i) => { for (const s of [-5.2, 5]) flat(x + s, H + 3, x + s + 0.25, H + 58, YARD + 0.05, '#cfd3d7'); const t = own(board('Y' + (i + 1), 5, 3, PAL.asphalt, '#cfd3d7')); t.rotation.x = -Math.PI / 2; t.position.set(x, YARD + 0.1, H + 62); R.add(t); });
+      /* staff parking and trees */
+      const cars = ['#6b7078', '#b9bec4', '#2f3a4a', '#8b2f2b', '#d9dcdf', '#3d5a45'];
+      for (let r = 0; r < Math.floor((H - 34) / 9); r++) { for (const s of [W + 6, W + 28]) flat(s, 14 + r * 9, s + 12, 14.25 + r * 9, YARD + 0.05, '#aeb2b7'); if ((r * 7) % 3) { const x = r % 2 ? W + 28.5 : W + 6.5, z = 16 + r * 9, c = cars[r % 6]; b.box(x, YARD + 0.9, z, x + 11, YARD + 2.6, z + 5.6, c); b.box(x + 2.4, YARD + 2.6, z + 0.4, x + 8.6, YARD + 4.3, z + 5.2, PAL.glass); b.box(x + 2.8, YARD + 4.3, z + 0.5, x + 8.2, YARD + 4.45, z + 5.1, c); for (const wx of [2, 9]) for (const wz of [0.4, 5.2]) b.wheel(x + wx, YARD + 0.95, z + wz, 0.95, 0.6, '#17181a'); } }
+      for (let i = 0; i < 70; i++) { const side = i % 3, u = hash(i * 3.1), v = hash(i * 5.7), x = side === 0 ? -20 - 90 * v : side === 1 ? W + 62 + 160 * v : -60 + (W + 200) * u, z = side === 2 ? -22 - 90 * v : -20 + (H + 60) * u; const h = 13 + 12 * hash(i); b.cyl(x, YARD, YARD + h * 0.35, z, 0.7, '#5b4632'); b.add(UNIT.cone, new T.Matrix4().makeScale(h * 0.26, h * 0.85, h * 0.26).setPosition(x, YARD + h * 0.65, z), ['#5b6f58', '#667a61', '#4f634d'][i % 3]); }
+      /* gate */
+      const gx = G.GATE_X, gz = G.ROAD_Y; b.box(gx + 1, YARD, gz - 20, gx + 10, YARD + 9, gz - 11, '#d5d9dd'); b.box(gx + 0.8, YARD + 3.6, gz - 19, gx + 10.2, YARD + 7, gz - 12, PAL.glass); b.box(gx, YARD + 9, gz - 21, gx + 11, YARD + 9.7, gz - 10, PAL.wallBand); b.box(gx - 0.5, YARD, gz - 9.6, gx + 0.5, YARD + 4, gz - 8.6, '#e8a90c');
+      const arm = new T.Group(), ab = new Builder(); for (let k = 0; k < 8; k++) ab.box(-0.2, -0.25, k * 2.1, 0.2, 0.25, k * 2.1 + 2.1, k % 2 ? '#f3f3f3' : '#d03b3b'); arm.add(new T.Mesh(ab.geo(), M.vc)); arm.position.set(gx, YARD + 3.6, gz - 9); R.add(arm); S.arm = arm;
+      /* slab and walls */
+      b.box(-1, YARD, -1, W + 1, 0, H, PAL.slab);
+      const fl = own(new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshLambertMaterial({ map: floorTex(G, sim) }))); fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2, DECK, H / 2); fl.receiveShadow = true; R.add(fl);
+      const wall = (x0, z0, x1, z1, nx, nz) => {
+        const f = new Builder(), l = new Builder(); f.box(x0, 0, z0, x1, clear, z1, PAL.wall); const o = 0.06;
+        f.box(x0 - o, clear - 5, z0 - o, x1 + o, clear - 3, z1 + o, PAL.wallBand); f.box(x0 - o, clear, z0 - o, x1 + o, clear + 0.5, z1 + o, '#8f959c'); l.box(x0, 0, z0, x1, 1.4, z1, PAL.curb);
+        const fm = new T.Mesh(f.geo(), M.vc), lm = new T.Mesh(l.geo(), M.vc); R.add(fm, lm); S.walls.push({ fm, lm, x: (x0 + x1) / 2, z: (z0 + z1) / 2, nx, nz });
+      };
+      wall(-0.8, -0.8, W + 0.8, 0, 0, -1); wall(-0.8, 0, 0, H, -1, 0); wall(W, 0, W + 0.8, H, 1, 0);
+      const SH = 15, gaps = [[G.GARAGE.x0, G.GARAGE.x1, 12], [G.STAFF_DOOR.x0, G.STAFF_DOOR.x1, 8], ...G.DOORS.map(d => [d.x - 4.5, d.x + 4.5, 10])].sort((p, q) => p[0] - q[0]); let x0 = -0.8;
+      for (const [a, c, h] of gaps) { if (a > x0) b.box(x0, 0, H - 0.8, a, SH, H, PAL.wall); b.box(a, h, H - 0.8, c, SH, H, PAL.wall); x0 = Math.max(x0, c); } b.box(x0, 0, H - 0.8, W + 0.8, SH, H, PAL.wall); b.box(-0.9, SH - 2, H - 0.86, W + 0.9, SH - 1, H + 0.06, PAL.wallBand);
+      for (const [a, c] of [[G.GARAGE.x0, G.GARAGE.x1]]) { for (let k = 0; k < 6; k++) b.box(a, k * 2, H - 0.6, c, k * 2 + 1.9, H - 0.3, '#b9bec4'); }
+      b.box(G.STAFF_DOOR.x0, 0, H - 0.6, G.STAFF_DOOR.x1, 8, H - 0.3, '#5d6f86');
+      /* dock doors: seal, sign, light, panel */
+      for (const d of G.DOORS) {
+        b.box(d.x - 5.4, -0.6, H, d.x - 4.4, 10.8, H + 1, PAL.dark); b.box(d.x + 4.4, -0.6, H, d.x + 5.4, 10.8, H + 1, PAL.dark); b.box(d.x - 5.4, 9.8, H, d.x + 5.4, 11, H + 1, PAL.dark); b.box(d.x - 3, -2.2, H, d.x - 1.8, -0.4, H + 0.8, PAL.dark); b.box(d.x + 1.8, -2.2, H, d.x + 3, -0.4, H + 0.8, PAL.dark);
+        const pb = new Builder(); for (let k = 0; k < 5; k++) pb.box(d.x - 4.4, k * 2, H - 0.6, d.x + 4.4, k * 2 + 1.92, H - 0.35, d.kind === 'in' ? '#c9c5ee' : '#c3d6ee'); const panel = new T.Mesh(pb.geo(), M.vc); R.add(panel);
+        const c0 = d.kind === 'in' ? '#6f63d6' : '#2a6fc4'; for (const s of [0, 1]) { const sg = own(board(`${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, 7, 2.2, c0, '#ffffff')); sg.position.set(d.x, 12.2, s ? H + 0.12 : H - 0.95); if (!s) sg.rotation.y = Math.PI; R.add(sg); }
+        const lm = own(new T.Mesh(new T.BoxGeometry(0.9, 0.9, 0.5), new T.MeshBasicMaterial({ color: '#2fd07a', toneMapped: false }))); lm.position.set(d.x + 5.9, 8, H + 0.4); const l2 = new T.Mesh(lm.geometry, lm.material); l2.position.set(d.x + 5.4, 8, H - 1); R.add(lm, l2);
+        S.doors.push({ d, panel, lm, open: 0 });
+      }
+      /* offices */
+      for (const [ax, az, bx, bz] of G.OWALLS) b.box(Math.min(ax, bx) - 0.18, 0, Math.min(az, bz) - 0.18, Math.max(ax, bx) + 0.18, 6.4, Math.max(az, bz) + 0.18, '#e6e3dc');
+      for (const k of ['ship', 'mgr']) { const s = G.ROOMS[k].seat; b.box(s.x - 2.6, 2.3, s.y - 3.6, s.x + 2.6, 2.6, s.y - 1.4, '#8a6a45'); b.box(s.x - 1, 2.6, s.y - 3, s.x + 1, 4.1, s.y - 2.85, PAL.dark); }
+      const mt = G.ROOMS.meet; b.box(mt.x0 + 3, 2.2, mt.y0 + 6, mt.x1 - 3, 2.5, mt.y1 - 7, '#8a6a45');
+      for (const s of G.SEATS) b.box(s.x - 0.7, 0, s.y - 0.7, s.x + 0.7, 1.6, s.y + 0.7, '#5d6f86');
+      for (const zz of [26.5, 32, 37.5]) for (const xx of [23.2, 29.8]) b.box(G.OFF.x0 + xx - 0.9, 2.2, G.OFF.y0 + zz - 1.4, G.OFF.x0 + xx + 0.9, 2.45, G.OFF.y0 + zz + 1.4, '#d9d4c8');
+      /* empty pallets */
+      const es = G.auto ? { x: G.A.DISP3.x, y: G.A.DISP3.y - 2.4 } : G.EMPTY_STACK; for (let k = 0; k < 11; k++) b.box(es.x - 1.8 + 0.1 * (k % 3), k * 0.45, es.y - 1.8, es.x + 1.7 + 0.1 * (k % 2), k * 0.45 + 0.38, es.y + 1.8, k % 2 ? '#a07a4c' : '#8a6a45');
+
+      const spots = [];   // storage positions, each with a way to read what is in it
+      if (!G.auto) {
+        for (const L of G.lines) {
+          const n = L.deep, w = (L.x1 - L.x0) / n, hTop = (G.levels - 1) * G.pitch;
+          for (let k = 0; k <= n; k++) {
+            const x = L.x0 + w * k, xx = k === 0 ? x : k === n ? x - 0.3 : x - 0.15;
+            for (let q = 0; q <= G.NB; q++) { const z = G.RACK_Y1 - q * G.BAY_W; b.box(xx, 0, z - 0.14, xx + 0.3, hTop + 3.4, z + 0.14, PAL.post); }
+            for (let l = 1; l < G.levels; l++) b.box(xx + 0.02, l * G.pitch - 0.5, G.RACK_Y0, xx + 0.28, l * G.pitch - 0.08, G.RACK_Y1, PAL.beam);
+          }
+          b.box(L.x0, 0, G.RACK_Y1 + 0.1, L.x1, 1.3, G.RACK_Y1 + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, G.RACK_Y0 + 0.5, L.x1 - 0.3, hTop + 2.5, G.RACK_Y1 - 0.5, '#000');
+        }
+        for (const a of G.aisles) { const s = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s.position.set(a.x0 - 1.9, 11, G.RACK_Y1 + 0.5); R.add(s); const s2 = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s2.position.set(a.x0 - 1.9, 11, G.RACK_Y0 - 0.5); s2.rotation.y = Math.PI; R.add(s2); }
+        const ld = Math.min(1, (G.pitch - 1.2) / 4.4), xAt = (L, k) => L.side === 'W' ? L.x1 - (k + 0.5) * 3.667 : L.x0 + (k + 0.5) * 3.667;
+        for (const loc of G.pickLocs) for (let k = 0; k < loc.deep; k++) spots.push({ loc, k, x: xAt(loc.bay.line, k), y: 0.05, z: loc.y, h: (3.9 + 0.8 * hash(loc.i)) * ld });
+        for (const s of G.slots) spots.push({ slot: s, x: xAt(s.bay.line, s.k), y: s.lvl * G.pitch - 0.05, z: G.posY(s.bay, s.pos), h: (3.4 + 1.1 * hash(s.i)) * ld });
+        for (const w of G.WRAPPERS) wrapper(R, b, w.x, w.y, w.r, w);
+      } else buildAsrs(R, b, cast, sim, spots);
+
+      const big = spots.length > 16000, sm = S.stockMesh = new T.InstancedMesh(big ? cartonOnly() : GP, M.load, Math.max(1, spots.length)); sm.userData.keep = !big; sm.frustumCulled = false; sm.setColorAt(0, col.set('#fff')); sm.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      S.stock = { spots, st: new Float32Array(spots.length).fill(-1), at: 0 }; R.add(sm);
+      const mesh = new T.Mesh(b.geo(), M.vc); mesh.receiveShadow = true; R.add(mesh);
+      if (cast.v) { const cm = new T.Mesh(cast.geo(), M.caster); cm.castShadow = true; R.add(cm); }
+      /* the traffic map lies on the floor */
+      const hp = own(new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }))); hp.rotation.x = -Math.PI / 2; hp.position.set(W / 2, 0.09, H / 2); hp.visible = false; R.add(hp); S.heat = hp; S.heatAt = 0;
+      /* light and shadow cover the building and the truck court */
+      const cx = W / 2, cz = (H + 40) / 2, r = Math.hypot(W, H + 90) / 2 + 20; sun.target.position.set(cx, 0, cz); S.sunR = r; S.cx = cx; S.cz = cz;
+      Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 10, far: 1600 }); sun.shadow.camera.updateProjectionMatrix();
+      scene.fog.near = 500 + W; scene.fog.far = 1800 + W * 2;
+      syncStock(sim, true);
+    }
+    let cg = null; const cartonOnly = () => { if (cg) return cg.clone(); const g = new T.BoxGeometry(3.3, 1, 3.5); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 0.01 + u.getX(k) * 0.73); g.translate(0, 0.5, 0); cg = g; return g.clone(); };
+
+    function wrapper(R, b, x, z, r, w) {
+      b.cyl(x, 0, 0.35, z, r + 0.5, '#3a3d44'); b.box(x + r + 0.3, 0, z - 0.9, x + r + 1.8, 9, z + 0.9, '#d5d9dd'); b.box(x + r - 0.2, 0.4, z - 0.25, x + r + 0.3, 8.8, z + 0.25, PAL.steel);
+      const roll = new Builder(); roll.cyl(0, 0, 2, 0, 0.45, '#cfe6f5'); const m = new T.Mesh(roll.geo(), M.vc); m.position.set(x + r - 0.4, 1, z); R.add(m); S.wrap.push({ m, x, z, w });
+    }
+
+    /* ---------- AS/RS: crane aisles, conveyors, pick cells ---------- */
+    function buildAsrs(R, b, cast, sim, spots) {
+      const G = sim.G, A = G.A, AS = A.AS, CV = A.CV, base = 2.2, hTop = AS.levels * AS.pitch + base; S.base = base;
+      for (const r of G.racks) {
+        for (const x of [r.x0, (r.x0 + r.x1) / 2, r.x1 - 0.25]) { for (let j = 0; j <= AS.slots; j += 2) { const z = AS.y1 - j * AS.sp; b.box(x, 0, z - 0.12, x + 0.25, hTop, z + 0.12, '#7f8b9b'); } for (let l = 0; l < AS.levels; l++) b.box(x + 0.02, base + l * AS.pitch - 0.4, AS.y0, x + 0.23, base + l * AS.pitch - 0.05, AS.y1, '#a3adb9'); }
+        cast.box(r.x0 + 0.3, 0, AS.y0 + 0.5, r.x1 - 0.3, hTop, AS.y1 - 0.5, '#000');
+      }
+      const conv = (pts, w = 3.8) => { for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], hx = Math.abs(q.x - p.x) > 0.01, x0 = Math.min(p.x, q.x) - (hx ? 0 : w / 2), x1 = Math.max(p.x, q.x) + (hx ? 0 : w / 2), z0 = Math.min(p.y, q.y) - (hx ? w / 2 : 0), z1 = Math.max(p.y, q.y) + (hx ? w / 2 : 0); if (x1 - x0 < 0.1 || z1 - z0 < 0.1) continue;
+        b.box(x0, 1.2, z0, x1, 1.8, z1, PAL.belt); if (hx) { b.box(x0, 1.1, z0 - 0.2, x1, 2, z0, PAL.rail); b.box(x0, 1.1, z1, x1, 2, z1 + 0.2, PAL.rail); } else { b.box(x0 - 0.2, 1.1, z0, x0, 2, z1, PAL.rail); b.box(x1, 1.1, z0, x1 + 0.2, 2, z1, PAL.rail); }
+        const len = hx ? x1 - x0 : z1 - z0; for (let s = 1; s < len; s += 2) hx ? b.box(x0 + s, 1.8, z0, x0 + s + 0.35, 1.88, z1, '#6b717b') : b.box(x0, 1.8, z0 + s, x1, 1.88, z0 + s + 0.35, '#6b717b');
+        for (let s = 0; s <= len; s += 10) { const X = hx ? x0 + s : (x0 + x1) / 2, Zz = hx ? (z0 + z1) / 2 : z0 + s; b.box(X - 0.2, 0, Zz - 0.2, X + 0.2, 1.2, Zz + 0.2, PAL.rail); } } };
+      const lastY = A.CELL_Y[sim.cells.length - 1] - 4;
+      conv([{ x: AS.x0 + 2, y: CV.ret }, { x: CV.spine, y: CV.ret }], 2.8); conv([{ x: AS.x0 + 2, y: CV.sto }, { x: CV.back, y: CV.sto }], 2.8);
+      for (const a of G.aisles) { conv([{ x: a.cx - 1.5, y: CV.sto }, { x: a.cx - 1.5, y: CV.pd - 1 }], 2.6); conv([{ x: a.cx + 1.5, y: CV.pd - 1 }, { x: a.cx + 1.5, y: CV.ret }], 2.6); b.box(a.cx - 0.2, 0, AS.y0 - 2, a.cx + 0.2, 0.3, CV.pd - 2, PAL.steel); b.box(a.cx - 0.15, hTop + 0.6, AS.y0 - 2, a.cx + 0.15, hTop + 0.9, AS.y1 + 2, PAL.steel); }
+      conv([{ x: CV.spine, y: CV.ret }, { x: CV.spine, y: lastY }], 2.8); conv([{ x: CV.back, y: CV.sto }, { x: CV.back, y: lastY }], 2.8);
+      for (const c of sim.cells) conv([{ x: CV.back, y: c.y }, { x: A.CELL_X.src + 2, y: c.y }], 3.4);
+      conv([{ x: A.WIN3.x, y: CV.ret }, { x: A.WIN3.x, y: A.WRAP3.y - A.WRAP3.r }], 3.4); conv([A.INF3, { x: A.QA3.x, y: CV.sto }], 3.4);
+      const nL = Math.min(G.LANES.length, sim.carriers.length), last = G.LANES[nL - 1] + 4.7;
+      conv([{ x: A.WRAP3.x + A.WRAP3.r, y: A.WRAP3.y }, { x: A.SORT_X, y: A.WRAP3.y }, { x: A.SORT_X, y: A.SORT3 }, { x: Math.max(last, A.SORT_X), y: A.SORT3 }], 3.2); for (let i = 0; i < nL; i++) conv([{ x: G.LANES[i] + 4.7, y: A.SORT3 }, { x: G.LANES[i] + 4.7, y: A.LANE3.bot }], 3.6);
+      const q = A.QA3; b.box(q.x - 5, 0, q.y - 2.6, q.x - 4.2, 9, q.y + 2.6, PAL.inb); b.box(q.x + 4.2, 0, q.y - 2.6, q.x + 5, 9, q.y + 2.6, PAL.inb); b.box(q.x - 5, 9, q.y - 2.6, q.x + 5, 10, q.y + 2.6, PAL.inb);
+      wrapper(R, b, A.WRAP3.x, A.WRAP3.y, A.WRAP3.r, { asrs: true });
+      for (const c of sim.cells) {
+        const X0 = A.CELL_X.src - 3, X1 = X0 + 31, z0 = c.y - 13.2, z1 = c.y + 13.2;
+        if (sim.tech.arms) for (const z of [z0, z1]) { for (let x = X0; x <= X1; x += 7.75) b.box(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15, PAL.tape); for (const y of [2, 4, 6]) b.box(X0, y - 0.1, z - 0.06, X1, y, z + 0.06, PAL.tape); }
+        for (const s of c.b) b.box(A.CELL_X.build - 2.3, 0, s.y - 2.3, A.CELL_X.build + 2.3, 0.5, s.y + 2.3, '#4b5160');
+        const sg = own(board(`${sim.tech.arms ? 'ROBOT CELL' : 'STATION'} ${c.k + 1}`, 9, 2, '#d55181', '#ffffff')); sg.position.set(A.CELL_X.src + 8, 11, c.y - 13); R.add(sg); b.box(A.CELL_X.src + 7.8, 0, c.y - 13.3, A.CELL_X.src + 8.2, 10, c.y - 13.05, PAL.steel);
+        if (sim.tech.arms) {
+          b.cyl(A.CELL_X.robot, 0, 2.2, c.y, 1.7, '#3a3d44'); const seg = r => { const g = new Builder(); g.box(-r, -r, 0, r, r, 1, PAL.crane); const m = new T.Mesh(g.geo(), M.vc); m.castShadow = true; R.add(m); return m; };
+          const grip = new T.Mesh(new Builder().box(-1.2, -0.5, -1.2, 1.2, 0, 1.2, '#3a3d44').geo(), M.vc); R.add(grip); S.cells.push({ c, a: seg(0.75), b: seg(0.55), w: seg(0.35), grip });
+        }
+      }
+      for (const c of sim.cranes) {
+        const g = new T.Group(), k = new Builder(); k.box(-2, 0.3, -2.8, 2, 1.4, 2.8, PAL.crane); for (const z of [-2.3, 2.3]) k.box(-0.5, 1.4, z - 0.4, 0.5, hTop + 0.6, z + 0.4, PAL.crane); k.box(-0.5, hTop, -2.3, 0.5, hTop + 0.7, 2.3, PAL.crane);
+        const mast = new T.Mesh(k.geo(), M.vc); mast.castShadow = true; const cb = new Builder(); cb.box(-2.3, -0.5, -1.9, 2.3, 0, 1.9, '#3a3d44'); cb.box(-0.4, 0, -2, 0.4, 3, -1.7, PAL.tape); const car = new T.Mesh(cb.geo(), M.vc); g.add(mast, car); g.position.x = c.a.cx; R.add(g); S.cranes.push({ c, g, car });
+      }
+      for (const s of G.slots) { const a = G.aisles[s.a], w = AS.rack / 2, off = (s.rear ? 1.5 : 0.5) * w, x = s.side === 'W' ? a.x0 - off : a.x1 + off; spots.push({ as: s, x, y: base + s.lvl * AS.pitch, z: s.y, h: Math.min(AS.pitch - 0.9, 3.2 + 1.1 * hash(s.i)) }); }
+    }
+
+    /* ---------- stock: only the positions that changed are written ---------- */
+    const cA = new T.Color('#3d4552'), cB = new T.Color('#e88424');
+    function syncStock(sim, force) {
+      const K = S.stock, sm = S.stockMesh, view = api.view(), SK = sim.plan.skus, n = K.spots.length; let dirty = false;
+      if (K.view !== view) { K.view = view; force = true; }
+      let fill = null;
+      if (view === 'res') { fill = new Map(); for (const s of K.spots) { const o = s.slot || s.as; if (!o) continue; const key = s.slot ? s.slot.bay.i * 2 + s.slot.pos : (s.as.a * 2 + (s.as.side === 'E' ? 1 : 0)) * 1000 + s.as.j; const e = fill.get(key) || [0, 0]; e[1]++; if (s.slot ? o.sku >= 0 : o.pal) e[0]++; fill.set(key, e); s.fk = key; } }
+      for (let i = 0; i < n; i++) {
+        const s = K.spots[i]; let sku = -1, f = 1;
+        if (s.slot) sku = s.slot.sku; else if (s.as) sku = s.as.pal ? (s.as.pal.sku ?? 9999) : -1;
+        else { const l = s.loc; if (l.sku >= 0) { const per = l.cap / l.deep; f = clamp((l.qty - s.k * per) / per, 0, 1); if (f > 0.02) sku = l.sku; f = Math.ceil(f * 5) / 5; } }
+        let fr = 0; if (fill && s.fk != null) { const e = fill.get(s.fk); fr = Math.round(10 * e[0] / e[1]) / 10; }
+        const code = sku < 0 ? -2 : sku * 6 + Math.round(f * 5) + fr / 100; if (!force && K.st[i] === Math.fround(code)) continue; K.st[i] = code; dirty = true;
+        if (sku < 0) { sm.setMatrixAt(i, ZERO); continue; }
+        sm.setMatrixAt(i, m4.makeScale(1, Math.max(0.5, s.h * (s.loc ? 0.25 + 0.75 * f : 1)), 1).setPosition(s.x, s.y, s.z));
+        const base = CART[(sku * 7 + 3) % 6], cls = SK[sku] ? SK[sku].cls : 'D';
+        if (view === 'res' && !s.loc) col.copy(cA).lerp(cB, fr); else if (view === 'pick' && s.loc) col.set(PAL[cls] || PAL.D).lerp(C_WRAP, 0.12); else { col.copy(base); if (view === 'res') col.lerp(cA, 0.6); }
+        sm.setColorAt(i, col);
+      }
+      if (dirty) { sm.instanceMatrix.needsUpdate = true; if (sm.instanceColor) sm.instanceColor.needsUpdate = true; }
+    }
+
+    /* ---------- crew and vehicles ---------- */
+    const FORK = new Set(['forklift', 'autofork', 'agv', 'driver']);
+    function agentObj(a) {
+      let o = S.agents.get(a); if (o) return o;
+      const cl = api.roleColor(a.role), ge = geoFor(a.role, cl), g = new T.Group(), veh = new T.Group(), body = new T.Mesh(ge.veh, M.vc); body.castShadow = true; veh.add(body);
+      o = { g, veh, h: a.hd, fy: 0, walk: 0, role: a.role };
+      if (FORK.has(a.role)) { o.fork = new T.Mesh(VG.fork, M.vc); o.fork.castShadow = true; o.mast = new T.Mesh(VG.mast, M.vc); veh.add(o.fork, o.mast); }
+      if (!['amr', 'autofork', 'agv'].includes(a.role)) { o.rider = new T.Mesh(ge.rider, M.vc); o.rider.castShadow = true; }
+      o.lab = sprite(15); g.add(veh); if (o.rider) g.add(o.rider); g.add(o.lab); scene.add(g); S.agents.set(a, o); return o;
+    }
+    function drawAgents(sim, dt, now, sel) {
+      const G = sim.G, far = cam.position.distanceTo(ctl.target); let nA = 0;
+      for (const a of sim.agents) {
+        const o = agentObj(a), st = a.job && a.job.steps[a.si], work = a.mode === 'work' && st, fr = work && st.d > 0 ? clamp(a.stepT / st.d, 0, 1) : 0; let hd = a.hd, fy = 0;
+        const lifting = work && st.kind === 'lift' && !sim.auto && FORK.has(a.role) && a.y < G.RACK_Y1 && a.y > G.RACK_Y0;
+        if (lifting) {
+          const ai = G.aisles.find(q => a.x > q.x0 - 1 && a.x < q.x1 + 1); if (ai) hd = a.x < ai.cx ? Math.PI : 0;   // face the rack to work it
+          const H1 = (st.lvl || 0) * G.pitch, lb = st.label || ''; fy = /^Raise/.test(lb) ? H1 * fr : /^Lower/.test(lb) ? H1 * (1 - fr) : H1;
+        }
+        o.h += angTo(o.h, hd) * Math.min(1, dt * 9); o.fy = lifting ? lerp(o.fy, fy, Math.min(1, dt * 14)) : lerp(o.fy, 0, Math.min(1, dt * 8));
+        o.g.position.set(a.x, 0, a.y);
+        const moved = o.px != null ? Math.hypot(a.x - o.px, a.y - o.py) : 0; o.px = a.x; o.py = a.y; o.walk += Math.min(moved, 1.2);
+        if (a.onFoot) {
+          const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - a.x, 0, pk.y - a.y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } }
+          if (o.rider) { o.rider.position.set(0, Math.abs(Math.sin(o.walk * 1.3)) * 0.22, 0); o.rider.rotation.y = -o.h; }
+        } else {
+          o.veh.visible = true; o.veh.position.set(0, 0, 0); o.veh.rotation.y = -o.h; const c = Math.cos(o.h), s = Math.sin(o.h);
+          if (o.fork) { o.fork.position.y = o.fy; o.mast.visible = o.fy > 2; o.mast.scale.y = o.fy + 4; }
+          if (o.rider) { const rx = FORK.has(a.role) ? -2.4 : 0.1, ry = FORK.has(a.role) ? 1.5 : 1.1; o.rider.position.set(rx * c, ry, rx * s); o.rider.rotation.y = -o.h; }
+          if (a.carry) { const cx = a.role === 'amr' ? 0 : FORK.has(a.role) ? 3.5 : -3.85, cy = a.role === 'amr' ? 1.1 : FORK.has(a.role) ? o.fy + 0.26 : 0.42; pallet(a.carry, a.x + cx * c, cy, a.y + cx * s, -o.h, sim.carriers); }
+        }
+        const bad = a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen'); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
+        const show = a === sel || bad || far < 230; o.lab.visible = show && api.labels();
+        if (o.lab.visible) { o.lab.position.y = Math.max(9.6, a.onFoot ? 7 : FORK.has(a.role) ? Math.min(o.fy, 12) + 10 : 8.4); if (a === sel || bad) setLabel(o.lab, a.name, { bar: bad ? PAL.alert : api.roleColor(a.role), sub: a.label.length > 44 ? a.label.slice(0, 43) + '…' : a.label }); else setLabel(o.lab, a.name, { bar: api.roleColor(a.role) }); }
+      }
+      for (let i = nA; i < alerts.length; i++) alerts[i].visible = false;
+    }
+
+    /* ---------- trucks ---------- */
+    function truckObj(t, sim) {
+      let o = S.trucks.get(t); if (o) return o;
+      const g = new T.Group(), n = [...t.id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7), cl = t.kind === 'in' ? PAL.inb : sim.carriers[t.carrier].color, mk = (geo, mat, cast) => { const m = new T.Mesh(geo, mat); m.castShadow = !!cast; g.add(m); return m; };
+      o = { g, t }; mk(TG.under, M.vc, true); mk(TG.frame, M.vc, true); mk(TG.cab, paint(TRACTOR[Math.abs(n) % 6]), true); mk(TG.tail, M.lamp); o.band = mk(TG.band, paint(cl)); o.shell = mk(TG.shell, M.shell, true); o.roof = mk(TG.roof, M.vc, true); o.doors = mk(TG.doors, M.vc); o.lights = mk(TG.lights, M.lampOff);
+      o.lab = sprite(16); o.lab.position.set(26, 12, 0); g.add(o.lab); scene.add(g); S.trucks.set(t, o); return o;
+    }
+    function drawTrucks(sim, sel, night) {
+      for (const t of sim.trucks) {
+        const on = t.ph !== 'sched' && t.ph !== 'gone'; if (!on) { const e = S.trucks.get(t); if (e) { scene.remove(e.g); S.trucks.delete(t); } continue; }
+        const o = truckObj(t, sim), dock = t.ph === 'docked', moving = !dock && t.ph !== 'yard'; o.g.position.set(t.rx, 0, t.ry); o.g.rotation.y = -t.phi;
+        o.shell.material = dock ? M.ghost : M.shell; o.shell.castShadow = !dock; o.roof.visible = !dock; o.doors.visible = !dock; o.band.visible = !dock; o.lights.material = night > 0.35 && moving ? M.lamp : M.lampOff;
+        const list = t.kind === 'in' ? t.pallets : t.loaded, c = Math.cos(t.phi), s = Math.sin(t.phi);
+        if (dock) for (let k = 0; k < Math.min(list.length, 26); k++) { const lx = 42.4 - Math.floor(k / 2) * 3.45, lz = k % 2 ? 1.95 : -1.95, it = list[k]; pallet(typeof it === 'object' && it ? it : { kind: t.kind === 'in' ? 'in' : 'out', sku: it, carrier: t.carrier, cases: 36, wrapped: t.kind === 'out' }, t.rx + lx * c - lz * s, 0.05, t.ry + lx * s + lz * c, -t.phi, sim.carriers); }
+        o.lab.visible = api.labels();
+        if (o.lab.visible) {
+          const wait = t.ph === 'yard' ? Math.round((sim.t - t.tl.yardIn) / 60) : t.ph === 'gate' && t.tl.gateWait ? Math.round(t.tl.gateWait / 60) : null, late = t.kind === 'out' && dock && sim.t > t.depart;
+          const sub = wait != null ? `waiting ${wait} min` : dock ? (t.kind === 'in' ? `${t.total - t.remaining} of ${t.total} off` : `${t.loaded.length} on · leaves ${sim.clock(t.depart)}`) : t.ph === 'gate' ? 'checking in' : t.ph === 'back' ? 'backing in' : t.ph === 'out' || t.ph === 'pull' ? 'leaving' : 'arriving';
+          setLabel(o.lab, t.label, { bar: t.kind === 'in' ? PAL.inb : sim.carriers[t.carrier].color, sub, subFg: wait > 0 ? '#ffcf6b' : late ? '#ff8f86' : null });
+        }
+      }
+    }
+
+    function drawAuto(sim, dt) {
+      const G = sim.G, A = G.A, by = 1.9;
+      for (const it of sim.items) { const p = sim.itemPos(it); pallet(it.pal, p.x, by, p.y, 0, sim.carriers); }
+      for (const k of S.cranes) { const c = k.c, y = S.base + c.lvl * A.AS.pitch; k.g.position.z = c.y; k.car.position.y = y; if (c.carry) pallet(c.carry, c.a.cx, y + 0.05, c.y, 0, sim.carriers); c.inQ.forEach((p, i) => pallet(p, c.a.cx - 1.5, by, A.CV.pd - 0.4 + i * 3.7, 0, sim.carriers)); }
+      if (sim.qa.pal) pallet(sim.qa.pal, A.QA3.x, by, A.QA3.y, 0, sim.carriers);
+      for (const c of sim.cells) { c.src.forEach((p, i) => pallet(p, A.CELL_X.src - i * 4.4, by, c.y, 0, sim.carriers)); for (const b of c.b) if (b.pal) pallet(b.pal, A.CELL_X.build, 0.5, b.y, 0, sim.carriers, b.done ? 0.4 : 0); }
+      for (const k of S.cells) {
+        const c = k.c, arm = c.arm, rx = A.CELL_X.robot; let tx = rx + 4, tz = c.y, ty = 7.5;
+        if (arm) { const u = (arm.t / 9) % 1, sw = 0.5 - 0.5 * Math.cos(u * Math.PI * 2); tx = A.CELL_X.src + (A.CELL_X.build - A.CELL_X.src) * sw; tz = c.y + (arm.b.y - c.y) * sw; ty = 5.4 + 4.5 * Math.sin(Math.PI * sw); if (Math.abs(tx - rx) < 3.5) ty += 2.5; }
+        k.x = k.x == null ? tx : lerp(k.x, tx, Math.min(1, dt * 10)); k.z = k.z == null ? tz : lerp(k.z, tz, Math.min(1, dt * 10)); k.y = k.y == null ? ty : lerp(k.y, ty, Math.min(1, dt * 10));
+        // two links from the shoulder to the wrist, then the wrist down to the gripper
+        const sy = 2.8, L = 8.4, wy = k.y + 2.6, dx = k.x - rx, dz = k.z - c.y, d = Math.hypot(dx, dz) || 0.01, D = clamp(Math.hypot(d, wy - sy), 1, 2 * L - 0.1), a0 = Math.atan2(wy - sy, d), a1 = Math.acos(clamp(D / (2 * L), -1, 1)), ex = Math.cos(a0 + a1) * L, ey = sy + Math.sin(a0 + a1) * L, ux = dx / d, uz = dz / d;
+        const P = [[rx, sy, c.y], [rx + ux * ex, ey, c.y + uz * ex], [k.x, wy, k.z], [k.x, k.y + 0.2, k.z]], seg = (m, p, q) => { m.position.set(...p); m.lookAt(v3.set(...q)); m.scale.z = Math.max(0.1, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])); };
+        seg(k.a, P[0], P[1]); seg(k.b, P[1], P[2]); seg(k.w, P[2], P[3]); k.grip.position.set(k.x, k.y, k.z);
+      }
+      sim.wrapIn.forEach((p, i) => pallet(p, A.WIN3.x, by, A.WRAP3.y - A.WRAP3.r - 2.4 - i * 4, 0, sim.carriers));
+      const w = sim.wrap3; if (w.pal) pallet(w.pal, A.WRAP3.x, 0.4, A.WRAP3.y, w.phase === 'wrap' ? sim.t * 2.2 : 0, sim.carriers); if (S.wrap[0]) S.wrap[0].m.position.y = w.pal && w.phase === 'wrap' ? 1.5 + 2.2 * (1 + Math.sin(sim.t * 0.25)) : 1;
+      sim.lanes.forEach((L, ci) => L.forEach((p, i) => { const q = sim.lanePos(ci, i); pallet(p, q.x, by, q.y, 0, sim.carriers); }));
+    }
+    function drawManual(sim) {
+      const G = sim.G;
+      for (const arr of [sim.inSpots, sim.wrapSpots, sim.laneSpots, sim.outBuf, ...sim.pdSpots]) for (const s of arr) if (s.p) pallet(s.p, s.x, 0.05, s.y, 0, sim.carriers);
+      sim.wrappers.forEach((w, i) => { if (w.p) pallet(w.p, w.x, 0.4, w.y, w.spin ? sim.t * 2.2 : 0, sim.carriers); const k = S.wrap[i]; if (k) k.m.position.y = w.spin ? 1.5 + 2.2 * (1 + Math.sin(sim.t * 0.25)) : 1; });
+      let i = 0; for (const d of sim.drops) { const a = d.aisleObj; pallet({ kind: 'res', sku: d.sku ?? 0 }, d.x, 0.05, d.y, 0); let m = dropM[i]; if (!m) { m = new T.Mesh(UNIT.box, dropMat); dropM.push(m); fx.add(m); } m.visible = true; m.position.set(a.cx, 0.35, d.y); m.scale.set(a.x1 - a.x0, 0.5, 5.2); i++; }
+      for (; i < dropM.length; i++) dropM[i].visible = false;
+    }
+
+    /* ---------- daylight follows the simulated clock ---------- */
+    const SKY = { night: new T.Color('#141b27'), low: new T.Color('#c79a83'), day: new T.Color('#aebdca') }, SUNC = { low: new T.Color('#ffb27a'), day: new T.Color('#fff3e2') };
+    function daylight(sim) {
+      const h = ((sim.plan.shift.start + sim.t) / 3600) % 24, up = smooth(5.2, 7.6, h) * (1 - smooth(17.4, 20, h)), low = 4 * up * (1 - up), sx = clamp((h - 12.5) / 6, -1, 1);
+      scene.background.copy(SKY.night).lerp(SKY.day, up).lerp(SKY.low, low * 0.55); scene.fog.color.copy(scene.background);
+      sun.intensity = 0.5 + 2 * up; sun.color.copy(SUNC.day).lerp(SUNC.low, low); hemi.intensity = 1.15 + 0.75 * up;
+      // the sun stays high and to the south, so its shadows run along the aisles and never black them out
+      sun.position.set(S.cx + sx * S.sunR * 0.55, S.sunR * 1.5, S.cz + S.sunR * 0.75); return 1 - up;
+    }
+
+    /* ---------- camera ---------- */
+    function frameBox(x0, z0, x1, z1, az, el, y1 = 0) {   // the closest spot from this direction that sees the whole box
+      const t = new T.Vector3((x0 + x1) / 2, y1 * 0.3, (z0 + z1) / 2), dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), k = cam.clone(); k.updateProjectionMatrix();
+      let d = 40; for (; d < 2600; d *= 1.04) { k.position.copy(t).addScaledVector(dir, d); k.lookAt(t); k.updateMatrixWorld(); let ok = true; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, y1]) { const p = new T.Vector3(x, y, z).project(k); if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.92 || p.z > 1) ok = false; } if (ok) break; }
+      return { p: t.clone().addScaledVector(dir, d), t };
+    }
+    function shot(name) {
+      const sim = S.sim, G = sim.G, W = G.W, H = G.H;
+      if (name === 'dock') { return frameBox(G.ZONES.wrap.x - 60, G.DOCK_Y0, G.ZONES.outb.x + G.ZONES.outb.w * 0.8, H + 40, -0.4, 0.55, 4); }
+      if (name === 'yard') { const at = sim.trucks.filter(t => t.door && ['docked', 'back', 'drive'].includes(t.ph)).map(t => t.door.x), x = at.length ? at.reduce((p, q) => p + q, 0) / at.length : W * 0.55; return frameBox(x - 75, H - 6, x + 75, H + 62, 0.55, 0.24, 12); }
+      if (name === 'aisle') {
+        if (G.auto) { const a = G.aisles[Math.floor(G.aisles.length / 2)]; return { p: new T.Vector3(a.cx + 22, 26, G.A.CV.sto + 42), t: new T.Vector3(a.cx, 14, G.A.AS.y1 - 30) }; }
+        const busy = G.aisles.map(a => ({ a, n: sim.agents.filter(q => q.x > a.x0 && q.x < a.x1 && q.y < G.RACK_Y1).length })).sort((p, q) => q.n - p.n)[0].a; return { p: new T.Vector3(busy.cx, 11, G.RACK_Y1 + 30), t: new T.Vector3(busy.cx, 7, G.RACK_Y1 - 60) };
+      }
+      if (name === 'cells' && G.auto) { const c = G.A.CELL_X, cy = G.A.CELL_Y, n = sim.cells.length; return frameBox(c.src - 8, cy[Math.min(n - 1, 2)] - 13, c.acc + 6, cy[0] + 14, 0.75, 0.5, 10); }
+      if (name === 'top') return frameBox(-4, -4, W + 8, H + 78, 0, 1.5);
+      return frameBox(0, 0, W, H + 66, 0.42, 0.66, 8);
+    }
+    function flyTo(s, ms = 1100) { S.fly = { p0: cam.position.clone(), t0: ctl.target.clone(), p1: s.p, t1: s.t, at: performance.now(), ms }; }
+    const stopAuto = () => { if (S.tour) { S.tour = null; api.onTour(false); } };
+    ctl.addEventListener('start', () => { S.fly = null; S.user = true; stopAuto(); });
+    function preset(name, instant) { stopAuto(); S.follow = null; const s = shot(name); if (instant) { cam.position.copy(s.p); ctl.target.copy(s.t); S.fly = null; ctl.update(); } else flyTo(s); }
+    const TOUR = [['overview', 'The whole site'], ['yard', 'Truck court and yard'], ['dock', 'Receiving, wrapping and staging'], ['aisle', 'Inside the racks'], ['cells', 'Pick cells'], ['follow', 'Following the crew']];
+    function tour(on) { if (!on) { stopAuto(); return; } S.follow = null; S.tour = { i: -1, next: 0 }; api.onTour(true, ''); }
+    function tourStep(now, dt) {
+      const U = S.tour, sim = S.sim; if (now > U.next) {
+        do U.i = (U.i + 1) % TOUR.length; while (TOUR[U.i][0] === 'cells' && !sim.G.auto); const [k, name] = TOUR[U.i]; U.next = now + 9500; S.follow = null;
+        if (k === 'follow') { const a = sim.agents.find(q => q.mode === 'move' && !q.onFoot) || sim.agents[0]; chase(a); api.onTour(true, `Following ${a.name}`); } else { flyTo(shot(k), 2200); api.onTour(true, name); }
+      }
+      if (!S.fly && !S.follow) { const o = cam.position.clone().sub(ctl.target).applyAxisAngle(UP, dt * 0.05); cam.position.copy(ctl.target).add(o); }
+    }
+    function chase(a) { S.follow = a; const c = Math.cos(a.hd || 0), s = Math.sin(a.hd || 0); flyTo({ p: new T.Vector3(a.x - c * 34 + s * 12, 30, a.y - s * 34 + 14), t: new T.Vector3(a.x, 4, a.y) }, 900); }
+    const pos = o => o.ph != null && o.rx != null ? { x: o.rx + Math.cos(o.phi) * 24, y: o.ry + Math.sin(o.phi) * 24 } : o;
+    function follow(o) { stopAuto(); if (!o) { S.follow = null; return; } if (o.rx != null) { S.follow = o; const p = pos(o); flyTo({ p: new T.Vector3(p.x + 50, 40, p.y + 62), t: new T.Vector3(p.x, 2, p.y) }, 900); } else chase(o); }
+    function camera(now, dt) {
+      if (S.tour) tourStep(now, dt);
+      if (S.follow) { const p = pos(S.follow), l = S.fl; if (l && l.o === S.follow) { const dx = p.x - l.x, dz = p.y - l.y; if (S.fly) { S.fly.p1.x += dx; S.fly.p1.z += dz; S.fly.t1.x += dx; S.fly.t1.z += dz; } else { cam.position.x += dx; cam.position.z += dz; ctl.target.x += dx; ctl.target.z += dz; } } S.fl = { o: S.follow, x: p.x, y: p.y }; } else S.fl = null;
+      if (S.fly) { const f = S.fly, u = clamp((now - f.at) / f.ms, 0, 1), e = u * u * (3 - 2 * u); cam.position.lerpVectors(f.p0, f.p1, e); ctl.target.lerpVectors(f.t0, f.t1, e); if (u >= 1) S.fly = null; }
+      ctl.update(); if (cam.position.y < 3) cam.position.y = 3;
+      for (const w of S.walls) { const inside = (cam.position.x - w.x) * w.nx + (cam.position.z - w.z) * w.nz < 0; w.fm.visible = inside; w.lm.visible = !inside; }
+    }
+
+    /* ---------- what is under the pointer ---------- */
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    function pick(mx, my) {
+      const sim = S.sim; if (!sim) return null; ndc.set(mx / S.w * 2 - 1, 1 - my / S.h * 2); ray.setFromCamera(ndc, cam); const o = ray.ray.origin, d = ray.ray.direction, G = sim.G;
+      const slabHit = (x0, y0, z0, x1, y1, z1, ox = o.x, oz = o.z, dx = d.x, dz = d.z) => { let a = 0, b = 1e9; for (const [p, v, lo, hi] of [[ox, dx, x0, x1], [o.y, d.y, y0, y1], [oz, dz, z0, z1]]) { if (Math.abs(v) < 1e-9) { if (p < lo || p > hi) return null; continue; } let t0 = (lo - p) / v, t1 = (hi - p) / v; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return null; } return a; };
+      let best = null, bt = 1e9;
+      if (!sim.auto) for (const L of G.lines) { const t = slabHit(L.x0, 0, G.RACK_Y0, L.x1, (G.levels - 1) * G.pitch + 4, G.RACK_Y1); if (t != null && t < bt) { bt = t; const z = o.z + d.z * (t + 0.02), y = o.y + d.y * (t + 0.02), q = clamp(Math.floor((G.RACK_Y1 - z) / G.BAY_W), 0, G.NB - 1), bay = G.bays.find(k => k.line === L && k.b === q), p = z > bay.y0 + G.BAY_W / 2 ? 0 : 1; best = { loc: bay.ground[p], lvl: clamp(Math.floor(y / G.pitch), 0, G.levels - 1) }; } }
+      for (const t of sim.trucks) { if (t.ph === 'sched' || t.ph === 'gone') continue; const c = Math.cos(t.phi), s = Math.sin(t.phi), ox = (o.x - t.rx) * c + (o.z - t.ry) * s, oz = -(o.x - t.rx) * s + (o.z - t.ry) * c, h = slabHit(0, YARD, -4.3, 57.5, 9.5, 4.3, ox, oz, d.x * c + d.z * s, -d.x * s + d.z * c); if (h != null && h < bt) { bt = h; best = { truck: t }; } }
+      let ba = 1e9; for (const a of sim.agents) { v3.set(a.x, 3.5, a.y).sub(o); const t = v3.dot(d); if (t < 0 || t > bt + 6) continue; const off = Math.sqrt(Math.max(0, v3.lengthSq() - t * t)), lim = Math.max(3.6, t * 0.016); if (off < lim && off < ba) { ba = off; best = { agent: a }; } }
+      return best;
+    }
+
+    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
+    function draw(sim, now) {
+      const dt = Math.min(0.1, (now - S.last) / 1000 || 0.016), first = !S.sim; S.last = now;
+      if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
+      // slower machines get fewer pixels instead of fewer frames
+      if (dt > 0.045 && !document.hidden) S.slow++; else S.slow = Math.max(0, S.slow - 0.5); if (S.slow > 40 && S.pr > 0.5) { S.pr = Math.max(0.5, S.pr - 0.25); S.slow = 0; if (S.pr <= 0.75) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr); }
+      nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim);
+      if (now - S.stock.at > 280 || S.stock.view !== api.view()) { S.stock.at = now; syncStock(sim); }
+      if (sim.auto) drawAuto(sim, dt); else drawManual(sim);
+      if (sim.auto) for (const m of dropM) m.visible = false;
+      drawAgents(sim, dt, now, sel && sel.agent); drawTrucks(sim, sel && sel.truck, night);
+      dynM.count = nDyn; tagM.count = nTag; dynM.instanceMatrix.needsUpdate = tagM.instanceMatrix.needsUpdate = true; if (dynM.instanceColor) dynM.instanceColor.needsUpdate = true; if (tagM.instanceColor) tagM.instanceColor.needsUpdate = true;
+      for (const k of S.doors) { const t = sim.trucks.find(q => q.door === k.d || (q.door && q.door.id === k.d.id && q.ph === 'docked')), dock = t && t.ph === 'docked'; k.open = lerp(k.open, dock ? 1 : 0, Math.min(1, dt * 4)); k.panel.position.y = k.open * 9.4; k.panel.visible = k.open < 0.97; k.lm.material.color.set(dock ? '#ff5247' : t && t.ph === 'back' ? '#ffb02e' : '#2fd07a'); }
+      const passing = sim.trucks.some(t => (t.ph === 'drive' || t.ph === 'in') && t.rx - sim.G.RIG < sim.G.GATE_X + 4 && t.rx > sim.G.GATE_X - 2); S.arm.rotation.x = lerp(S.arm.rotation.x, passing ? -1.35 : 0, Math.min(1, dt * 5));
+      S.heat.visible = api.view() === 'heat'; if (S.heat.visible && now - S.heatAt > 600) { S.heatAt = now; const c = api.heat(sim); if (c) { if (!S.heat.material.map || S.heat.material.map.image !== c) { if (S.heat.material.map) S.heat.material.map.dispose(); S.heat.material.map = new T.CanvasTexture(c); S.heat.material.map.colorSpace = T.SRGBColorSpace; S.heat.material.needsUpdate = true; } S.heat.material.map.needsUpdate = true; } }
+      /* selection */
+      ring.visible = !!(sel && (sel.agent || sel.truck)); pathL.visible = false; selBox.visible = false;
+      if (ring.visible) { const p = sel.agent || pos(sel.truck); ring.position.set(p.x, sel.agent ? 0.2 : YARD + 0.3, p.y); ring.scale.setScalar(sel.agent ? (sel.agent.onFoot ? 0.7 : 1.35) : 6.2); }
+      if (sel && sel.agent && sel.agent.mode === 'move' && sel.agent.path) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (let k = a.pi; k < a.path.length && n < 300; k++) P.setXYZ(n++, a.path[k].x, 0.4, a.path[k].y); P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; }
+      if (sel && sel.loc) { const b = sel.loc.bay, G = sim.G, l = sel.lvl || 0; selBox.visible = true; selBox.position.set((b.x0 + b.x1) / 2, (l + 0.45) * G.pitch, sel.loc.y); selBox.scale.set(b.x1 - b.x0 + 0.5, G.pitch * 0.95, G.BAY_W / 2); }
+      camera(now, dt); renderer.render(scene, cam);
+    }
+    const dolly = k => { S.fly = null; S.user = true; const o = cam.position.clone().sub(ctl.target); o.setLength(clamp(o.length() * k, ctl.minDistance, ctl.maxDistance)); cam.position.copy(ctl.target).add(o); };
+    return { draw, resize, pick, dolly, follow, tour, preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
+  }
+  return { create, supported };
+})();
+if (typeof module !== 'undefined') module.exports = WHS_VIEW3D;

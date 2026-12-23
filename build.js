@@ -19,9 +19,9 @@ sim = swap(sim, '/*@@CORE@@*/', core);
 sim = swap(sim, '/*@@MODULES@@*/', mods);
 fs.writeFileSync(path.join(HERE, 'index.html'), sim);
 
-const tpl = path.join(HERE, 'templates');
+const tpl = path.join(HERE, 'templates'), E = require('./tools/warehouse/src/engine.js'), D = SD.sampleData(), day = E.makePlan(SD.SAMPLE_SEED, D, { ...SD.DEFAULTS });
 fs.mkdirSync(tpl, { recursive: true });
-fs.writeFileSync(path.join(tpl, 'warehouse_sim_template.xlsx'), X.write(SD.sheets(SD.sampleData(), SD.DEFAULTS)));
-fs.writeFileSync(path.join(tpl, 'warehouse_sim_products.csv'), SD.csv(SD.sampleData()));
-fs.writeFileSync(path.join(tpl, 'warehouse_sim_monthly.csv'), SD.monthlyCsv(SD.sampleData()));
-console.log('built index.html and templates/');
+fs.writeFileSync(path.join(tpl, 'warehouse_sim_products.csv'), SD.csv(D));
+fs.writeFileSync(path.join(tpl, 'warehouse_sim_orders.csv'), SD.ordersCsv(D, day));
+fs.writeFileSync(path.join(tpl, 'warehouse_sim_monthly.csv'), SD.monthlyCsv(D));
+X.save(SD.sheets(D, SD.DEFAULTS, SD.orderRows(D, day))).then(b => { fs.writeFileSync(path.join(tpl, 'warehouse_sim_template.xlsx'), b); console.log('built index.html and templates/'); });

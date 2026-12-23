@@ -20,12 +20,12 @@ const WHS_ENGINE = (() => {
   const plen = (a, p) => { let s = 0, x = a.x, y = a.y; for (const q of p) { s += Math.hypot(q.x - x, q.y - y); x = q.x; y = q.y; } return s; };
 
   /* ---------- labor standards (seconds unless noted) ---------- */
-  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
+  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
   const STD_META = [
     ['Trucks', 'gate', 'Gate check-in', 's'], ['Trucks', 'back', 'Back trailer into a door', 's'], ['Trucks', 'pull', 'Pull trailer out', 's'],
     ['Receiving', 'unload', 'Unload a pallet', 's'], ['Receiving', 'set', 'Set a pallet down', 's'], ['Receiving', 'qa', 'QA check, standard', 's'], ['Receiving', 'qaDet', 'QA check, detailed', 's'], ['Receiving', 'qaShare', 'Pallets that get the detailed check', '%'], ['Receiving', 'lpn', 'Print and apply LPN label', 's'],
     ['Dock office', 'sealIn', 'Verify seal, BOL and POs (inbound)', 's'], ['Dock office', 'receipt', 'Close a receipt: reconcile counts with the PO and ASN, per truck with one PO', 's'], ['Dock office', 'sealOut', 'Seal trailer, hand BOL (outbound)', 's'],
-    ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
+    ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickHeavy', 'Extra time per case of 35 lb or more', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
     ['Shipping', 'wrap', 'Stretch-wrap cycle', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
     ['Reach trucks', 'honey', 'Honeycomb move (double-deep)', 's'], ['Reach trucks', 'push', 'Push a pallet back (push-back lane)', 's'], ['Reach trucks', 'vFork', 'Reach-truck travel speed', 'ft/s'], ['Reach trucks', 'liftUp', 'Mast raise speed', 'ft/s'], ['Reach trucks', 'liftDown', 'Mast lower speed', 'ft/s'],
     ['Walking', 'vPick', 'Picker speed with pallet jack', 'ft/s'], ['Walking', 'vRecv', 'Receiver speed', 'ft/s'], ['Walking', 'vShip', 'Shipper speed', 'ft/s'], ['Walking', 'vWalk', 'Office staff walking speed', 'ft/s'],
@@ -88,16 +88,37 @@ const WHS_ENGINE = (() => {
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
-      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
+      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
     });
     classes(skus);
-    const day = skus.reduce((a, s) => a + s.v, 0), lines = skus.reduce((a, s) => a + s.l, 0);
+    // a day from the uploaded order history runs as it was: its orders, lines, departures and release times
+    const real = data.orders && set.orderDay ? data.orders.days.find(d => d.date === set.orderDay) : null;
+    let day = skus.reduce((a, s) => a + s.v, 0), lines = skus.reduce((a, s) => a + s.l, 0);
     const lpo = Math.max(1, set.lpo || 3.8);
     const act = skus.filter(s => s.l > 0), lineCum = cumW(act.map(s => s.l)), carCum = cumW(carriers.map(c => c.w));
     const orders = []; let totCases = 0;
     // route planning balances the loads: each order goes to the departure furthest below its share of the day
     const wSum = carriers.reduce((a, c) => a + (c.w > 0 ? c.w : 0), 0) || 1, got = carriers.map(() => 0);
-    while (totCases < day && orders.length < 6000) {
+    const add = (ls, o) => {
+      const cases = ls.reduce((a, b) => a + b.cases, 0);
+      let car = carriers[0], gap = -Infinity;
+      for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
+      if (o && o.car) car = carriers.find(c => c.name === o.car) || car;
+      got[car.id] += cases; totCases += cases;
+      const latest = Math.min(0.65 * LEN, car.depart - 110 * 60);
+      let release = R() < (set.backlog ?? 40) / 100 ? 0 : Math.floor(R() * Math.max(0, latest));
+      if (o && o.rel != null) release = clamp((o.rel - set.shiftStart) * 60, 0, Math.max(0, car.depart - 60 * 60));
+      orders.push({ no: 0, ref: o ? o.id : null, carrier: car.id, release, lines: ls, cases });
+    };
+    if (real) {
+      const N = real.orders.length, n = clamp(Math.round(N * mult), 1, 6000);   // more or less volume repeats or leaves out orders evenly
+      for (let k = 0; k < n; k++) {
+        const o = real.orders[n <= N ? Math.floor(k * N / n) : k % N];
+        const ls = o.lines.map(([s, c]) => { if (!skus[s].each) return { sku: s, cases: Math.max(1, Math.ceil(c - 1e-6)) }; const un = Math.max(1, Math.round(c * skus[s].upc)); return { sku: s, cases: un / skus[s].upc, units: un }; });
+        add(ls, k < N ? o : { ...o, id: `${o.id}·${1 + Math.floor(k / N)}` });
+      }
+      day = totCases; lines = orders.reduce((a, o) => a + o.lines.length, 0);
+    } else while (totCases < day && orders.length < 6000) {
       const nl = Math.min(Math.max(14, Math.round(lpo * 2.5)), 1 + poisson(R, Math.max(0, lpo - 1))); const ls = [], seen = new Set();
       for (let l = 0; l < nl; l++) {
         let s, g = 0; do { s = act[pickCum(R, lineCum)].i; g++; } while (seen.has(s) && g < 12);
@@ -106,17 +127,10 @@ const WHS_ENGINE = (() => {
         if (sk.each) { const un = Math.max(1, Math.round(q * sk.upc)); ls.push({ sku: s, cases: un / sk.upc, units: un }); }
         else ls.push({ sku: s, cases: Math.max(1, Math.round(q)) });
       }
-      if (!ls.length) continue;
-      const cases = ls.reduce((a, b) => a + b.cases, 0);
-      let car = carriers[0], gap = -Infinity;
-      for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
-      got[car.id] += cases; totCases += cases;
-      const latest = Math.min(0.65 * LEN, car.depart - 110 * 60);
-      const release = R() < (set.backlog ?? 40) / 100 ? 0 : Math.floor(R() * Math.max(0, latest));
-      orders.push({ no: 0, carrier: car.id, release, lines: ls, cases });
+      if (ls.length) add(ls, null);
     }
     orders.sort((a, b) => a.release - b.release);
-    orders.forEach((o, i) => { o.i = i; o.no = 58100 + i; });
+    orders.forEach((o, i) => { o.i = i; o.no = o.ref ?? 58100 + i; });
     // units: picked pallets of at most 45 cases; full-pallet lines ship as whole reserve pallets
     const units = [];
     for (const o of orders) {
@@ -159,7 +173,7 @@ const WHS_ENGINE = (() => {
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
     const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: units.filter(u => u.carrier === c.id).length, carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
+    return { seed, date: real ? real.date : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -320,7 +334,7 @@ const WHS_ENGINE = (() => {
     ev(text, kind = 'info') { this.log.unshift({ t: this.t, text, kind, id: ++this.logSeq }); if (this.log.length > 80) this.log.length = 80; }
     role(a) { return a.role; }
 
-    /* --- pre-slotting: faces by pick frequency near shipping, deep pick lanes to the fastest pallet movers, reserve near the face --- */
+    /* --- product placement: faces by pick frequency near shipping, deep pick lanes to the fastest pallet movers, reserve near the face --- */
     slotting() {
       const P = this.plan, G = this.G, S = P.skus;
       this.ss = S.map(() => ({ locs: [], resOnly: false, slots: [], replen: null, drop: null, dropTask: null, need: 0, home: null }));
@@ -1029,7 +1043,7 @@ const WHS_ENGINE = (() => {
         else steps.push({ t: 'wait', kind: 'replen', code: s.code, timeout: 1500, label: `Waiting for replenishment at ${s.code}`,
           onStart: () => { if (s.loc.qty < s.cases) this.reqReplen(s.sku, s.loc, true); },
           until: () => s.loc.qty >= s.cases || (!st.slots.length && !(st.replen && st.replen.assigned)) });
-        steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (s.drop ? std.pickCase + 1 : std.pickCase)), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pals) });
+        steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (std.pickCase + (s.drop ? 1 : 0) + (sk.heavy ? std.pickHeavy : 0))), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pals) });
       }
       return steps;
     }
@@ -1607,7 +1621,7 @@ const WHS_ENGINE = (() => {
     const doorUse = s.doors.map(d => ({ id: d.id, kind: d.kind, u: now ? d.log.reduce((a, l) => a + (Math.min(l.t1 ?? now, now) - l.t0), 0) / now : 0 }));
     return { total: T.length, arrived: arrived.length, onTime, turn, yarded: yarded.length, yw, doorUse, d2s: d2sAll(s).avg };
   }
-  // The shared scorecard inputs (see tools/shared/kpi.js), measured the way Dock Control measures them:
+  // The shared scorecard inputs (see tools/shared/kpi.js):
   // wait gate to door, turn gate in to gate out, trucks past free time, trailers out more than 15 min after cut-off,
   // orders on their trailer, dock-to-stock from truck arrival, the busiest floor crew, and labor for the paid shift.
   function score(s, o = {}) {

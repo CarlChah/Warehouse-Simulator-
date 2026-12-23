@@ -3,6 +3,7 @@
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
+   data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
@@ -93,6 +94,25 @@ if (!isMainThread && workerData[0] === 'find') {
     console.log(`ok   routes: 400 trips, 4 policies; S-shape ${(100 * sum.sshape / sum.best - 100).toFixed(0)}% longer than the shortest path, return ${(100 * sum.return / sum.best - 100).toFixed(0)}%, largest gap ${(100 * sum.gap / sum.best - 100).toFixed(0)}%`);
   }
   if (on('days')) { const a = audit(day({})), b = audit(day({})); bad(a.lines === b.lines && a.late === b.late && a.miles === b.miles, 'the same day twice gave two results'); console.log('ok   the same day twice gives the same result'); }
+  if (on('data')) {
+    const X = require(SRC + 'xlsx.js'), plan = E.makePlan(SD.SAMPLE_SEED, DATA, { ...D }), rows = SD.orderRows(DATA, plan), say = (what, r) => bad(r.report.ok, `${what}: ${r.report.errors.map(e => e.text).join(' ')}`);
+    const same = (data, date) => { const P = E.makePlan(5, data, { ...D, orderDay: date }), day = data.orders.days.find(x => x.date === date); bad(P.orders.length === day.orders.length && P.d.lines === day.lines, 'the replayed day has other orders'); bad(day.orders.every(o => P.orders.some(q => q.no === o.id)), 'order numbers changed'); return P; };
+    // the template goes out and comes back unchanged
+    const book = await X.save(SD.sheets(DATA, D, rows)), back = SD.parse(await X.read(book.buffer.slice(book.byteOffset, book.byteOffset + book.byteLength)), 'mine.xlsx'); say('template', back);
+    bad(back.data.skus.length === DATA.skus.length && back.data.orders.days[0].orders.length === plan.orders.length && back.data.orders.days[0].lines === rows.length, 'the template changed on the way');
+    const P = same(back.data, back.data.orders.days[0].date), at = new Map(plan.orders.map(o => [String(o.no), o])); bad(P.orders.every(o => Math.abs(o.release - at.get(String(o.no)).release) <= 60 && P.carriers[o.carrier].name.split(' · ')[0] === plan.carriers[at.get(String(o.no)).carrier].name.split(' · ')[0]), 'release times or departures changed');
+    // an export with its own names, blank and odd rows, returns, and a product nobody listed
+    const messy = SD.parseCsvText(['Sales Order,Item Number,Qty Ordered,UoM,Ship Date,Ship Via', 'A1,X1,10,CS,11/16/2026,North', 'A1,X2,24,EA,11/16/2026,North', 'A2,X1,2,PLT,2026-11-17,South', ',X1,4,CS,2026-11-17,South', 'A3,X1,-4,CS,2026-11-17,South', 'A4,X2,6,EA,2026-11-17,South', 'A5,X1,1,CS,2026-11-17,South', 'A6,X1,3,CS,2026-11-17,South', 'A7,X1,3,CS,2026-11-17,North'].join('\n'), 'export.csv', { data: DATA }); say('messy export', messy);
+    const M = messy.data.orders; bad(M.days.length === 2 && M.days[0].cases === 12 && M.days[1].orders.length === 5 && messy.data.carriers.length === 2 && messy.data.skus.length === 2, 'the messy export was read wrong: ' + JSON.stringify(M.days.map(x => [x.cases, x.orders.length]))); same(messy.data, '2026-11-17');
+    // products without demand get it from the orders; another company's orders are left out; a file of nonsense is refused
+    const book2 = SD.sheets(DATA, D, rows), sheetOf = n => { const s = book2.find(x => x.name === n); return { headers: s.headers, rows: s.rows.map(r => Object.fromEntries(s.headers.map((h, i) => [h, r[i]]))) }; }, Pr = sheetOf('Products'), Or = sheetOf('Orders');
+    const blank = SD.parse({ Products: { ...Pr, rows: Pr.rows.map(r => ({ ...r, 'Cases per day': '', 'Order lines per day': '' })) }, Orders: Or }, 'blank.xlsx'); say('products without demand', blank); bad(Math.abs(blank.data.skus.reduce((a, x) => a + x.l, 0) - rows.length) < 1, 'demand was not worked out from the orders');
+    const other = SD.parse({ Products: Pr, Orders: { ...Or, rows: Or.rows.map(r => ({ ...r, SKU: 'zz' + r.SKU })) } }, 'other.xlsx'); say('orders of someone else', other); bad(!other.data.orders && other.data.skus.length === DATA.skus.length, 'orders that match no product were used');
+    bad(!SD.parse({ Orders: { headers: ['Order number', 'SKU', 'Quantity'], rows: [{ 'Order number': 'a', SKU: 'b', Quantity: 'many' }] } }, 'x.xlsx').report.ok, 'a file without numbers was accepted');
+    // four weeks of sample orders, run through the same code the background workers use
+    const h = { ...SD.sampleData() }; h.orders = LAB.history(h, D, 20, 7); bad(h.orders.days.length === 20 && new Set(h.orders.days.map(x => x.date)).size === 20, 'twenty different days'); const P0 = same(h, h.orders.days[19].date), J = LAB.build({ ...base({ orderDay: h.orders.days[19].date }), k: 1 }, h); bad(J.plan.date === h.orders.days[0].date && P0.date !== J.plan.date, 'the next real day follows');
+    console.log(`ok   data: template of ${Math.round(book.length / 1024)} KB, messy export, blanks, leftovers and four weeks of history`);
+  }
   const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : []), ...(on('find') ? Object.keys(FIND).map(n => ['find', n]) : [])]; let i = 0;
   await Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, async () => {
     while (i < jobs.length) {

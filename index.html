@@ -60,6 +60,18 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .sbars button{height:100%;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
 .sbars i{display:block;background:#2f5c99;border-radius:3px 3px 0 0;min-height:3px}.sbars button:hover i{background:#3b74c4}.sbars button[aria-checked=true] i{background:var(--acc)}
 .slab{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font:500 10px var(--mono);color:var(--muted);text-align:center}.slab .on{color:var(--ink)}.slab .pk{text-decoration:underline;text-underline-offset:2px}
+.dbars{display:flex;align-items:flex-end;gap:2px;height:64px;margin:8px 0 3px}.dbars button{flex:1 1 0;min-width:0;height:100%;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}.dbars i{display:block;background:#2f5c99;border-radius:3px 3px 0 0;min-height:3px}.dbars button:hover i{background:#3b74c4}.dbars button[aria-checked=true] i{background:var(--acc)}
+.dlab{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.dsrc{padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.dsrc b{font-weight:600}.dsrc p{margin:0 0 9px;font-size:12.5px;line-height:1.5;color:var(--ink2)}.dsrc .btns{gap:6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:26px;align-items:start}
+.opt.drop{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:24px 16px;border:1.5px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(75,146,241,.05);cursor:pointer;transition:border-color .15s,background .15s}.opt.drop:hover,.opt.drop.on{border-color:var(--acc);background:rgba(75,146,241,.13)}.opt.drop svg{color:var(--acc);height:30px;width:30px;margin-bottom:4px}.opt.drop b{font-size:16px}#dbox .sub{max-width:none}
+.dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
+.got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
+.dneed h2{margin:0 0 2px;font:600 17px/1.2 var(--display)}.dneed>p{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.dneed details{border-top:1px solid var(--line)}.dneed details:last-child{border-bottom:1px solid var(--line)}.dneed summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr) auto 12px;gap:4px 12px;align-items:center;padding:9px 4px}.dneed summary::-webkit-details-marker{display:none}.dneed summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}.dneed details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.dneed summary:hover b{color:#9cc3f7}
+.dneed summary b{font:600 14px/1.3 var(--body)}.dneed summary span{font-size:12.5px;line-height:1.4;color:var(--ink2)}.dneed summary em{font:500 12px var(--body);color:var(--muted);white-space:nowrap}.dneed summary em.ok{color:#6ee26e}.dneed summary em.req{color:#f3c56b}
+.dneed table{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 0 12px}.dneed td{padding:4px 8px 4px 4px;vertical-align:top;color:var(--ink2);border:0;white-space:normal}.dneed td:first-child{width:36%;color:var(--ink)}.dneed td i{font-style:normal;color:#f3c56b}
+.lk{all:unset;cursor:pointer;color:#8fb8f0;text-decoration:underline;text-underline-offset:2px}.lk:hover{color:#b9d3f7}.lk:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
 .charts3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 .chart{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 10px 6px}.chart h5{margin:0 0 2px;font:600 12.5px var(--body);color:var(--ink2);text-transform:none;letter-spacing:0}.chart small{color:var(--muted);font-size:11px}
 .chart svg.plot{display:block;width:100%;height:auto;margin-top:4px}.chart small svg{display:inline-block;width:16px;height:6px;vertical-align:middle;margin:0 4px 0 0}.chart svg [data-m]{cursor:pointer}
@@ -218,7 +230,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
   .transport{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}.transport .track{order:9;flex:1 0 100%;margin:0}.transport .seg{margin-left:auto}.transport .btn,.transport .seg button{padding:9px 10px}
   .tabs .tools{margin-left:8px}.live{padding:10px 12px 20px}.dash{padding:12px}
-  .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.stfoot p{display:none}.stfoot .btn{flex:1;justify-content:center;padding:12px}
+  .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.dgrid{grid-template-columns:1fr;gap:20px}.dneed summary{grid-template-columns:minmax(0,1fr) auto 12px}.dneed summary span{grid-column:1/-1;grid-row:2}.stfoot p{display:none}.stfoot .btn{flex:1;justify-content:center;padding:12px}
   .btn{padding:9px 12px}
   input[type=number],input[type=time],input[type=text],input[type=search],select{font-size:16px!important}}
 </style>
@@ -292,26 +304,18 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <p class="hint" id="pickHint"></p>
     </section>
     <section data-p="data" hidden>
-      <div class="seg wide" role="group" aria-label="Data" id="src"><button data-s="sample" aria-pressed="true">Sample data</button><button data-s="mine" aria-pressed="false">My data</button></div>
-      <p class="hint" id="dataHint"></p>
+      <div class="dsrc"><p id="dataHint"></p><div class="btns"><button class="btn pri" id="ownBtn">Use your own data</button><button class="btn" id="tplS">Download (.xlsx)</button><button class="btn" id="sampleBtn" hidden>Back to the sample</button></div></div>
       <div class="season" id="seasonBox">
         <div class="sh"><span>Day to simulate</span><output id="o-season"></output></div>
+        <div id="dbarsWrap" hidden><div class="dbars" id="dbars" role="radiogroup" aria-label="Day to replay"></div><div class="dlab" id="dlab" aria-hidden="true"></div></div>
         <div id="sbarsWrap"><div class="sbars" id="sbars" role="radiogroup" aria-label="Month to simulate (its average day)"></div><div class="slab" id="slab" aria-hidden="true"></div></div>
-        <div class="seg wide" role="group" aria-label="Average day or peak day" id="seasonSeg" style="margin-top:8px"><button data-s="avg" aria-pressed="true">Average day</button><button data-s="peak" aria-pressed="false">Peak month</button></div>
+        <div class="seg wide" role="group" aria-label="Average day or peak day" id="seasonSeg" style="margin-top:8px"><button data-s="real" hidden>Your days</button><button data-s="avg" aria-pressed="true">Average day</button><button data-s="peak" aria-pressed="false">Peak month</button></div>
         <p class="hint" id="seasonHint"></p>
       </div>
       <div class="f"><label for="mult">Volume</label><output id="o-mult"></output><input type="range" id="mult" min="0.5" max="3" step="0.1"></div>
-      <div class="f"><label for="lpo">Lines per order</label><output id="o-lpo"></output><input type="range" id="lpo" min="1" max="12" step="0.1"></div>
-      <div class="f"><label for="backlog">Orders waiting at shift start</label><output id="o-backlog"></output><input type="range" id="backlog" min="0" max="100" step="5"></div>
-      <div id="srcMine" hidden>
-        <div class="filebox">
-          <span class="msg">Download the template (it holds the data you see now), replace the rows with your products, carriers and last 12 months, then upload it.</span>
-          <div class="row"><button class="btn" id="tpl">Template (.xlsx)</button><button class="btn" id="csv">Products (.csv)</button><button class="btn" id="csvM">Monthly (.csv)</button><label class="btn pri" for="file">Upload file</label><input type="file" id="file" accept=".xlsx,.csv" hidden></div>
-          <div class="msg" id="fileMsg" role="status" aria-live="polite"></div>
-          <div id="fileHelp"></div>
-        </div>
-      </div>
-      <div class="row" id="srcSample" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="newday">New sample day</button><button class="btn" id="tplS">Download this data (.xlsx)</button></div>
+      <div class="f" id="lpoRow"><label for="lpo">Lines per order</label><output id="o-lpo"></output><input type="range" id="lpo" min="1" max="60" step="0.5"></div>
+      <div class="f" id="backRow"><label for="backlog">Orders waiting at shift start</label><output id="o-backlog"></output><input type="range" id="backlog" min="0" max="100" step="5"></div>
+      <button class="btn" id="newday" style="margin-top:8px">Another sample day</button>
     </section>
     <section data-p="shift" hidden>
       <div class="f"><label for="shiftStart">Shift start</label><input type="time" id="shiftStart" step="900"></div>
@@ -363,6 +367,8 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     </section>
 </div>
 <div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
+<div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
+<input type="file" id="file" accept=".xlsx,.csv" hidden>
 <script>var THREE=(()=>{var Eo=Object.defineProperty;var yu=Object.getOwnPropertyDescriptor;var Mu=Object.getOwnPropertyNames;var Su=Object.prototype.hasOwnProperty;var bu=(i,t)=>{for(var e in t)Eo(i,e,{get:t[e],enumerable:!0})},Tu=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of Mu(t))!Su.call(i,s)&&s!==e&&Eo(i,s,{get:()=>t[s],enumerable:!(n=yu(t,s))||n.enumerable});return i};var Eu=i=>Tu(Eo({},"__esModule",{value:!0}),i);var A_={};bu(A_,{ACESFilmicToneMapping:()=>Ks,AdditiveBlending:()=>Js,AmbientLight:()=>qs,BackSide:()=>be,BoxGeometry:()=>Xn,BufferAttribute:()=>Oe,BufferGeometry:()=>Re,CanvasTexture:()=>Ls,CircleGeometry:()=>Us,Color:()=>Ut,ConeGeometry:()=>Fs,CylinderGeometry:()=>qi,DirectionalLight:()=>Xs,DoubleSide:()=>en,DynamicDrawUsage:()=>wl,Euler:()=>tn,Float32BufferAttribute:()=>Qt,Fog:()=>Ms,Group:()=>Ln,HemisphereLight:()=>Gs,InstancedMesh:()=>Cs,Line:()=>Ps,LineBasicMaterial:()=>Xi,Matrix4:()=>Yt,Mesh:()=>Be,MeshBasicMaterial:()=>Wi,MeshLambertMaterial:()=>ks,MeshStandardMaterial:()=>zs,Object3D:()=>ye,OrbitControls:()=>So,PCFShadowMap:()=>hi,PCFSoftShadowMap:()=>Ea,PerspectiveCamera:()=>De,PlaneGeometry:()=>ci,Quaternion:()=>Ue,REVISION:()=>Ta,Raycaster:()=>Ys,RingGeometry:()=>Os,SRGBColorSpace:()=>Le,Scene:()=>Ss,SphereGeometry:()=>Bs,Sprite:()=>As,SpriteMaterial:()=>Hi,Vector2:()=>St,Vector3:()=>N,WebGLRenderer:()=>xo});/**
  * @license
  * Copyright 2010-2026 Three.js Authors
@@ -4932,7 +4938,7 @@ const WHS_SIMDATA = (() => {
     ['width', 'Building width', 'ft', 220, 600, 380, 'num'],
     ['depth', 'Building depth', 'ft', 180, 480, 280, 'num'],
     ['clear', 'Clear height', 'ft', 20, 40, 32, 'num'],
-    ['pitch', 'Level height (beam to beam)', 'in', 48, 84, 56, 'num'],
+    ['pitch', 'Level height (beam to beam)', 'in', 48, 84, 58, 'num'],
     ['nIn', 'Inbound doors', 'doors', 1, 10, 3, 'num'],
     ['nOut', 'Outbound doors', 'doors', 1, 10, 4, 'num'],
     ['stalls', 'Yard stalls', 'stalls', 0, 20, 6, 'num'],
@@ -4966,7 +4972,7 @@ const WHS_SIMDATA = (() => {
     ['maxPal', 'Max pallets per inbound trailer', 'pallets', 6, 30, 26, 'num'],
     ['maxOut', 'Max pallets per outbound trailer', 'pallets', 6, 30, 26, 'num'],
   ];
-  const DEFAULTS = Object.fromEntries(SETTINGS.map(s => [s[0], s[5]]));
+  const DEFAULTS = { ...Object.fromEntries(SETTINGS.map(s => [s[0], s[5]])), orderDay: null };   // orderDay: a ship date from the Orders sheet to replay; null = a day made from the averages
   // outbound trailers, one row per departure (store routes on the own fleet, LTL pickups); cut-offs in minutes after midnight
   const CARRIERS = [
     ['Store route N1', 'Own fleet', 510, 0.074], ['Store route E1', 'Own fleet', 535, 0.074], ['LTL Express AM', 'LTL carrier', 560, 0.062], ['Store route S1', 'Own fleet', 585, 0.074],
@@ -4980,7 +4986,7 @@ const WHS_SIMDATA = (() => {
     [570, 'Prairie Foods', 24, 'live'], [630, 'Brightway Household', 14, 'live'], [690, 'Harbor Snacks', 22, 'live'], [750, 'Northern Paper Mills', 16, 'live']];
 
   /* ---------- the sample: ~600 SKUs, Pareto demand ---------- */
-  const PH = { BEV: 42, SNK: 46, GRO: 43, HHC: 44, PAP: 52, PRC: 40, PET: 44 };   // typical full-pallet height by category, inches
+  const PH = { BEV: 42, SNK: 44, GRO: 43, HHC: 44, PAP: 44, PRC: 40, PET: 44 };   // typical full-pallet height by category, inches
   const WT = { BEV: [18, 40], SNK: [4, 12], GRO: [14, 46], HHC: [12, 44], PAP: [6, 16], PRC: [5, 18], PET: [12, 70] };   // case weight range by category, lb
   const CATS = [
     ['BEV', 'Beverages', 0.18, [60, 96], ['Sparkling water 12 × 355 mL', 'Orange juice 6 × 1.75 L', 'Cola 24 × 355 mL', 'Iced tea 12 × 500 mL', 'Sports drink 24 × 591 mL', 'Spring water 24 × 500 mL', 'Ginger ale 12 × 355 mL', 'Cold brew coffee 12 × 325 mL', 'Kombucha 12 × 414 mL', 'Lemonade 6 × 1.5 L']],
@@ -5060,7 +5066,7 @@ const WHS_SIMDATA = (() => {
     const sel = key === 'peak' ? peakOut : months.find(m => m.key === key) || null;
     return { months, peakOut, peakIn, peakInv, sel, avg: { out: aOut, lines: aLines, inb: aIn, inv: aInv }, has: { lines: aLines != null, inb: aIn != null, inv: aInv != null } };
   }
-  // The day to simulate, shared by the Warehouse Simulator and Dock Control: 'avg', 'peak' (the peak month's average day
+  // The day to simulate, 'avg', 'peak' (the peak month's average day
   // times peakDay, a busy day inside that month) or a month key. Days after the first in a multi-day run vary by about 7%.
   const SAMPLE_SEED = 20260214;
   function dayFactors(monthly, key, peakDay = 1.15) {
@@ -5123,6 +5129,16 @@ const WHS_SIMDATA = (() => {
     { key: 'pallets', label: 'Pallets', what: 'pallets on the truck on an average day', aliases: ['pallet count', 'pallets on trailer', 'qty', 'quantity', 'plts'] },
     { key: 'mode', label: 'Live / drop', what: 'live or drop', aliases: ['mode', 'live drop', 'live or drop', 'mode live drop', 'unload type'] },
   ];
+  // the order history: one row per order line. Every ship date in it is a day the simulator can replay.
+  const ORDER_COLS = [
+    { key: 'no', label: 'Order number', required: true, what: 'the same number on every line of an order', aliases: ['order', 'order no', 'order id', 'order num', 'order nbr', 'sales order', 'sales order number', 'so number', 'delivery', 'delivery number', 'pick ticket'] },
+    { key: 'sku', label: 'SKU', required: true, what: 'the item code, as in Products', aliases: ['item', 'item number', 'item code', 'item no', 'product', 'product code', 'sku code', 'part number', 'material', 'article'] },
+    { key: 'qty', label: 'Quantity', required: true, what: 'how many were ordered on the line, in cases unless Unit says otherwise', aliases: ['qty', 'cases', 'cases ordered', 'order qty', 'order quantity', 'ordered qty', 'qty ordered', 'cases shipped', 'shipped cases', 'qty shipped', 'shipped qty', 'quantity shipped', 'quantity ordered'] },
+    { key: 'uom', label: 'Unit', what: 'case, each or pallet; blank means case', aliases: ['uom', 'unit of measure', 'qty uom', 'order uom'] },
+    { key: 'date', label: 'Ship date', what: 'each date becomes a day you can replay', aliases: ['date', 'shipped date', 'date shipped', 'ship day', 'planned ship date', 'requested ship date', 'order date', 'delivery date'] },
+    { key: 'time', label: 'Released (HH:MM)', what: 'when the order reached the floor; blank = spread over the shift', aliases: ['released', 'release time', 'released at', 'order time', 'time', 'drop time', 'created'] },
+    { key: 'route', label: 'Carrier', what: 'the departure it leaves on, named as in Carriers', aliases: ['route', 'departure', 'carrier name', 'route name', 'ship via', 'load', 'trailer'] },
+  ];
   const MONTHLY_COLS = [
     { key: 'month', label: 'Month', required: true, what: 'the month, for example 2025-12 or Dec 2025', aliases: ['period', 'month year', 'month ending', 'month end', 'date', 'fiscal month', 'year month', 'yyyy mm'] },
     { key: 'days', label: 'Working days', what: 'shipping days in the month; blank = weekdays', aliases: ['days', 'work days', 'shipping days', 'operating days', 'business days', 'working days in month'] },
@@ -5134,11 +5150,19 @@ const WHS_SIMDATA = (() => {
   const monthlyRows = data => (data.monthly || []).map(m => [m.y ? `${m.y}-${pad(m.mi + 1)}` : MONL[m.mi], m.days ?? '', m.out, m.lines ?? '', m.inb ?? '', m.inv ?? '']);
   const ptLabel = p => { const t = String(p || '').toLowerCase(); return /pallet/.test(t) ? 'Full pallet' : /^(each|ea|unit)/.test(t) ? 'Each' : 'Case'; };
   const setVal = (s, v) => s[6] === 'time' ? hhmm(v) : s[6] === 'bool' ? (v ? 'Yes' : 'No') : s[6] === 'pct' ? v / 100 : v;
-  function sheets(data, set) {
+  // the orders of an upload, or of a simulated plan, as rows of the Orders sheet
+  function orderRows(data, plan) {
+    const out = [], q = (i, c, u) => data.skus[i].ptype === 'each' || data.skus[i].ptype === 'Each' ? [u ?? Math.max(1, Math.round(c * (data.skus[i].upc || 12))), 'each'] : [Math.round(c * 100) / 100, 'case'];
+    if (data.orders) for (const d of data.orders.days) for (const o of d.orders) for (const [i, c] of o.lines) out.push([o.id, data.skus[i].id, ...q(i, c), d.date === 'one' ? '' : d.date, o.rel == null ? '' : hhmm(o.rel), o.car || '']);
+    else if (plan) for (const o of plan.orders) for (const l of o.lines) out.push([o.no, data.skus[l.sku].id, ...q(l.sku, l.cases, l.units), plan.date || '2026-11-16', hhmm(plan.set.shiftStart + o.release / 60), plan.carriers[o.carrier].name.replace(/ · trailer \d+$/, '')]);
+    return out;
+  }
+  function sheets(data, set, orders = []) {
     const S = { ...DEFAULTS, ...(set || {}) };
     return [
       { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 8: 'int', 9: 'int', 10: 'int' },
         rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
+      { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
       { name: 'Inbound', headers: INBOUND_COLS.map(c => c.label), widths: [20, 30, 10, 12], formats: { 2: 'int' }, rows: data.inbound.map(x => [hhmm(x.time), x.vendor || '', x.pallets ?? '', x.mode || '']) },
@@ -5147,18 +5171,24 @@ const WHS_SIMDATA = (() => {
         rows: SETTINGS.map(s => [s[1], setVal(s, S[s[0]]), s[2], s[6] === 'choice' ? s[7].join(' / ') : s[6] === 'bool' ? 'Yes / No' : s[6] === 'time' ? `${hhmm(s[3])} to ${hhmm(s[4])}` : s[6] === 'pct' ? `${s[3]}% to ${s[4]}%` : `${s[3]} to ${s[4]}`,
           { scenario: 'single = all single-deep · double = all double-deep · mixed = singles and doubles · dense = singles, doubles and 3-4 deep push-back', mult: '1 = the cases and lines in Products; 1.5 = 50% more', backlog: 'Share of the day\'s orders already released when the shift starts', season: 'avg = the average day in Products · peak = the busiest outbound month on the Monthly sheet · or a month such as nov' }[s[0]] || '']) },
       { name: 'Read_me', headers: ['Sheet / column', 'What to enter'], widths: [30, 100], rows: [
-        ['How to use', 'Replace the sample rows with your own data, keep the sheet names and the headers in row 1, save as .xlsx and upload it on the Warehouse Simulator. Only Products is required; the other sheets are optional.'],
+        ['How to use', 'Replace the sample rows with your own data, keep the sheet names and the headers in row 1, save as .xlsx and upload it on the Warehouse Simulator. You need Products, or Orders, or best of all both. The other sheets are optional.'],
         ['Products', 'One row per SKU you store and ship.'],
         ['SKU', 'Required. Your item code; each one once.'],
         ['Description, Category', 'Optional. Shown when you click a pick face.'],
-        ['Cases per day', 'Required. Average cases shipped per working day (a number, 0 or more).'],
-        ['Order lines per day', 'Required. Average order lines per working day. Cannot be more than cases per day.'],
+        ['Cases per day', 'Average cases shipped per working day (a number, 0 or more). Required, unless you fill in Orders: then leave it blank and it is worked out from them.'],
+        ['Order lines per day', 'Average order lines per working day. Cannot be more than cases per day. Blank = worked out from Orders.'],
         ['Cases per pallet', 'Required. Full pallet quantity in cases (TI × HI), at least 1.'],
         ['Pallets in stock', 'Optional. Average pallets on hand. Blank = about 10 days of supply.'],
         ['Pick type', 'Optional. "Case" (cases picked from a pick face), "Each" (units picked out of a case) or "Full pallet" (shipped as whole pallets). Blank = decided from the order size.'],
         ['Units per case', 'For Each items: how many units a case holds (12 for 12 × 750 mL). Cases per day stays in cases, so 0.5 means half a case of units a day. Picking time follows the units: about 5 s a unit against 12 s a case.'],
-        ['Case weight (lb)', 'Optional. The weight of one case. Pre-slotting keeps cases of 35 lb or more on floor pallet faces at the start of the pick path, so they are picked first and go at the bottom of the pallet.'],
-        ['Pallet height (in)', 'Optional. Height of a full pallet of the SKU, wooden pallet included, in inches. Pre-slotting uses it to set the beam level height and to find pallets too tall for a standard level. Blank = 48 in.'],
+        ['Case weight (lb)', 'Optional. The weight of one case. A case of 35 lb or more takes a few seconds longer to lift and place.'],
+        ['Pallet height (in)', 'Optional. Height of a full pallet of the SKU, wooden pallet included, in inches. Used to warn about pallets too tall for a rack level. Blank = 48 in.'],
+        ['Orders', 'Optional but the most telling: your order lines, one row per line. Each ship date becomes a real day you can replay, order by order. Two to eight weeks is plenty; the latest 60 days are kept.'],
+        ['Order number, SKU, Quantity', 'Required on Orders. Repeat the order number on every line of an order. A SKU that is not in Products is added with the typical cases per pallet.'],
+        ['Unit', 'Optional. case, each or pallet. Blank = case. Eaches use Units per case, pallets use Cases per pallet.'],
+        ['Ship date', 'Optional. For example 2026-11-16 or an Excel date. Blank = every order belongs to one day.'],
+        ['Released', 'Optional. The time the order reached the floor. Orders released before the shift are waiting when it starts. Blank = spread over the shift.'],
+        ['Carrier', 'Optional. The departure the order leaves on, spelled as in Carriers. Blank = shared out by the carrier shares.'],
         ['Carriers', 'Optional. Your outbound departures, one row per trailer: name, cut-off time (24-hour HH:MM), share of orders (shares are scaled to 100%), and how early the trailer arrives. Up to 40; they share up to 6 staging lanes in departure order. A departure with more pallets than a trailer holds gets a second trailer.'],
         ['Inbound', 'Optional. Your inbound appointments on an average day: time (HH:MM), supplier, pallets on the truck and live or drop. Pallets are scaled to the day being run (a peak day brings more); a truck over the trailer limit is split into two.'],
         ['Monthly', 'Optional but recommended: your last 12 months, one row per month. The simulator uses it to see the peak, size storage for the highest stock and simulate any month. Products stays your average day and SKU mix; Monthly gives the shape of the year.'],
@@ -5169,7 +5199,7 @@ const WHS_SIMDATA = (() => {
         ['Inbound pallets', 'Optional. Pallets received in the month. Blank = inbound follows outbound.'],
         ['Inventory pallets', 'Optional. Pallets on hand at the month end (one snapshot per month). Used to size storage for the peak; blank = stock stays at the Products level all year.'],
         ['Settings', 'Optional. The levers on the left of the simulator. Leave a value blank to keep the default; out-of-range values are clamped.'],
-        ['CSV', 'You can also upload Products alone as a .csv with the same headers, or the Monthly sheet alone as a .csv to add seasonality to the data already loaded.'],
+        ['CSV', 'Products, Orders and Monthly can also be uploaded one at a time as .csv files with the same headers. Orders and Monthly are added to the data already loaded.'],
       ] },
     ];
   }
@@ -5177,6 +5207,7 @@ const WHS_SIMDATA = (() => {
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
   }
+  function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
   function sampleData() {
     const skus = sample();
@@ -5184,9 +5215,11 @@ const WHS_SIMDATA = (() => {
   }
 
   /* ---------- reading an upload ---------- */
-  function readProducts(R, sh, sheetName) {
-    const { col, missing } = U.columns(R, sheetName, sh.headers, PRODUCT_COLS, { extraOk: sheetName === 'Slotting_Plan' });
-    if (missing.length === PRODUCT_COLS.filter(c => c.required).length) return null;   // nothing to check row by row
+  // hasOrders: demand left blank (d, l) is worked out from the order history afterwards, see addOrders
+  function readProducts(R, sh, sheetName, hasOrders) {
+    const spec = hasOrders ? PRODUCT_COLS.map(c => c.key === 'd' || c.key === 'l' ? { ...c, required: false } : c) : PRODUCT_COLS;
+    const { col, missing } = U.columns(R, sheetName, sh.headers, spec, { extraOk: sheetName === 'Slotting_Plan' });
+    if (missing.length === spec.filter(c => c.required).length) return null;   // nothing to check row by row
     const bad = { d: [], l: [], cpp: [], stock: [], neg: [] }, noId = [], dup = [], linesHigh = [], zeroL = [], ptypeOdd = [], phOdd = [], upcOdd = [], eachNoUpc = [], wtOdd = [], seen = new Map(), skus = [];
     sh.rows.forEach((r, i) => {
       const row = i + 2, id = U.blank(r[col.id]) ? '' : String(r[col.id]).trim();
@@ -5194,7 +5227,7 @@ const WHS_SIMDATA = (() => {
       if (seen.has(id)) { dup.push(`${row} (${id}, first on row ${seen.get(id)})`); return; }
       seen.set(id, row);
       const val = k => !col[k] || U.blank(r[col[k]]) ? null : U.num(r[col[k]]);
-      let d = val('d'), l = val('l'), cpp = val('cpp'), stock = col.stock ? val('stock') : null;
+      let d = val('d'), l = val('l'), cpp = val('cpp'), stock = col.stock ? val('stock') : null; const open = hasOrders && d === null;
       let ok = true;
       for (const [k, v] of [['d', d], ['l', l]]) { if (v === null) { if (k === 'd') d = 0; else l = 0; } else if (!Number.isFinite(v)) { bad[k].push(row); ok = false; } else if (v < 0) { bad.neg.push(`${row} (${k === 'd' ? 'Cases per day' : 'Order lines per day'})`); ok = false; } }
       if (col.cpp && (cpp === null || !Number.isFinite(cpp) || cpp < 1)) { bad.cpp.push(row); ok = false; }
@@ -5210,10 +5243,10 @@ const WHS_SIMDATA = (() => {
       let upc = col.upc && !U.blank(r[col.upc]) ? U.num(r[col.upc]) : null; if (upc !== null && (!Number.isFinite(upc) || upc < 1)) { upcOdd.push(row); upc = null; }
       if (ptype === 'each' && upc === null) eachNoUpc.push(row);
       let wt = col.wt && !U.blank(r[col.wt]) ? U.num(r[col.wt]) : null; if (wt !== null && (!Number.isFinite(wt) || wt <= 0 || wt > 2500)) { wtOdd.push(row); wt = null; }
-      if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
+      const guess = !ptype; if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
       let ph = col.ph && !U.blank(r[col.ph]) ? U.num(r[col.ph]) : null;
       if (ph !== null && (!Number.isFinite(ph) || ph < 6 || ph > 120)) { phOdd.push(row); ph = null; }
-      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph) });
+      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
     });
     R.rows('error', 'num', sheetName, col.d, bad.d, 'not a number', 'Enter a number such as 12 or 3.5, or leave the cell blank for 0.');
     R.rows('error', 'num', sheetName, col.l, bad.l, 'not a number', 'Enter a number such as 4 or 0.25, or leave the cell blank for 0.');
@@ -5231,15 +5264,70 @@ const WHS_SIMDATA = (() => {
     R.rows('warn', 'ph', sheetName, col.ph, phOdd, 'not a pallet height from 6 to 120 in (48 in assumed)', 'Enter the full pallet height in inches, pallet included, for example 52.');
     if (!R.ok) return null;
     if (!skus.length) { R.error('empty', `${sheetName} has no product rows.`, 'Add one row per SKU under the headers, starting in row 2.', sheetName); return null; }
-    if (!skus.some(s => s.d > 0)) { R.error('no-demand', `No SKU in ${sheetName} has any cases per day, so there is nothing to pick.`, 'Fill in Cases per day and Order lines per day.', sheetName); return null; }
+    if (!hasOrders && !finishProducts(R, skus, sheetName, !!col.stock)) return null;
+    if (!col.ph) R.note(`${sheetName}: no "Pallet height (in)" column, so pallets are taken as 48 in tall.`);
+    else { const n = skus.filter(s => s.ph == null).length; if (n && n < skus.length) R.note(`${sheetName}: ${n} SKU${n > 1 ? 's have' : ' has'} no pallet height; 48 in was used.`); }
+    return skus;
+  }
+  // checks that need every product's demand: something to pick, not too many, and a stock level for each
+  function finishProducts(R, skus, sheetName, hasStock) {
+    if (!skus.some(s => s.d > 0)) { R.error('no-demand', `No SKU in ${sheetName} has any cases per day, so there is nothing to pick.`, 'Fill in Cases per day and Order lines per day, or add an Orders sheet.', sheetName); return null; }
     if (skus.length > 6000) { R.warn('too-many', `${sheetName} has ${skus.length.toLocaleString('en-US')} SKUs; the simulator keeps the 6,000 with the most order lines.`, 'Remove inactive SKUs to model them all.', sheetName); skus.sort((a, b) => b.l - a.l); skus.length = 6000; }
     const est = skus.filter(s => s.stock === null);
     for (const s of est) s.stock = Math.max(1, Math.round(s.d * 10 / s.cpp));
-    if (est.length && col.stock) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
+    if (est.length && hasStock) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
     else if (est.length) R.note(`${sheetName}: no "Pallets in stock" column, so stock is about 10 days of supply per SKU.`);
-    if (!col.ph) R.note(`${sheetName}: no "Pallet height (in)" column, so pallets are taken as 48 in tall (Pre-slotting uses heights to set the beam levels).`);
-    else { const n = skus.filter(s => s.ph == null).length; if (n && n < skus.length) R.note(`${sheetName}: ${n} SKU${n > 1 ? 's have' : ' has'} no pallet height; 48 in was used.`); }
     return skus;
+  }
+  /* The order history. Dirty rows are common in exports, so a bad row is skipped and counted; the file only fails when most of it cannot be read. */
+  const KEEP_DAYS = 60, KEEP_LINES = 250000;
+  function readOrders(R, sh, name) {
+    const { col, missing } = U.columns(R, name, sh.headers, ORDER_COLS, { extraOk: true }); if (missing.length) return null;
+    const skip = { blank: [], qty: [], neg: [], date: [], uom: [] }, rows = [];
+    sh.rows.forEach((r, i) => {
+      const row = i + 2, no = U.blank(r[col.no]) ? '' : String(r[col.no]).trim(), sku = U.blank(r[col.sku]) ? '' : String(r[col.sku]).trim(); if (!no || !sku) { skip.blank.push(row); return; }
+      const q = U.num(r[col.qty]); if (!Number.isFinite(q)) { skip.qty.push(row); return; } if (q <= 0) { skip.neg.push(row); return; }
+      let date = 'one'; if (col.date && !U.blank(r[col.date])) { date = U.date(r[col.date]); if (!date) { skip.date.push(row); return; } }
+      const un = col.uom && !U.blank(r[col.uom]) ? U.norm(r[col.uom]) : 'case'; let uom = /^(ea|each|eaches|unit|units|pc|pcs|piece|pieces)$/.test(un) ? 'each' : /pallet|^(plt|pl|pal)$/.test(un) ? 'pallet' : 'case'; if (uom === 'case' && !/^(cs|ca|case|cases|carton|cartons|ctn|box|bx)$/.test(un)) skip.uom.push(row);
+      const t = col.time ? U.time(typeof r[col.time] === 'number' ? r[col.time] % 1 : r[col.time]) : null;
+      rows.push({ no, sku, q, uom, date, rel: t, car: col.route && !U.blank(r[col.route]) ? String(r[col.route]).trim() : null });
+    });
+    const lost = skip.blank.length + skip.qty.length + skip.date.length, n = sh.rows.length;
+    if (!rows.length || lost > n * 0.3) { R.error('orders', `${name}: ${lost.toLocaleString('en-US')} of ${n.toLocaleString('en-US')} rows could not be read (${[[skip.blank, 'no order number or SKU'], [skip.qty, 'quantity is not a number'], [skip.date, 'ship date is not a date']].filter(x => x[0].length).map(x => `${x[1]} on row ${x[0].slice(0, 3).join(', ')}`).join('; ') || 'no usable rows'}).`, 'Export one row per order line, with an order number, a SKU, a quantity and a date such as 2026-11-16.', name); return null; }
+    R.rows('warn', 'o-blank', name, `${col.no} / ${col.sku}`, skip.blank, 'blank, so the line was skipped', 'Fill in both, or delete total rows.'); R.rows('warn', 'o-qty', name, col.qty, skip.qty, 'not a number, so the line was skipped', 'Numbers only, for example 12.');
+    R.rows('warn', 'o-neg', name, col.qty, skip.neg, 'zero or negative (a return or a cancelled line), so it was left out', 'Nothing to do if these are returns.'); R.rows('warn', 'o-date', name, col.date, skip.date, 'not a date, so the line was skipped', 'Use 2026-11-16 or an Excel date.'); R.rows('warn', 'o-uom', name, col.uom, skip.uom, 'not case, each or pallet (read as cases)', 'Use case, each or pallet.');
+    if (!col.date) R.note(`${name}: no "Ship date" column, so all orders are taken as one day.`);
+    return rows;
+  }
+  // puts the order lines onto the products and departures: { days: [{ date, orders: [{ id, rel, car, lines: [[product, cases]] }], cases, lines }] }
+  function addOrders(R, rows, skus, carriers, name) {
+    const at = new Map(skus.map((s, i) => [s.id.toLowerCase(), i])), added = [], cpps = skus.map(s => s.cpp).sort((a, b) => a - b), typical = cpps.length ? cpps[cpps.length >> 1] : 60, cars = new Map((carriers || []).map(c => [U.norm(c.name), c.name])), lostCar = new Map(), days = new Map();
+    for (const r of rows) {
+      let i = at.get(r.sku.toLowerCase()); if (i == null) { i = skus.length; at.set(r.sku.toLowerCase(), i); skus.push({ id: r.sku, desc: '', cat: '', d: 0, l: 0, cpp: typical, stock: null, ptype: 'case', upc: null, wt: null, ph: null, open: true, guess: true }); added.push(r.sku); }
+      const s = skus[i]; if (r.uom === 'each' && s.ptype !== 'each' && s.open && s.guess && !s.upc) { s.ptype = 'each'; s.upc = 12; s.guess = false; }
+      const c = r.uom === 'pallet' ? r.q * s.cpp : r.uom === 'each' ? r.q / (s.upc || 12) : r.q;
+      let car = null; if (r.car) { car = cars.get(U.norm(r.car)) || null; if (!car) lostCar.set(r.car, (lostCar.get(r.car) || 0) + 1); }
+      let D = days.get(r.date); if (!D) days.set(r.date, D = { date: r.date, m: new Map(), cases: 0, lines: 0 });
+      let o = D.m.get(r.no); if (!o) D.m.set(r.no, o = { id: r.no, rel: r.rel, car, l: new Map() }); if (o.rel == null) o.rel = r.rel; if (!o.car) o.car = car;
+      if (!o.l.has(i)) D.lines++; o.l.set(i, (o.l.get(i) || 0) + c); D.cases += c;
+    }
+    let list = [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1), total = list.reduce((a, d) => a + d.lines, 0); const had = list.length;
+    while (list.length > 1 && (list.length > KEEP_DAYS || total > KEEP_LINES)) total -= list.shift().lines;
+    if (list.length < had) R.warn('o-days', `${name} covers ${had} days; the latest ${list.length} were kept.`, 'Two to eight weeks is plenty.', name);
+    if (added.length) R.warn('o-sku', `${name}: ${added.length.toLocaleString('en-US')} SKU${added.length > 1 ? 's' : ''} not in Products ${added.length > 1 ? 'were' : 'was'} added at ${typical} cases per pallet (${added.slice(0, 4).join(', ')}${added.length > 4 ? '…' : ''}).`, 'Add them to Products with their own cases per pallet.', name);
+    if (lostCar.size) R.warn('o-car', `${name}: ${lostCar.size} carrier name${lostCar.size > 1 ? 's' : ''} not in Carriers (${[...lostCar.keys()].slice(0, 4).join(', ')}${lostCar.size > 4 ? '…' : ''}); those orders were shared out over the departures.`, 'Spell them as in the Carriers sheet.', name);
+    // products with no demand of their own get it from the days kept
+    const D = new Float64Array(skus.length), L = new Float64Array(skus.length); for (const d of list) for (const o of d.m.values()) for (const [i, c] of o.l) { D[i] += c; L[i]++; }
+    const n = list.length; let filled = 0; skus.forEach((s, i) => { if (!s.open) return; s.d = +(D[i] / n).toFixed(4); s.l = +(L[i] / n).toFixed(4); if (s.guess && s.l > 0 && s.d / s.l >= 0.75 * s.cpp) s.ptype = 'pallet'; filled++; delete s.open; delete s.guess; });
+    if (filled) R.note(`Cases and lines per day of ${filled.toLocaleString('en-US')} product${filled > 1 ? 's' : ''} were worked out from ${n} day${n > 1 ? 's' : ''} of orders.`);
+    return { skus: skus.slice(), days: list.map(d => ({ date: d.date, cases: Math.round(d.cases), lines: d.lines, orders: [...d.m.values()].map(o => ({ id: o.id, rel: o.rel, car: o.car, lines: [...o.l] })) })) };
+  }
+  // departures from the carrier names on the orders, when there is no Carriers sheet: the cut-offs are spread over the shift
+  function carriersFrom(R, rows, set, name) {
+    const n = new Map(); for (const r of rows) if (r.car) n.set(r.car, (n.get(r.car) || 0) + r.q); if (!n.size) return null;
+    const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 40), sum = top.reduce((a, x) => a + x[1], 0), t0 = (set.shiftStart ?? DEFAULTS.shiftStart) + 150, t1 = (set.shiftEnd ?? DEFAULTS.shiftEnd) - 15;
+    R.warn('o-cutoff', `No Carriers sheet: ${top.length} departure${top.length > 1 ? 's were' : ' was'} made from the carrier names on the orders, with cut-offs spread from ${hhmm(t0)} to ${hhmm(t1)}.`, 'Add a Carriers sheet with your real cut-off times.', name);
+    return top.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([c, q], i) => ({ name: c, type: '', cutoff: Math.round(t0 + (t1 - t0) * (top.length > 1 ? i / (top.length - 1) : 1)), share: q / sum, arrive: 75 }));
   }
   function readCarriers(R, sh) {
     const { col } = U.columns(R, 'Carriers', sh.headers, CARRIER_COLS);
@@ -5363,40 +5451,55 @@ const WHS_SIMDATA = (() => {
     if (out.shiftEnd != null && out.shiftStart != null && out.shiftEnd - out.shiftStart < 240) { R.warn('shift', 'Shift end is less than 4 hours after shift start; an 8-hour shift was used.', 'Check the two times (24-hour clock).'); out.shiftEnd = out.shiftStart + 480; }
     return out;
   }
+  // the product list may have been cut or re-ordered: point the order lines at the products that are left
+  function trim(orders, skus) { const at = new Map(skus.map((s, i) => [s, i])), was = orders.skus; if (!was) return orders; for (const d of orders.days) for (const o of d.orders) o.lines = o.lines.map(([i, c]) => [at.get(was[i]), c]).filter(x => x[0] != null); for (const d of orders.days) d.orders = d.orders.filter(o => o.lines.length); delete orders.skus; return orders; }
   // sheets: { name: { headers, rows: [{header: value}] } } from XLSX_MIN.read, or { Products } built from a CSV.
   function parse(sheets, name) {
     const R = U.report(name);
     const names = Object.keys(sheets || {});
     if (!sheets.Products && !names.some(n => U.norm(n) === 'products') && names.includes('Item_Master') && names.includes('Outbound_Lines'))
-      { R.error('wrong-workbook', 'This is the old Pre-slotting input workbook (Item_Master, Outbound_Lines…). Pre-slotting and the simulator now read the same template.', 'Download the template and copy one row per SKU into its Products sheet.'); return { report: R }; }
+      { R.error('wrong-workbook', 'This workbook is laid out for another tool (Item_Master, Outbound_Lines…).', 'Download the template and copy one row per SKU into its Products sheet.'); return { report: R }; }
     const prodName = names.find(n => U.norm(n) === 'products') || (sheets.Slotting_Plan ? 'Slotting_Plan' : null);
-    if (prodName === 'Slotting_Plan') R.note('Read the Slotting_Plan sheet of a Pre-slotting plan as Products.');
-    const sh = prodName ? sheets[prodName] : U.sheet(R, sheets, 'Products', { purpose: 'one row per SKU', aliases: ['product', 'items', 'item master', 'sku list', 'skus', 'sheet1'] });
-    if (!sh) return { report: R };
-    const skus = readProducts(R, sh, prodName || Object.keys(sheets).find(n => sheets[n] === sh));
+    if (prodName === 'Slotting_Plan') R.note('Read the Slotting_Plan sheet as Products.');
+    let ordSh = U.sheet(R, sheets, 'Orders', { required: false, aliases: ['order', 'order lines', 'order history', 'orderlines', 'sales orders', 'shipments', 'outbound lines'] }); if (ordSh && !ordSh.rows.length) ordSh = null;
+    const ordName = ordSh ? Object.keys(sheets).find(n => sheets[n] === ordSh) : ''; let raw = ordSh ? readOrders(R, ordSh, ordName) : null;
+    const sh = prodName ? sheets[prodName] : U.sheet(R, sheets, 'Products', { required: !ordSh, purpose: 'one row per SKU', aliases: ['product', 'items', 'item master', 'sku list', 'skus', 'sheet1'] });
+    if (!sh && !ordSh) return { report: R };
+    const shName = sh ? prodName || Object.keys(sheets).find(n => sheets[n] === sh) : 'Products';
+    let skus = sh ? readProducts(R, sh, shName, !!ordSh) : []; if (!sh) R.warn('no-products', 'No Products sheet: the products were taken from the orders, at 60 cases per pallet and about 10 days of stock.', 'Add a Products sheet with your cases per pallet; it decides how many pallets move.');
     const carSh = U.sheet(R, sheets, 'Carriers', { required: false, aliases: ['carrier', 'outbound', 'routes'] });
     const inSh = U.sheet(R, sheets, 'Inbound', { required: false, aliases: ['inbound plan', 'inbound appointments', 'receiving'] });
     const setSh = U.sheet(R, sheets, 'Settings', { required: false, aliases: ['setting', 'levers', 'parameters'] });
     const monSh = U.sheet(R, sheets, 'Monthly', { required: false, aliases: ['monthly flow', 'seasonality', 'months', 'history', '12 months', 'last 12 months', 'monthly history', 'monthly volumes'] });
     const monthly = monSh ? readMonthly(R, monSh, Object.keys(sheets).find(n => sheets[n] === monSh), skus) : null;
-    const carriers = carSh ? readCarriers(R, carSh) : null;
+    let carriers = carSh ? readCarriers(R, carSh) : null;
     const inbound = inSh ? readInbound(R, inSh) : null;
-    const settings = setSh ? readSettings(R, setSh) : {};
+    const settings = setSh ? readSettings(R, setSh) : {}, S = sampleData();
     if (!R.ok || !skus) return { report: R };
-    const known = new Set(['products', 'carriers', 'inbound', 'settings', 'monthly', 'read me', 'readme', 'slotting plan']);
-    const other = names.filter(n => !known.has(U.norm(n)) && sheets[n] !== sh && sheets[n] !== carSh && sheets[n] !== inSh && sheets[n] !== setSh && sheets[n] !== monSh);
+    // rows left over from the template's sample must not mix with someone's own products
+    if (raw && sh) { const ids = new Set(skus.map(s => s.id.toLowerCase())), hit = raw.filter(r => ids.has(r.sku.toLowerCase())).length; if (hit < raw.length * 0.1) { R.warn('o-other', `${ordName}: almost none of its SKUs are in ${shName}, so the sheet was left out.`, 'If these are the template\'s sample orders, delete them. If they are yours, check that both sheets use the same item codes.', ordName); raw = null; for (const s of skus) { delete s.open; delete s.guess; } if (!finishProducts(R, skus, shName, skus.some(s => s.stock !== null))) return { report: R }; } }
+    let orders = null; if (raw) { if (!carriers) carriers = carriersFrom(R, raw, settings, ordName); orders = addOrders(R, raw, skus, carriers || S.carriers, ordName); if (!finishProducts(R, skus, shName, skus.some(s => s.stock !== null))) return { report: R }; orders = trim(orders, skus); }
+    const known = new Set(['products', 'carriers', 'inbound', 'settings', 'monthly', 'orders', 'read me', 'readme', 'slotting plan']);
+    const other = names.filter(n => !known.has(U.norm(n)) && sheets[n] !== sh && sheets[n] !== carSh && sheets[n] !== inSh && sheets[n] !== setSh && sheets[n] !== monSh && sheets[n] !== ordSh);
     if (other.length && prodName !== 'Slotting_Plan') R.note(`Other sheets ignored: ${other.join(', ')}.`);
-    const S = sampleData();
-    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || S.inbound, monthly, settings, own: { carriers: !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
+    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || S.inbound, monthly, orders, settings, own: { products: !!sh, orders: orders ? orders.days.length : 0, carriers: !!carSh && !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
     if (!monSh) R.note('No Monthly sheet: every month runs the average day and storage is sized for the average stock. Add your last 12 months to see the peak.');
-    if (!carriers) R.note('No Carriers sheet: the sample\'s four outbound carriers were used.');
+    if (!carriers) R.note('No Carriers sheet: the sample\'s departures and cut-off times were used.');
     if (!inbound) R.note('No Inbound sheet: the sample\'s inbound appointment times were used.');
     return { report: R, data };
   }
   function parseCsvText(text, name, opts) {
     const R = U.report(name), t = U.csv(text);
     if (!t.headers.length) { R.error('empty', `"${name}" has no rows.`, 'Export Products with the header row, then upload it.'); return { report: R }; }
-    const hn = t.headers.map(U.norm);
+    const hn = t.headers.map(U.norm), isOrd = k => ORDER_COLS.find(c => c.key === k), like = k => hn.some(h => [isOrd(k).label, ...isOrd(k).aliases].some(a => U.norm(a) === h));
+    if (like('no') && like('qty') && !hn.includes('cases per day') && !hn.includes('cases per pallet')) {   // an Orders CSV: real days for the products already loaded, or a data set of its own
+      const rows = readOrders(R, t, 'CSV'), cur = opts && opts.data; if (!R.ok || !rows) return { report: R };
+      const known = new Set(cur ? cur.skus.map(s => s.id.toLowerCase()) : []), S0 = sampleData(), fit = cur && cur.name !== S0.name && rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length / 2;
+      const skus = fit || rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length * 0.9 ? cur.skus.map(s => ({ ...s })) : [], mine = skus.length > 0; let carriers = mine ? cur.carriers : carriersFrom(R, rows, {}, 'CSV') || S0.carriers;
+      if (!mine) R.warn('no-products', 'The products were taken from the orders, at 60 cases per pallet and about 10 days of stock.', 'Upload a Products file first, or use the Excel template with both sheets, to use your own cases per pallet.');
+      let orders = addOrders(R, rows, skus, carriers, 'CSV'); if (!finishProducts(R, skus, 'CSV', true)) return { report: R }; orders = trim(orders, skus);
+      return { report: R, data: { ...(mine ? cur : { inbound: S0.inbound, monthly: null }), name: mine && cur.name !== S0.name ? cur.name : name, skus, carriers, orders, settings: {}, own: { ...(mine ? cur.own || {} : {}), orders: orders.days.length } }, addedOrders: true };
+    }
     if (hn.includes('month') && !hn.some(h => h === 'sku' || h === 'item' || h === 'cases per day')) {   // a Monthly CSV: seasonality for the data already loaded
       const monthly = readMonthly(R, t, 'CSV', opts && opts.skus);
       if (R.ok && !monthly) R.error('monthly-none', `"${name}" looks like a Monthly file but has no usable months to add.`, 'List your last 12 months, one row per month, with Month and Outbound cases filled in.');
@@ -5408,7 +5511,7 @@ const WHS_SIMDATA = (() => {
     R.note('A CSV holds Products only: the sample carriers, inbound times and settings were kept, and every month runs the average day. Upload a Monthly CSV (or the .xlsx template) to add the last 12 months.');
     return { report: R, data: { name, skus, carriers: S.carriers, inbound: S.inbound, monthly: null, settings: {}, own: {} } };
   }
-  return { SETTINGS, DEFAULTS, PRODUCT_COLS, MONTHLY_COLS, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
+  return { SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
 })();
 
 /* Warehouse Simulator geometry (feet). One building with the dock on the south wall:
@@ -5709,12 +5812,12 @@ const WHS_ENGINE = (() => {
   const plen = (a, p) => { let s = 0, x = a.x, y = a.y; for (const q of p) { s += Math.hypot(q.x - x, q.y - y); x = q.x; y = q.y; } return s; };
 
   /* ---------- labor standards (seconds unless noted) ---------- */
-  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
+  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
   const STD_META = [
     ['Trucks', 'gate', 'Gate check-in', 's'], ['Trucks', 'back', 'Back trailer into a door', 's'], ['Trucks', 'pull', 'Pull trailer out', 's'],
     ['Receiving', 'unload', 'Unload a pallet', 's'], ['Receiving', 'set', 'Set a pallet down', 's'], ['Receiving', 'qa', 'QA check, standard', 's'], ['Receiving', 'qaDet', 'QA check, detailed', 's'], ['Receiving', 'qaShare', 'Pallets that get the detailed check', '%'], ['Receiving', 'lpn', 'Print and apply LPN label', 's'],
     ['Dock office', 'sealIn', 'Verify seal, BOL and POs (inbound)', 's'], ['Dock office', 'receipt', 'Close a receipt: reconcile counts with the PO and ASN, per truck with one PO', 's'], ['Dock office', 'sealOut', 'Seal trailer, hand BOL (outbound)', 's'],
-    ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
+    ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickHeavy', 'Extra time per case of 35 lb or more', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
     ['Shipping', 'wrap', 'Stretch-wrap cycle', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
     ['Reach trucks', 'honey', 'Honeycomb move (double-deep)', 's'], ['Reach trucks', 'push', 'Push a pallet back (push-back lane)', 's'], ['Reach trucks', 'vFork', 'Reach-truck travel speed', 'ft/s'], ['Reach trucks', 'liftUp', 'Mast raise speed', 'ft/s'], ['Reach trucks', 'liftDown', 'Mast lower speed', 'ft/s'],
     ['Walking', 'vPick', 'Picker speed with pallet jack', 'ft/s'], ['Walking', 'vRecv', 'Receiver speed', 'ft/s'], ['Walking', 'vShip', 'Shipper speed', 'ft/s'], ['Walking', 'vWalk', 'Office staff walking speed', 'ft/s'],
@@ -5777,16 +5880,37 @@ const WHS_ENGINE = (() => {
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
-      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
+      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
     });
     classes(skus);
-    const day = skus.reduce((a, s) => a + s.v, 0), lines = skus.reduce((a, s) => a + s.l, 0);
+    // a day from the uploaded order history runs as it was: its orders, lines, departures and release times
+    const real = data.orders && set.orderDay ? data.orders.days.find(d => d.date === set.orderDay) : null;
+    let day = skus.reduce((a, s) => a + s.v, 0), lines = skus.reduce((a, s) => a + s.l, 0);
     const lpo = Math.max(1, set.lpo || 3.8);
     const act = skus.filter(s => s.l > 0), lineCum = cumW(act.map(s => s.l)), carCum = cumW(carriers.map(c => c.w));
     const orders = []; let totCases = 0;
     // route planning balances the loads: each order goes to the departure furthest below its share of the day
     const wSum = carriers.reduce((a, c) => a + (c.w > 0 ? c.w : 0), 0) || 1, got = carriers.map(() => 0);
-    while (totCases < day && orders.length < 6000) {
+    const add = (ls, o) => {
+      const cases = ls.reduce((a, b) => a + b.cases, 0);
+      let car = carriers[0], gap = -Infinity;
+      for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
+      if (o && o.car) car = carriers.find(c => c.name === o.car) || car;
+      got[car.id] += cases; totCases += cases;
+      const latest = Math.min(0.65 * LEN, car.depart - 110 * 60);
+      let release = R() < (set.backlog ?? 40) / 100 ? 0 : Math.floor(R() * Math.max(0, latest));
+      if (o && o.rel != null) release = clamp((o.rel - set.shiftStart) * 60, 0, Math.max(0, car.depart - 60 * 60));
+      orders.push({ no: 0, ref: o ? o.id : null, carrier: car.id, release, lines: ls, cases });
+    };
+    if (real) {
+      const N = real.orders.length, n = clamp(Math.round(N * mult), 1, 6000);   // more or less volume repeats or leaves out orders evenly
+      for (let k = 0; k < n; k++) {
+        const o = real.orders[n <= N ? Math.floor(k * N / n) : k % N];
+        const ls = o.lines.map(([s, c]) => { if (!skus[s].each) return { sku: s, cases: Math.max(1, Math.ceil(c - 1e-6)) }; const un = Math.max(1, Math.round(c * skus[s].upc)); return { sku: s, cases: un / skus[s].upc, units: un }; });
+        add(ls, k < N ? o : { ...o, id: `${o.id}·${1 + Math.floor(k / N)}` });
+      }
+      day = totCases; lines = orders.reduce((a, o) => a + o.lines.length, 0);
+    } else while (totCases < day && orders.length < 6000) {
       const nl = Math.min(Math.max(14, Math.round(lpo * 2.5)), 1 + poisson(R, Math.max(0, lpo - 1))); const ls = [], seen = new Set();
       for (let l = 0; l < nl; l++) {
         let s, g = 0; do { s = act[pickCum(R, lineCum)].i; g++; } while (seen.has(s) && g < 12);
@@ -5795,17 +5919,10 @@ const WHS_ENGINE = (() => {
         if (sk.each) { const un = Math.max(1, Math.round(q * sk.upc)); ls.push({ sku: s, cases: un / sk.upc, units: un }); }
         else ls.push({ sku: s, cases: Math.max(1, Math.round(q)) });
       }
-      if (!ls.length) continue;
-      const cases = ls.reduce((a, b) => a + b.cases, 0);
-      let car = carriers[0], gap = -Infinity;
-      for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
-      got[car.id] += cases; totCases += cases;
-      const latest = Math.min(0.65 * LEN, car.depart - 110 * 60);
-      const release = R() < (set.backlog ?? 40) / 100 ? 0 : Math.floor(R() * Math.max(0, latest));
-      orders.push({ no: 0, carrier: car.id, release, lines: ls, cases });
+      if (ls.length) add(ls, null);
     }
     orders.sort((a, b) => a.release - b.release);
-    orders.forEach((o, i) => { o.i = i; o.no = 58100 + i; });
+    orders.forEach((o, i) => { o.i = i; o.no = o.ref ?? 58100 + i; });
     // units: picked pallets of at most 45 cases; full-pallet lines ship as whole reserve pallets
     const units = [];
     for (const o of orders) {
@@ -5848,7 +5965,7 @@ const WHS_ENGINE = (() => {
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
     const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: units.filter(u => u.carrier === c.id).length, carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
+    return { seed, date: real ? real.date : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -6009,7 +6126,7 @@ const WHS_ENGINE = (() => {
     ev(text, kind = 'info') { this.log.unshift({ t: this.t, text, kind, id: ++this.logSeq }); if (this.log.length > 80) this.log.length = 80; }
     role(a) { return a.role; }
 
-    /* --- pre-slotting: faces by pick frequency near shipping, deep pick lanes to the fastest pallet movers, reserve near the face --- */
+    /* --- product placement: faces by pick frequency near shipping, deep pick lanes to the fastest pallet movers, reserve near the face --- */
     slotting() {
       const P = this.plan, G = this.G, S = P.skus;
       this.ss = S.map(() => ({ locs: [], resOnly: false, slots: [], replen: null, drop: null, dropTask: null, need: 0, home: null }));
@@ -6718,7 +6835,7 @@ const WHS_ENGINE = (() => {
         else steps.push({ t: 'wait', kind: 'replen', code: s.code, timeout: 1500, label: `Waiting for replenishment at ${s.code}`,
           onStart: () => { if (s.loc.qty < s.cases) this.reqReplen(s.sku, s.loc, true); },
           until: () => s.loc.qty >= s.cases || (!st.slots.length && !(st.replen && st.replen.assigned)) });
-        steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (s.drop ? std.pickCase + 1 : std.pickCase)), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pals) });
+        steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (std.pickCase + (s.drop ? 1 : 0) + (sk.heavy ? std.pickHeavy : 0))), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pals) });
       }
       return steps;
     }
@@ -7296,7 +7413,7 @@ const WHS_ENGINE = (() => {
     const doorUse = s.doors.map(d => ({ id: d.id, kind: d.kind, u: now ? d.log.reduce((a, l) => a + (Math.min(l.t1 ?? now, now) - l.t0), 0) / now : 0 }));
     return { total: T.length, arrived: arrived.length, onTime, turn, yarded: yarded.length, yw, doorUse, d2s: d2sAll(s).avg };
   }
-  // The shared scorecard inputs (see tools/shared/kpi.js), measured the way Dock Control measures them:
+  // The shared scorecard inputs (see tools/shared/kpi.js):
   // wait gate to door, turn gate in to gate out, trucks past free time, trailers out more than 15 min after cut-off,
   // orders on their trailer, dock-to-stock from truck arrival, the busiest floor crew, and labor for the paid shift.
   function score(s, o = {}) {
@@ -7475,7 +7592,9 @@ const WHS_LAB = (() => {
   //   auto  null for the crew alone, or { tech, cells, afs, amrs, autoForks, cranes, height }
   function build(job, data) {
     const lay = { ...job.set, nLanes: Math.min(6, data.carriers.length) }, A = job.auto, t = A && A.tech;
-    const plan = E.makePlan(job.seed >>> 0, data, { ...job.set, mult: (job.set.mult || 1) * (job.vol || 1), sf: job.sf }), std = { std: job.std, perf: job.perf };
+    // with an order history the other days are the next real ones in it, not made-up ones
+    const days = data.orders && job.set.orderDay ? data.orders.days : null, at = days ? Math.max(0, days.findIndex(d => d.date === job.set.orderDay)) : 0, real = days ? { orderDay: days[(at + (job.k || 0)) % days.length].date } : null;
+    const plan = E.makePlan(job.seed >>> 0, data, { ...job.set, ...real, mult: (job.set.mult || 1) * (real ? 1 : job.vol || 1), sf: job.sf }), std = { std: job.std, perf: job.perf };
     if (t && t.asrs) { const G = SITE.buildAsrs({ ...lay, cranes: A.cranes, asrsHeight: A.height }); return new E.AutoSim(G, plan, { ...A, cells: clamp(A.cells, 1, G.A.nCellMax), ...std }); }
     const crew = { receivers: job.set.receivers, forklifts: t && t.af ? A.autoForks : job.set.forklifts, pickers: job.set.pickers, shippers: job.set.shippers };
     return new E.Sim(SITE.build(lay), plan, { ...crew, ...(A ? { tech: t, amrs: A.amrs } : {}), ...std });
@@ -7485,6 +7604,17 @@ const WHS_LAB = (() => {
     const C = { ...CO.COST0, ...job.cost }, A = job.auto, set = job.set, base = CO.manualCapex(s.G.auto ? SITE.build({ ...set, nLanes: 6 }) : s.G, set, C, set);
     if (!A) return { total: base.total, maint: base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0), energy: 0 };
     const c = CO.autoCapex(s.G, { ...A, forklifts: A.tech.asrs ? 0 : A.autoForks }, C, base); return { total: c.total, maint: c.maintBase + (A.tech.asrs ? 0 : base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0)), energy: c.energy };
+  }
+  // weeks of made-up order history for the sample, so the replay can be tried without a file: Mondays are heavy, Fridays light, and every day differs
+  function history(data, set, n, seed) {
+    const base = { ...data, orders: null }, WD = [0, 1.14, 1.05, 0.97, 0.98, 0.88], days = [], at = new Date(Date.UTC(2026, 9, 26));
+    for (let k = 0; days.length < n; k++, at.setUTCDate(at.getUTCDate() + 1)) {
+      const wd = at.getUTCDay(); if (!wd || wd === 6) continue;
+      const p = E.makePlan((seed + 7919 * days.length) >>> 0, base, { ...set, orderDay: null, mult: WD[wd] * SD.dayVar(days.length + 1) });
+      days.push({ date: at.toISOString().slice(0, 10), cases: Math.round(p.orders.reduce((a, o) => a + o.cases, 0)), lines: p.orders.reduce((a, o) => a + o.lines.length, 0),
+        orders: p.orders.map((o, i) => ({ id: `${100 + days.length}${String(i + 1).padStart(3, '0')}`, rel: set.shiftStart + o.release / 60, car: p.carriers[o.carrier].name.replace(/ · trailer \d+$/, ''), lines: o.lines.map(l => [l.sku, l.cases]) })) });
+    }
+    return { days };
   }
   const HUMANS = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
   function roleUtil(s, role) { return role === 'station' && s.cells ? (s.t ? s.cells.reduce((a, c) => a + c.busyT, 0) / (s.t * s.cells.length) : 0) : E.util(s, role) || 0; }
@@ -7511,7 +7641,7 @@ const WHS_LAB = (() => {
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
   // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
-  const day = (k, seed) => ({ seed: (seed + 7919 * k) >>> 0, vol: SD.dayVar(k) });
+  const day = (k, seed) => ({ k, seed: (seed + 7919 * k) >>> 0, vol: SD.dayVar(k) });
   const onDays = (job, ks) => ks.map(k => ({ ...job, ...day(k, job.seed) }));
 
   /* ---------- the search ---------- */
@@ -7539,10 +7669,11 @@ const WHS_LAB = (() => {
   const strain = r => Object.entries(r.util).reduce((a, [k, u]) => a + (HUMANS.has(k) ? 8 * Math.max(0, u - 0.9) * r.count[k] * r.labor / Math.max(1, r.people) : 0), 0);
   const goal = (r, target) => (r.onTime < target - 1e-9 ? 1e7 + (target - r.onTime) * 1e8 : 0) + 3e5 * misses(r) + r.cost + 0.4 * r.busyCost + strain(r);
   const same = job => JSON.stringify([job.set, job.auto]);
+  // o.ks: the days to run (0 is the day on screen, 1 the next, and so on); o.volume(k): how big day k is, to find the busiest
   // o: { base, target, allow, lim, run(jobs) -> Promise<results>, tell(event), stop() -> bool, budget, days }
   // It works on the busiest of the days, so the crew it finds is not sized for a quiet one.
   async function search(o) {
-    const all = Array.from({ length: Math.max(1, o.days ?? 5) }, (_, i) => i), busy = all.reduce((a, k) => SD.dayVar(k) > SD.dayVar(a) ? k : a, 0), rest = all.filter(k => k !== busy), at0 = o.base;
+    const all = o.ks || Array.from({ length: Math.max(1, o.days ?? 5) }, (_, i) => i), vol = o.volume || (k => SD.dayVar(k)), busy = all.reduce((a, k) => vol(k) > vol(a) ? k : a, 0), rest = all.filter(k => k !== busy), at0 = o.base;
     const { target } = o, base = { ...at0, ...day(busy, at0.seed) }, K = knobs(base, o.allow, o.lim), seen = new Map(), dropped = new Set(), log = []; let n = 0;
     const tell = e => o.tell && o.tell({ n, ...e }), G = x => goal(x.r, target);
     const tryAll = async (from, sets) => {   // sets: lists of [knob, value]; each new one runs that day
@@ -7560,15 +7691,18 @@ const WHS_LAB = (() => {
       });
       for (const k of K) if (k.kind === 'how') for (const v of k.opts) if (v !== get(best.job, k) && !dropped.has(k.key + v)) moves.push([[k, v]]);
       const T = await tryAll(best, moves), g0 = G(best); for (const t of T) if (t.ch.length === 1 && t.ch[0][0].kind === 'how' && G(t) > g0 + (short ? 2e6 : 0.04 * r.cost)) dropped.add(t.ch[0][0].key + t.ch[0][1]);
+      // a faster way of working only pays once the crew is trimmed to match, so those are tried together
+      const trims = T.filter(t => t.ch.length === 1 && t.ch[0][0].kind === 'how' && t.r.onTime >= target - 1e-9).map(t => [...t.ch, ...K.filter(k => k.kind === 'crew' && k.role !== 'wrapper').map(k => [k, get(best.job, k), Math.max(k.min, Math.ceil(get(best.job, k) * (t.r.util[k.role] || 0) / 0.89))]).filter(([, v, w]) => w < v).map(([k, , w]) => [k, w])]).filter(c => c.length > 1);
+      if (trims.length && !(o.stop && o.stop())) T.push(...await tryAll(best, trims.sort((a, b) => b.length - a.length).slice(0, 5)));
       let good = T.filter(t => G(t) < g0 - 1).sort((a, b) => G(a) - G(b)); if (!good.length) break;
       // changes that each help are also tried together: the best two, three, and all of them
-      const uniq = []; for (const t of good) if (!uniq.some(u => u.ch[0][0].key === t.ch[0][0].key)) uniq.push(t);
+      const uniq = []; for (const t of good) if (t.ch.length === 1 && !uniq.some(u => u.ch[0][0].key === t.ch[0][0].key)) uniq.push(t);
       if (uniq.length > 1 && !(o.stop && o.stop())) good = good.concat(await tryAll(best, [2, 3, 5, uniq.length].filter((x, i, a) => x <= uniq.length && a.indexOf(x) === i).map(x => uniq.slice(0, x).flatMap(u => u.ch)))).sort((a, b) => G(a) - G(b));
       const next = good[0]; next.path = [...best.path, { ch: next.ch.map(([k, v]) => ({ key: k.key, at: k.at, from: get(best.job, k), to: v })), before: best.r, after: next.r }]; best = next; tell({ type: 'best', c: best });
       if (next.ch.some(([k]) => k.kind === 'how' || k.role === 'wrapper')) dropped.clear();   // what did not help before may help now: two pallets a trip only pays with a second wrapper
     }
     // one day can be lucky: the best few also run the other days, and the cheapest that holds the target over all of them wins
-    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol } }, tested: n, held: ok(win), days: all.length });
+    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol, k: 0 } }, tested: n, held: ok(win), days: all.length });
     const check = async L => { const jobs = L.flatMap(c => rest.map(k => ({ ...c.job, ...day(k, at0.seed) }))), R = rest.length ? await o.run(jobs, () => tell({ type: 'checked' })) : []; L.forEach((c, i) => { c.all = mean([c.r, ...R.slice(i * rest.length, (i + 1) * rest.length).filter(Boolean)]); }); };
     tell({ type: 'check', k: pool.length + 1 }); await check([first, ...pool]);
     const ok = c => c.all.onTime >= target - 1e-9, rank = (a, b) => (ok(b) - ok(a)) || (ok(a) ? a.all.cost - b.all.cost : b.all.onTime - a.all.onTime);
@@ -7591,12 +7725,12 @@ const WHS_LAB = (() => {
   /* ---------- running many ---------- */
   // inside a worker: the data comes once, then one message per job
   function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
-  return { build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+  return { history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
 })();
 
 </script>
 <script>
-/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: stored zip. */
+/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: a plain zip, or a compressed one where the browser can. */
 const XLSX_MIN = (() => {
   const td = new TextDecoder();
   const u16 = (b, o) => b[o] | (b[o + 1] << 8);
@@ -7671,12 +7805,12 @@ const XLSX_MIN = (() => {
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   function zip(entries) {
     const parts = [], cds = []; let off = 0;
-    for (const { name, data } of entries) {
-      const nb = te.encode(name), crc = crc32(data), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
-      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
+    for (const { name, data: raw, packed } of entries) {
+      const data = packed || raw, mth = packed ? 8 : 0, nb = te.encode(name), crc = crc32(raw), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, mth, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, raw.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
       parts.push(h, data);
       const c = new Uint8Array(46 + nb.length), cv = new DataView(c.buffer);
-      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, mth, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, raw.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
       cds.push(c); off += h.length + data.length;
     }
     const cdSize = cds.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
@@ -7686,7 +7820,7 @@ const XLSX_MIN = (() => {
     return outb;
   }
   // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]
-  function write(sheets) {
+  function parts(sheets) {
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     const FMT = { int: 2, dec: 3, pct: 4, dec2: 5 };
     const entries = [];
@@ -7721,7 +7855,13 @@ const XLSX_MIN = (() => {
       { name: 'xl/_rels/workbook.xml.rels', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wrels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
       { name: 'xl/styles.xml', data: te.encode(styles) },
     );
-    return zip(entries);
+    return entries;
+  }
+  const write = sheets => zip(parts(sheets));
+  async function save(sheets) {   // the same workbook, about ten times smaller
+    const E = parts(sheets);
+    try { for (const e of E) e.packed = new Uint8Array(await new Response(new Blob([e.data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (err) { E.forEach(e => { delete e.packed; }); }
+    return zip(E);
   }
   // compact column encoding for embedding sheets in a page
   function pack(sheets, names) {
@@ -7747,7 +7887,7 @@ const XLSX_MIN = (() => {
     }
     return o;
   }
-  return { read, write, pack, unpack };
+  return { read, write, save, pack, unpack };
 })();
 
 /* Shift control: what a warehouse control room watches while the shift runs. Pure functions over a running
@@ -7935,7 +8075,7 @@ const BRIEF = (() => {
   return { CSS, open, close, head, tiles, sec, takeaways, basis, foot, chart, charts, table, plural, esc, today, stamp };
 })();
 
-/* Scorecards shared by Dock Control and the Warehouse Simulator: one set of KPI names, definitions and benchmarks,
+/* Scorecards used by the live dashboard and the report: one set of KPI names, definitions and benchmarks,
    the status of each value (meets / watch / misses), the headline for a day, and the labor rate both tools use.
    A day is only "on plan" when every benchmarked KPI meets its benchmark, so a day with delays never reads as fine. */
 const SCORE = (() => {
@@ -8661,7 +8801,7 @@ function techCfg() {
     tech: { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, std: app.std, perf: app.perf };
 }
 function restart(newSeed) {
-  if (newSeed) app.seed = (Math.random() * 1e9) >>> 0;
+  if (newSeed) { app.seed = (Math.random() * 1e9) >>> 0; if (realDay()) { const D = app.data.orders.days; touch('orderDay'); app.set.orderDay = D[(D.indexOf(realDay()) + 1) % D.length].date; } }
   app.plan = E.makePlan(app.seed, app.data, { ...app.set, sf: sfNow() });
   app.Gm = SITE.build(layoutSet());
   app.man = new E.Sim(app.Gm, app.plan, { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers, std: app.std, perf: app.perf });
@@ -8698,7 +8838,7 @@ function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the yea
   return clamp(Math.max(Math.ceil(stock * 1.1 / st.perAisle), Math.ceil(moves * 1.25 / app.perf.asrsCycles)), 2, st.maxCranes);
 }
 let restartT = 0;
-// the layout is remembered in this browser so Pre-slotting can slot into it ("Simulator layout")
+// the layout is remembered in this browser for the next visit
 const LAYOUT_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
 function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
 const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
@@ -8713,8 +8853,14 @@ function scenSvg(k) {
   return `<svg viewBox="0 0 60 36" aria-hidden="true">${h}<rect x="1" y="31" width="58" height="3" rx="1" fill="#2a2c31"/></svg>`;
 }
 /* ---- seasonality: the simulated month against the average day ---- */
-const sfNow = () => SD.dayFactors(app.data.monthly, app.set.season, app.set.peakDay ?? 1.15);
-const seasonNow = () => SD.season(app.data.monthly, app.set.season);
+// a day of the uploaded order history, when one is chosen: it runs at the average inbound and stock
+const realDay = () => app.data.orders && app.set.orderDay ? app.data.orders.days.find(d => d.date === app.set.orderDay) || null : null;
+const cap = w => w[0].toUpperCase() + w.slice(1), dayText = (d, long) => { if (d.date === 'one') return 'Your orders'; const [y, m, k] = d.date.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, k)); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getUTCDay()]}, ${cap(SD.MON[m - 1])} ${k}${long ? `, ${y}` : ''}`; };
+const byCases = () => app.data.orders.days.slice().sort((a, b) => a.cases - b.cases), busiestDay = () => byCases().pop(), typicalDay = () => { const L = byCases(); return L[L.length >> 1]; };
+let dataId = 0; const dataKey = () => (app.data.uid = app.data.uid || ++dataId);
+const sfNow = () => realDay() ? { out: 1, lines: 1, in: 1, inv: 1, label: dayText(realDay()) } : SD.dayFactors(app.data.monthly, app.set.season, app.set.peakDay ?? 1.15);
+const seasonNow = () => SD.season(app.data.monthly, realDay() ? 'avg' : app.set.season);
+const dayWords = () => { const Z = seasonNow(); return realDay() ? dayText(realDay()) : Z && Z.sel ? `${Z.sel.label} day` : 'average day'; };
 const xx = v => v.toFixed(2) + '×';
 // the average day at the current volume: cases, inbound pallets and stock
 function seasonBase() { const m = app.set.mult || 1, sk = app.data.skus; return { out: sk.reduce((a, s) => a + s.d, 0) * m, lines: sk.reduce((a, s) => a + s.l, 0) * m, inb: sk.reduce((a, s) => a + s.d / Math.max(1, s.cpp), 0) * m, inv: sk.reduce((a, s) => a + (s.stock ?? 0), 0) * m }; }
@@ -8723,14 +8869,22 @@ const peakStock = () => { const Z = seasonNow(); return Z && Z.peakInv ? stockPa
 // reserve fill for a layout's stats and a stock in pallets (pick faces hold about 90% of a pallet each)
 const resFull = (st, stock) => { const faceFill = Math.min(st.faces, app.data.skus.length) * 0.9; return st.reserve ? Math.max(0, stock - faceFill) / st.reserve : 0; };
 function renderSeason() {
-  const Z = seasonNow(), on = !!Z;
-  $('#sbarsWrap').hidden = !on; $('#seasonSeg').hidden = !on;
+  const Z = seasonNow(), on = !!Z, D = app.data.orders && app.data.orders.days, real = realDay();
+  $('#dbarsWrap').hidden = !real; $('#sbarsWrap').hidden = !on || !!real; $('#seasonSeg').hidden = !on && !D; const RB = $('#seasonSeg [data-s=real]'); RB.hidden = !D; RB.textContent = D && D.length === 1 ? 'Your day' : 'Your days'; $('#seasonSeg [data-s=peak]').hidden = !on;
+  $('#lpoRow').hidden = !!real; $('#backRow').hidden = !!real && real.orders.some(o => o.rel != null); $('#newday').textContent = real ? 'Next day' : app.src === 'mine' ? 'Another day' : 'Another sample day'; $('#newday').hidden = !!real && D.length < 2;
+  if (D) $$('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', real ? b.dataset.s === 'real' : b.dataset.s === app.set.season));
+  if (real) {
+    const mx = Math.max(...D.map(d => d.cases)), avg = D.reduce((a, d) => a + d.cases, 0) / D.length, say = d => `${dayText(d)}: ${fmt(d.orders.length)} orders, ${fmt(d.lines)} lines, ${fmt(d.cases)} cases`, big = busiestDay();
+    $('#dbars').innerHTML = D.map(d => `<button type="button" role="radio" aria-checked="${d === real}" tabindex="${d === real ? 0 : -1}" aria-label="${say(d)}" title="${say(d)}" data-d="${d.date}"><i style="height:${Math.max(5, Math.round(100 * d.cases / mx))}%"></i></button>`).join('');
+    $('#dlab').innerHTML = D.length > 1 ? `<span>${dayText(D[0]).slice(5)}</span><span>cases shipped a day</span><span>${dayText(D[D.length - 1]).slice(5)}</span>` : ''; $('#o-season').textContent = dayText(real, true);
+    $('#seasonHint').innerHTML = `<b>${fmt(real.orders.length)} orders</b>, ${fmt(real.lines)} lines and ${fmt(real.cases)} cases, as they were${real.orders.some(o => o.rel != null) ? ', released at the times in the file' : ''}.${D.length > 1 ? ` ${xx(real.cases / avg)} the average of your ${D.length} days. ${real === big ? 'This is the busiest one.' : `The busiest is <button class="lk" data-d="${big.date}">${dayText(big)}</button>.`}` : ''}`; return;
+  }
   if (!on) { $('#o-season').textContent = 'Average day'; $('#seasonHint').innerHTML = 'No 12-month history in this data, so every month runs the average day. Add the <b>Monthly</b> sheet of the template (outbound, inbound and stock for the last 12 months) to simulate the peak and size storage for it.'; return; }
   if (app.set.season !== 'avg' && !Z.sel) app.set.season = 'avg';
   const sel = Z.sel, B = seasonBase(), mx = Math.max(...Z.months.map(m => m.iOut));
   $('#sbars').innerHTML = Z.months.map(m => `<button type="button" role="radio" aria-checked="${sel === m}" aria-label="${m.label}" data-m="${m.key}" title="${m.label}: ${fmt(B.out * m.iOut)} cases a day (${xx(m.iOut)}) · ${fmt(B.inb * m.iIn)} inbound pallets a day · ${fmt(B.inv * m.iInv)} pallets in stock"><i style="height:${Math.max(6, Math.round(m.iOut / mx * 100))}%"></i></button>`).join('');
   $('#slab').innerHTML = Z.months.map(m => `<span class="${sel === m ? 'on' : ''} ${Z.peakOut === m ? 'pk' : ''}">${m.short[0]}</span>`).join('');
-  $$('#seasonSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === 'peak' ? app.set.season === 'peak' : app.set.season === 'avg'); if (b.dataset.s === 'peak') b.textContent = `Peak day · ${Z.peakOut.short}`; });
+  $$('#seasonSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === 'peak' ? app.set.season === 'peak' : app.set.season === 'avg'); if (b.dataset.s === 'peak') b.textContent = D ? `Peak · ${Z.peakOut.short}` : `Peak day · ${Z.peakOut.short}`; });
   const pk = app.set.season === 'peak', pd = app.set.peakDay ?? 1.15;
   $('#o-season').textContent = pk ? `Peak day · ${sel.label}` : sel ? `${sel.label} · average day` : 'Average day';
   $('#seasonHint').innerHTML = pk
@@ -8739,7 +8893,11 @@ function renderSeason() {
     ? `<b>${sel.label}</b>, its average day: ${xx(sel.iOut)} the average day's cases, ${xx(sel.iIn)} its inbound pallets, ${xx(sel.iInv)} its stock.${sel === Z.peakOut ? ' The busiest outbound month.' : ''}`
     : `The average day. Outbound peaks in <b>${Z.peakOut.label}</b> (${xx(Z.peakOut.iOut)})${Z.peakInv ? `, stock in <b>${Z.peakInv.label}</b> (${xx(Z.peakInv.iInv)})` : ''}. Click a month to run its average day, or <b>Peak day</b> for a busy day in the peak month.`;
 }
-function setSeason(k) { app.basis = 'day'; if (app.set.season === k) { renderDash(true); return; } touch('season'); if (k === 'peak' ? app.sit === 'typical' : app.sit === 'peak') { app.sit = k === 'peak' ? 'peak' : 'typical'; if (k === 'peak') app.sitBase = { season: 'avg' }; renderSits(); } app.set.season = k; renderSeason(); replay(); }
+function setDay(date) { app.basis = 'day'; if (app.set.orderDay === date) return; if (app.sit === 'peak') { app.sit = 'typical'; app.sitBase = {}; renderSits(); } touch('orderDay'); app.set.orderDay = date; renderSeason(); replay(); }
+$('#dbarsWrap').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { setDay(b.dataset.d); const f = $('#dbars [aria-checked=true]'); if (f) f.focus(); } });
+$('#seasonHint').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setDay(b.dataset.d); });
+$('#dbars').addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const D = app.data.orders.days; setDay(D[(D.indexOf(realDay()) + s + D.length) % D.length].date); $('#dbars [aria-checked=true]').focus(); });
+function setSeason(k) { app.basis = 'day'; if (k === 'real') { if (!realDay()) setDay(typicalDay().date); return; } const was = app.set.orderDay; if (was) { touch('orderDay'); app.set.orderDay = null; } if (!was && app.set.season === k) { renderDash(true); return; } touch('season'); if (k === 'peak' ? app.sit === 'typical' : app.sit === 'peak') { app.sit = k === 'peak' ? 'peak' : 'typical'; if (k === 'peak') app.sitBase = { season: 'avg' }; renderSits(); } app.set.season = k; renderSeason(); replay(); }
 $('#sbars').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setSeason(b.dataset.m); });
 $('#sbars').addEventListener('keydown', e => { const Z = seasonNow(); if (!Z || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); const i = Math.max(0, Z.months.indexOf(Z.sel)), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + Z.months.length) % Z.months.length; setSeason(Z.months[j].key); $(`#sbars button[data-m="${Z.months[j].key}"]`).focus(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeason(b.dataset.s); });
@@ -8827,8 +8985,8 @@ function syncSliders() {
   renderHints();
 }
 function renderHints() {
-  const G = app.Gm || SITE.build(layoutSet());
-  $('#bldHint').innerHTML = `${fmt(G.W)} × ${fmt(G.H)} ft · ${fmt(G.W * G.H)} sq ft · ${G.levels} beam levels of ${G.pitchIn} in, so pallets up to ${G.pitchIn - 8} in tall fit a level${G.widened ? ` · <b>widened ${G.widened} ft</b> so the dock fits` : ''}.`;
+  const G = app.Gm || SITE.build(layoutSet()), tall = app.data.skus.filter(s => (s.ph || 48) > G.pitchIn - 8).length;
+  $('#bldHint').innerHTML = `${fmt(G.W)} × ${fmt(G.H)} ft · ${fmt(G.W * G.H)} sq ft · ${G.levels} beam levels of ${G.pitchIn} in, so pallets up to ${G.pitchIn - 8} in tall fit a level${tall ? ` (<b>${fmt(tall)} of your products stand taller</b>; ${Math.max(...app.data.skus.map(s => s.ph || 48)) + 8} in would fit them all)` : ''}${G.widened ? ` · <b>widened ${G.widened} ft</b> so the dock fits` : ''}.`;
   const pin = app.plan ? app.plan.d.palletsIn : 0;
   $('#dockHint').innerHTML = `${app.plan ? `${app.plan.inT.length} inbound trucks (${fmt(pin)} pallets) and ${app.plan.outT.length} carrier trailers today.` : ''} A door turns 2-3 trailers a shift.`;
   renderCrewHint();
@@ -8931,26 +9089,73 @@ $('#stdReset').addEventListener('click', () => { app.std = { ...E.STD0 }; app.pe
 
 /* ================= step 4: data ================= */
 const dl = (bytes, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
-const tplName = () => app.src === 'mine' && app.data.name && app.data.name !== 'Sample distributor' ? app.data.name.replace(/\.(xlsx|csv)$/i, '') + '_simulator.xlsx' : 'warehouse_sim_template.xlsx';
-function downloadTemplate() { dl(XLSX_MIN.write(SD.sheets(app.data, app.set)), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
-$('#tpl').addEventListener('click', downloadTemplate); $('#tplS').addEventListener('click', downloadTemplate);
-$('#csv').addEventListener('click', () => dl(SD.csv(app.data), 'warehouse_sim_products.csv', 'text/csv'));
-$('#csvM').addEventListener('click', () => dl(SD.monthlyCsv(app.data.monthly && app.data.monthly.length ? app.data : SD.sampleData()), 'warehouse_sim_monthly.csv', 'text/csv'));
-$('#fileHelp').innerHTML = U.helpHtml([['Only Products is required', 'Carriers, Inbound, Monthly and Settings are optional; when Carriers or Inbound are missing the sample\'s are used.'], ['Monthly: one row per month', 'The last 12 months: Month, Working days (blank = weekdays), Outbound cases, Order lines, Inbound pallets, Inventory pallets at month end. Each calendar month once.'], ['Two CSVs', 'Upload Products as a .csv, then the Monthly .csv to add the season to it.']]);
+const SAMPLE = 'Sample distributor', isSample = () => app.data.name === SAMPLE, dataName = () => app.data.name.replace(/\.(xlsx|csv)$/i, '');
+const tplName = () => isSample() ? 'warehouse_sim_template.xlsx' : dataName() + '_simulator.xlsx';
+// the sample's file comes with a sample day of orders; someone's own file only holds what they gave
+async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, app.set, SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+const dayPlan = () => E.makePlan(SD.SAMPLE_SEED, app.data, { ...app.set, orderDay: null, sf: SD.dayFactors(null, 'avg') });
+function downloadCsv(k) {
+  if (k === 'products') dl(SD.csv(app.data), 'warehouse_sim_products.csv', 'text/csv');
+  else if (k === 'orders') { const own = app.data.orders || isSample(), d = own ? app.data : SD.sampleData(); dl(SD.ordersCsv(d, d.orders ? null : E.makePlan(SD.SAMPLE_SEED, d, { ...SD.DEFAULTS })), 'warehouse_sim_orders.csv', 'text/csv'); }
+  else dl(SD.monthlyCsv(app.data.monthly && app.data.monthly.length ? app.data : SD.sampleData()), 'warehouse_sim_monthly.csv', 'text/csv');
+}
 function setSrc(s, keep) {
-  app.src = s; $$('#src button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
-  $('#srcMine').hidden = s !== 'mine'; $('#srcSample').style.display = s === 'mine' ? 'none' : 'flex';
-  if (s === 'sample' && !keep && (app.data.name !== 'Sample distributor' || app.data.own)) { app.data = SD.sampleData(); syncSliders(); renderScen(); renderSeason(); replay(); }
+  app.src = s; if (s === 'sample' && !keep && (!isSample() || app.data.own || app.data.orders)) { app.data = SD.sampleData(); app.set.orderDay = null; if (app.sit === 'peak') { app.sit = 'typical'; app.sitBase = {}; renderSits(); } syncSliders(); renderScen(); renderSeason(); replay(); }
   renderDataHint();
 }
 function renderDataHint() {
-  const d = app.data, n = d.skus.length, c = d.skus.reduce((a, s) => a + s.d, 0), l = d.skus.reduce((a, s) => a + s.l, 0);
+  const d = app.data, n = d.skus.length, c = d.skus.reduce((a, s) => a + s.d, 0), l = d.skus.reduce((a, s) => a + s.l, 0), D = d.orders && d.orders.days;
   const nm = d.monthly && d.monthly.length >= 3 ? d.monthly.length : 0;
-  $('#dataHint').innerHTML = `${d.name === 'Sample distributor' ? 'Sample: a consumer-goods distributor' : `<b>${esc(d.name)}</b>`} · ${fmt(n)} SKUs, ${fmt(c)} cases and ${fmt(l)} order lines on an average day, ${fmt(stockPallets(1))} pallets in stock, ${d.carriers.length} carriers, ${nm ? `${nm} months of history` : '<b>no monthly history</b>'}.`;
+  $('#dataHint').innerHTML = `<b>${isSample() ? 'Sample: a consumer-goods distributor' : esc(d.name)}</b><br>${fmt(n)} products, ${fmt(c)} cases and ${fmt(l)} order lines on an average day, ${fmt(stockPallets(1))} pallets in stock, ${d.carriers.length} departures, ${D ? `${D.length} day${D.length > 1 ? 's' : ''} of orders, ` : ''}${nm ? `${nm} months of history` : 'no monthly history'}.`;
+  $('#ownBtn').textContent = isSample() ? 'Use your own data' : 'Change the data'; $('#sampleBtn').hidden = isSample() && !D;
 }
-$('#src').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSrc(b.dataset.s); });
 $('#newday').addEventListener('click', () => { restart(true); });
-const fileMsg = { set innerHTML(h) { $$('#fileMsg,[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };   // the drawer and the start screen show the same result
+$('#tplS').addEventListener('click', downloadTemplate); $('#ownBtn').addEventListener('click', () => openData()); $('#sampleBtn').addEventListener('click', () => setSrc('sample'));
+
+/* ---- the "your data" window: drop a file, see what it needs, see what was understood ---- */
+const NEEDS = [
+  ['products', 'Products', SD.PRODUCT_COLS, 'One row per item: what moves, and how many cases fit on a pallet.', n => `${fmt(app.data.skus.length)} items`],
+  ['orders', 'Orders', SD.ORDER_COLS, 'One row per order line. Every ship date becomes a real day you can replay.', n => `${n} day${n > 1 ? 's' : ''}`],
+  ['carriers', 'Carriers', SD.CARRIER_COLS, 'One row per departure. Your cut-off times decide what counts as late.', n => `${app.data.carriers.length} departures`],
+  ['inbound', 'Inbound', SD.INBOUND_COLS, 'One row per truck appointment on a normal day.', n => `${app.data.inbound.length} trucks`],
+  ['monthly', 'Monthly', SD.MONTHLY_COLS, 'One row per month, to size storage and crew for the peak.', n => `${app.data.monthly.length} months`],
+  ['settings', 'Settings', null, 'Building, doors, crew and shift. You can also set these on the screen.', n => `${n} values`],
+];
+let dataBack = null;
+function renderData() {
+  const d = app.data, own = d.own || {}, mine = !isSample(), open = new Set($$('#dbox details[data-n][open]').map(x => x.dataset.n)), D = d.orders && d.orders.days, keep = $('#dbox [data-filemsg]'), said = keep ? keep.innerHTML : '';
+  const state = ([k, , , , say]) => mine && own[k] ? `<em class="ok">✓ ${say(own[k])}</em>` : k === 'orders' && D ? `<em class="ok">✓ ${say(D.length)}</em>` : k === 'products' && D && !mine ? '<em>sample</em>' : k === 'products' || k === 'orders' ? (mine ? `<em>${k === 'orders' ? 'not given' : own.orders ? 'from your orders' : 'sample used'}</em>` : `<em class="req">${k === 'products' ? 'needed' : 'or this'}</em>`) : `<em>${mine && (k === 'carriers' || k === 'inbound') ? 'sample used' : 'optional'}</em>`;
+  const cols = ([k, , C]) => C ? `<table><tbody>${C.map(c => { const soft = k === 'products' && (c.key === 'd' || c.key === 'l'); return `<tr><td>${esc(c.label)}${c.required ? `<i>${soft ? ' needed without Orders' : ' needed'}</i>` : ''}</td><td>${esc(c.what || '')}</td></tr>`; }).join('')}</tbody></table>` : '<table><tbody><tr><td>Setting, Value</td><td>The template lists every setting with its unit and allowed range. Leave out the ones you do not want to change.</td></tr></tbody></table>';
+  const sum = d.skus.reduce((a, s) => a + s.d, 0), got = mine || D ? `<div class="got">${[[fmt(d.skus.length), 'products'], [fmt(sum), 'cases a day'], [fmt(d.skus.reduce((a, s) => a + s.l, 0)), 'lines a day'], [D ? D.length : '0', D && D.length === 1 ? 'day of orders' : 'days of orders'], [d.carriers.length, 'departures'], [d.monthly ? d.monthly.length : 0, 'months']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
+  $('#dbox').innerHTML = `<h1 id="dbTitle">Run it on your own data</h1><p class="sub">Use an export from your warehouse system. The file is read in this browser and is not sent anywhere.</p>
+    <div class="dgrid"><div class="dleft">
+      <button type="button" class="opt drop" data-a="pick">${`<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19V5M9.500 10.500 15 5l5.500 5.500M4 19v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4"/></svg>`}<b>Drop your file here</b><span>or click to choose one, .xlsx or .csv</span></button>
+      <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}
+      <div class="two"><div><button class="btn" data-a="tpl">Download the template</button></div><span>One workbook with every sheet, filled with ${mine ? 'your data' : 'the sample'} and explained. Or single files: <button class="lk" data-csv="products">products.csv</button>, <button class="lk" data-csv="orders">orders.csv</button>, <button class="lk" data-csv="monthly">monthly.csv</button>.</span>
+      ${mine ? '' : `<span>No file at hand? <button class="lk" data-a="hist">Load four weeks of sample orders</button> to see how replaying real days works.</span>`}</div>${U.helpHtml()}</div>
+    <div class="dneed"><h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names from most systems are recognized.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}</details>`).join('')}</div></div>
+    <div class="stfoot"><p>${mine || D ? `Running on <b>${mine ? esc(d.name) : 'four weeks of sample orders'}</b>` : 'Running on the <b>sample distributor</b>'}</p>${mine || D ? '<button class="btn go" data-a="sample">Back to the sample</button>' : ''}<button class="btn pri go" data-a="done">${mine || D ? 'Use this data' : 'Close'}</button></div>`;
+}
+function openData() { dataBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderData(); $('#dataBox').hidden = false; $('#dbox .drop').focus({ preventScroll: true }); }
+function closeData() { $('#dataBox').hidden = true; if (app.starting) renderStart(); else if (app.dataPlay) setPlay(true); if (dataBack && dataBack.isConnected) dataBack.focus({ preventScroll: true }); else if (app.starting) $('#stbox [data-k=mine]').focus({ preventScroll: true }); }
+function sampleHistory() {
+  const d = SD.sampleData(); d.orders = LAB.history(d, { ...SD.DEFAULTS }, 20, SD.SAMPLE_SEED); app.data = d; app.src = 'sample'; startReal(); fileMsg.innerHTML = '<p class="vr-head ok">Four weeks of sample orders are loaded. Close this and pick any day under Orders and data.</p>';
+}
+// after the data changed: a typical real day when there are orders, otherwise the average day
+function startReal() {
+  app.sitBase = {}; app.sit = app.set.season === 'peak' ? 'peak' : 'typical'; app.set.orderDay = app.data.orders ? typicalDay().date : null; if (app.data.orders) { app.sit = 'typical'; app.set.season = 'avg'; } renderSits();
+  syncSliders(); renderScen(); renderSeason(); renderDataHint(); restart(false); renderTech(); if (!$('#dataBox').hidden) renderData(); if (app.starting) renderStart();
+}
+$('#dataBox').addEventListener('click', e => {
+  if (e.target.id === 'dataBox') return closeData(); const b = e.target.closest('button'); if (!b) return; const { a, csv } = b.dataset;
+  if (csv) downloadCsv(csv); else if (a === 'pick') $('#file').click(); else if (a === 'tpl') downloadTemplate(); else if (a === 'hist') sampleHistory(); else if (a === 'done') closeData(); else if (a === 'sample') { fileMsg.innerHTML = ''; setSrc('sample'); renderData(); }
+});
+// a file can be dropped anywhere on the page
+const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { const b = $('#dbox .drop'); if (b) b.classList.toggle('on', on); };
+addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden) openData(); dropOn(true); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) dropOn(false); });
+addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+const fileMsg = { set innerHTML(h) { $$('[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };
 async function loadFile(f) {
   const msg = fileMsg, R0 = U.report(f.name);
   msg.innerHTML = '<p class="vr-head">Reading…</p>';
@@ -8958,14 +9163,12 @@ async function loadFile(f) {
   let res;
   try {
     if (/\.csv$/i.test(f.name)) {
-      res = SD.parseCsvText(await f.text(), f.name, { skus: app.data.skus });
+      res = SD.parseCsvText(await f.text(), f.name, { skus: app.data.skus, data: app.data });
       if (res.monthly || res.isMonthly) {   // a Monthly CSV: add the season to the data already loaded
         if (!res.report.ok || !res.monthly) { msg.innerHTML = U.html(res.report); return; }
-        app.data = { ...app.data, monthly: res.monthly, own: { ...(app.data.own || {}), monthly: true } };
-        if (app.src !== 'mine') setSrc('mine', true);
-        const Z = SD.season(res.monthly, 'avg');
-        msg.innerHTML = U.html(res.report, `Loaded ${esc(f.name)}: ${res.monthly.length} months added to ${esc(app.data.name)}. Outbound peaks in ${Z.peakOut.label} (${xx(Z.peakOut.iOut)} the average day)${Z.peakInv ? `, stock in ${Z.peakInv.label}` : ''}.`);
-        renderSeason(); renderDataHint(); restart(false); renderTech(); return;
+        app.data = { ...app.data, uid: 0, monthly: res.monthly, own: { ...(app.data.own || {}), monthly: true } }; if (isSample()) app.data.name = f.name; app.src = 'mine';
+        const Z = SD.season(res.monthly, 'avg'); startReal();
+        msg.innerHTML = U.html(res.report, `Loaded ${f.name}: ${res.monthly.length} months added. Outbound peaks in ${Z.peakOut.label} (${xx(Z.peakOut.iOut)} the average day)${Z.peakInv ? `, stock in ${Z.peakInv.label}` : ''}.`); return;
       }
     }
     else { let sh; try { sh = await XLSX_MIN.read(await f.arrayBuffer()); } catch (e) { U.unreadable(R0, f.name, e); msg.innerHTML = U.html(R0); return; } res = SD.parse(sh, f.name); }
@@ -8975,15 +9178,10 @@ async function loadFile(f) {
 function applyData(res, name) {
   const msg = fileMsg;
   if (!res.report.ok || !res.data) { msg.innerHTML = U.html(res.report); return false; }
-  app.data = res.data; Object.assign(app.set, res.data.settings || {});
-  if (app.src !== 'mine') setSrc('mine');
-  const d = res.data;
-  const Z = SD.season(d.monthly, 'avg');
-  if (!Z) app.set.season = 'avg';
-  msg.innerHTML = U.html(res.report, `Loaded ${esc(name)}: ${fmt(d.skus.length)} SKUs, ${fmt(d.skus.reduce((a, s) => a + s.d, 0))} cases on an average day${Z ? `, ${d.monthly.length} months (outbound peaks in ${Z.peakOut.label} at ${xx(Z.peakOut.iOut)})` : ''}${d.own && d.own.settings ? `, ${d.own.settings} settings` : ''}. The simulator now runs your data.`);
-  app.sitBase = {}; app.sit = app.set.season === 'peak' ? 'peak' : 'typical'; renderSits();
-  syncSliders(); renderScen(); renderSeason(); renderDataHint(); restart(false); renderTech(); if (d.own && d.own.settings) saveLayout();
-  if (app.starting) { const m = $('#fileMsg').innerHTML; renderStart(); fileMsg.innerHTML = m; }
+  app.data = res.data; app.src = 'mine'; Object.assign(app.set, res.data.settings || {});
+  const d = res.data, Z = SD.season(d.monthly, 'avg'); if (!Z) app.set.season = 'avg';
+  startReal(); if (d.own && d.own.settings) saveLayout();
+  msg.innerHTML = U.html(res.report, `${name} is loaded and the warehouse now runs it.`);
   return true;
 }
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
@@ -9589,7 +9787,7 @@ function monthChart(o) {   // o: { title, sub, months, val, sel, peak, avg, fmtV
   const key = (o.lines || []).map(l => `<span style="white-space:nowrap"><svg viewBox="0 0 16 6" aria-hidden="true"><line x1="0" x2="16" y1="3" y2="3" stroke="${l.col || '#c4c3bf'}" stroke-width="1.5" ${l.dash ? 'stroke-dasharray="4 3"' : ''}/></svg>${esc(l.label)}</span>`).join(' · ');
   return `<div class="chart"><h5>${esc(o.title)}</h5><small>${key || esc(o.sub)}${key && o.sub ? ` · ${esc(o.sub)}` : ''}</small><svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)} by month">${g}</svg></div>`;
 }
-const crewKey = () => JSON.stringify([app.data.name, app.data.skus.length, app.data.monthly && app.data.monthly.length, app.data.monthly && app.data.monthly.map(m => m.out + ':' + (m.inv || 0)).join(','), app.seed, { ...app.set, season: 0 }, app.std, app.perf]);
+const crewKey = () => JSON.stringify([app.data.name, app.data.skus.length, app.data.monthly && app.data.monthly.length, app.data.monthly && app.data.monthly.map(m => m.out + ':' + (m.inv || 0)).join(','), app.seed, { ...app.set, season: 0, orderDay: 0 }, app.std, app.perf, dataKey()]);
 function seasonCard() {
   const Z = seasonNow();
   if (!Z) return `<section class="panel"><h4>Seasonality · sizing for the peak</h4><p class="lead">This data has no monthly history, so the simulator runs one average day all year and storage is sized for the average stock. A building sized for the average runs out of room and crew in the busy months.</p><p class="lead">Add the <b>Monthly</b> sheet of the template: one row per month for the last 12 months, with outbound cases, order lines, inbound pallets and pallets on hand at month end. The simulator then shows the peak, sizes storage for it and runs any month.</p></section>`;
@@ -9642,7 +9840,7 @@ function runYear(withAuto) {
   for (const m of Z.months) {
     const f = SD.factors(app.data.monthly, m.key), g = Math.max(f.out, f.in);   // enough people for the month, so the count of who is really needed is not cut short
     const crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
-    crews.push(crew); jobs.push({ ...base, auto: null, set: { ...base.set, season: m.key, ...crew }, sf: f }); if (withAuto) jobs.push({ ...base, set: { ...base.set, season: m.key, ...crew }, sf: f });
+    crews.push(crew); jobs.push({ ...base, auto: null, set: { ...base.set, season: m.key, orderDay: null, ...crew }, sf: f }); if (withAuto) jobs.push({ ...base, set: { ...base.set, season: m.key, orderDay: null, ...crew }, sf: f });
   }
   app.yearRun = { k: 0, n: N, auto: withAuto };
   const prog = () => { const r = app.yearRun; if (!r) return; document.querySelectorAll('[data-yearprog]').forEach(el => { el.textContent = `Simulating the year · ${Math.floor(r.k / (withAuto ? 2 : 1))} of ${N} months done${withAuto ? ', both floors' : ''}`; }); };
@@ -9675,7 +9873,7 @@ function simBrief() {
   const yearROI = isAuto && Z && yearReady(true), R = isAuto ? (yearROI ? compareYear() : compare()) : null;
   const pk = peakStock(), stockNow = pk != null ? pk : stockPallets(), pf = resFull(st, stockNow), rows = scenRows();
   const mnB = Y ? Math.min(...Y.rows.map(r => r.man.total)) : null, mxB = Y ? Math.max(...Y.rows.map(r => r.man.total)) : null;
-  const dayPeople = needed(man).reduce((a, r) => a + r.need, 0), dayLabel = Z && Z.sel ? `${Z.sel.label} day` : 'average day';
+  const dayPeople = needed(man).reduce((a, r) => a + r.need, 0), dayLabel = dayWords();
   const t = [
     { l: 'Building', v: `${fmt(G.W)} × ${fmt(G.H)}`, u: 'ft', s: `${fmt(G.W * G.H)} sq ft · ${app.set.clear} ft clear · ${G.levels} beam levels` },
     { l: 'Storage', v: fmt(st.positions), u: 'positions', s: `${sc.name} · ${fmt(st.faces)} pick faces · ${st.aisles} aisles` },
@@ -9742,8 +9940,8 @@ function simBrief() {
     ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
     ['Picking', `${PICKS.pickMethod.find(x => x.k === app.set.pickMethod).name}, ${PICKS.route.find(x => x.k === app.set.route).name.toLowerCase()} walking${app.set.palTrip > 1 && app.set.pickMethod !== 'zone' ? ', two pallets a trip' : ''}; products ${PICKS.placement.find(x => x.k === app.set.placement).name.toLowerCase()}${app.set.absentP || app.set.newP ? `; ${app.set.absentP}% sick, ${app.set.newP}% new hires` : ''}`],
     ['Shift', `${hhmm(app.set.shiftStart)}–${hhmm(app.set.shiftEnd)}${app.set.breaks ? ', breaks and lunch' : ', no breaks'}`],
-    ['Volume', `${(+app.set.mult).toFixed(1)}× your data · ${(+app.set.lpo).toFixed(1)} lines per order`],
-    ['Day simulated', Z && Z.sel ? Z.sel.label : 'Average day'],
+    ['Volume', `${(+app.set.mult).toFixed(1)}× your data · ${(app.plan.d.lines / Math.max(1, app.plan.orders.length)).toFixed(1)} lines per order`],
+    ['Day simulated', realDay() ? `${dayText(realDay(), true)}, real orders` : Z && Z.sel ? Z.sel.label : 'Average day'],
     ['Labor cost', `$${(+app.cost.wage).toFixed(2)}/h + ${app.cost.burden}% benefits (BLS US averages unless changed) · ${app.plan.shift.shifts * app.cost.shifts} shift${app.plan.shift.shifts * app.cost.shifts > 1 ? 's' : ''} a day, ${(app.plan.shift.paid).toFixed(1)} paid hours each`],
     ...(R ? [['Payback basis', yearROI ? `Whole year (${R.year.days} working days)` : `${dayLabel} × ${app.cost.days} days`]] : []),
     ['Crew rule', 'each role at or under 85% busy, plus 8% cover for absence and at least one per role'],
@@ -9874,7 +10072,7 @@ const IDEAS = [
   ['Two more pickers', c => c.set.pickers <= 38 && c.mode !== 'auto', s => { s.set.pickers += 2; }], ['Double-deep racks', c => c.set.scenario === 'single' && c.mode !== 'auto', s => { s.set.scenario = 'double'; }],
   ['Add robots', c => c.mode !== 'auto', s => { s.mode = 'auto'; Object.assign(s.tech, { asrs: false, arms: false, af: true, amr: true, ptl: true }); }],
 ];
-const dayKey = job => JSON.stringify([job, app.nDays, app.data.name, app.data.skus.length]);
+const dayKey = job => JSON.stringify([job, app.nDays, dataKey()]);
 function runSetup(job) {   // each setup runs the same days; results are kept until something about it changes
   const key = dayKey(job); let r = app.cmpRes.get(key); if (r) return r;
   r = { k: 0, n: app.nDays, R: null }; app.cmpRes.set(key, r); if (app.cmpRes.size > 40) app.cmpRes.delete(app.cmpRes.keys().next().value);
@@ -9899,7 +10097,7 @@ function renderCompare(force) {
   const cols = [{ id: 0, name: 'Now', st: now }, ...app.setups], J = cols.map(c => jobFor(c.st)), ideas = IDEAS.filter(i => i[1](now)).slice(0, 6), full = app.setups.length >= 4;
   $('#v-dash').innerHTML = `<section class="panel" id="cmpCard"><div class="ctop"><h4>Compare setups</h4><span class="msg">Every setup runs the same orders and trucks.</span><span class="sp"></span><div class="seg" role="group" aria-label="Days to run" id="nDays">${[1, 5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div><button class="btn" id="keepNow" ${full ? 'disabled title="Up to four saved setups"' : ''}>Save the current setup</button></div>
     <div class="ideas" id="ideas" style="margin-bottom:8px">${full ? 'Remove a setup to try another idea.' : `Try an idea on today's setup: ${ideas.map(i => `<button class="chip" data-i="${IDEAS.indexOf(i)}">+ ${i[0]}</button>`).join('')}`}</div>
-    <div class="tablewrap" style="max-height:none"><table class="cmp"><thead><tr><th scope="col"><span class="msg">${app.nDays > 1 ? `Average of ${app.nDays} days` : 'The day on screen'}</span></th>${cols.map((c, i) => `<th scope="col">${c.id ? `<input class="nm" data-id="${c.id}" value="${esc(c.name)}" maxlength="40" aria-label="Name of this setup">` : 'Now'}<div class="what">${i ? esc(short(changes(J[0], J[i]))) : 'What runs on the floor above'}</div>${c.id ? `<div class="btns"><button class="btn" data-use="${c.id}">Use it</button><button class="btn" data-del="${c.id}" aria-label="Remove ${esc(c.name)}">Remove</button></div>` : ''}</th>`).join('')}</tr></thead><tbody id="cmpBody"></tbody></table></div></section>`;
+    <div class="tablewrap" style="max-height:none"><table class="cmp"><thead><tr><th scope="col"><span class="msg">${app.nDays > 1 ? realDay() && app.data.orders.days.length > 1 ? `Average of ${app.nDays} of your days, from ${dayText(realDay())}` : `Average of ${app.nDays} days` : 'The day on screen'}</span></th>${cols.map((c, i) => `<th scope="col">${c.id ? `<input class="nm" data-id="${c.id}" value="${esc(c.name)}" maxlength="40" aria-label="Name of this setup">` : 'Now'}<div class="what">${i ? esc(short(changes(J[0], J[i]))) : 'What runs on the floor above'}</div>${c.id ? `<div class="btns"><button class="btn" data-use="${c.id}">Use it</button><button class="btn" data-del="${c.id}" aria-label="Remove ${esc(c.name)}">Remove</button></div>` : ''}</th>`).join('')}</tr></thead><tbody id="cmpBody"></tbody></table></div></section>`;
   app.cmpJobs = J; J.forEach(runSetup); paintCompare();
 }
 function paintCompare() {
@@ -9923,12 +10121,14 @@ $('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best') chartT
 
 /* ---------- find the best setup ---------- */
 app.goal = 0.99; app.allow = { crew: true, how: true, gear: true }; app.find = null;
-const findKey = () => JSON.stringify([jobNow(), app.data.name]);
+const findKey = () => JSON.stringify([jobNow(), dataKey()]);
+// with a real order history the search runs the busiest day, a quiet one, and days in between
+function findDays() { const r = realDay(); if (!r) return {}; const D = app.data.orders.days, at = D.indexOf(r), L = byCases(), n = L.length, pick = [L[n - 1], r, L[Math.floor(n * 0.75)], L[n >> 1], L[Math.floor(n * 0.25)]]; return { ks: [...new Set(pick)].map(d => (D.indexOf(d) - at + n) % n), volume: k => D[(at + k) % n].cases }; }
 async function findBest() {
   if (app.find && app.find.on) return; const st = setupNow(), base = jobNow(), F = app.find = { on: true, halt: false, target: app.goal, pts: [], path: [], n: 0, k0: findKey(), base, t0: performance.now(), check: 0, of: 0 }; renderFinder(true);
   const lim = app.mode === 'auto' && app.Ga && app.Ga.auto ? { cranes: SITE.buildAsrs({ ...layoutSet(), cranes: 99, asrsHeight: app.fleet.height }).stats.maxCranes, cells: app.Ga.A.nCellMax } : {};
   try {
-    const R = await LAB.search({ base, target: F.target, allow: app.allow, lim, stop: () => F.halt, run: (jobs, each) => pool.run(jobs, each, { stop: () => F.halt }),
+    const R = await LAB.search({ base, target: F.target, allow: app.allow, lim, ...findDays(), stop: () => F.halt, run: (jobs, each) => pool.run(jobs, each, { stop: () => F.halt }),
       tell: e => { F.n = e.n; if (e.type === 'tried') F.pts.push(e.c); else if (e.type === 'best') F.path.push(e.c); else if (e.type === 'check') F.of = e.k * 4; else if (e.type === 'checked') F.check++; paintFinder(); } });
     F.R = R; if (R) { F.st = setupFrom(R.best.job, st); F.chg = changes(base, R.best.job); }
   } catch (err) { console.error(err); F.err = true; }
@@ -9985,8 +10185,8 @@ function renderDash(force) {
   // manual vs automated
   if (tab === 'auto' && !(app.mode === 'auto' && app.auto)) h += `<section class="panel"><h4>Manual vs automated</h4><p class="lead">Add robots and both warehouses run the same orders and trucks side by side. This tab then shows the people, service and payback of each.</p><button class="btn pri" id="goAuto">Switch on automation</button></section>`;
   if (tab === 'auto' && app.mode === 'auto' && app.auto) {
-    const Z = seasonNow(), yearB = !!Z && app.basis === 'year', bkey = yearB ? 'year' : app.set.season === 'avg' ? 'avg' : Z && Z.sel === Z.peakOut ? 'peak' : 'month';
-    const basisSeg = Z ? `<div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="msg">Payback basis</span><div class="seg" role="group" aria-label="Payback basis" id="dBasis">${[['year', 'Whole year · 12 months'], ['avg', 'Average day'], ['peak', `Peak day · ${Z.peakOut.short}`], ...(bkey === 'month' ? [['month', `${Z.sel.short} day`]] : [])].map(([k, l]) => `<button data-b="${k}" aria-pressed="${bkey === k}">${l}</button>`).join('')}</div></div>` : '';
+    const Z = seasonNow(), yearB = !!Z && app.basis === 'year', bkey = yearB ? 'year' : realDay() ? 'real' : app.set.season === 'avg' ? 'avg' : Z && Z.sel === Z.peakOut ? 'peak' : 'month';
+    const basisSeg = Z ? `<div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="msg">Payback basis</span><div class="seg" role="group" aria-label="Payback basis" id="dBasis">${[['year', 'Whole year · 12 months'], ...(realDay() ? [['real', dayText(realDay())]] : []), ['avg', 'Average day'], ['peak', `Peak day · ${Z.peakOut.short}`], ...(bkey === 'month' ? [['month', `${Z.sel.short} day`]] : [])].map(([k, l]) => `<button data-b="${k}" aria-pressed="${bkey === k}">${l}</button>`).join('')}</div></div>` : '';
     if (!ended) h += `<section class="panel"><h4>Manual vs automated</h4>${basisSeg}<p class="lead">Both warehouses are running the same orders and trucks. The comparison and payback need the whole shift.</p><button class="btn pri" id="dSkip2">Run the full day now</button></section>`;
     else if (yearB && !yearReady(true)) {
       if (!app.yearRun) setTimeout(() => runYear(true), 0);
@@ -10039,17 +10239,17 @@ function renderDash(force) {
   const ga = $('#goAuto'); if (ga) ga.addEventListener('click', () => { setMode('auto'); openPanel('tech'); renderDash(true); });
   for (const id of ['dSkip', 'dSkip2']) { const b = $('#' + id); if (b) b.addEventListener('click', () => skipToEnd(() => renderDash(true))); }
   el.querySelectorAll('tr[data-scen]').forEach(tr => tr.addEventListener('click', () => { app.set.scenario = tr.dataset.scen; renderScen(); restart(false); renderTech(); }));
-  const goMonth = k => { app.basis = 'day'; app.set.season = k; renderSeason(); restart(false); renderTech(); };
+  const goMonth = k => { app.basis = 'day'; touch('orderDay'); app.set.orderDay = null; app.set.season = k; renderSeason(); restart(false); renderTech(); };
   el.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => goMonth(b.dataset.season)));
   el.querySelectorAll('tr[data-season-row]').forEach(tr => tr.addEventListener('click', () => goMonth(tr.dataset.seasonRow)));
   const sc = $('#seasonCard'); if (sc) { sc.addEventListener('click', e => { const t = e.target.closest('svg [data-m]'); if (t) { if (dtip) dtip.hidden = true; goMonth(t.dataset.m); } }); sc.addEventListener('mousemove', chartTip); sc.addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; }); }
   const cpb = $('#crewPlanBtn'); if (cpb) cpb.addEventListener('click', () => { runYear(app.mode === 'auto' && !!app.auto); renderDash(true); });
   const cs = $('#costs'); if (cs) cs.addEventListener('change', e => { const k = e.target.dataset.cost; const v = +e.target.value; if (k && isFinite(v) && v >= 0) { app.cost[k] = v; if (k === 'wage' || k === 'burden') { SCORE.setLabor(app.cost.wage, app.cost.burden); renderLabor(); } renderDash(true); } });
   const bs = $('#dBasis'); if (bs) bs.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.dataset.b === 'month') return;
+    const b = e.target.closest('button'); if (!b || b.dataset.b === 'month') return; if (b.dataset.b === 'real') { app.basis = 'day'; renderDash(true); return; }
     if (b.dataset.b === 'year') { app.basis = 'year'; renderDash(true); return; }
     app.basis = 'day'; const k = b.dataset.b;
-    if (app.set.season !== k) { app.set.season = k; renderSeason(); restart(false); renderTech(); }
+    if (app.set.season !== k || app.set.orderDay) { touch('orderDay'); app.set.orderDay = null; app.set.season = k; renderSeason(); restart(false); renderTech(); }
     if (!(app.man.ended && (!app.auto || app.auto.ended))) skipToEnd(() => renderDash(true)); else renderDash(true);
   });
 
@@ -10214,7 +10414,7 @@ function openCustomize(btn) {
 }
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === 'Escape') { if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
 function toggleKey(on) { $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
@@ -10232,7 +10432,7 @@ function updateFeed() {
 /* ================= setup: the kind of day, the setup bar and its drawer ================= */
 const SITS = [
   { k: 'typical', name: 'Typical day', sub: 'Average volume, trucks mostly on time', patch: () => ({}) },
-  { k: 'peak', name: 'Peak day', sub: 'A busy day in the busiest month', patch: () => seasonNow() ? { season: 'peak' } : { mult: Math.min(3, +(app.set.mult * 1.3).toFixed(1)) } },
+  { k: 'peak', name: 'Peak day', sub: 'A busy day in the busiest month', patch: () => app.data.orders ? { orderDay: busiestDay().date } : seasonNow() ? { season: 'peak' } : { mult: Math.min(3, +(app.set.mult * 1.3).toFixed(1)) } },
   { k: 'late', name: 'Late trucks', sub: 'One in three arrives over 30 min late', patch: () => ({ lateP: 35, arrSd: 30 }) },
   { k: 'short', name: 'Short crew', sub: 'One in four calls in sick', patch: () => ({ absentP: 25 }) },
   { k: 'rough', name: 'Rough day', sub: 'Breakdowns, rush orders, a spill and more', patch: () => ({ trouble: 'rough' }) },
@@ -10257,7 +10457,7 @@ const PANES = [
   { k: 'building', name: 'Building and dock', ic: IC('<path d="M2 16V6l7-4 7 4v10M5 16V9.5h8V16M5 12.7h8"/>'), v: () => [`${fmt(app.set.width)} × ${fmt(app.set.depth)} ft`, `${app.set.nIn} in, ${app.set.nOut} out doors`] },
   { k: 'crew', name: 'Crew', ic: IC('<circle cx="6.5" cy="5.5" r="2.7"/><path d="M1.5 15.5c0-3 2-5 5-5s5 2 5 5M12 3.2a2.5 2.5 0 0 1 0 4.8M13.5 11c1.9.6 3 2.200 3 4.500"/>'), v: () => [`${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} on the floor`, app.set.absentP > 0 ? `${app.set.absentP}% called in sick` : `${app.set.pickers} pickers, ${app.set.forklifts} drivers`] },
   { k: 'pick', name: 'Picking', ic: IC('<path d="M2 3h2l2.200 8.500h8L16 5.500H5"/><circle cx="7.300" cy="14.700" r="1.200"/><circle cx="13" cy="14.700" r="1.200"/>'), v: () => [`${PICKS.pickMethod.find(x => x.k === app.set.pickMethod).name} picking`, `${PICKS.route.find(x => x.k === app.set.route).name.replace('path', 'route')}${/path/.test(PICKS.route.find(x => x.k === app.set.route).name) ? '' : ' route'}${app.set.pickMethod !== 'zone' && app.set.palTrip > 1 ? ', 2 pallets' : ''}`] },
-  { k: 'data', name: 'Orders and data', ic: IC('<path d="M3 4.500c0-1.400 2.700-2.500 6-2.500s6 1.100 6 2.500S12.300 7 9 7 3 5.900 3 4.500zM3 4.500v9C3 14.900 5.700 16 9 16s6-1.100 6-2.500v-9M3 9c0 1.400 2.700 2.500 6 2.500S15 10.400 15 9"/>'), v: () => [app.data.name === 'Sample distributor' ? 'Sample data' : app.data.name, app.plan ? `${fmt(app.plan.orders.length)} orders, ${fmt(app.plan.d.pickLines)} lines` : 'or upload yours'] },
+  { k: 'data', name: 'Orders and data', ic: IC('<path d="M3 4.500c0-1.400 2.700-2.500 6-2.500s6 1.100 6 2.500S12.300 7 9 7 3 5.900 3 4.500zM3 4.500v9C3 14.900 5.700 16 9 16s6-1.100 6-2.500v-9M3 9c0 1.400 2.700 2.500 6 2.500S15 10.400 15 9"/>'), v: () => [realDay() ? dayText(realDay()) : isSample() ? 'Sample data' : app.data.name, app.plan ? `${fmt(app.plan.orders.length)} orders, ${fmt(app.plan.orders.reduce((a, o) => a + o.lines.length, 0))} lines` : 'or upload yours'] },
   { k: 'shift', name: 'Shift and standards', ic: IC('<circle cx="9" cy="9" r="7"/><path d="M9 4.800V9l2.800 1.800"/>'), v: () => [`${hhmm(app.set.shiftStart)} to ${hhmm(app.set.shiftEnd)}`, app.set.breaks ? 'breaks and lunch' : 'no breaks'] },
 ];
 function renderSetbar() {
@@ -10280,18 +10480,16 @@ const OPSM = [
   { k: 'assist', name: 'Crew with robots', sub: 'Mobile robots, driverless trucks and pick-to-light help the crew', on: () => app.mode === 'auto' && !asrsOn(), go: () => { app.mode = 'auto'; Object.assign(app.tech, { asrs: false, arms: false, af: true, amr: true, ptl: true }); } },
   { k: 'auto', name: 'Fully automated', sub: 'Crane storage up to 60 ft high and robot arms that build the pallets', on: () => app.mode === 'auto' && asrsOn(), go: () => { app.mode = 'auto'; Object.assign(app.tech, { asrs: true, arms: true, af: true, amr: true }); } },
 ];
-let stData = false;
 function renderStart() {
-  const G = SITE.build(layoutSet()), n = app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers, d = app.data, sf = sfNow(), sample = d.name === 'Sample distributor';
+  const G = SITE.build(layoutSet()), n = app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers, d = app.data, sf = sfNow(), sample = isSample();
   const opt = (g, k, on, b, sub, svg = '') => `<button type="button" class="opt" data-g="${g}" data-k="${k}" aria-pressed="${on}">${svg}<b>${b}</b><span>${sub}</span></button>`;
   const keep = $('#stbox').scrollTop;
   $('#stbox').innerHTML = `<h1 id="stTitle">Set up a warehouse and watch it run a day</h1><p class="sub">Every truck, person and pallet is simulated. Choose the basics here; you can change anything while it runs.</p>
     <div class="stq"><div><b>Who does the work</b></div><div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div></div>
     <div class="stq"><div><b>Storage</b><span>How pallets are racked</span></div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div></div>
     <div class="stq"><div><b>Kind of day</b></div><div class="opts">${SITS.map(s => opt('sit', s.k, app.sit === s.k, s.name, s.sub)).join('')}</div></div>
-    <div class="stq"><div><b>Orders and products</b></div><div><div class="opts">${opt('src', 'sample', sample && !stData, 'Sample distributor', `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day`)}${opt('src', 'mine', !sample || stData, sample ? 'Your own data' : esc(d.name), sample ? 'Upload an Excel or CSV file' : `${fmt(d.skus.length)} products loaded`)}</div>
-      ${stData || !sample ? `<div class="need"><b>What the file needs.</b> One row per product: SKU, cases shipped a day, order lines a day and cases per pallet. Stock on hand, carriers with cut-off times, inbound trucks and 12 months of history are optional and make the day more exact. The template has every column explained, and the file never leaves your browser.<div class="row"><button class="btn pri" data-a="upload">Upload file</button><button class="btn" data-a="tpl">Download the template</button></div><div class="msg" data-filemsg></div></div>` : ''}</div></div>
-    <div class="stfoot"><p><b>${fmt(G.stats.positions)}</b> pallet positions, <b>${n}</b> people on the floor, <b>${fmt(d.skus.reduce((a, s) => a + s.d, 0) * app.set.mult * sf.out)}</b> cases to ship, <b>${app.set.nIn + app.set.nOut}</b> dock doors</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Start the shift</button></div>`;
+    <div class="stq"><div><b>Orders and products</b></div><div><div class="opts">${opt('src', 'sample', sample && !d.orders, SAMPLE, `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day`)}${opt('src', 'mine', !sample || !!d.orders, sample ? d.orders ? 'Four weeks of sample orders' : 'Your own data' : esc(d.name), sample && !d.orders ? 'Drop in an Excel or CSV export; see what it needs' : `${fmt(d.skus.length)} products${d.orders ? `, ${d.orders.days.length} day${d.orders.days.length > 1 ? 's' : ''} of real orders` : ''}. Click to change`)}</div></div></div>
+    <div class="stfoot"><p><b>${fmt(G.stats.positions)}</b> pallet positions, <b>${n}</b> people on the floor, <b>${fmt((realDay() ? realDay().cases : d.skus.reduce((a, s) => a + s.d, 0) * sf.out) * app.set.mult)}</b> cases to ship, <b>${app.set.nIn + app.set.nOut}</b> dock doors</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Start the shift</button></div>`;
   $('#stbox').scrollTop = keep;
 }
 function openStart() { app.starting = true; app.bg = 0; setPlay(false); openPanel(null); closePop(); renderStart(); $('#start').hidden = false; $('#stbox [data-a=go]').focus({ preventScroll: true }); }
@@ -10299,9 +10497,9 @@ function closeStart(panel) { app.starting = false; $('#start').hidden = true; se
 $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a } = b.dataset;
-  if (a === 'go') return closeStart(); if (a === 'tune') return closeStart('building'); if (a === 'upload') return $('#file').click(); if (a === 'tpl') return downloadTemplate();
+  if (a === 'go') return closeStart(); if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { app.set.scenario = k; renderScen(); } else if (g === 'sit') setSit(k, false);
-  else if (g === 'src') { stData = k === 'mine'; if (k === 'sample' && app.data.name !== 'Sample distributor') { app.data = SD.sampleData(); syncSliders(); setSrc('sample', true); } }
+  else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
   renderStart(); const f = $(`#stbox [data-g="${g}"][data-k="${k}"]`); if (f) f.focus({ preventScroll: true });
 });
 

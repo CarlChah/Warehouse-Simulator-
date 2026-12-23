@@ -15,7 +15,7 @@ const WHS_SIMDATA = (() => {
     ['width', 'Building width', 'ft', 220, 600, 380, 'num'],
     ['depth', 'Building depth', 'ft', 180, 480, 280, 'num'],
     ['clear', 'Clear height', 'ft', 20, 40, 32, 'num'],
-    ['pitch', 'Level height (beam to beam)', 'in', 48, 84, 56, 'num'],
+    ['pitch', 'Level height (beam to beam)', 'in', 48, 84, 58, 'num'],
     ['nIn', 'Inbound doors', 'doors', 1, 10, 3, 'num'],
     ['nOut', 'Outbound doors', 'doors', 1, 10, 4, 'num'],
     ['stalls', 'Yard stalls', 'stalls', 0, 20, 6, 'num'],
@@ -49,7 +49,7 @@ const WHS_SIMDATA = (() => {
     ['maxPal', 'Max pallets per inbound trailer', 'pallets', 6, 30, 26, 'num'],
     ['maxOut', 'Max pallets per outbound trailer', 'pallets', 6, 30, 26, 'num'],
   ];
-  const DEFAULTS = Object.fromEntries(SETTINGS.map(s => [s[0], s[5]]));
+  const DEFAULTS = { ...Object.fromEntries(SETTINGS.map(s => [s[0], s[5]])), orderDay: null };   // orderDay: a ship date from the Orders sheet to replay; null = a day made from the averages
   // outbound trailers, one row per departure (store routes on the own fleet, LTL pickups); cut-offs in minutes after midnight
   const CARRIERS = [
     ['Store route N1', 'Own fleet', 510, 0.074], ['Store route E1', 'Own fleet', 535, 0.074], ['LTL Express AM', 'LTL carrier', 560, 0.062], ['Store route S1', 'Own fleet', 585, 0.074],
@@ -63,7 +63,7 @@ const WHS_SIMDATA = (() => {
     [570, 'Prairie Foods', 24, 'live'], [630, 'Brightway Household', 14, 'live'], [690, 'Harbor Snacks', 22, 'live'], [750, 'Northern Paper Mills', 16, 'live']];
 
   /* ---------- the sample: ~600 SKUs, Pareto demand ---------- */
-  const PH = { BEV: 42, SNK: 46, GRO: 43, HHC: 44, PAP: 52, PRC: 40, PET: 44 };   // typical full-pallet height by category, inches
+  const PH = { BEV: 42, SNK: 44, GRO: 43, HHC: 44, PAP: 44, PRC: 40, PET: 44 };   // typical full-pallet height by category, inches
   const WT = { BEV: [18, 40], SNK: [4, 12], GRO: [14, 46], HHC: [12, 44], PAP: [6, 16], PRC: [5, 18], PET: [12, 70] };   // case weight range by category, lb
   const CATS = [
     ['BEV', 'Beverages', 0.18, [60, 96], ['Sparkling water 12 × 355 mL', 'Orange juice 6 × 1.75 L', 'Cola 24 × 355 mL', 'Iced tea 12 × 500 mL', 'Sports drink 24 × 591 mL', 'Spring water 24 × 500 mL', 'Ginger ale 12 × 355 mL', 'Cold brew coffee 12 × 325 mL', 'Kombucha 12 × 414 mL', 'Lemonade 6 × 1.5 L']],
@@ -143,7 +143,7 @@ const WHS_SIMDATA = (() => {
     const sel = key === 'peak' ? peakOut : months.find(m => m.key === key) || null;
     return { months, peakOut, peakIn, peakInv, sel, avg: { out: aOut, lines: aLines, inb: aIn, inv: aInv }, has: { lines: aLines != null, inb: aIn != null, inv: aInv != null } };
   }
-  // The day to simulate, shared by the Warehouse Simulator and Dock Control: 'avg', 'peak' (the peak month's average day
+  // The day to simulate, 'avg', 'peak' (the peak month's average day
   // times peakDay, a busy day inside that month) or a month key. Days after the first in a multi-day run vary by about 7%.
   const SAMPLE_SEED = 20260214;
   function dayFactors(monthly, key, peakDay = 1.15) {
@@ -206,6 +206,16 @@ const WHS_SIMDATA = (() => {
     { key: 'pallets', label: 'Pallets', what: 'pallets on the truck on an average day', aliases: ['pallet count', 'pallets on trailer', 'qty', 'quantity', 'plts'] },
     { key: 'mode', label: 'Live / drop', what: 'live or drop', aliases: ['mode', 'live drop', 'live or drop', 'mode live drop', 'unload type'] },
   ];
+  // the order history: one row per order line. Every ship date in it is a day the simulator can replay.
+  const ORDER_COLS = [
+    { key: 'no', label: 'Order number', required: true, what: 'the same number on every line of an order', aliases: ['order', 'order no', 'order id', 'order num', 'order nbr', 'sales order', 'sales order number', 'so number', 'delivery', 'delivery number', 'pick ticket'] },
+    { key: 'sku', label: 'SKU', required: true, what: 'the item code, as in Products', aliases: ['item', 'item number', 'item code', 'item no', 'product', 'product code', 'sku code', 'part number', 'material', 'article'] },
+    { key: 'qty', label: 'Quantity', required: true, what: 'how many were ordered on the line, in cases unless Unit says otherwise', aliases: ['qty', 'cases', 'cases ordered', 'order qty', 'order quantity', 'ordered qty', 'qty ordered', 'cases shipped', 'shipped cases', 'qty shipped', 'shipped qty', 'quantity shipped', 'quantity ordered'] },
+    { key: 'uom', label: 'Unit', what: 'case, each or pallet; blank means case', aliases: ['uom', 'unit of measure', 'qty uom', 'order uom'] },
+    { key: 'date', label: 'Ship date', what: 'each date becomes a day you can replay', aliases: ['date', 'shipped date', 'date shipped', 'ship day', 'planned ship date', 'requested ship date', 'order date', 'delivery date'] },
+    { key: 'time', label: 'Released (HH:MM)', what: 'when the order reached the floor; blank = spread over the shift', aliases: ['released', 'release time', 'released at', 'order time', 'time', 'drop time', 'created'] },
+    { key: 'route', label: 'Carrier', what: 'the departure it leaves on, named as in Carriers', aliases: ['route', 'departure', 'carrier name', 'route name', 'ship via', 'load', 'trailer'] },
+  ];
   const MONTHLY_COLS = [
     { key: 'month', label: 'Month', required: true, what: 'the month, for example 2025-12 or Dec 2025', aliases: ['period', 'month year', 'month ending', 'month end', 'date', 'fiscal month', 'year month', 'yyyy mm'] },
     { key: 'days', label: 'Working days', what: 'shipping days in the month; blank = weekdays', aliases: ['days', 'work days', 'shipping days', 'operating days', 'business days', 'working days in month'] },
@@ -217,11 +227,19 @@ const WHS_SIMDATA = (() => {
   const monthlyRows = data => (data.monthly || []).map(m => [m.y ? `${m.y}-${pad(m.mi + 1)}` : MONL[m.mi], m.days ?? '', m.out, m.lines ?? '', m.inb ?? '', m.inv ?? '']);
   const ptLabel = p => { const t = String(p || '').toLowerCase(); return /pallet/.test(t) ? 'Full pallet' : /^(each|ea|unit)/.test(t) ? 'Each' : 'Case'; };
   const setVal = (s, v) => s[6] === 'time' ? hhmm(v) : s[6] === 'bool' ? (v ? 'Yes' : 'No') : s[6] === 'pct' ? v / 100 : v;
-  function sheets(data, set) {
+  // the orders of an upload, or of a simulated plan, as rows of the Orders sheet
+  function orderRows(data, plan) {
+    const out = [], q = (i, c, u) => data.skus[i].ptype === 'each' || data.skus[i].ptype === 'Each' ? [u ?? Math.max(1, Math.round(c * (data.skus[i].upc || 12))), 'each'] : [Math.round(c * 100) / 100, 'case'];
+    if (data.orders) for (const d of data.orders.days) for (const o of d.orders) for (const [i, c] of o.lines) out.push([o.id, data.skus[i].id, ...q(i, c), d.date === 'one' ? '' : d.date, o.rel == null ? '' : hhmm(o.rel), o.car || '']);
+    else if (plan) for (const o of plan.orders) for (const l of o.lines) out.push([o.no, data.skus[l.sku].id, ...q(l.sku, l.cases, l.units), plan.date || '2026-11-16', hhmm(plan.set.shiftStart + o.release / 60), plan.carriers[o.carrier].name.replace(/ · trailer \d+$/, '')]);
+    return out;
+  }
+  function sheets(data, set, orders = []) {
     const S = { ...DEFAULTS, ...(set || {}) };
     return [
       { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 8: 'int', 9: 'int', 10: 'int' },
         rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
+      { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
       { name: 'Inbound', headers: INBOUND_COLS.map(c => c.label), widths: [20, 30, 10, 12], formats: { 2: 'int' }, rows: data.inbound.map(x => [hhmm(x.time), x.vendor || '', x.pallets ?? '', x.mode || '']) },
@@ -230,18 +248,24 @@ const WHS_SIMDATA = (() => {
         rows: SETTINGS.map(s => [s[1], setVal(s, S[s[0]]), s[2], s[6] === 'choice' ? s[7].join(' / ') : s[6] === 'bool' ? 'Yes / No' : s[6] === 'time' ? `${hhmm(s[3])} to ${hhmm(s[4])}` : s[6] === 'pct' ? `${s[3]}% to ${s[4]}%` : `${s[3]} to ${s[4]}`,
           { scenario: 'single = all single-deep · double = all double-deep · mixed = singles and doubles · dense = singles, doubles and 3-4 deep push-back', mult: '1 = the cases and lines in Products; 1.5 = 50% more', backlog: 'Share of the day\'s orders already released when the shift starts', season: 'avg = the average day in Products · peak = the busiest outbound month on the Monthly sheet · or a month such as nov' }[s[0]] || '']) },
       { name: 'Read_me', headers: ['Sheet / column', 'What to enter'], widths: [30, 100], rows: [
-        ['How to use', 'Replace the sample rows with your own data, keep the sheet names and the headers in row 1, save as .xlsx and upload it on the Warehouse Simulator. Only Products is required; the other sheets are optional.'],
+        ['How to use', 'Replace the sample rows with your own data, keep the sheet names and the headers in row 1, save as .xlsx and upload it on the Warehouse Simulator. You need Products, or Orders, or best of all both. The other sheets are optional.'],
         ['Products', 'One row per SKU you store and ship.'],
         ['SKU', 'Required. Your item code; each one once.'],
         ['Description, Category', 'Optional. Shown when you click a pick face.'],
-        ['Cases per day', 'Required. Average cases shipped per working day (a number, 0 or more).'],
-        ['Order lines per day', 'Required. Average order lines per working day. Cannot be more than cases per day.'],
+        ['Cases per day', 'Average cases shipped per working day (a number, 0 or more). Required, unless you fill in Orders: then leave it blank and it is worked out from them.'],
+        ['Order lines per day', 'Average order lines per working day. Cannot be more than cases per day. Blank = worked out from Orders.'],
         ['Cases per pallet', 'Required. Full pallet quantity in cases (TI × HI), at least 1.'],
         ['Pallets in stock', 'Optional. Average pallets on hand. Blank = about 10 days of supply.'],
         ['Pick type', 'Optional. "Case" (cases picked from a pick face), "Each" (units picked out of a case) or "Full pallet" (shipped as whole pallets). Blank = decided from the order size.'],
         ['Units per case', 'For Each items: how many units a case holds (12 for 12 × 750 mL). Cases per day stays in cases, so 0.5 means half a case of units a day. Picking time follows the units: about 5 s a unit against 12 s a case.'],
-        ['Case weight (lb)', 'Optional. The weight of one case. Pre-slotting keeps cases of 35 lb or more on floor pallet faces at the start of the pick path, so they are picked first and go at the bottom of the pallet.'],
-        ['Pallet height (in)', 'Optional. Height of a full pallet of the SKU, wooden pallet included, in inches. Pre-slotting uses it to set the beam level height and to find pallets too tall for a standard level. Blank = 48 in.'],
+        ['Case weight (lb)', 'Optional. The weight of one case. A case of 35 lb or more takes a few seconds longer to lift and place.'],
+        ['Pallet height (in)', 'Optional. Height of a full pallet of the SKU, wooden pallet included, in inches. Used to warn about pallets too tall for a rack level. Blank = 48 in.'],
+        ['Orders', 'Optional but the most telling: your order lines, one row per line. Each ship date becomes a real day you can replay, order by order. Two to eight weeks is plenty; the latest 60 days are kept.'],
+        ['Order number, SKU, Quantity', 'Required on Orders. Repeat the order number on every line of an order. A SKU that is not in Products is added with the typical cases per pallet.'],
+        ['Unit', 'Optional. case, each or pallet. Blank = case. Eaches use Units per case, pallets use Cases per pallet.'],
+        ['Ship date', 'Optional. For example 2026-11-16 or an Excel date. Blank = every order belongs to one day.'],
+        ['Released', 'Optional. The time the order reached the floor. Orders released before the shift are waiting when it starts. Blank = spread over the shift.'],
+        ['Carrier', 'Optional. The departure the order leaves on, spelled as in Carriers. Blank = shared out by the carrier shares.'],
         ['Carriers', 'Optional. Your outbound departures, one row per trailer: name, cut-off time (24-hour HH:MM), share of orders (shares are scaled to 100%), and how early the trailer arrives. Up to 40; they share up to 6 staging lanes in departure order. A departure with more pallets than a trailer holds gets a second trailer.'],
         ['Inbound', 'Optional. Your inbound appointments on an average day: time (HH:MM), supplier, pallets on the truck and live or drop. Pallets are scaled to the day being run (a peak day brings more); a truck over the trailer limit is split into two.'],
         ['Monthly', 'Optional but recommended: your last 12 months, one row per month. The simulator uses it to see the peak, size storage for the highest stock and simulate any month. Products stays your average day and SKU mix; Monthly gives the shape of the year.'],
@@ -252,7 +276,7 @@ const WHS_SIMDATA = (() => {
         ['Inbound pallets', 'Optional. Pallets received in the month. Blank = inbound follows outbound.'],
         ['Inventory pallets', 'Optional. Pallets on hand at the month end (one snapshot per month). Used to size storage for the peak; blank = stock stays at the Products level all year.'],
         ['Settings', 'Optional. The levers on the left of the simulator. Leave a value blank to keep the default; out-of-range values are clamped.'],
-        ['CSV', 'You can also upload Products alone as a .csv with the same headers, or the Monthly sheet alone as a .csv to add seasonality to the data already loaded.'],
+        ['CSV', 'Products, Orders and Monthly can also be uploaded one at a time as .csv files with the same headers. Orders and Monthly are added to the data already loaded.'],
       ] },
     ];
   }
@@ -260,6 +284,7 @@ const WHS_SIMDATA = (() => {
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
   }
+  function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
   function sampleData() {
     const skus = sample();
@@ -267,9 +292,11 @@ const WHS_SIMDATA = (() => {
   }
 
   /* ---------- reading an upload ---------- */
-  function readProducts(R, sh, sheetName) {
-    const { col, missing } = U.columns(R, sheetName, sh.headers, PRODUCT_COLS, { extraOk: sheetName === 'Slotting_Plan' });
-    if (missing.length === PRODUCT_COLS.filter(c => c.required).length) return null;   // nothing to check row by row
+  // hasOrders: demand left blank (d, l) is worked out from the order history afterwards, see addOrders
+  function readProducts(R, sh, sheetName, hasOrders) {
+    const spec = hasOrders ? PRODUCT_COLS.map(c => c.key === 'd' || c.key === 'l' ? { ...c, required: false } : c) : PRODUCT_COLS;
+    const { col, missing } = U.columns(R, sheetName, sh.headers, spec, { extraOk: sheetName === 'Slotting_Plan' });
+    if (missing.length === spec.filter(c => c.required).length) return null;   // nothing to check row by row
     const bad = { d: [], l: [], cpp: [], stock: [], neg: [] }, noId = [], dup = [], linesHigh = [], zeroL = [], ptypeOdd = [], phOdd = [], upcOdd = [], eachNoUpc = [], wtOdd = [], seen = new Map(), skus = [];
     sh.rows.forEach((r, i) => {
       const row = i + 2, id = U.blank(r[col.id]) ? '' : String(r[col.id]).trim();
@@ -277,7 +304,7 @@ const WHS_SIMDATA = (() => {
       if (seen.has(id)) { dup.push(`${row} (${id}, first on row ${seen.get(id)})`); return; }
       seen.set(id, row);
       const val = k => !col[k] || U.blank(r[col[k]]) ? null : U.num(r[col[k]]);
-      let d = val('d'), l = val('l'), cpp = val('cpp'), stock = col.stock ? val('stock') : null;
+      let d = val('d'), l = val('l'), cpp = val('cpp'), stock = col.stock ? val('stock') : null; const open = hasOrders && d === null;
       let ok = true;
       for (const [k, v] of [['d', d], ['l', l]]) { if (v === null) { if (k === 'd') d = 0; else l = 0; } else if (!Number.isFinite(v)) { bad[k].push(row); ok = false; } else if (v < 0) { bad.neg.push(`${row} (${k === 'd' ? 'Cases per day' : 'Order lines per day'})`); ok = false; } }
       if (col.cpp && (cpp === null || !Number.isFinite(cpp) || cpp < 1)) { bad.cpp.push(row); ok = false; }
@@ -293,10 +320,10 @@ const WHS_SIMDATA = (() => {
       let upc = col.upc && !U.blank(r[col.upc]) ? U.num(r[col.upc]) : null; if (upc !== null && (!Number.isFinite(upc) || upc < 1)) { upcOdd.push(row); upc = null; }
       if (ptype === 'each' && upc === null) eachNoUpc.push(row);
       let wt = col.wt && !U.blank(r[col.wt]) ? U.num(r[col.wt]) : null; if (wt !== null && (!Number.isFinite(wt) || wt <= 0 || wt > 2500)) { wtOdd.push(row); wt = null; }
-      if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
+      const guess = !ptype; if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
       let ph = col.ph && !U.blank(r[col.ph]) ? U.num(r[col.ph]) : null;
       if (ph !== null && (!Number.isFinite(ph) || ph < 6 || ph > 120)) { phOdd.push(row); ph = null; }
-      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph) });
+      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
     });
     R.rows('error', 'num', sheetName, col.d, bad.d, 'not a number', 'Enter a number such as 12 or 3.5, or leave the cell blank for 0.');
     R.rows('error', 'num', sheetName, col.l, bad.l, 'not a number', 'Enter a number such as 4 or 0.25, or leave the cell blank for 0.');
@@ -314,15 +341,70 @@ const WHS_SIMDATA = (() => {
     R.rows('warn', 'ph', sheetName, col.ph, phOdd, 'not a pallet height from 6 to 120 in (48 in assumed)', 'Enter the full pallet height in inches, pallet included, for example 52.');
     if (!R.ok) return null;
     if (!skus.length) { R.error('empty', `${sheetName} has no product rows.`, 'Add one row per SKU under the headers, starting in row 2.', sheetName); return null; }
-    if (!skus.some(s => s.d > 0)) { R.error('no-demand', `No SKU in ${sheetName} has any cases per day, so there is nothing to pick.`, 'Fill in Cases per day and Order lines per day.', sheetName); return null; }
+    if (!hasOrders && !finishProducts(R, skus, sheetName, !!col.stock)) return null;
+    if (!col.ph) R.note(`${sheetName}: no "Pallet height (in)" column, so pallets are taken as 48 in tall.`);
+    else { const n = skus.filter(s => s.ph == null).length; if (n && n < skus.length) R.note(`${sheetName}: ${n} SKU${n > 1 ? 's have' : ' has'} no pallet height; 48 in was used.`); }
+    return skus;
+  }
+  // checks that need every product's demand: something to pick, not too many, and a stock level for each
+  function finishProducts(R, skus, sheetName, hasStock) {
+    if (!skus.some(s => s.d > 0)) { R.error('no-demand', `No SKU in ${sheetName} has any cases per day, so there is nothing to pick.`, 'Fill in Cases per day and Order lines per day, or add an Orders sheet.', sheetName); return null; }
     if (skus.length > 6000) { R.warn('too-many', `${sheetName} has ${skus.length.toLocaleString('en-US')} SKUs; the simulator keeps the 6,000 with the most order lines.`, 'Remove inactive SKUs to model them all.', sheetName); skus.sort((a, b) => b.l - a.l); skus.length = 6000; }
     const est = skus.filter(s => s.stock === null);
     for (const s of est) s.stock = Math.max(1, Math.round(s.d * 10 / s.cpp));
-    if (est.length && col.stock) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
+    if (est.length && hasStock) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
     else if (est.length) R.note(`${sheetName}: no "Pallets in stock" column, so stock is about 10 days of supply per SKU.`);
-    if (!col.ph) R.note(`${sheetName}: no "Pallet height (in)" column, so pallets are taken as 48 in tall (Pre-slotting uses heights to set the beam levels).`);
-    else { const n = skus.filter(s => s.ph == null).length; if (n && n < skus.length) R.note(`${sheetName}: ${n} SKU${n > 1 ? 's have' : ' has'} no pallet height; 48 in was used.`); }
     return skus;
+  }
+  /* The order history. Dirty rows are common in exports, so a bad row is skipped and counted; the file only fails when most of it cannot be read. */
+  const KEEP_DAYS = 60, KEEP_LINES = 250000;
+  function readOrders(R, sh, name) {
+    const { col, missing } = U.columns(R, name, sh.headers, ORDER_COLS, { extraOk: true }); if (missing.length) return null;
+    const skip = { blank: [], qty: [], neg: [], date: [], uom: [] }, rows = [];
+    sh.rows.forEach((r, i) => {
+      const row = i + 2, no = U.blank(r[col.no]) ? '' : String(r[col.no]).trim(), sku = U.blank(r[col.sku]) ? '' : String(r[col.sku]).trim(); if (!no || !sku) { skip.blank.push(row); return; }
+      const q = U.num(r[col.qty]); if (!Number.isFinite(q)) { skip.qty.push(row); return; } if (q <= 0) { skip.neg.push(row); return; }
+      let date = 'one'; if (col.date && !U.blank(r[col.date])) { date = U.date(r[col.date]); if (!date) { skip.date.push(row); return; } }
+      const un = col.uom && !U.blank(r[col.uom]) ? U.norm(r[col.uom]) : 'case'; let uom = /^(ea|each|eaches|unit|units|pc|pcs|piece|pieces)$/.test(un) ? 'each' : /pallet|^(plt|pl|pal)$/.test(un) ? 'pallet' : 'case'; if (uom === 'case' && !/^(cs|ca|case|cases|carton|cartons|ctn|box|bx)$/.test(un)) skip.uom.push(row);
+      const t = col.time ? U.time(typeof r[col.time] === 'number' ? r[col.time] % 1 : r[col.time]) : null;
+      rows.push({ no, sku, q, uom, date, rel: t, car: col.route && !U.blank(r[col.route]) ? String(r[col.route]).trim() : null });
+    });
+    const lost = skip.blank.length + skip.qty.length + skip.date.length, n = sh.rows.length;
+    if (!rows.length || lost > n * 0.3) { R.error('orders', `${name}: ${lost.toLocaleString('en-US')} of ${n.toLocaleString('en-US')} rows could not be read (${[[skip.blank, 'no order number or SKU'], [skip.qty, 'quantity is not a number'], [skip.date, 'ship date is not a date']].filter(x => x[0].length).map(x => `${x[1]} on row ${x[0].slice(0, 3).join(', ')}`).join('; ') || 'no usable rows'}).`, 'Export one row per order line, with an order number, a SKU, a quantity and a date such as 2026-11-16.', name); return null; }
+    R.rows('warn', 'o-blank', name, `${col.no} / ${col.sku}`, skip.blank, 'blank, so the line was skipped', 'Fill in both, or delete total rows.'); R.rows('warn', 'o-qty', name, col.qty, skip.qty, 'not a number, so the line was skipped', 'Numbers only, for example 12.');
+    R.rows('warn', 'o-neg', name, col.qty, skip.neg, 'zero or negative (a return or a cancelled line), so it was left out', 'Nothing to do if these are returns.'); R.rows('warn', 'o-date', name, col.date, skip.date, 'not a date, so the line was skipped', 'Use 2026-11-16 or an Excel date.'); R.rows('warn', 'o-uom', name, col.uom, skip.uom, 'not case, each or pallet (read as cases)', 'Use case, each or pallet.');
+    if (!col.date) R.note(`${name}: no "Ship date" column, so all orders are taken as one day.`);
+    return rows;
+  }
+  // puts the order lines onto the products and departures: { days: [{ date, orders: [{ id, rel, car, lines: [[product, cases]] }], cases, lines }] }
+  function addOrders(R, rows, skus, carriers, name) {
+    const at = new Map(skus.map((s, i) => [s.id.toLowerCase(), i])), added = [], cpps = skus.map(s => s.cpp).sort((a, b) => a - b), typical = cpps.length ? cpps[cpps.length >> 1] : 60, cars = new Map((carriers || []).map(c => [U.norm(c.name), c.name])), lostCar = new Map(), days = new Map();
+    for (const r of rows) {
+      let i = at.get(r.sku.toLowerCase()); if (i == null) { i = skus.length; at.set(r.sku.toLowerCase(), i); skus.push({ id: r.sku, desc: '', cat: '', d: 0, l: 0, cpp: typical, stock: null, ptype: 'case', upc: null, wt: null, ph: null, open: true, guess: true }); added.push(r.sku); }
+      const s = skus[i]; if (r.uom === 'each' && s.ptype !== 'each' && s.open && s.guess && !s.upc) { s.ptype = 'each'; s.upc = 12; s.guess = false; }
+      const c = r.uom === 'pallet' ? r.q * s.cpp : r.uom === 'each' ? r.q / (s.upc || 12) : r.q;
+      let car = null; if (r.car) { car = cars.get(U.norm(r.car)) || null; if (!car) lostCar.set(r.car, (lostCar.get(r.car) || 0) + 1); }
+      let D = days.get(r.date); if (!D) days.set(r.date, D = { date: r.date, m: new Map(), cases: 0, lines: 0 });
+      let o = D.m.get(r.no); if (!o) D.m.set(r.no, o = { id: r.no, rel: r.rel, car, l: new Map() }); if (o.rel == null) o.rel = r.rel; if (!o.car) o.car = car;
+      if (!o.l.has(i)) D.lines++; o.l.set(i, (o.l.get(i) || 0) + c); D.cases += c;
+    }
+    let list = [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1), total = list.reduce((a, d) => a + d.lines, 0); const had = list.length;
+    while (list.length > 1 && (list.length > KEEP_DAYS || total > KEEP_LINES)) total -= list.shift().lines;
+    if (list.length < had) R.warn('o-days', `${name} covers ${had} days; the latest ${list.length} were kept.`, 'Two to eight weeks is plenty.', name);
+    if (added.length) R.warn('o-sku', `${name}: ${added.length.toLocaleString('en-US')} SKU${added.length > 1 ? 's' : ''} not in Products ${added.length > 1 ? 'were' : 'was'} added at ${typical} cases per pallet (${added.slice(0, 4).join(', ')}${added.length > 4 ? '…' : ''}).`, 'Add them to Products with their own cases per pallet.', name);
+    if (lostCar.size) R.warn('o-car', `${name}: ${lostCar.size} carrier name${lostCar.size > 1 ? 's' : ''} not in Carriers (${[...lostCar.keys()].slice(0, 4).join(', ')}${lostCar.size > 4 ? '…' : ''}); those orders were shared out over the departures.`, 'Spell them as in the Carriers sheet.', name);
+    // products with no demand of their own get it from the days kept
+    const D = new Float64Array(skus.length), L = new Float64Array(skus.length); for (const d of list) for (const o of d.m.values()) for (const [i, c] of o.l) { D[i] += c; L[i]++; }
+    const n = list.length; let filled = 0; skus.forEach((s, i) => { if (!s.open) return; s.d = +(D[i] / n).toFixed(4); s.l = +(L[i] / n).toFixed(4); if (s.guess && s.l > 0 && s.d / s.l >= 0.75 * s.cpp) s.ptype = 'pallet'; filled++; delete s.open; delete s.guess; });
+    if (filled) R.note(`Cases and lines per day of ${filled.toLocaleString('en-US')} product${filled > 1 ? 's' : ''} were worked out from ${n} day${n > 1 ? 's' : ''} of orders.`);
+    return { skus: skus.slice(), days: list.map(d => ({ date: d.date, cases: Math.round(d.cases), lines: d.lines, orders: [...d.m.values()].map(o => ({ id: o.id, rel: o.rel, car: o.car, lines: [...o.l] })) })) };
+  }
+  // departures from the carrier names on the orders, when there is no Carriers sheet: the cut-offs are spread over the shift
+  function carriersFrom(R, rows, set, name) {
+    const n = new Map(); for (const r of rows) if (r.car) n.set(r.car, (n.get(r.car) || 0) + r.q); if (!n.size) return null;
+    const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 40), sum = top.reduce((a, x) => a + x[1], 0), t0 = (set.shiftStart ?? DEFAULTS.shiftStart) + 150, t1 = (set.shiftEnd ?? DEFAULTS.shiftEnd) - 15;
+    R.warn('o-cutoff', `No Carriers sheet: ${top.length} departure${top.length > 1 ? 's were' : ' was'} made from the carrier names on the orders, with cut-offs spread from ${hhmm(t0)} to ${hhmm(t1)}.`, 'Add a Carriers sheet with your real cut-off times.', name);
+    return top.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([c, q], i) => ({ name: c, type: '', cutoff: Math.round(t0 + (t1 - t0) * (top.length > 1 ? i / (top.length - 1) : 1)), share: q / sum, arrive: 75 }));
   }
   function readCarriers(R, sh) {
     const { col } = U.columns(R, 'Carriers', sh.headers, CARRIER_COLS);
@@ -446,40 +528,55 @@ const WHS_SIMDATA = (() => {
     if (out.shiftEnd != null && out.shiftStart != null && out.shiftEnd - out.shiftStart < 240) { R.warn('shift', 'Shift end is less than 4 hours after shift start; an 8-hour shift was used.', 'Check the two times (24-hour clock).'); out.shiftEnd = out.shiftStart + 480; }
     return out;
   }
+  // the product list may have been cut or re-ordered: point the order lines at the products that are left
+  function trim(orders, skus) { const at = new Map(skus.map((s, i) => [s, i])), was = orders.skus; if (!was) return orders; for (const d of orders.days) for (const o of d.orders) o.lines = o.lines.map(([i, c]) => [at.get(was[i]), c]).filter(x => x[0] != null); for (const d of orders.days) d.orders = d.orders.filter(o => o.lines.length); delete orders.skus; return orders; }
   // sheets: { name: { headers, rows: [{header: value}] } } from XLSX_MIN.read, or { Products } built from a CSV.
   function parse(sheets, name) {
     const R = U.report(name);
     const names = Object.keys(sheets || {});
     if (!sheets.Products && !names.some(n => U.norm(n) === 'products') && names.includes('Item_Master') && names.includes('Outbound_Lines'))
-      { R.error('wrong-workbook', 'This is the old Pre-slotting input workbook (Item_Master, Outbound_Lines…). Pre-slotting and the simulator now read the same template.', 'Download the template and copy one row per SKU into its Products sheet.'); return { report: R }; }
+      { R.error('wrong-workbook', 'This workbook is laid out for another tool (Item_Master, Outbound_Lines…).', 'Download the template and copy one row per SKU into its Products sheet.'); return { report: R }; }
     const prodName = names.find(n => U.norm(n) === 'products') || (sheets.Slotting_Plan ? 'Slotting_Plan' : null);
-    if (prodName === 'Slotting_Plan') R.note('Read the Slotting_Plan sheet of a Pre-slotting plan as Products.');
-    const sh = prodName ? sheets[prodName] : U.sheet(R, sheets, 'Products', { purpose: 'one row per SKU', aliases: ['product', 'items', 'item master', 'sku list', 'skus', 'sheet1'] });
-    if (!sh) return { report: R };
-    const skus = readProducts(R, sh, prodName || Object.keys(sheets).find(n => sheets[n] === sh));
+    if (prodName === 'Slotting_Plan') R.note('Read the Slotting_Plan sheet as Products.');
+    let ordSh = U.sheet(R, sheets, 'Orders', { required: false, aliases: ['order', 'order lines', 'order history', 'orderlines', 'sales orders', 'shipments', 'outbound lines'] }); if (ordSh && !ordSh.rows.length) ordSh = null;
+    const ordName = ordSh ? Object.keys(sheets).find(n => sheets[n] === ordSh) : ''; let raw = ordSh ? readOrders(R, ordSh, ordName) : null;
+    const sh = prodName ? sheets[prodName] : U.sheet(R, sheets, 'Products', { required: !ordSh, purpose: 'one row per SKU', aliases: ['product', 'items', 'item master', 'sku list', 'skus', 'sheet1'] });
+    if (!sh && !ordSh) return { report: R };
+    const shName = sh ? prodName || Object.keys(sheets).find(n => sheets[n] === sh) : 'Products';
+    let skus = sh ? readProducts(R, sh, shName, !!ordSh) : []; if (!sh) R.warn('no-products', 'No Products sheet: the products were taken from the orders, at 60 cases per pallet and about 10 days of stock.', 'Add a Products sheet with your cases per pallet; it decides how many pallets move.');
     const carSh = U.sheet(R, sheets, 'Carriers', { required: false, aliases: ['carrier', 'outbound', 'routes'] });
     const inSh = U.sheet(R, sheets, 'Inbound', { required: false, aliases: ['inbound plan', 'inbound appointments', 'receiving'] });
     const setSh = U.sheet(R, sheets, 'Settings', { required: false, aliases: ['setting', 'levers', 'parameters'] });
     const monSh = U.sheet(R, sheets, 'Monthly', { required: false, aliases: ['monthly flow', 'seasonality', 'months', 'history', '12 months', 'last 12 months', 'monthly history', 'monthly volumes'] });
     const monthly = monSh ? readMonthly(R, monSh, Object.keys(sheets).find(n => sheets[n] === monSh), skus) : null;
-    const carriers = carSh ? readCarriers(R, carSh) : null;
+    let carriers = carSh ? readCarriers(R, carSh) : null;
     const inbound = inSh ? readInbound(R, inSh) : null;
-    const settings = setSh ? readSettings(R, setSh) : {};
+    const settings = setSh ? readSettings(R, setSh) : {}, S = sampleData();
     if (!R.ok || !skus) return { report: R };
-    const known = new Set(['products', 'carriers', 'inbound', 'settings', 'monthly', 'read me', 'readme', 'slotting plan']);
-    const other = names.filter(n => !known.has(U.norm(n)) && sheets[n] !== sh && sheets[n] !== carSh && sheets[n] !== inSh && sheets[n] !== setSh && sheets[n] !== monSh);
+    // rows left over from the template's sample must not mix with someone's own products
+    if (raw && sh) { const ids = new Set(skus.map(s => s.id.toLowerCase())), hit = raw.filter(r => ids.has(r.sku.toLowerCase())).length; if (hit < raw.length * 0.1) { R.warn('o-other', `${ordName}: almost none of its SKUs are in ${shName}, so the sheet was left out.`, 'If these are the template\'s sample orders, delete them. If they are yours, check that both sheets use the same item codes.', ordName); raw = null; for (const s of skus) { delete s.open; delete s.guess; } if (!finishProducts(R, skus, shName, skus.some(s => s.stock !== null))) return { report: R }; } }
+    let orders = null; if (raw) { if (!carriers) carriers = carriersFrom(R, raw, settings, ordName); orders = addOrders(R, raw, skus, carriers || S.carriers, ordName); if (!finishProducts(R, skus, shName, skus.some(s => s.stock !== null))) return { report: R }; orders = trim(orders, skus); }
+    const known = new Set(['products', 'carriers', 'inbound', 'settings', 'monthly', 'orders', 'read me', 'readme', 'slotting plan']);
+    const other = names.filter(n => !known.has(U.norm(n)) && sheets[n] !== sh && sheets[n] !== carSh && sheets[n] !== inSh && sheets[n] !== setSh && sheets[n] !== monSh && sheets[n] !== ordSh);
     if (other.length && prodName !== 'Slotting_Plan') R.note(`Other sheets ignored: ${other.join(', ')}.`);
-    const S = sampleData();
-    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || S.inbound, monthly, settings, own: { carriers: !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
+    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || S.inbound, monthly, orders, settings, own: { products: !!sh, orders: orders ? orders.days.length : 0, carriers: !!carSh && !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
     if (!monSh) R.note('No Monthly sheet: every month runs the average day and storage is sized for the average stock. Add your last 12 months to see the peak.');
-    if (!carriers) R.note('No Carriers sheet: the sample\'s four outbound carriers were used.');
+    if (!carriers) R.note('No Carriers sheet: the sample\'s departures and cut-off times were used.');
     if (!inbound) R.note('No Inbound sheet: the sample\'s inbound appointment times were used.');
     return { report: R, data };
   }
   function parseCsvText(text, name, opts) {
     const R = U.report(name), t = U.csv(text);
     if (!t.headers.length) { R.error('empty', `"${name}" has no rows.`, 'Export Products with the header row, then upload it.'); return { report: R }; }
-    const hn = t.headers.map(U.norm);
+    const hn = t.headers.map(U.norm), isOrd = k => ORDER_COLS.find(c => c.key === k), like = k => hn.some(h => [isOrd(k).label, ...isOrd(k).aliases].some(a => U.norm(a) === h));
+    if (like('no') && like('qty') && !hn.includes('cases per day') && !hn.includes('cases per pallet')) {   // an Orders CSV: real days for the products already loaded, or a data set of its own
+      const rows = readOrders(R, t, 'CSV'), cur = opts && opts.data; if (!R.ok || !rows) return { report: R };
+      const known = new Set(cur ? cur.skus.map(s => s.id.toLowerCase()) : []), S0 = sampleData(), fit = cur && cur.name !== S0.name && rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length / 2;
+      const skus = fit || rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length * 0.9 ? cur.skus.map(s => ({ ...s })) : [], mine = skus.length > 0; let carriers = mine ? cur.carriers : carriersFrom(R, rows, {}, 'CSV') || S0.carriers;
+      if (!mine) R.warn('no-products', 'The products were taken from the orders, at 60 cases per pallet and about 10 days of stock.', 'Upload a Products file first, or use the Excel template with both sheets, to use your own cases per pallet.');
+      let orders = addOrders(R, rows, skus, carriers, 'CSV'); if (!finishProducts(R, skus, 'CSV', true)) return { report: R }; orders = trim(orders, skus);
+      return { report: R, data: { ...(mine ? cur : { inbound: S0.inbound, monthly: null }), name: mine && cur.name !== S0.name ? cur.name : name, skus, carriers, orders, settings: {}, own: { ...(mine ? cur.own || {} : {}), orders: orders.days.length } }, addedOrders: true };
+    }
     if (hn.includes('month') && !hn.some(h => h === 'sku' || h === 'item' || h === 'cases per day')) {   // a Monthly CSV: seasonality for the data already loaded
       const monthly = readMonthly(R, t, 'CSV', opts && opts.skus);
       if (R.ok && !monthly) R.error('monthly-none', `"${name}" looks like a Monthly file but has no usable months to add.`, 'List your last 12 months, one row per month, with Month and Outbound cases filled in.');
@@ -491,6 +588,6 @@ const WHS_SIMDATA = (() => {
     R.note('A CSV holds Products only: the sample carriers, inbound times and settings were kept, and every month runs the average day. Upload a Monthly CSV (or the .xlsx template) to add the last 12 months.');
     return { report: R, data: { name, skus, carriers: S.carriers, inbound: S.inbound, monthly: null, settings: {}, own: {} } };
   }
-  return { SETTINGS, DEFAULTS, PRODUCT_COLS, MONTHLY_COLS, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
+  return { SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_SIMDATA;

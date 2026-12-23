@@ -211,12 +211,12 @@ const WHS_VIEW3D = (() => {
 
     /* selection ring, route line, follow marker */
     const ring = new T.Mesh(new T.RingGeometry(4.2, 5, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide, toneMapped: false })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 5; ring.visible = false;
-    const pathGeo = new T.BufferGeometry(); pathGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(3 * 300), 3)); const pathL = new T.Line(pathGeo, new T.LineBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: 0.95, toneMapped: false, depthTest: false })); pathL.frustumCulled = false; pathL.visible = false; pathL.renderOrder = 4;
+    const pathGeo = new T.BufferGeometry(); pathGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(3 * 600), 3)); const pathL = new T.Line(pathGeo, new T.LineBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: 0.95, toneMapped: false, depthTest: false })); pathL.frustumCulled = false; pathL.visible = false; pathL.renderOrder = 4;
     const selBox = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: 0.35, depthTest: false, toneMapped: false })); selBox.visible = false; selBox.renderOrder = 5;
     fx.add(ring, pathL, selBox);
     const alertGeo = new T.RingGeometry(3.6, 4.8, 28), alertMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.9, side: T.DoubleSide, toneMapped: false, depthWrite: false }), alerts = [];
     const alertAt = (i, x, z, k) => { let a = alerts[i]; if (!a) { a = new T.Mesh(alertGeo, alertMat); a.rotation.x = -Math.PI / 2; alerts.push(a); fx.add(a); } a.visible = true; a.position.set(x, 0.12, z); a.scale.setScalar(0.8 + 0.35 * k); };
-    const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [];
+    const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [], stopMat = new T.MeshBasicMaterial({ color: '#f6b73c', toneMapped: false }), stopM = [];
 
     function sprite(size) { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false, fog: false })); s.userData.size = size; s.renderOrder = 10; s.center.set(0.5, 0); return s; }
     function setLabel(s, text, o = {}) { const k = text + (o.sub || '') + (o.bg || '') + (o.bar || ''); if (s.userData.k === k) return; s.userData.k = k; const e = labelTex(text, o), h = s.userData.size * e.h / 60; s.material.map = e.t; s.material.needsUpdate = true; s.userData.dim = [h * e.r, h]; sizeLabel(s); }
@@ -242,6 +242,7 @@ const WHS_VIEW3D = (() => {
         zone(Z.inb, 'rgba(144,133,233,.2)', PAL.inb); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 0.15; for (const s of sim.inSpots) g.strokeRect(s.x - 1.95, s.y - 1.95, 3.9, 3.9);
         tx('INBOUND STAGING', Z.inb.x + 0.5, Z.inb.y + Z.inb.h + 3, 3, '#3d3583');
         zone(Z.wrap, 'rgba(255,255,255,.12)', 'rgba(255,255,255,.55)'); for (const s of sim.wrapSpots) g.strokeRect(s.x - 1.95, s.y - 1.95, 3.9, 3.9);
+        for (const z of sim.zones || []) { g.fillStyle = api.zoneColor(z.k); g.globalAlpha = 0.2; g.fillRect(z.x0 - 3, G.RACK_Y0 - 9, z.x1 - z.x0 + 6, G.DOCK_Y0 - G.RACK_Y0 + 9); g.globalAlpha = 0.85; g.fillRect(z.x0 - 3, G.RACK_Y1 + 8.6, z.x1 - z.x0 + 6, 3.4); g.globalAlpha = 1; tx(`ZONE ${z.name}`, z.cx, G.RACK_Y1 + 11.5, 3.2, '#15161a', 'center'); }
         for (const a of G.aisles) { g.fillStyle = PAL.tape; g.fillRect(a.cx - 3.2, G.RACK_Y1 + 2.4, 6.4, 5); tx(String(a.n).padStart(2, '0'), a.cx, G.RACK_Y1 + 6.4, 4.6, '#1c1e22', 'center'); }
         g.strokeStyle = 'rgba(232,169,12,.6)'; g.lineWidth = 0.25; for (const a of G.aisles) { g.beginPath(); g.moveTo(a.x0 + 0.5, G.RACK_Y0); g.lineTo(a.x0 + 0.5, G.RACK_Y1); g.moveTo(a.x1 - 0.5, G.RACK_Y0); g.lineTo(a.x1 - 0.5, G.RACK_Y1); g.stroke(); }
         g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) g.fillRect(l.x0 - 0.3, G.RACK_Y0 - 0.3, l.x1 - l.x0 + 0.6, G.RACK_Y1 - G.RACK_Y0 + 0.6);
@@ -414,6 +415,11 @@ const WHS_VIEW3D = (() => {
       if (!['amr', 'autofork', 'agv'].includes(a.role)) { o.rider = new T.Mesh(ge.rider, M.vc); o.rider.castShadow = true; }
       o.lab = sprite(15); g.add(veh); if (o.rider) g.add(o.rider); g.add(o.lab); scene.add(g); S.agents.set(a, o); return o;
     }
+    // the load on a vehicle; a double-length jack carries a second pallet behind the first
+    function loadOn(role, p, x, y, h, fy, carriers) {
+      const c = Math.cos(h), s = Math.sin(h), fk = FORK.has(role), d = role === 'amr' ? 0 : fk ? 3.5 : -3.85, up = role === 'amr' ? 1.1 : fk ? fy + 0.26 : 0.42;
+      pallet(p, x + d * c, up, y + d * s, -h, carriers); if (p.pair) pallet(p.pair, x + (d - 3.9) * c, up, y + (d - 3.9) * s, -h, carriers);
+    }
     function drawAgents(sim, dt, now, sel) {
       const G = sim.G, far = cam.position.distanceTo(ctl.target); let nA = 0;
       for (const a of sim.agents) {
@@ -427,13 +433,13 @@ const WHS_VIEW3D = (() => {
         o.g.position.set(a.x, 0, a.y);
         const moved = o.px != null ? Math.hypot(a.x - o.px, a.y - o.py) : 0; o.px = a.x; o.py = a.y; o.walk += Math.min(moved, 1.2);
         if (a.onFoot) {
-          const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - a.x, 0, pk.y - a.y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } }
+          const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - a.x, 0, pk.y - a.y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } if (pk.carry) loadOn(a.role, pk.carry, pk.x, pk.y, pk.h, 0, sim.carriers); }
           if (o.rider) { o.rider.position.set(0, Math.abs(Math.sin(o.walk * 1.3)) * 0.22, 0); o.rider.rotation.y = -o.h; }
         } else {
           o.veh.visible = true; o.veh.position.set(0, 0, 0); o.veh.rotation.y = -o.h; const c = Math.cos(o.h), s = Math.sin(o.h);
           if (o.fork) { o.fork.position.y = o.fy; o.mast.visible = o.fy > 2; o.mast.scale.y = o.fy + 4; }
           if (o.rider) { const rx = FORK.has(a.role) ? -2.4 : 0.1, ry = FORK.has(a.role) ? 1.5 : 1.1; o.rider.position.set(rx * c, ry, rx * s); o.rider.rotation.y = -o.h; }
-          if (a.carry) { const cx = a.role === 'amr' ? 0 : FORK.has(a.role) ? 3.5 : -3.85, cy = a.role === 'amr' ? 1.1 : FORK.has(a.role) ? o.fy + 0.26 : 0.42; pallet(a.carry, a.x + cx * c, cy, a.y + cx * s, -o.h, sim.carriers); }
+          if (a.carry) loadOn(a.role, a.carry, a.x, a.y, o.h, o.fy, sim.carriers);
         }
         const bad = a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen'); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
         const show = a === sel || bad || far < 230; o.lab.visible = show && api.labels();
@@ -486,7 +492,7 @@ const WHS_VIEW3D = (() => {
     }
     function drawManual(sim) {
       const G = sim.G;
-      for (const arr of [sim.inSpots, sim.wrapSpots, sim.laneSpots, sim.outBuf, ...sim.pdSpots]) for (const s of arr) if (s.p) pallet(s.p, s.x, 0.05, s.y, 0, sim.carriers);
+      for (const arr of [sim.inSpots, sim.wrapSpots, sim.laneSpots, sim.outBuf, sim.handSpots, ...sim.pdSpots]) for (const s of arr) if (s.p) pallet(s.p, s.x, 0.05, s.y, 0, sim.carriers);
       sim.wrappers.forEach((w, i) => { if (w.p) pallet(w.p, w.x, 0.4, w.y, w.spin ? sim.t * 2.2 : 0, sim.carriers); const k = S.wrap[i]; if (k) k.m.position.y = w.spin ? 1.5 + 2.2 * (1 + Math.sin(sim.t * 0.25)) : 1; });
       let i = 0; for (const d of sim.drops) { const a = d.aisleObj; pallet({ kind: 'res', sku: d.sku ?? 0 }, d.x, 0.05, d.y, 0); let m = dropM[i]; if (!m) { m = new T.Mesh(UNIT.box, dropMat); dropM.push(m); fx.add(m); } m.visible = true; m.position.set(a.cx, 0.35, d.y); m.scale.set(a.x1 - a.x0, 0.5, 5.2); i++; }
       for (; i < dropM.length; i++) dropM[i].visible = false;
@@ -574,7 +580,10 @@ const WHS_VIEW3D = (() => {
       /* selection */
       ring.visible = !!(sel && (sel.agent || sel.truck)); pathL.visible = false; selBox.visible = false;
       if (ring.visible) { const p = sel.agent || pos(sel.truck); ring.position.set(p.x, sel.agent ? 0.2 : YARD + 0.3, p.y); ring.scale.setScalar(sel.agent ? (sel.agent.onFoot ? 0.7 : 1.35) : 6.2); }
-      if (sel && sel.agent && sel.agent.mode === 'move' && sel.agent.path) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (let k = a.pi; k < a.path.length && n < 300; k++) P.setXYZ(n++, a.path[k].x, 0.4, a.path[k].y); P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; }
+      const plan = sel && sel.agent && sim.ahead ? sim.ahead(sel.agent) : null; let nd = 0;
+      if (plan) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (const q of plan.pts) { if (n >= 600) break; P.setXYZ(n++, q.x, 0.4, q.y); } P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; for (const q of plan.left) { let m = stopM[nd]; if (!m) { m = new T.Mesh(UNIT.cyl, stopMat); stopM.push(m); fx.add(m); } m.visible = true; m.position.set(q.x, 0.35, q.y); m.scale.set(1.1, 0.3, 1.1); nd++; } }
+      for (let i = nd; i < stopM.length; i++) stopM[i].visible = false;
+      if (!plan && sel && sel.agent && sel.agent.mode === 'move' && sel.agent.path) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (let k = a.pi; k < a.path.length && n < 300; k++) P.setXYZ(n++, a.path[k].x, 0.4, a.path[k].y); P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; }
       if (sel && sel.loc) { const b = sel.loc.bay, G = sim.G, l = sel.lvl || 0; selBox.visible = true; selBox.position.set((b.x0 + b.x1) / 2, (l + 0.45) * G.pitch, sel.loc.y); selBox.scale.set(b.x1 - b.x0 + 0.5, G.pitch * 0.95, G.BAY_W / 2); }
       camera(now, dt); renderer.render(scene, cam);
     }

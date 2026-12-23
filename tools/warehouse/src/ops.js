@@ -37,7 +37,7 @@ const WHS_OPS = (() => {
     const lastIn = Math.max(0, ...s.trucks.filter(T => T.kind === 'in').map(T => T.tl.gate != null ? 0 : Math.max(T.arrive, s.t) + 40 * 60));   // work that has not arrived yet cannot be done yet
     const add = (key, name, unit, done, total, field, due, floor, waiting) => {
       const left = Math.max(0, total - done), rate = pace(s, field, done);
-      const eta = left === 0 ? s.t : s.ended || (s.t < 4500 && (key === 'put' || key === 'load')) ? null : rate > 0 ? Math.max(after(s, left / rate * 3600), floor || 0) : null;
+      const eta = left === 0 ? s.t : s.ended || (s.t < 4500 && key === 'put') ? null : rate > 0 ? Math.max(after(s, left / rate * 3600), floor || 0) : null;
       out.push({ key, name, unit, done, total, left, rate, eta, due, waiting, status: left === 0 ? 'done' : s.ended ? 'late' : status(eta, due) });
     };
     add('receive', 'Receive', 'pallets', Math.min(p.received, pallets), pallets, 'received', s.LEN, lastIn);
@@ -47,6 +47,9 @@ const WHS_OPS = (() => {
     add('pick', 'Pick', 'lines', Math.min(p.lines, lines), Math.max(p.lines, lines - gone), 'lines', Math.max(0, lastOut - TAIL), lastRel, s.units.filter(u => u.status === 'ready').length);
     const n = s.units.length, missed = s.units.filter(u => u.status === 'late' || u.status === 'held').length;
     add('load', 'Wrap and load', 'order pallets', p.loaded, Math.max(p.loaded, n - missed), 'loaded', lastOut, lastRel, s.units.filter(u => u.status === 'wrapq').length);
+    // loading follows the trailers, not a steady pace: it finishes with the last trailer still open
+    const L = out[out.length - 1], open = departures(s).filter(d => !d.left);
+    if (L.left && !s.ended && open.length) { L.eta = open.some(d => d.eta == null) ? null : Math.max(...open.map(d => d.eta)); L.status = L.eta == null ? 'wait' : open.some(d => d.status === 'late') ? 'late' : open.some(d => d.status === 'risk') ? 'risk' : 'ok'; }
     return out;
   }
 

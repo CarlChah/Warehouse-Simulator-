@@ -12,6 +12,7 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 
 - **Choose the setup first:** who does the work (a crew, a crew with robots, or cranes and robot arms), how pallets are stored, the kind of day, and sample data or your own. Everything can be changed while it runs, from the bar above the floor.
 - **Watch it live, in 3D or as a floor plan:** turn, zoom, follow a picker or a truck, take the guided tour, or color the floor by storage fill or traffic.
+- **Run the floor your way:** pick single orders, batches, zones or waves; walk an S-shape, return, largest-gap or shortest route; place products by speed, by category or at random; one or two pallets a trip; lead-acid or lithium trucks; sick calls and new hires. Click a picker to see the rest of the route.
 - **A dashboard with only what matters:** the numbers a control room watches first, on one screen under the floor. Work progress by area with a projected finish, every departure against its cut-off, orders at risk, crew load, and one recommendation you can apply with a click. Pick the Floor, Dock or Manager view, or choose your own 6 numbers and 3 panels.
 - **Go deeper:** dock timeline, storage layouts compared, 12 months of seasonality with a crew plan, several days in a row, and headcount, capital and payback of automation against the manual floor.
 - **Your own data:** load an Excel or CSV file in the format of the files in `templates/`.
@@ -33,6 +34,7 @@ It opens with generated sample data for a generic consumer-goods distributor. Re
 | `tools/warehouse/src/view3d.js` | The 3D floor, drawn with three.js |
 | `tools/warehouse/src/xlsx.js` | Small Excel reader and writer |
 | `tools/shared/` | Scorecard, one-page report and file checks |
+| `tests/engine.js` | Runs whole simulated days with many setups and checks that stock, pallets and time add up |
 | `tests/ui.js` | Clicks through the built page in a headless browser |
 | `vendor/three.min.js` | three.js 0.188.0 (MIT), bundled from `vendor/three.entry.js` with esbuild |
 

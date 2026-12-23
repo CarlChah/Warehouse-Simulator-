@@ -5,6 +5,7 @@
 const WHS_ENGINE = (() => {
   const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : require('./site.js');
   const EVENTS = typeof WHS_EVENTS !== 'undefined' ? WHS_EVENTS : require('./events.js');
+  const SLOT = typeof WHS_SLOT !== 'undefined' ? WHS_SLOT : typeof module !== 'undefined' ? require('./slot.js') : null;
   /* ---------- helpers ---------- */
   const R32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const gauss = R => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -48,7 +49,7 @@ const WHS_ENGINE = (() => {
     palTrip: 1,            // pallets on the jack: 1, or 2 with a double-length rider jack
     zones: 3, waveMin: 90,
     route: 'sshape',       // sshape, return, gap (largest gap) or best (shortest path found)
-    placement: 'velocity', // velocity: fastest movers closest; family: by category; random
+    placement: 'velocity', // today: as the data says; velocity: fastest movers closest; family: by category; smart: worked out from past orders; random
     battery: 'lead',       // lead: swap at 20%; lithium: tops up at breaks and when parked
     absentP: 0, newP: 0,   // sick calls and new hires, % of the floor crew
     trouble: 'none',       // surprises during the day: none, some or rough
@@ -79,6 +80,14 @@ const WHS_ENGINE = (() => {
     return { start, len, wins, shifts: n, paid };
   }
   // data: { skus: [{id, desc, cat, d, l, cpp, stock, ptype}], carriers, inbound }, set: the levers
+  // what past orders tell the slotting: the pallets of up to four other days, real ones when the data has them
+  const learned = new WeakMap();
+  function learnFrom(data, set) {
+    let M = learned.get(data); if (!M) learned.set(data, M = new Map());
+    const D = data.orders && data.orders.days, days = D ? (D.length > 1 ? D.filter(d => d.date !== set.orderDay) : D).slice(-4).map(d => d.date) : [null, null, null], key = D ? days.join() : 'made up'; let r = M.get(key);
+    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, trips: days.flatMap((d, k) => makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }).units.map(u => u.lines.map(l => l.sku))) }; M.set(key, r); }
+    return r;
+  }
   function makePlan(seed, data, set) {
     // sf: the simulated month against the average day (1 = average): outbound cases, order lines, inbound pallets, stock
     const R = R32(seed), mult = set.mult || 1, sf = { out: 1, lines: 1, in: 1, inv: 1, label: 'Average day', ...(set.sf || {}) }, sh = shiftFrom(set), LEN = sh.len;
@@ -88,7 +97,7 @@ const WHS_ENGINE = (() => {
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
-      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
+      return { i, id: s.id, desc: s.desc, cat: s.cat, loc: s.loc || null, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
     });
     classes(skus);
     // a day from the uploaded order history runs as it was: its orders, lines, departures and release times
@@ -173,7 +182,7 @@ const WHS_ENGINE = (() => {
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
     const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: units.filter(u => u.carrier === c.id).length, carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, date: real ? real.date : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
+    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -181,7 +190,7 @@ const WHS_ENGINE = (() => {
   class Grid {
     constructor(G) {
       const b = SITE.grid(G); this.cols = b.cols; this.rows = b.rows; this.block = b.block; const n = this.cols * this.rows;
-      this.dyn = new Uint8Array(n); this.g = new Float32Array(n); this.seen = new Uint32Array(n); this.done = new Uint32Array(n); this.from = new Int32Array(n); this.gen = 0;
+      this.dyn = new Uint8Array(n); this.g = new Float32Array(n); this.seen = new Uint32Array(n); this.done = new Uint32Array(n); this.from = new Int32Array(n); this.gen = 0; this.hi = new Int32Array(8 * n); this.hf = new Float64Array(8 * n);
     }
     ci(x, y) { const c = clamp(Math.floor(x / CELL), 0, this.cols - 1), r = clamp(Math.floor(y / CELL), 0, this.rows - 1); return r * this.cols + c; }
     ok(i, tmp) { return !this.block[i] && !this.dyn[i] && !(tmp && tmp.has(i)); }
@@ -212,30 +221,31 @@ const WHS_ENGINE = (() => {
       if (!this.ok(s, tmp)) s = this.nearest(s, tmp);
       if (!this.ok(t, tmp)) t = this.nearest(t, tmp);
       if (s < 0 || t < 0) return null;
-      if (s === t) return [{ x: tx, y: ty }];
-      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn, off = (i, t) => B[i] || D[i] || (t && t.has(i));
+      if (s === t || this.los({ x: sx, y: sy }, { x: tx, y: ty }, tmp)) return [{ x: tx, y: ty }];   // nothing in between
+      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn;
       const tc = t % cols, tr = (t / cols) | 0;
-      const h = i => { const dx = Math.abs(i % cols - tc), dy = Math.abs(((i / cols) | 0) - tr); return dx + dy - 0.5858 * Math.min(dx, dy); };
-      const hi = [], hf = [];
-      const push = (i, f) => { hi.push(i); hf.push(f); let k = hi.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= hf[k]) break; let tt = hi[p]; hi[p] = hi[k]; hi[k] = tt; tt = hf[p]; hf[p] = hf[k]; hf[k] = tt; k = p; } };
-      const pop = () => { const top = hi[0]; const li = hi.pop(), lf = hf.pop(); if (hi.length) { hi[0] = li; hf[0] = lf; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hi.length && hf[l] < hf[m]) m = l; if (r < hi.length && hf[r] < hf[m]) m = r; if (m === k) break; let tt = hi[m]; hi[m] = hi[k]; hi[k] = tt; tt = hf[m]; hf[m] = hf[k]; hf[k] = tt; k = m; } } return top; };
-      G[s] = 0; seen[s] = gen; F[s] = -1; push(s, h(s));
+      // the distance left, straight and diagonal steps; the small extra breaks ties towards the target, so far fewer cells are looked at
+      const h = (c, r) => { const dx = c > tc ? c - tc : tc - c, dy = r > tr ? r - tr : tr - r; return (dx + dy - 0.5858 * (dx < dy ? dx : dy)) * 1.002; };
+      const hi = this.hi, hf = this.hf; let hn = 0;
+      const push = (i, f) => { let k = hn++; while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= f) break; hi[k] = hi[p]; hf[k] = hf[p]; k = p; } hi[k] = i; hf[k] = f; };
+      const pop = () => { const top = hi[0], i = hi[--hn], f = hf[hn]; let k = 0; for (;;) { let m = 2 * k + 1; if (m >= hn) break; if (m + 1 < hn && hf[m + 1] < hf[m]) m++; if (hf[m] >= f) break; hi[k] = hi[m]; hf[k] = hf[m]; k = m; } hi[k] = i; hf[k] = f; return top; };
+      G[s] = 0; seen[s] = gen; F[s] = -1; push(s, h(s % cols, (s / cols) | 0));
       let found = false;
-      while (hi.length) {
+      while (hn) {
         const i = pop(); if (done[i] === gen) continue; done[i] = gen; if (i === t) { found = true; break; }
-        const c = i % cols, r = (i / cols) | 0;
+        const c = i % cols, r = (i / cols) | 0, gi = G[i];
         for (let d = 0; d < 8; d++) {
           const nc = c + DX[d], nr = r + DY[d];
           if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-          const j = nr * cols + nc; if (done[j] === gen || off(j, tmp)) continue;
-          if (d > 3 && (off(r * cols + nc, tmp) || off(nr * cols + c, tmp))) continue;
-          const ng = G[i] + DW[d];
-          if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(j)); }
+          const j = nr * cols + nc; if (done[j] === gen || B[j] || D[j] || (tmp && tmp.has(j))) continue;
+          if (d > 3) { const u = r * cols + nc, v = nr * cols + c; if (B[u] || D[u] || B[v] || D[v] || (tmp && (tmp.has(u) || tmp.has(v)))) continue; }
+          const ng = gi + DW[d];
+          if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(nc, nr)); }
         }
       }
       if (!found) return null;
       const cells = []; for (let i = t; i !== -1; i = F[i]) cells.push(i); cells.reverse();
-      const pts = cells.map(i => ({ x: (i % cols + .5) * CELL, y: (((i / cols) | 0) + .5) * CELL }));
+      const pts = cells.filter((i, k) => !k || k === cells.length - 1 || cells[k + 1] - i !== i - cells[k - 1]).map(i => ({ x: (i % cols + .5) * CELL, y: (((i / cols) | 0) + .5) * CELL }));   // only where it turns
       pts[0] = { x: sx, y: sy }; pts[pts.length - 1] = { x: tx, y: ty };
       const out = []; let a = 0;
       while (a < pts.length - 1) { let b = a + 1; while (b + 1 < pts.length && this.los(pts[a], pts[b + 1], tmp)) b++; out.push(pts[b]); a = b; }
@@ -345,6 +355,8 @@ const WHS_ENGINE = (() => {
       if (pol === 'family') { const near = l => Math.abs(G.aisles[l.aisle - 1].cx - ox); locs.sort((a, b) => near(a) - near(b) || a.aisle - b.aisle || b.y - a.y || a.i - b.i); }   // fill aisle by aisle so each category sits together
       const deep = locs.filter(l => l.deep > 1), flat = locs.filter(l => l.deep === 1);
       const want = S.filter(s => s.l > 0 && s.v > 0).sort((a, b) => b.l - a.l || a.i - b.i);
+      // faces chosen product by product: today's, or the ones worked out from past orders
+      const own = pol === 'today' ? new Map(SLOT.today(G, want).map(([i, l]) => [i, l.i])) : pol === 'smart' && P.learn ? new Map((this.slotFit = SLOT.smartFaces(G, want, P.learn, this.ops.route)).faces) : null, used = own && new Set(own.values());
       if (pol === 'family') { const w = {}; for (const s of want) w[s.cat] = (w[s.cat] || 0) + s.l; want.sort((a, b) => w[b.cat] - w[a.cat] || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0) || b.l - a.l || a.i - b.i); }
       const pv = s => s.v / s.cpp;
       const fastPal = new Set(want.slice().sort((a, b) => pv(b) - pv(a)).slice(0, deep.length).filter(s => pv(s) >= 0.35).map(s => s.i));
@@ -353,7 +365,7 @@ const WHS_ENGINE = (() => {
       for (const s of want) {
         const n = pv(s) > 1.2 && (fi + di) < locs.length - want.length * 0.2 ? 2 : 1;
         for (let k = 0; k < n; k++) {
-          const loc = take(s); if (!loc) break;
+          let loc = own && !k && own.has(s.i) ? G.pickLocs[own.get(s.i)] : null; if (!loc) do loc = take(s); while (loc && used && used.has(loc.i)); if (!loc) break;
           loc.sku = s.i; loc.cap = Math.max(1, Math.round(s.cpp * loc.deep)); loc.qty = Math.max(1, Math.round(loc.cap * s.fill)); this.ss[s.i].locs.push(loc);
         }
       }

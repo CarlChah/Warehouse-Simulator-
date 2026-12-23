@@ -22,7 +22,7 @@ const WHS_SIMDATA = (() => {
     ['wrappers', 'Stretch wrappers', 'wrappers', 1, 2, 1, 'num'],
     ['receivers', 'Receivers', 'people', 1, 8, 3, 'num'],
     ['forklifts', 'Reach-truck drivers', 'people', 1, 16, 4, 'num'],
-    ['pickers', 'Pickers', 'people', 1, 40, 14, 'num'],
+    ['pickers', 'Pickers', 'people', 1, 40, 16, 'num'],
     ['shippers', 'Shippers / loaders', 'people', 1, 10, 4, 'num'],
     ['shiftStart', 'Shift start', 'HH:MM', 240, 720, 360, 'time'],
     ['shiftEnd', 'Shift end', 'HH:MM', 600, 1439, 870, 'time'],
@@ -35,7 +35,7 @@ const WHS_SIMDATA = (() => {
     ['zones', 'Pick zones (zone picking)', 'zones', 2, 8, 3, 'num'],
     ['waveMin', 'Time between waves (wave picking)', 'min', 15, 240, 90, 'num'],
     ['route', 'Walking route', '', null, null, 'sshape', 'choice', ['sshape', 'return', 'gap', 'best']],
-    ['placement', 'Product placement', '', null, null, 'velocity', 'choice', ['velocity', 'family', 'random']],
+    ['placement', 'Product placement', '', null, null, 'today', 'choice', ['today', 'velocity', 'family', 'smart', 'random']],
     ['putRule', 'Putaway starts after', '', null, null, 'receipt', 'choice', ['receipt', 'pallet']],
     ['battery', 'Reach-truck batteries', '', null, null, 'lead', 'choice', ['lead', 'lithium']],
     ['absentP', 'Crew calling in sick', '%', 0, 40, 0, 'pct'],
@@ -104,6 +104,9 @@ const WHS_SIMDATA = (() => {
     skus.sort((a, b) => b.l - a.l || a.id.localeCompare(b.id));
     const R2 = R32(20261124); for (const s of skus) s.ph = Math.round(PH[s.code] + (R2() - 0.5) * 12);   // own stream, so heights leave the rest of the sample unchanged
     const R3 = R32(20261125); for (const s of skus) { const [w0, w1] = WT[s.code]; s.wt = Math.round(w0 + R3() * (w1 - w0)); }   // and weights
+    // where each one is picked today: sorted by speed a while ago, and demand has moved on since
+    const R4 = R32(20261126), F = []; for (let a = 1; a <= 20; a++) for (let b = 1; b <= 48; b++) for (let p = 1; p <= 2; p++) F.push([`${String(a).padStart(2, '0')}-${String(b).padStart(2, '0')}-A${p}`, Math.abs(a - 9.3) * 10 + Math.ceil(b / 2) * 8.5 - (p === 1 ? 4 : 0)]); F.sort((x, y) => x[1] - y[1]);
+    skus.map((s, i) => [s, Math.log(i + 2) + 1.1 * (R4() + R4() + R4() - 1.5) + (R4() < 0.12 ? 2 * R4() : 0)]).sort((x, y) => x[1] - y[1]).forEach(([s], i) => { s.loc = F[Math.floor(i * 1.7)][0]; });
     return skus.map(({ id, desc, cat, d, l, cpp, stock, ptype, upc, ph, wt }) => ({ id, desc, cat, d, l, cpp, stock, ptype, upc: upc || null, ph, wt }));
   }
 
@@ -188,6 +191,7 @@ const WHS_SIMDATA = (() => {
     { key: 'l', label: 'Order lines per day', required: true, what: 'average order lines per working day', aliases: ['lines per day', 'order lines day', 'daily lines', 'picks per day', 'lines day', /^(avg |average )?(order )?lines? (per )?day$/] },
     { key: 'cpp', label: 'Cases per pallet', required: true, what: 'full pallet quantity in cases', aliases: ['case per pallet', 'cases pallet', 'pallet quantity', 'pallet qty', 'cases per plt', 'ti x hi', /^cases? (per |\/ )?pallet$/] },
     { key: 'stock', label: 'Pallets in stock', what: 'average pallets on hand', aliases: ['pallets on hand', 'inventory pallets', 'reserve pallets', 'average pallets on hand', 'avg pallets on hand', 'on hand pallets', 'pallets'] },
+    { key: 'loc', label: 'Pick location', what: 'where it is picked today, such as 04-12-A1; shows what better slotting would save', aliases: ['location', 'pick slot', 'slot', 'pick bin', 'bin', 'bin location', 'home location', 'primary location', 'pick face', 'location code', 'pick loc', 'storage location'] },
     { key: 'ptype', label: 'Pick type', what: 'Case, Each or Full pallet', aliases: ['pick location type', 'pick from', 'pick unit', 'pick uom', 'unit of measure', 'uom'] },
     { key: 'upc', label: 'Units per case', what: 'units in a case, for items picked by the each', aliases: ['units per case', 'eaches per case', 'each per case', 'inner pack', 'pack size', 'case pack', 'units case', 'qty per case'] },
     { key: 'wt', label: 'Case weight (lb)', what: 'weight of one case, pounds', aliases: ['case weight', 'weight', 'case weight lb', 'weight lb', 'gross weight', 'case wt', 'unit weight'] },
@@ -237,8 +241,8 @@ const WHS_SIMDATA = (() => {
   function sheets(data, set, orders = []) {
     const S = { ...DEFAULTS, ...(set || {}) };
     return [
-      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 8: 'int', 9: 'int', 10: 'int' },
-        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
+      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 14, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 9: 'int', 10: 'int', 11: 'int' },
+        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
       { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
@@ -256,6 +260,7 @@ const WHS_SIMDATA = (() => {
         ['Order lines per day', 'Average order lines per working day. Cannot be more than cases per day. Blank = worked out from Orders.'],
         ['Cases per pallet', 'Required. Full pallet quantity in cases (TI × HI), at least 1.'],
         ['Pallets in stock', 'Optional. Average pallets on hand. Blank = about 10 days of supply.'],
+        ['Pick location', 'Optional. Where the SKU is picked today, for example 04-12-A1. Any code works: the locations are laid out in the order of their codes. It shows what better slotting would save.'],
         ['Pick type', 'Optional. "Case" (cases picked from a pick face), "Each" (units picked out of a case) or "Full pallet" (shipped as whole pallets). Blank = decided from the order size.'],
         ['Units per case', 'For Each items: how many units a case holds (12 for 12 × 750 mL). Cases per day stays in cases, so 0.5 means half a case of units a day. Picking time follows the units: about 5 s a unit against 12 s a case.'],
         ['Case weight (lb)', 'Optional. The weight of one case. A case of 35 lb or more takes a few seconds longer to lift and place.'],
@@ -282,7 +287,7 @@ const WHS_SIMDATA = (() => {
   }
   function csv(data) {
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
+    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
   }
   function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
@@ -323,7 +328,7 @@ const WHS_SIMDATA = (() => {
       const guess = !ptype; if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
       let ph = col.ph && !U.blank(r[col.ph]) ? U.num(r[col.ph]) : null;
       if (ph !== null && (!Number.isFinite(ph) || ph < 6 || ph > 120)) { phOdd.push(row); ph = null; }
-      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
+      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), loc: col.loc && !U.blank(r[col.loc]) ? String(r[col.loc]).trim().slice(0, 24) : null, ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
     });
     R.rows('error', 'num', sheetName, col.d, bad.d, 'not a number', 'Enter a number such as 12 or 3.5, or leave the cell blank for 0.');
     R.rows('error', 'num', sheetName, col.l, bad.l, 'not a number', 'Enter a number such as 4 or 0.25, or leave the cell blank for 0.');

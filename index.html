@@ -174,8 +174,16 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stfoot .go{font-size:16px;padding:12px 22px;border-radius:10px}
 .need{margin-top:9px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.035);font-size:13px;color:var(--ink2);line-height:1.5}.need .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.need b{color:var(--ink)}
 .dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
-.finder{display:grid;grid-template-columns:270px minmax(0,1fr) 320px;gap:20px;align-items:start}.finder .lead{margin-bottom:12px}
 .frow{margin:0 0 12px}.frow>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}.frow .seg{display:flex}.frow .seg button{flex:1;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:12px 0 14px}
+.step{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;padding:11px 13px 12px;border:1px solid var(--line2);border-radius:11px;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}.step:hover{border-color:rgba(255,255,255,.4)}.step[aria-selected=true]{border-color:var(--acc);background:rgba(75,146,241,.12);box-shadow:inset 0 0 0 1px var(--acc)}.step:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.step+.step::before{content:"";position:absolute;left:-13px;top:50%;width:6px;height:6px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:translateY(-50%) rotate(45deg)}
+.step small{font-size:11.5px;color:var(--muted)}.step>b{font:600 17px/1.2 var(--display);margin-top:1px}.step .w{font-size:12.5px;line-height:1.35;color:var(--ink2);min-height:34px;margin-top:2px}.step dl{margin:7px 0 0;display:grid;gap:3px}.step dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.step dt{font-size:12.5px;color:var(--muted)}.step dd{margin:0;font:600 14.5px/1.3 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}.step dd em{font:500 12px var(--body);color:var(--muted);margin-left:6px}.step dd.ok{color:#6ee26e}.step dd.no{color:#f2a25c}
+.sdet{border-top:1px solid var(--line);padding-top:14px}.sdet h5{margin:0 0 7px;font:600 14.5px/1.3 var(--body);color:var(--ink)}.sdet p{margin:0 0 9px;font-size:13px;line-height:1.5;color:var(--ink2)}.sdet p b{color:var(--ink)}.sdet .note{color:var(--muted);font-size:12.5px}.s2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}.s2.w{grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.opt3 td{vertical-align:middle}.opt3 td small,.opt3 td>small{display:block;color:var(--muted);font-size:12px;line-height:1.35;white-space:normal}.opt3 td:not(:first-child) small{display:inline}.opt3 tr.win td{background:rgba(75,146,241,.1)}.opt3 tr.win td[rowspan]{background:none}.opt3.have tr.dif b{color:#9cc3f7}.opt3.have b{font-weight:600}
+.sdet .bar{grid-template-columns:132px 1fr 44px;padding:3px 0}.opt3 td:not(:first-child),.opt3 th:not(:first-child){white-space:nowrap}
+.hb{display:inline-block;vertical-align:middle;width:calc(100% - 44px);max-width:200px;height:7px;border-radius:4px;background:rgba(255,255,255,.07);margin-right:8px;overflow:hidden}.hb i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:14px}.maps figure{margin:0}.maps canvas{display:block;width:100%;border-radius:8px;background:#0e0f11;border:1px solid var(--line)}.maps figcaption{font-size:12.5px;color:var(--ink2);margin-top:5px}.maps figcaption b{color:var(--ink);margin-right:4px}.ramp{display:inline-block;width:64px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px;background:linear-gradient(90deg,rgba(47,92,153,.45),#b1d4ff)}.mv{margin-bottom:10px}
 .tick{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tick input{accent-color:var(--acc);margin:2px 0 0}.tick small{color:var(--muted);font-size:12px;margin-left:6px}
 .srch{position:relative;min-height:250px}.srch svg{display:block;width:100%;height:auto;overflow:visible}.srch .ax{font:500 11.5px var(--body);fill:var(--muted)}.srch .dl{font:600 12.5px var(--body);fill:var(--ink)}
 .srch .pt{fill:#6d7078;stroke:var(--panel);stroke-width:2}.srch .bp{fill:var(--acc);stroke:var(--panel);stroke-width:2}.srch .hit{fill:transparent;cursor:default}.srch .hit:hover{fill:rgba(255,255,255,.14)}
@@ -189,7 +197,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .cmp th:first-child,.cmp td:first-child{width:170px;padding-left:0;color:var(--muted);font:500 13px/1.4 var(--body)}.cmp td b{font:600 17px/1.2 var(--display);color:var(--ink)}.cmp td small{display:block;font-size:12px}.cmp .win b{color:#4ade80}
 .cmp input.nm{all:unset;width:100%;box-sizing:border-box;font:600 14px/1.3 var(--body);border-bottom:1px solid transparent;text-overflow:ellipsis}.cmp input.nm:hover{border-color:var(--line2)}.cmp input.nm:focus{border-color:var(--acc)}
 .cmp .what{font:400 12.5px/1.4 var(--body);color:var(--muted);min-height:35px;margin:3px 0 8px}.cmp .btn{padding:4px 9px;font-size:12.5px}.cmp td i.b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.cmp td i.b u{display:block;height:100%;background:var(--acc);border-radius:3px}
-@media(max-width:1100px){.finder{grid-template-columns:240px minmax(0,1fr)}.fres{grid-column:1/-1}}@media(max-width:700px){.finder{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.steps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:200px;overflow-x:auto;padding:2px 2px 8px}.s2,.s2.w,.s3{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.steps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);gap:9px;overflow:visible}.step+.step::before{display:none}.step .w{min-height:0}.step dl{grid-template-columns:repeat(3,auto);justify-content:space-between}.step dl div{flex-direction:column;gap:0}}
 .krow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .tablewrap{overflow:auto;max-height:380px}
 table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -300,7 +308,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <h5>Walking route</h5>
       <div class="scen" id="routeSeg" role="radiogroup" aria-label="Walking route"></div>
       <h5>Where products sit</h5>
-      <div class="scen three" id="placeSeg" role="radiogroup" aria-label="Product placement"></div>
+      <div class="scen" id="placeSeg" role="radiogroup" aria-label="Product placement"></div>
       <p class="hint" id="pickHint"></p>
     </section>
     <section data-p="data" hidden>
@@ -4945,7 +4953,7 @@ const WHS_SIMDATA = (() => {
     ['wrappers', 'Stretch wrappers', 'wrappers', 1, 2, 1, 'num'],
     ['receivers', 'Receivers', 'people', 1, 8, 3, 'num'],
     ['forklifts', 'Reach-truck drivers', 'people', 1, 16, 4, 'num'],
-    ['pickers', 'Pickers', 'people', 1, 40, 14, 'num'],
+    ['pickers', 'Pickers', 'people', 1, 40, 16, 'num'],
     ['shippers', 'Shippers / loaders', 'people', 1, 10, 4, 'num'],
     ['shiftStart', 'Shift start', 'HH:MM', 240, 720, 360, 'time'],
     ['shiftEnd', 'Shift end', 'HH:MM', 600, 1439, 870, 'time'],
@@ -4958,7 +4966,7 @@ const WHS_SIMDATA = (() => {
     ['zones', 'Pick zones (zone picking)', 'zones', 2, 8, 3, 'num'],
     ['waveMin', 'Time between waves (wave picking)', 'min', 15, 240, 90, 'num'],
     ['route', 'Walking route', '', null, null, 'sshape', 'choice', ['sshape', 'return', 'gap', 'best']],
-    ['placement', 'Product placement', '', null, null, 'velocity', 'choice', ['velocity', 'family', 'random']],
+    ['placement', 'Product placement', '', null, null, 'today', 'choice', ['today', 'velocity', 'family', 'smart', 'random']],
     ['putRule', 'Putaway starts after', '', null, null, 'receipt', 'choice', ['receipt', 'pallet']],
     ['battery', 'Reach-truck batteries', '', null, null, 'lead', 'choice', ['lead', 'lithium']],
     ['absentP', 'Crew calling in sick', '%', 0, 40, 0, 'pct'],
@@ -5027,6 +5035,9 @@ const WHS_SIMDATA = (() => {
     skus.sort((a, b) => b.l - a.l || a.id.localeCompare(b.id));
     const R2 = R32(20261124); for (const s of skus) s.ph = Math.round(PH[s.code] + (R2() - 0.5) * 12);   // own stream, so heights leave the rest of the sample unchanged
     const R3 = R32(20261125); for (const s of skus) { const [w0, w1] = WT[s.code]; s.wt = Math.round(w0 + R3() * (w1 - w0)); }   // and weights
+    // where each one is picked today: sorted by speed a while ago, and demand has moved on since
+    const R4 = R32(20261126), F = []; for (let a = 1; a <= 20; a++) for (let b = 1; b <= 48; b++) for (let p = 1; p <= 2; p++) F.push([`${String(a).padStart(2, '0')}-${String(b).padStart(2, '0')}-A${p}`, Math.abs(a - 9.3) * 10 + Math.ceil(b / 2) * 8.5 - (p === 1 ? 4 : 0)]); F.sort((x, y) => x[1] - y[1]);
+    skus.map((s, i) => [s, Math.log(i + 2) + 1.1 * (R4() + R4() + R4() - 1.5) + (R4() < 0.12 ? 2 * R4() : 0)]).sort((x, y) => x[1] - y[1]).forEach(([s], i) => { s.loc = F[Math.floor(i * 1.7)][0]; });
     return skus.map(({ id, desc, cat, d, l, cpp, stock, ptype, upc, ph, wt }) => ({ id, desc, cat, d, l, cpp, stock, ptype, upc: upc || null, ph, wt }));
   }
 
@@ -5111,6 +5122,7 @@ const WHS_SIMDATA = (() => {
     { key: 'l', label: 'Order lines per day', required: true, what: 'average order lines per working day', aliases: ['lines per day', 'order lines day', 'daily lines', 'picks per day', 'lines day', /^(avg |average )?(order )?lines? (per )?day$/] },
     { key: 'cpp', label: 'Cases per pallet', required: true, what: 'full pallet quantity in cases', aliases: ['case per pallet', 'cases pallet', 'pallet quantity', 'pallet qty', 'cases per plt', 'ti x hi', /^cases? (per |\/ )?pallet$/] },
     { key: 'stock', label: 'Pallets in stock', what: 'average pallets on hand', aliases: ['pallets on hand', 'inventory pallets', 'reserve pallets', 'average pallets on hand', 'avg pallets on hand', 'on hand pallets', 'pallets'] },
+    { key: 'loc', label: 'Pick location', what: 'where it is picked today, such as 04-12-A1; shows what better slotting would save', aliases: ['location', 'pick slot', 'slot', 'pick bin', 'bin', 'bin location', 'home location', 'primary location', 'pick face', 'location code', 'pick loc', 'storage location'] },
     { key: 'ptype', label: 'Pick type', what: 'Case, Each or Full pallet', aliases: ['pick location type', 'pick from', 'pick unit', 'pick uom', 'unit of measure', 'uom'] },
     { key: 'upc', label: 'Units per case', what: 'units in a case, for items picked by the each', aliases: ['units per case', 'eaches per case', 'each per case', 'inner pack', 'pack size', 'case pack', 'units case', 'qty per case'] },
     { key: 'wt', label: 'Case weight (lb)', what: 'weight of one case, pounds', aliases: ['case weight', 'weight', 'case weight lb', 'weight lb', 'gross weight', 'case wt', 'unit weight'] },
@@ -5160,8 +5172,8 @@ const WHS_SIMDATA = (() => {
   function sheets(data, set, orders = []) {
     const S = { ...DEFAULTS, ...(set || {}) };
     return [
-      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 8: 'int', 9: 'int', 10: 'int' },
-        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
+      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 14, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 9: 'int', 10: 'int', 11: 'int' },
+        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
       { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
@@ -5179,6 +5191,7 @@ const WHS_SIMDATA = (() => {
         ['Order lines per day', 'Average order lines per working day. Cannot be more than cases per day. Blank = worked out from Orders.'],
         ['Cases per pallet', 'Required. Full pallet quantity in cases (TI × HI), at least 1.'],
         ['Pallets in stock', 'Optional. Average pallets on hand. Blank = about 10 days of supply.'],
+        ['Pick location', 'Optional. Where the SKU is picked today, for example 04-12-A1. Any code works: the locations are laid out in the order of their codes. It shows what better slotting would save.'],
         ['Pick type', 'Optional. "Case" (cases picked from a pick face), "Each" (units picked out of a case) or "Full pallet" (shipped as whole pallets). Blank = decided from the order size.'],
         ['Units per case', 'For Each items: how many units a case holds (12 for 12 × 750 mL). Cases per day stays in cases, so 0.5 means half a case of units a day. Picking time follows the units: about 5 s a unit against 12 s a case.'],
         ['Case weight (lb)', 'Optional. The weight of one case. A case of 35 lb or more takes a few seconds longer to lift and place.'],
@@ -5205,7 +5218,7 @@ const WHS_SIMDATA = (() => {
   }
   function csv(data) {
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
+    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
   }
   function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
@@ -5246,7 +5259,7 @@ const WHS_SIMDATA = (() => {
       const guess = !ptype; if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
       let ph = col.ph && !U.blank(r[col.ph]) ? U.num(r[col.ph]) : null;
       if (ph !== null && (!Number.isFinite(ph) || ph < 6 || ph > 120)) { phOdd.push(row); ph = null; }
-      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
+      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), loc: col.loc && !U.blank(r[col.loc]) ? String(r[col.loc]).trim().slice(0, 24) : null, ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
     });
     R.rows('error', 'num', sheetName, col.d, bad.d, 'not a number', 'Enter a number such as 12 or 3.5, or leave the cell blank for 0.');
     R.rows('error', 'num', sheetName, col.l, bad.l, 'not a number', 'Enter a number such as 4 or 0.25, or leave the cell blank for 0.');
@@ -5706,6 +5719,63 @@ const WHS_SITE = (() => {
   return { build, buildAsrs, grid, preview, rowTypes, dockNeed, levelsFor, DEPTH, DEEP, BAY_W, CELL, RIG, AISLE };
 })();
 
+/* Slotting: which product sits in which pick face.
+   today   the pick locations in the data, kept in the order of their codes; without them, a layout sorted by speed once and drifted since
+   smart   new locations worked out from past orders: trips get shorter when the products that are picked together sit close together */
+const WHS_SLOT = (() => {
+  const R32 = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const byCode = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+  const near = (G, l) => Math.abs(l.x - G.EMPTY_STACK.x) * 0.55 + (G.RACK_Y1 - l.y);   // how far a face is from where trips start and end
+
+  // each product's face today: [product index, face] pairs
+  function today(G, want) {
+    const L = G.pickLocs, at = new Map(L.map(l => [l.code.toUpperCase(), l])), out = [], used = new Set(), put = (s, l) => { out.push([s.i, l]); used.add(l.i); };
+    const known = want.filter(s => s.loc), codes = [...new Set(known.map(s => s.loc.toUpperCase()))].sort(byCode), path = L.slice().sort((a, b) => byCode(a.code, b.code)), rest = [];
+    const exact = known.length && known.filter(s => at.has(s.loc.toUpperCase())).length > known.length * 0.8, rank = new Map(codes.map((c, i) => [c, Math.floor(i * path.length / codes.length)]));
+    const place = (s, k) => { for (let d = 0; d < path.length; d++) for (const j of d ? [k + d, k - d] : [k]) if (path[j] && !used.has(path[j].i)) return put(s, path[j]); };
+    for (const s of known) { const l = exact && at.get(s.loc.toUpperCase()); if (l && !used.has(l.i)) put(s, l); else rest.push(s); }
+    if (!exact) { rest.length = 0; for (const s of known) place(s, rank.get(s.loc.toUpperCase())); }
+    // nothing known about a product: near where its speed would have put it some time ago
+    const open = L.filter(l => !used.has(l.i)).sort((a, b) => near(G, a) - near(G, b) || a.i - b.i), R = R32(20250310), old = [...rest, ...want.filter(s => !s.loc)].map((s, i, A) => [s, Math.log(i + 2) + 1.1 * (R() + R() + R() - 1.5) + (R() < 0.12 ? 2 * R() : 0)]).sort((a, b) => a[1] - b[1]);
+    const step = Math.max(1, Math.min(1.7, open.length / Math.max(1, old.length))); old.forEach(([s], i) => { const l = open[Math.min(open.length - 1, Math.floor(i * step))]; if (l && !used.has(l.i)) put(s, l); });
+    return out;
+  }
+
+  /* better faces: start from where the products are and keep moving one, or swapping two, whenever the past trips get shorter by more than the move is worth.
+     trips: lists of product indexes picked on one pallet. route: how pickers walk, because it decides what makes a trip short. */
+  function smart(G, want, trips, route, home) {
+    const L = G.pickLocs, H = new Map(home), W = want.filter(s => H.has(s.i)), n = W.length, m = L.length, nA = G.aisles.length, LEN = G.RACK_Y1 - G.RACK_Y0 + 10, OX = G.EMPTY_STACK.x, through = route === 'sshape';
+    const K = new Map(W.map((s, k) => [s.i, k])), T = trips.map(t => [...new Set(t.map(i => K.get(i)).filter(k => k != null))]).filter(t => t.length > 1), of = W.map(() => []); T.forEach((t, i) => t.forEach(k => of[k].push(i)));
+    const A = L.map(l => l.aisle), D = L.map(l => 2 * (G.RACK_Y1 - l.y) + 10), X = G.aisles.map(a => a.cx), was = Int32Array.from(W, s => H.get(s.i)), at = was.slice(), who = new Int32Array(m).fill(-1); at.forEach((f, k) => { who[f] = k; });
+    const deep = new Float64Array(nA + 1), load = new Float64Array(nA + 1), vis = of.map(x => x.length), total = vis.reduce((a, x) => a + x, 0); for (let k = 0; k < n; k++) load[A[at[k]]] += vis[k];
+    // feet walked on one trip: into each aisle and back (or through it), and along the front
+    const feet = t => {
+      let lo = OX, hi = OX, sum = 0; for (const k of t) { const f = at[k], a = A[f], x = X[a - 1]; if (deep[a] < D[f]) deep[a] = D[f]; if (x < lo) lo = x; if (x > hi) hi = x; }
+      for (const k of t) { const a = A[at[k]]; if (deep[a]) { sum += through ? LEN : Math.min(LEN, deep[a]); deep[a] = 0; } }
+      return sum + 2 * (hi - lo);
+    };
+    const cost = Float64Array.from(T, feet), sum = () => cost.reduce((a, x) => a + x, 0) / Math.max(1, T.length), before = sum(), cap = 2.6 * total / nA, crowd = a => Math.max(0, load[a] - cap) * 40;   // an aisle that takes too many of the picks gets crowded
+    const R = R32(9157), cum = [], close = L.map((l, f) => f).sort((a, b) => near(G, L[a]) - near(G, L[b]) || a - b); let c = 0; for (let k = 0; k < n; k++) cum.push(c += Math.sqrt(vis[k] + 0.2)); const seen = new Int32Array(T.length).fill(-1), nw = new Float64Array(T.length), MOVE = T.length;   // a move has to save this many feet over the past orders
+    const pick = () => { const x = R() * c; let a = 0, b = n - 1; while (a < b) { const q = (a + b) >> 1; if (cum[q] < x) a = q + 1; else b = q; } return a; }, away = k => k >= 0 && at[k] !== was[k] ? MOVE : 0;
+    for (let it = 0; it < 110000; it++) {
+      const k = pick(), f = at[k]; let g;   // half the time next to a product it is often picked with, otherwise anywhere, the close faces first
+      if (R() < 0.5 && of[k].length) { const t = T[of[k][Math.floor(R() * of[k].length)]]; g = at[t[Math.floor(R() * t.length)]] + Math.floor((R() - 0.5) * 40); } else g = close[Math.floor(R() ** 1.7 * m)];
+      if (g < 0 || g >= m || g === f || (through && A[f] === A[g]) || L[g].deep !== L[f].deep) continue; const j = who[g], fa = A[f], ga = A[g], lf = load[fa], lg = load[ga], w0 = crowd(fa) + (fa === ga ? 0 : crowd(ga)) + away(k) + away(j), dv = vis[k] - (j >= 0 ? vis[j] : 0);
+      at[k] = g; if (j >= 0) at[j] = f; load[fa] -= dv; load[ga] += dv; let d = crowd(fa) + (fa === ga ? 0 : crowd(ga)) + away(k) + away(j) - w0; const list = [];
+      for (const Q of j >= 0 ? [of[k], of[j]] : [of[k]]) for (const t of Q) if (seen[t] !== it) { seen[t] = it; nw[t] = feet(T[t]); d += nw[t] - cost[t]; list.push(t); }
+      if (d < -1e-6) { for (const t of list) cost[t] = nw[t]; who[g] = k; who[f] = j; } else { at[k] = f; if (j >= 0) at[j] = g; load[fa] = lf; load[ga] = lg; }
+    }
+    return { faces: W.map((s, k) => [s.i, at[k]]), before, after: sum() };
+  }
+  // the same question is asked for every simulated day, so the answer is kept
+  const kept = new Map();
+  function smartFaces(G, want, learn, route) {
+    const key = [G.W, G.H, G.stats.faces, G.stats.rowsD, G.stats.rowsT, G.stats.rowsQ, G.levels, route === 'sshape', learn.key].join('|'); let r = kept.get(key);
+    if (!r) { r = smart(G, want, learn.trips, route, today(G, want).map(([i, l]) => [i, l.i])); kept.set(key, r); if (kept.size > 24) kept.delete(kept.keys().next().value); } return r;
+  }
+  return { today, smart, smartFaces, byCode };
+})();
+
 /* Things that go wrong during a shift, and what a supervisor can do about them. Each one acts on a running simulation;
    the page triggers them by hand, and the "surprises" setting draws a few for the day (the same ones for the same day).
    - KINDS: name, one-line effect, can(s) and run(s)
@@ -5797,6 +5867,7 @@ const WHS_EVENTS = (() => {
 const WHS_ENGINE = (() => {
   const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : require('./site.js');
   const EVENTS = typeof WHS_EVENTS !== 'undefined' ? WHS_EVENTS : require('./events.js');
+  const SLOT = typeof WHS_SLOT !== 'undefined' ? WHS_SLOT : typeof module !== 'undefined' ? require('./slot.js') : null;
   /* ---------- helpers ---------- */
   const R32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const gauss = R => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -5840,7 +5911,7 @@ const WHS_ENGINE = (() => {
     palTrip: 1,            // pallets on the jack: 1, or 2 with a double-length rider jack
     zones: 3, waveMin: 90,
     route: 'sshape',       // sshape, return, gap (largest gap) or best (shortest path found)
-    placement: 'velocity', // velocity: fastest movers closest; family: by category; random
+    placement: 'velocity', // today: as the data says; velocity: fastest movers closest; family: by category; smart: worked out from past orders; random
     battery: 'lead',       // lead: swap at 20%; lithium: tops up at breaks and when parked
     absentP: 0, newP: 0,   // sick calls and new hires, % of the floor crew
     trouble: 'none',       // surprises during the day: none, some or rough
@@ -5871,6 +5942,14 @@ const WHS_ENGINE = (() => {
     return { start, len, wins, shifts: n, paid };
   }
   // data: { skus: [{id, desc, cat, d, l, cpp, stock, ptype}], carriers, inbound }, set: the levers
+  // what past orders tell the slotting: the pallets of up to four other days, real ones when the data has them
+  const learned = new WeakMap();
+  function learnFrom(data, set) {
+    let M = learned.get(data); if (!M) learned.set(data, M = new Map());
+    const D = data.orders && data.orders.days, days = D ? (D.length > 1 ? D.filter(d => d.date !== set.orderDay) : D).slice(-4).map(d => d.date) : [null, null, null], key = D ? days.join() : 'made up'; let r = M.get(key);
+    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, trips: days.flatMap((d, k) => makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }).units.map(u => u.lines.map(l => l.sku))) }; M.set(key, r); }
+    return r;
+  }
   function makePlan(seed, data, set) {
     // sf: the simulated month against the average day (1 = average): outbound cases, order lines, inbound pallets, stock
     const R = R32(seed), mult = set.mult || 1, sf = { out: 1, lines: 1, in: 1, inv: 1, label: 'Average day', ...(set.sf || {}) }, sh = shiftFrom(set), LEN = sh.len;
@@ -5880,7 +5959,7 @@ const WHS_ENGINE = (() => {
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
-      return { i, id: s.id, desc: s.desc, cat: s.cat, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
+      return { i, id: s.id, desc: s.desc, cat: s.cat, loc: s.loc || null, v, l, cpl: l > 0 ? v / l : 1, cpp, stock: Math.max(s.d > 0 ? 1 : 0, Math.round((s.stock ?? Math.max(1, s.d * 10 / cpp)) * mult * sf.inv)), heavy: (s.wt || 0) >= 35, type: pu === 'pallet' ? 'pallet' : 'carton', each: pu === 'each', upc: pu === 'each' ? Math.max(2, Math.round(s.upc || 12)) : 1, fill: 0.25 + 0.75 * R() };
     });
     classes(skus);
     // a day from the uploaded order history runs as it was: its orders, lines, departures and release times
@@ -5965,7 +6044,7 @@ const WHS_ENGINE = (() => {
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
     const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: units.filter(u => u.carrier === c.id).length, carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, date: real ? real.date : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
+    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -5973,7 +6052,7 @@ const WHS_ENGINE = (() => {
   class Grid {
     constructor(G) {
       const b = SITE.grid(G); this.cols = b.cols; this.rows = b.rows; this.block = b.block; const n = this.cols * this.rows;
-      this.dyn = new Uint8Array(n); this.g = new Float32Array(n); this.seen = new Uint32Array(n); this.done = new Uint32Array(n); this.from = new Int32Array(n); this.gen = 0;
+      this.dyn = new Uint8Array(n); this.g = new Float32Array(n); this.seen = new Uint32Array(n); this.done = new Uint32Array(n); this.from = new Int32Array(n); this.gen = 0; this.hi = new Int32Array(8 * n); this.hf = new Float64Array(8 * n);
     }
     ci(x, y) { const c = clamp(Math.floor(x / CELL), 0, this.cols - 1), r = clamp(Math.floor(y / CELL), 0, this.rows - 1); return r * this.cols + c; }
     ok(i, tmp) { return !this.block[i] && !this.dyn[i] && !(tmp && tmp.has(i)); }
@@ -6004,30 +6083,31 @@ const WHS_ENGINE = (() => {
       if (!this.ok(s, tmp)) s = this.nearest(s, tmp);
       if (!this.ok(t, tmp)) t = this.nearest(t, tmp);
       if (s < 0 || t < 0) return null;
-      if (s === t) return [{ x: tx, y: ty }];
-      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn, off = (i, t) => B[i] || D[i] || (t && t.has(i));
+      if (s === t || this.los({ x: sx, y: sy }, { x: tx, y: ty }, tmp)) return [{ x: tx, y: ty }];   // nothing in between
+      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn;
       const tc = t % cols, tr = (t / cols) | 0;
-      const h = i => { const dx = Math.abs(i % cols - tc), dy = Math.abs(((i / cols) | 0) - tr); return dx + dy - 0.5858 * Math.min(dx, dy); };
-      const hi = [], hf = [];
-      const push = (i, f) => { hi.push(i); hf.push(f); let k = hi.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= hf[k]) break; let tt = hi[p]; hi[p] = hi[k]; hi[k] = tt; tt = hf[p]; hf[p] = hf[k]; hf[k] = tt; k = p; } };
-      const pop = () => { const top = hi[0]; const li = hi.pop(), lf = hf.pop(); if (hi.length) { hi[0] = li; hf[0] = lf; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hi.length && hf[l] < hf[m]) m = l; if (r < hi.length && hf[r] < hf[m]) m = r; if (m === k) break; let tt = hi[m]; hi[m] = hi[k]; hi[k] = tt; tt = hf[m]; hf[m] = hf[k]; hf[k] = tt; k = m; } } return top; };
-      G[s] = 0; seen[s] = gen; F[s] = -1; push(s, h(s));
+      // the distance left, straight and diagonal steps; the small extra breaks ties towards the target, so far fewer cells are looked at
+      const h = (c, r) => { const dx = c > tc ? c - tc : tc - c, dy = r > tr ? r - tr : tr - r; return (dx + dy - 0.5858 * (dx < dy ? dx : dy)) * 1.002; };
+      const hi = this.hi, hf = this.hf; let hn = 0;
+      const push = (i, f) => { let k = hn++; while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= f) break; hi[k] = hi[p]; hf[k] = hf[p]; k = p; } hi[k] = i; hf[k] = f; };
+      const pop = () => { const top = hi[0], i = hi[--hn], f = hf[hn]; let k = 0; for (;;) { let m = 2 * k + 1; if (m >= hn) break; if (m + 1 < hn && hf[m + 1] < hf[m]) m++; if (hf[m] >= f) break; hi[k] = hi[m]; hf[k] = hf[m]; k = m; } hi[k] = i; hf[k] = f; return top; };
+      G[s] = 0; seen[s] = gen; F[s] = -1; push(s, h(s % cols, (s / cols) | 0));
       let found = false;
-      while (hi.length) {
+      while (hn) {
         const i = pop(); if (done[i] === gen) continue; done[i] = gen; if (i === t) { found = true; break; }
-        const c = i % cols, r = (i / cols) | 0;
+        const c = i % cols, r = (i / cols) | 0, gi = G[i];
         for (let d = 0; d < 8; d++) {
           const nc = c + DX[d], nr = r + DY[d];
           if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-          const j = nr * cols + nc; if (done[j] === gen || off(j, tmp)) continue;
-          if (d > 3 && (off(r * cols + nc, tmp) || off(nr * cols + c, tmp))) continue;
-          const ng = G[i] + DW[d];
-          if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(j)); }
+          const j = nr * cols + nc; if (done[j] === gen || B[j] || D[j] || (tmp && tmp.has(j))) continue;
+          if (d > 3) { const u = r * cols + nc, v = nr * cols + c; if (B[u] || D[u] || B[v] || D[v] || (tmp && (tmp.has(u) || tmp.has(v)))) continue; }
+          const ng = gi + DW[d];
+          if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(nc, nr)); }
         }
       }
       if (!found) return null;
       const cells = []; for (let i = t; i !== -1; i = F[i]) cells.push(i); cells.reverse();
-      const pts = cells.map(i => ({ x: (i % cols + .5) * CELL, y: (((i / cols) | 0) + .5) * CELL }));
+      const pts = cells.filter((i, k) => !k || k === cells.length - 1 || cells[k + 1] - i !== i - cells[k - 1]).map(i => ({ x: (i % cols + .5) * CELL, y: (((i / cols) | 0) + .5) * CELL }));   // only where it turns
       pts[0] = { x: sx, y: sy }; pts[pts.length - 1] = { x: tx, y: ty };
       const out = []; let a = 0;
       while (a < pts.length - 1) { let b = a + 1; while (b + 1 < pts.length && this.los(pts[a], pts[b + 1], tmp)) b++; out.push(pts[b]); a = b; }
@@ -6137,6 +6217,8 @@ const WHS_ENGINE = (() => {
       if (pol === 'family') { const near = l => Math.abs(G.aisles[l.aisle - 1].cx - ox); locs.sort((a, b) => near(a) - near(b) || a.aisle - b.aisle || b.y - a.y || a.i - b.i); }   // fill aisle by aisle so each category sits together
       const deep = locs.filter(l => l.deep > 1), flat = locs.filter(l => l.deep === 1);
       const want = S.filter(s => s.l > 0 && s.v > 0).sort((a, b) => b.l - a.l || a.i - b.i);
+      // faces chosen product by product: today's, or the ones worked out from past orders
+      const own = pol === 'today' ? new Map(SLOT.today(G, want).map(([i, l]) => [i, l.i])) : pol === 'smart' && P.learn ? new Map((this.slotFit = SLOT.smartFaces(G, want, P.learn, this.ops.route)).faces) : null, used = own && new Set(own.values());
       if (pol === 'family') { const w = {}; for (const s of want) w[s.cat] = (w[s.cat] || 0) + s.l; want.sort((a, b) => w[b.cat] - w[a.cat] || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0) || b.l - a.l || a.i - b.i); }
       const pv = s => s.v / s.cpp;
       const fastPal = new Set(want.slice().sort((a, b) => pv(b) - pv(a)).slice(0, deep.length).filter(s => pv(s) >= 0.35).map(s => s.i));
@@ -6145,7 +6227,7 @@ const WHS_ENGINE = (() => {
       for (const s of want) {
         const n = pv(s) > 1.2 && (fi + di) < locs.length - want.length * 0.2 ? 2 : 1;
         for (let k = 0; k < n; k++) {
-          const loc = take(s); if (!loc) break;
+          let loc = own && !k && own.has(s.i) ? G.pickLocs[own.get(s.i)] : null; if (!loc) do loc = take(s); while (loc && used && used.has(loc.i)); if (!loc) break;
           loc.sku = s.i; loc.cap = Math.max(1, Math.round(s.cpp * loc.deep)); loc.qty = Math.max(1, Math.round(loc.cap * s.fill)); this.ss[s.i].locs.push(loc);
         }
       }
@@ -7583,7 +7665,7 @@ const WHS_COSTS = (() => {
 const WHS_LAB = (() => {
   const node = typeof module !== 'undefined';
   const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : node && require('./site.js'), E = typeof WHS_ENGINE !== 'undefined' ? WHS_ENGINE : node && require('./engine.js');
-  const CO = typeof WHS_COSTS !== 'undefined' ? WHS_COSTS : node && require('./costs.js'), SD = typeof WHS_SIMDATA !== 'undefined' ? WHS_SIMDATA : node && require('./simdata.js');
+  const CO = typeof WHS_COSTS !== 'undefined' ? WHS_COSTS : node && require('./costs.js'), SD = typeof WHS_SIMDATA !== 'undefined' ? WHS_SIMDATA : node && require('./simdata.js'), SLOT = typeof WHS_SLOT !== 'undefined' ? WHS_SLOT : node && require('./slot.js');
   const clamp = E.clamp;
 
   /* ---------- one day ---------- */
@@ -7626,9 +7708,18 @@ const WHS_LAB = (() => {
     const who = Object.entries(util).filter(([r]) => HUMANS.has(r) || r === 'cranes' || r === 'cells').concat(k.wrapU != null ? [['wrapper', k.wrapU]] : []).sort((a, b) => b[1] - a[1])[0] || ['', 0];
     const cap = capex(s, job), equip = (cap.total / C.years + cap.maint * C.maint / 100 + cap.energy) / C.days;
     const walkers = s.agents.filter(a => HUMANS.has(a.role)), busyH = walkers.reduce((a, x) => a + x.stats.busy, 0) / 3600;
-    return { onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
+    // the most trucks at the doors at one time: how many doors the day really uses
+    const most = kind => { const E1 = []; for (const T of s.trucks) if (T.kind === kind && T.tl.dock != null) E1.push([T.tl.dock, 1], [T.tl.out ?? s.t, -1]); let n = 0, mx = 0; for (const [, d] of E1.sort((a, b) => a[0] - b[0] || a[1] - b[1])) mx = Math.max(mx, n += d); return mx; };
+    return { doorsIn: most('in'), doorsOut: most('out'), yarded: s.trucks.filter(T => T.tl.yardIn != null).length, stock: s.plan.skus.reduce((a, x) => a + x.stock, 0), positions: s.G.stats.positions, ...(job.slots ? { slots: slotMoves(s) } : {}), onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
       util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
       lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, k, m };
+  }
+  // today's pick faces against the ones worked out from past orders: what moves, how far, and what each move is worth
+  function slotMoves(s) {
+    const G = s.G, S = s.plan.skus, want = S.filter(x => x.l > 0 && x.v > 0).sort((a, b) => b.l - a.l || a.i - b.i), was = new Map(SLOT.today(G, want).map(([i, l]) => [i, l.i])), now = new Map(), L = G.pickLocs, near = i => Math.abs(L[i].x - G.EMPTY_STACK.x) + G.RACK_Y1 - L[i].y;
+    s.ss.forEach((x, i) => { if (x.locs.length) now.set(i, x.locs[0].i); }); const moves = [], heat = m => { const h = {}; for (const [i, l] of m) h[l] = +S[i].l.toFixed(2); return h; };
+    for (const [i, l] of now) { const w = was.get(i); if (w == null || w === l) continue; moves.push({ i, from: w, to: l, lines: +S[i].l.toFixed(2), ft: Math.round(near(w) - near(l)) }); }
+    moves.sort((a, b) => b.ft * b.lines - a.ft * a.lines); return { moves, was: heat(was), now: heat(now), faced: now.size, fit: s.slotFit ? { before: s.slotFit.before, after: s.slotFit.after } : null };
   }
   function run(job, data) { const s = build(job, data); while (!s.ended) s.step(0.5); return result(s, job); }
 
@@ -7638,6 +7729,7 @@ const WHS_LAB = (() => {
     const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
     const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
     for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
+    for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
   // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
@@ -7658,8 +7750,8 @@ const WHS_LAB = (() => {
       return K;
     }
     if (on('crew')) { crew('pickers', 'picker', 1, 40); if (!(t && t.af)) crew('forklifts', 'forklift', 2, 16); crew('receivers', 'receiver', 2, 8); crew('shippers', 'shipper', 2, 10); }   // nobody works a role alone, so one sick call does not stop it
-    if (on('gear')) { crew('wrappers', 'wrapper', 1, 2); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
-    if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['velocity', 'family']); pick('putRule', ['receipt', 'pallet']); }
+    if (on('gear')) { crew('wrappers', 'wrapper', 1, 2); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (on('trip') && job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
+    if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['smart', 'family']); pick('putRule', ['receipt', 'pallet']); }
     return K;
   }
   // lower is better: first reach the target, then the cost of the day. Spare time counts a little, because it lets the next step remove a person.
@@ -7689,6 +7781,8 @@ const WHS_LAB = (() => {
         if (short ? u > 0.6 || i < 2 : u > 0.9) { if (v < k.max) moves.push([[k, v + 1]]); if (short && big > 1 && v + big <= k.max) moves.push([[k, v + big]]); }
         if ((!short || u < 0.55) && u < 0.9 && v > k.min) { moves.push([[k, v - 1]]); if (big > 1 && u < 0.8 && v - big >= k.min) moves.push([[k, v - big]]); }
       });
+      // the whole crew at once, to where everyone is about 85% busy: a big step first, then one person at a time
+      if (round < 2) { const jump = hot.filter(({ k }) => k.kind === 'crew').map(({ k, u }) => { const v = get(best.job, k), w = k.role === 'wrapper' ? v + (short && u > 0.75) : clamp(Math.ceil(v * u / 0.86) + (short && u > 0.85 ? 1 : 0), k.min, k.max); return [k, Math.min(w, k.max)]; }).filter(([k, w]) => w !== get(best.job, k)); if (jump.length > 1) moves.unshift(jump); }
       for (const k of K) if (k.kind === 'how') for (const v of k.opts) if (v !== get(best.job, k) && !dropped.has(k.key + v)) moves.push([[k, v]]);
       const T = await tryAll(best, moves), g0 = G(best); for (const t of T) if (t.ch.length === 1 && t.ch[0][0].kind === 'how' && G(t) > g0 + (short ? 2e6 : 0.04 * r.cost)) dropped.add(t.ch[0][0].key + t.ch[0][1]);
       // a faster way of working only pays once the crew is trimmed to match, so those are tried together
@@ -7702,7 +7796,7 @@ const WHS_LAB = (() => {
       if (next.ch.some(([k]) => k.kind === 'how' || k.role === 'wrapper')) dropped.clear();   // what did not help before may help now: two pallets a trip only pays with a second wrapper
     }
     // one day can be lucky: the best few also run the other days, and the cheapest that holds the target over all of them wins
-    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol, k: 0 } }, tested: n, held: ok(win), days: all.length });
+    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, o.finalists || 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol, k: 0 } }, tested: n, held: ok(win), days: all.length });
     const check = async L => { const jobs = L.flatMap(c => rest.map(k => ({ ...c.job, ...day(k, at0.seed) }))), R = rest.length ? await o.run(jobs, () => tell({ type: 'checked' })) : []; L.forEach((c, i) => { c.all = mean([c.r, ...R.slice(i * rest.length, (i + 1) * rest.length).filter(Boolean)]); }); };
     tell({ type: 'check', k: pool.length + 1 }); await check([first, ...pool]);
     const ok = c => c.all.onTime >= target - 1e-9, rank = (a, b) => (ok(b) - ok(a)) || (ok(a) ? a.all.cost - b.all.cost : b.all.onTime - a.all.onTime);
@@ -7723,9 +7817,57 @@ const WHS_LAB = (() => {
   }
 
   /* ---------- running many ---------- */
+  /* ---------- the road from today to what the warehouse needs ----------
+     Every way of picking, every way of slotting and every level of automation runs the same days as today's setup, with today's crew.
+     Then the crew is sized for each of the best ones, so they can be compared on the people and the money it takes to reach the service level. */
+  /* the smallest crew (and wrappers, robots or cranes) that reaches the service level, with everything else left as it is.
+     It starts from how busy everyone was, then adds where it falls short or takes one away, on the busiest day; the others confirm it. */
+  async function crewFor(o) {
+    const { base, target, ks } = o, vol = o.volume || (k => SD.dayVar(k)), busy = ks.reduce((a, k) => vol(k) > vol(a) ? k : a, ks[0]), K = knobs(base, { how: false, trip: false }, o.lim), halt = () => o.stop && o.stop(), tried = new Map();
+    const one = async job => { const key = same(job); if (tried.has(key)) return tried.get(key); const r = (await o.run([{ ...job, ...day(busy, base.seed) }]))[0]; tried.set(key, r); return r; }, U = (r, k) => k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0;
+    const fine = r => r.onTime >= target - 1e-9 && !misses(r) && strain(r) < 0.02 * r.cost, set = (job, k, v) => put(job, [[k, clamp(v, k.min, k.max)]]);
+    let job = { ...base }, r = (o.seen && o.seen[ks.indexOf(busy)]) || await one(job), best = null; if (!r) return null;
+    const first = r, rightSize = () => put(job, K.map(k => [k, k.role === 'wrapper' ? Math.min(k.max, get(job, k) + (r.wrapU > 0.75 && !fine(r) ? 1 : 0)) : clamp(Math.ceil(get(job, k) * U(r, k) / 0.86), k.min, k.max)]));
+    job = rightSize(); const floor = new Set(); let cut = [], bulk = true;
+    // who could do with one less: everybody with time to spare at once, and when that is too much, one role at a time
+    const trim = () => { const can = K.filter(k => !floor.has(k.key) && get(best.job, k) > k.min).map(k => ({ k, u: U(best.r, k) * get(best.job, k) / (get(best.job, k) - 1) })).filter(x => x.u < 0.95).sort((a, b) => a.u - b.u); cut = bulk ? can : can.slice(0, 1); if (cut.length < 2) bulk = false; if (!cut.length) return false; job = put(best.job, cut.map(({ k }) => [k, get(best.job, k) - 1])); return true; };
+    for (let i = 0; i < 14 && !halt(); i++) {
+      r = await one(job); if (!r) break;
+      if (fine(r) && (!best || r.cost < best.r.cost - 1)) { best = { job, r }; if (!trim()) break; }
+      else if (best) { if (bulk) bulk = false; else floor.add(cut[0].k.key); if (!trim()) break; }
+      else { const hot = K.filter(k => get(job, k) < k.max).sort((a, b) => U(r, b) - U(r, a)).slice(0, i < 2 ? 2 : 1); if (!hot.length) break; job = put(job, hot.map(k => [k, Math.min(k.max, get(job, k) + Math.max(1, k.role === 'wrapper' ? 1 : Math.round(get(job, k) * 0.07)))])); }
+    }
+    if (!best) best = { job, r: (await one(job)) || r };
+    const rest = ks.filter(k => k !== busy), days = async c => { const R = await o.run(rest.map(k => ({ ...c.job, ...day(k, base.seed) }))); c.all = mean([c.r, ...R.filter(Boolean)]); return c; };
+    await days(best);
+    for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) { const k = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a))[0]; if (!k) break; const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); if (!q) break; best = await days({ job: j, r: q }); }
+    return { first, best: { ...best, job: { ...best.job, seed: base.seed, vol: base.vol, k: 0 } }, held: best.all.onTime >= target - 1e-9 };
+  }
+  const STYLES = ['single', 'batch', 'zone', 'wave'], PLACES = ['today', 'velocity', 'family', 'smart'];
+  // o: { base, target, ks, volume, autos: { name: { auto config } }, lim, run, tell, stop }
+  async function road(o) {
+    const { base, target } = o, at = s => ({ ...base, auto: null, set: { ...base.set, ...s } }), ks = o.ks || [0, 1, 3], route = base.set.route, O = [], halt = () => o.stop && o.stop();
+    const add = (stage, key, job, about) => { const x = { stage, key, job, about, days: [], r: null }; O.push(x); return x; }, today = add('today', 'today', at({}));
+    for (const m of STYLES) for (const w of [...new Set([route, 'best'])]) add('pick', `${m}|${w}`, at({ pickMethod: m, route: w }), { method: m, route: w });
+    for (const p of PLACES) add('slot', p, { ...at({ placement: p }), ...(p === 'smart' ? { slots: true } : {}) }, { place: p });
+    for (const [k, auto] of Object.entries(o.autos || {})) add('auto', k, { ...at({}), auto }, { kind: k });
+    const tell = e => o.tell && o.tell(e), key = j => same(j) + (j.slots ? 's' : ''), uniq = new Map(); for (const x of O) { const k = key(x.job); if (!uniq.has(k)) uniq.set(k, []); uniq.get(k).push(x); }
+    const U = [...uniq.values()], jobs = ks.flatMap((k, d) => U.map(L => ({ L, d, job: { ...L[0].job, ...day(k, base.seed) } })));   // day by day, so every option shows a first result early
+    tell({ type: 'plan', options: O, runs: jobs.length });
+    await o.run(jobs.map(j => j.job), (i, r) => { for (const x of jobs[i].L) { x.days[jobs[i].d] = r; x.r = mean(x.days.filter(Boolean)); } tell({ type: 'ran' }); });
+    const R = { options: O, today, target, ks }; if (halt() || O.some(x => !x.r)) return { ...R, stopped: true };
+    const top = s => O.filter(x => x.stage === s && x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target))[0]; R.pick = top('pick'); R.slot = top('slot'); tell({ type: 'ranked', R });
+    const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days }); if (s) { x.need = s.best; x.held = s.held; } tell({ type: 'sized', x }); };
+    const all = async () => {   // the best of each together, with a crew to match, and from there every other combination
+      const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(2, base.set.wrappers + 1) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
+      R.all = await search({ base: s ? s.best.job : from, target, allow: { ...o.allow }, lim: o.lim, ks, volume: o.volume, budget: 45, finalists: 3, run: o.run, stop: o.stop, tell: e => tell({ ...e, type: 'all-' + e.type }) }); tell({ type: 'all', R });
+    };
+    await Promise.all([all(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);
+    R.auto = O.filter(x => x.stage === 'auto' && x.need).sort((a, b) => goal(a.need.all, target) - goal(b.need.all, target))[0] || top('auto'); return R;
+  }
   // inside a worker: the data comes once, then one message per job
   function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
-  return { history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+  return { road, crewFor, STYLES, PLACES, history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
 })();
 
 </script>
@@ -8813,7 +8955,7 @@ function restart(newSeed) {
       app.cranesAuto = asrsSize(probe.stats);
       const n = app.fleet.cranes ? Math.min(app.fleet.cranes, maxN) : app.cranesAuto; app.asrsN = n;
       app.Ga = SITE.buildAsrs({ ...layoutSet(), cranes: n, asrsHeight: app.fleet.height });
-      app.fleet.cells = cellsSize(app.Ga.A.nCellMax); cfg.cells = app.fleet.cells;
+      app.fleet.cells = app.fleet.cellsSet ? clamp(app.fleet.cells, 1, app.Ga.A.nCellMax) : cellsSize(app.Ga.A.nCellMax); cfg.cells = app.fleet.cells;
       if (!app.fleet.amrsSet) { app.fleet.amrs = clamp(Math.ceil(app.fleet.cells / 2), 2, 8); cfg.amrs = app.fleet.amrs; }   // a mover for every two cells: finished pallets out, empty pallets in
       app.auto = new E.AutoSim(app.Ga, app.plan, cfg);
     } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
@@ -8825,10 +8967,10 @@ function restart(newSeed) {
 }
 // cranes for the stock (10% spare) and for the moves an hour (25% spare), within what fits the building
 // pick cells for the peak month's lines an hour at 85% busy: about 80 lines an hour at a station with a picker, 105 with a robot arm
-function cellsSize(nMax) {
+function cellsSize(nMax, arms = app.tech.arms) {
   const P = app.plan, hrs = P.shift.len / 3600, Z = seasonNow(), sf = P.sf || { lines: 1 };
   const lines = Z ? P.d.pickLines / sf.lines * Math.max(...Z.months.map(m => m.iLines)) : P.d.pickLines;
-  return clamp(Math.ceil(lines / hrs / ((app.tech.arms ? 105 : 80) * 0.85)), 2, nMax);
+  return clamp(Math.ceil(lines / hrs / ((arms ? 105 : 80) * 0.85)), 2, nMax);
 }
 function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the year's peak stock and peak moves, not the month on screen
   const P = app.plan, hrs = P.shift.len / 3600, Z = seasonNow(), sf = P.sf || { out: 1, lines: 1, in: 1, inv: 1 }, top = k => Math.max(...Z.months.map(m => m[k]));
@@ -9022,9 +9164,10 @@ const PICKS = {
     { k: 'gap', name: 'Largest gap', sub: 'Skips the longest empty stretch.' },
     { k: 'best', name: 'Shortest path', sub: 'The system works out the best order.' }],
   placement: [
+    { k: 'today', name: 'As it is today', sub: 'The pick locations in your data' },
     { k: 'velocity', name: 'Fast movers close', sub: 'Best sellers near the wrapper' },
     { k: 'family', name: 'By category', sub: 'Like items side by side' },
-    { k: 'random', name: 'Random', sub: 'Wherever there is room' }],
+    { k: 'smart', name: 'Optimized', sub: 'Picked together, stored together' }],
 };
 const ZC = ['#4b92f1', '#2fb27c', '#e0a21b', '#d9649a', '#9a8ff0', '#ec835a', '#4fb8cc', '#a9b94f'];
 // the diagrams run the simulator's own routing on a small rack, so what they show is what the pickers do
@@ -9039,7 +9182,7 @@ function pickSvg(set, k) {
   }
   if (set === 'placement') {
     const R = E.R32(7), cat = ['#4b92f1', '#2fb27c', '#e0a21b', '#d9649a', '#9a8ff0'], cells = [];
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const x = 6 + i * 15.6, y = 5 + j * 11, d = Math.abs(i - 4) / 4 + (4 - j) / 4; cells.push(`<rect x="${x}" y="${y}" width="12" height="8.500" rx="1.500" fill="${k === 'family' ? cat[Math.floor(Math.abs(i - 4 + 0.1) + (i > 4 ? 0 : 0)) % 5] : hot}" opacity="${k === 'family' ? 0.8 : k === 'velocity' ? Math.max(0.1, 1 - d * 0.62).toFixed(2) : (0.1 + 0.9 * R() ** 2).toFixed(2)}"/>`); }
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const x = 6 + i * 15.6, y = 5 + j * 11, d = Math.abs(i - 4) / 4 + (4 - j) / 4; cells.push(`<rect x="${x}" y="${y}" width="12" height="8.500" rx="1.500" fill="${k === 'family' ? cat[Math.floor(Math.abs(i - 4 + 0.1) + (i > 4 ? 0 : 0)) % 5] : hot}" opacity="${k === 'family' ? 0.8 : k === 'velocity' || k === 'smart' ? Math.max(0.1, 1 - (k === 'smart' ? Math.abs(i - 4) / 4 * 1.5 : d) * 0.62).toFixed(2) : (0.1 + 0.9 * R() ** 2).toFixed(2)}"/>`); }
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${cells.join('')}</svg>`;
   }
   const box = (x, y, c, w = 9) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="1.500" fill="${c}"/>`, pal = x => `<rect x="${x}" y="47" width="31" height="4" rx="1" fill="#a07a4c"/>`, ar = (x, y, w) => `<path d="M${x} ${y}h${w}m-4-3.500 4 3.500-4 3.500" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.600"/>`;
@@ -10079,7 +10222,7 @@ function runSetup(job) {   // each setup runs the same days; results are kept un
   pool.run(LAB.onDays(job, Array.from({ length: app.nDays }, (_, i) => i)), () => { r.k++; paintCompare(); }).then(R => { r.R = LAB.mean(R.filter(Boolean)); paintCompare(); }); return r;
 }
 const ROLEW = { receiver: 'Receivers', forklift: 'Reach-truck drivers', autofork: 'Driverless trucks', picker: 'Pickers', shipper: 'Shippers', wrapper: 'Stretch wrapper', cranes: 'Cranes', cells: 'Pick stations', station: 'Pick stations', driver: 'Dock forklifts', mover: 'Pallet movers', agv: 'Dock forklifts', amr: 'Pallet robots' };
-const pc1 = v => (100 * v).toFixed(v > 0.995 || v < 0.9 ? 0 : 1) + '%';
+const pc1 = v => (100 * v).toFixed(v > 0.995 || v < 0.9 ? 0 : 1).replace(/\.0$/, '') + '%';
 // label, value, how it reads, small print, which way is better, bar
 const CMP = [
   ['Orders on time', r => r.onTime, r => pc1(r.onTime), r => r.n > 1 ? `worst day ${pc1(r.worst)}` : '', 1, r => r.onTime],
@@ -10113,43 +10256,128 @@ $('#v-dash').addEventListener('click', e => {
   if (b.parentElement.id === 'nDays') { app.nDays = +d.n; renderCompare(true); } else if (b.id === 'keepNow') { addSetup(setupNow(), `Setup ${String.fromCharCode(65 + app.setups.length)}`); renderCompare(true); }
   else if (d.i != null && b.closest('#ideas')) { const st = JSON.parse(JSON.stringify(setupNow())); IDEAS[+d.i][2](st); addSetup(st, IDEAS[+d.i][0]); }
   else if (d.use) { const x = app.setups.find(s => s.id === +d.use); app.setups = app.setups.filter(s => s !== x); useSetup(x.st, x.name); } else if (d.del) { app.setups = app.setups.filter(s => s.id !== +d.del); saveSetups(); renderCompare(true); }
-  else if (b.id === 'findGo') findBest(); else if (b.id === 'findStop') { if (app.find && app.find.on) app.find.halt = true; b.disabled = true; } else if (d.goal) { app.goal = +d.goal; renderFinder(true); }
-  else if (b.id === 'findUse') useSetup(app.find.st, 'best setup search'); else if (b.id === 'findKeep') { keepSetup(app.find.st, `Best for ${pc1(app.find.target)} on time`); setTab('cmp'); }
+  else if (b.id === 'findGo') findBest(); else if (b.id === 'findStop') { if (app.road && app.road.on) app.road.halt = true; b.disabled = true; } else if (d.goal) { app.goal = +d.goal; renderFinder(true); if (app.road) findBest(); }
+  else if (d.step) { app.step = d.step; paintNow(); $(`#steps [data-step=${d.step}]`).focus({ preventScroll: true }); } else if (b.id === 'slotCsv') slotCsv(); else if (d.own != null) openData();
+  else if (d.useStep) { const S = d.useStep === 'same' ? { job: stepOf('today').x.need.job } : stepOf(d.useStep); useSetup(setupOf(S.job), STEPS.find(x => x[0] === d.useStep)?.[1] || 'a bigger crew'); } else if (d.keepStep) { const S = stepOf(d.keepStep); keepSetup(setupOf(S.job), stepName(d.keepStep, S)); setTab('cmp'); }
 });
-$('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; const g = $('#findGo'); if (g) g.disabled = !Object.values(app.allow).some(Boolean); } });
+$('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; renderFinder(true); } });
 $('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best') chartTip(e); }); $('#v-dash').addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; });
 
-/* ---------- find the best setup ---------- */
-app.goal = 0.99; app.allow = { crew: true, how: true, gear: true }; app.find = null;
-const findKey = () => JSON.stringify([jobNow(), dataKey()]);
-// with a real order history the search runs the busiest day, a quiet one, and days in between
-function findDays() { const r = realDay(); if (!r) return {}; const D = app.data.orders.days, at = D.indexOf(r), L = byCases(), n = L.length, pick = [L[n - 1], r, L[Math.floor(n * 0.75)], L[n >> 1], L[Math.floor(n * 0.25)]]; return { ks: [...new Set(pick)].map(d => (D.indexOf(d) - at + n) % n), volume: k => D[(at + k) % n].cases }; }
+/* ---------- improve: from today's setup to what the warehouse needs ----------
+   Picking styles, slottings and levels of automation all run the same days as today, then the crew is sized for the service level. */
+app.goal = 0.99; app.allow = { crew: true, how: true, gear: true }; app.road = null; app.step = 'today'; app.find = null;
+const STEPS = [['today', 'Today'], ['pick', 'Picking style'], ['slot', 'Slotting'], ['auto', 'Automation'], ['need', 'What you need']];
+const AKIND = { robots: ['Crew with robots', 'Mobile robots carry pallets, driverless reach trucks, pick-to-light'], stations: ['Crane storage, pick stations', 'Pallets come to the pickers'], arms: ['Crane storage, robot arms', 'Robot arms build the order pallets'] };
+const todayJob = () => jobFor({ ...setupNow(), mode: 'manual' }), roadKey = () => JSON.stringify([todayJob(), dataKey(), app.goal, app.allow]);
+// a job from the background runs as a setup for the floor
+function setupOf(job) {
+  const A = job.auto, off = { asrs: false, arms: false, af: false, amr: false, ptl: false, shuttle: false }, st = { set: Object.fromEntries(SETUP_KEYS.map(k => [k, job.set[k]])), mode: A ? 'auto' : 'manual', tech: { ...app.tech, ...(A ? { ...off, ...A.tech } : {}) }, fleet: { ...app.fleet } };
+  if (A) { for (const k of ['cranes', 'cells', 'afs', 'amrs', 'autoForks', 'height']) if (A[k] != null) st.fleet[k] = A[k]; st.fleet.amrsSet = st.fleet.cellsSet = true; } return st;
+}
+function roadAutos() {
+  const lay = { ...layoutSet(), asrsHeight: app.fleet.height }, max = SITE.buildAsrs({ ...lay, cranes: 99 }).stats, n = asrsSize(max), top = SITE.buildAsrs({ ...lay, cranes: n }).A.nCellMax;
+  const crane = arms => { const cells = cellsSize(top, arms); return { tech: { asrs: true, arms, af: true, amr: true, ptl: !arms, shuttle: !!app.tech.shuttle }, cranes: n, cells, afs: 2, amrs: clamp(Math.ceil(cells / 2), 2, 8), autoForks: 0, height: app.fleet.height }; };
+  return { autos: { robots: { tech: { af: true, amr: true, ptl: true, shuttle: false }, amrs: 3, autoForks: Math.ceil(app.set.forklifts * 1.5), cells: 4, cranes: n, afs: 2, height: app.fleet.height }, stations: crane(false), arms: crane(true) }, lim: { cranes: max.maxCranes, cells: top } };
+}
+// the days every option runs: the one on screen, the busiest and one more
+// with a real order history: the busiest day, the one on screen, and days in between
+function findDays() { const r = realDay(); if (!r) return {}; const D = app.data.orders.days, at = D.indexOf(r), L = byCases(), n = L.length, pick = [r, L[n - 1], L[Math.floor(n * 0.75)], L[n >> 1], L[Math.floor(n * 0.25)]]; return { ks: [...new Set(pick)].map(d => (D.indexOf(d) - at + n) % n), volume: k => D[(at + k) % n].cases }; }
+function roadDays() { const f = findDays(); return f.ks ? { ks: f.ks.slice(0, 3), volume: f.volume } : { ks: [0, 1, 3] }; }
 async function findBest() {
-  if (app.find && app.find.on) return; const st = setupNow(), base = jobNow(), F = app.find = { on: true, halt: false, target: app.goal, pts: [], path: [], n: 0, k0: findKey(), base, t0: performance.now(), check: 0, of: 0 }; renderFinder(true);
-  const lim = app.mode === 'auto' && app.Ga && app.Ga.auto ? { cranes: SITE.buildAsrs({ ...layoutSet(), cranes: 99, asrsHeight: app.fleet.height }).stats.maxCranes, cells: app.Ga.A.nCellMax } : {};
+  if (app.road && app.road.on) return; const base = todayJob(), days = roadDays(), F = app.find = { on: true, target: app.goal, base, pts: [], path: [], n: 0 };
+  const X = app.road = { on: true, halt: false, key: roadKey(), base, target: app.goal, ks: days.ks, done: 0, of: 200, R: null, opts: [] }; renderFinder(true);
+  const run = (jobs, each) => pool.run(jobs, (i, r) => { X.done++; if (each) each(i, r); paintFinder(); }, { stop: () => X.halt });
   try {
-    const R = await LAB.search({ base, target: F.target, allow: app.allow, lim, ...findDays(), stop: () => F.halt, run: (jobs, each) => pool.run(jobs, each, { stop: () => F.halt }),
-      tell: e => { F.n = e.n; if (e.type === 'tried') F.pts.push(e.c); else if (e.type === 'best') F.path.push(e.c); else if (e.type === 'check') F.of = e.k * 4; else if (e.type === 'checked') F.check++; paintFinder(); } });
-    F.R = R; if (R) { F.st = setupFrom(R.best.job, st); F.chg = changes(base, R.best.job); }
-  } catch (err) { console.error(err); F.err = true; }
-  F.on = false; if (app.find === F && app.tab === 'best') renderFinder(true);
+    X.R = await LAB.road({ base, target: app.goal, ...days, ...roadAutos(), allow: app.allow, run, stop: () => X.halt, tell: e => {
+      if (e.type === 'plan') { X.opts = e.options; X.of = e.runs + 120; } else if (e.type === 'ranked') Object.assign(X, { pick: e.R.pick, slot: e.R.slot });
+      else if (e.type === 'all-tried') F.pts.push(e.c); else if (e.type === 'all-best') F.path.push(e.c); else if (e.type === 'all') { F.R = X.all = e.R.all; F.on = false; } F.n = e.n || F.n; paintFinder(); } });
+    if (X.R.stopped && !X.R.all) X.R = null; else X.auto = X.R.auto;
+  } catch (err) { console.error(err); X.err = true; }
+  X.on = F.on = false; if (app.road === X && app.tab === 'best') renderFinder(true);
 }
+// what a step comes down to: the option that won, how it does with today's crew, and the crew that reaches the service level
+function stepOf(k) {
+  const X = app.road; if (!X) return null; const T = X.opts.find(x => x.stage === 'today'), autos = X.opts.filter(x => x.stage === 'auto');
+  if (k === 'today') return T && T.r ? { x: T, r: T.r, job: T.job, asis: T.r } : null;
+  if (k === 'need') return X.all ? { r: X.all.best.all, job: X.all.best.job, held: X.all.held } : null;
+  const x = k === 'auto' ? X.auto || autos.filter(a => a.need).sort((a, b) => LAB.goal(a.need.all, X.target) - LAB.goal(b.need.all, X.target))[0] : X[k]; return x ? { x, r: x.need ? x.need.all : null, job: (x.need || x).job, held: x.held, asis: x.r } : null;
+}
+const styleName = (m, w) => `${PICKS.pickMethod.find(x => x.k === m).name}, ${PICKS.route.find(x => x.k === w).name.replace('S-shape', 'S-shape route').toLowerCase().replace('s-shape', 'S-shape')}`, placeName = p => PICKS.placement.find(x => x.k === p).name;
+const stepName = (k, S) => k === 'today' ? styleName(S.job.set.pickMethod, S.job.set.route) : k === 'pick' ? styleName(S.x.about.method, S.x.about.route) : k === 'slot' ? placeName(S.x.about.place) : k === 'auto' ? AKIND[S.x.key][0] : 'All of it together, crew to match';
+const dayOpex = r => r.labor + r.equip - r.capex / app.cost.years / app.cost.days, perYear = d => d * app.cost.days;
+function payback(r, t) { const more = r.capex - t.capex, save = perYear(dayOpex(t) - dayOpex(r)); return { more, save, years: more <= 0 ? 0 : save > 0 ? more / save : null }; }
 function renderFinder(force) {
-  if (!force && $('#finder')) return; const F = app.find, on = !!(F && F.on);
-  $('#v-dash').innerHTML = `<section class="panel"><div class="finder" id="finder"><div>
-      <h4>Find the best setup</h4><p class="lead">Runs whole shifts in the background and keeps the cheapest setup that ships on time, with nobody over 90% busy.</p>
-      <div class="frow"><span>Orders on time, at least</span><div class="seg" role="group" aria-label="Orders on time, at least">${[0.95, 0.98, 0.99, 1].map(g => `<button data-goal="${g}" aria-pressed="${app.goal === g}" ${on ? 'disabled' : ''}>${Math.round(100 * g)}%</button>`).join('')}</div></div>
-      <div class="frow"><span>What may change</span>${[['crew', 'Crew size', 'two or more a role'], ['how', 'Way of working', 'picking, routes, placement'], ['gear', 'Equipment', 'wrappers, jacks, robots']].map(([k, l, s]) => `<label class="tick"><input type="checkbox" data-allow="${k}" ${app.allow[k] ? 'checked' : ''} ${on ? 'disabled' : ''}><span>${l}<small>${s}</small></span></label>`).join('')}</div>
-      ${on ? '<button class="btn" id="findStop">Stop and use the best so far</button>' : `<button class="btn pri" id="findGo">${F ? 'Search again' : 'Find the best setup'}</button>`}</div>
-    <div class="srch" id="srch"></div><div class="fres" id="fres" aria-live="polite"></div></div></section>`;
-  paintFinder();
+  const X = app.road; if (!force && $('#road')) return; if (!X && !force) return; const on = !!(X && X.on), stale = X && X.key !== roadKey();
+  $('#v-dash').innerHTML = `<section class="panel" id="road"><div class="ctop"><h4>What would it take?</h4><span class="sp"></span><span class="msg">Orders that must leave on time</span><div class="seg" role="group" aria-label="Orders that must leave on time">${[0.95, 0.98, 0.99, 1].map(g => `<button data-goal="${g}" aria-pressed="${app.goal === g}" ${on ? 'disabled' : ''}>${Math.round(100 * g)}%</button>`).join('')}</div>${on ? '<button class="btn" id="findStop">Stop</button>' : `<button class="btn${!X || stale ? ' pri' : ''}" id="findGo">${X ? 'Run again' : 'Run the what-ifs'}</button>`}</div>
+    <p class="lead" id="roadSay" aria-live="polite"></p><div class="bar2" id="roadBar" ${on ? '' : 'hidden'}><i></i></div><div class="steps" role="tablist" aria-label="Steps" id="steps"></div><div class="sdet" id="sdet"></div></section>`;
+  sdetKey = ''; paintNow();
 }
-let finderDue = false;
-function paintFinder() { if (finderDue) return; finderDue = true; requestAnimationFrame(() => { finderDue = false; if (app.tab === 'best' && $('#srch')) { drawSearch(); drawFound(); } }); }
+let finderDue = false, sdetKey = '';
+function paintFinder() { if (finderDue) return; finderDue = true; requestAnimationFrame(() => { finderDue = false; if (app.tab === 'best' && $('#road')) paintNow(); }); }
+function daysText() { const X = app.road, r = realDay(); if (r) { const D = app.data.orders.days, at = D.indexOf(r); return X.ks.map(k => dayText(D[(at + k) % D.length])).join(', '); } return `${X.ks.length} days, the busiest of the week included`; }
+function paintNow() {
+  const X = app.road, say = $('#roadSay'), T = stepOf('today'), N = stepOf('need'), g = pc1(app.goal);
+  if (!X) { say.innerHTML = `Your setup today, then a different picking style, better slotting and automation, all on the same days. Then the people, equipment and space you need to ship <b>${g}</b> on time.`; }
+  else if (X.err) say.textContent = 'Something went wrong while running the days. Try again.';
+  else if (X.on) { const p = Math.min(0.97, X.done / Math.max(X.of, X.done + 12)); $('#roadBar i').style.width = Math.round(100 * p) + '%'; say.innerHTML = `Simulated ${fmt(X.done)} days so far. ${!X.pick ? 'Every option runs with today\'s crew first.' : 'Now finding the crew each one needs.'} The floor keeps running meanwhile.`; }
+  else if (N && T) { const d = T.r.cost - N.r.cost, dp = Math.round(T.r.people - N.r.people); say.innerHTML = `${N.held ? '' : `<b>${g} is out of reach</b> with what may change; this is the closest. `}Today <b>${pc1(T.r.onTime)}</b> of orders leave on time with <b>${Math.round(T.r.people)} people</b>. You need <b>${Math.round(N.r.people)}</b> to reach <b>${pc1(N.r.onTime)}</b>${dp > 0 ? `, ${dp} fewer` : dp < 0 ? `, ${-dp} more` : ''}, and the day costs ${Math.abs(d) < 25 ? 'the same' : `<b>${money0(Math.abs(d))} ${d > 0 ? 'less' : 'more'}</b>`}.${X.key !== roadKey() ? ' <b>The setup or the day has changed since; run it again.</b>' : ''}`; }
+  else say.textContent = 'Stopped before every option had run.';
+  $('#steps').innerHTML = STEPS.map(([k, name], i) => {
+    const S = stepOf(k), t = T && T.r, r = S && S.r, dl = (v, u) => !t || k === 'today' || !r ? '' : `<em>${Math.abs(v) < 0.5 ? 'same' : `${v > 0 ? '+' : '−'}${u}${fmt(Math.abs(v))}`}</em>`;
+    return `<button type="button" class="step" role="tab" aria-selected="${app.step === k}" data-step="${k}"><small>${i ? (k === 'need' ? 'The answer' : `What if ${i}`) : 'Your setup'}</small><b>${name}</b><span class="w">${S ? esc(stepName(k, S)) : X && X.on ? 'Running…' : ['Runs your days as they are', 'Single, batch, zone or wave', 'Move products to better places', 'Robots, cranes, robot arms', 'Crew, equipment and space'][i]}</span>
+      <dl><div><dt>On time</dt><dd class="${r ? (r.onTime >= X.target - 1e-9 ? 'ok' : 'no') : ''}">${r ? pc1(r.onTime) : '—'}</dd></div><div><dt>People</dt><dd>${r ? Math.round(r.people) : '—'}${r ? dl(Math.round(r.people) - Math.round(t ? t.people : 0), '') : ''}</dd></div><div><dt>Cost a day</dt><dd>${r ? money0(r.cost) : '—'}${r ? dl(r.cost - (t ? t.cost : 0), '$') : ''}</dd></div></dl></button>`;
+  }).join('');
+  const key = JSON.stringify([app.step, X && X.key, X && X.opts.map(x => [x.days.filter(Boolean).length, !!x.need]), !!(X && X.all), app.step === 'need' && app.find && app.find.pts.length, X && X.on]); if (key === sdetKey) return; sdetKey = key; $('#sdet').innerHTML = DETAIL[app.step](X); if (app.step === 'slot') drawSlots(); if (app.step === 'need') drawSearch();
+}
+const doBtns = (k, S) => S && S.job && k !== 'today' ? `<div class="btns"><button class="btn pri" data-use-step="${k}">See it on the floor</button><button class="btn" data-keep-step="${k}">Compare it</button></div>` : '';
+const rowOf = (cells, on) => `<tr${on ? ' class="win"' : ''}>${cells.map((c, i) => `<td${i ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`;
+const crewList = (a, b) => { const C = changes(a, b).filter(([l]) => l !== 'Work done by'); return C.length ? `<ul class="chg">${C.map(([l, x, y]) => `<li><span>${esc(l)}</span><b>${esc(x)} → ${esc(y)}</b></li>`).join('')}</ul>` : '<p>No change to the crew or the equipment.</p>'; };
+const wait = X => `<p class="note">${X && X.on ? 'Running the days. The first results show up in a few seconds.' : 'Run the what-ifs to see this.'}</p>`;
+const DETAIL = {
+  today: X => {
+    const S = X && stepOf('today'); if (!S) return `<div class="s2"><div><h5>How it works</h5><p>1. Your setup runs your days as it is, so you see where it falls short.</p><p>2. Each what-if runs exactly the same orders and trucks, one change at a time.</p><p>3. Then it finds the smallest crew that still ships on time, for each what-if and for all of them together.</p></div><div><h5>${isSample() && !app.data.orders ? 'Running on sample data' : 'Running on your data'}</h5><p>${isSample() ? 'The answers are only as good as the data. Plug in your products and orders to get your own.' : `${esc(app.data.name)}: ${fmt(app.data.skus.length)} products${app.data.orders ? `, ${app.data.orders.days.length} days of orders` : ''}.`}</p><div class="btns"><button class="btn" data-own>${isSample() ? 'Use your own data' : 'Change the data'}</button></div></div></div>`;
+    const r = S.r, U = Object.entries({ ...r.util, wrapper: r.wrapU }).filter(([k]) => !['clerk', 'supervisor', 'tech'].includes(k)).sort((a, b) => b[1] - a[1]), D = r.days, names = realDay() ? daysText().split(', ').reduce((a, x, i) => { if (i % 2) a[a.length - 1] += ', ' + x; else a.push(x); return a; }, []) : X.ks.map(k => k === 0 ? 'The day on screen' : k === 3 ? 'The busiest day' : 'Another day'), N = S.x.need;
+    return `<div class="s3"><div><h5>Orders on time, day by day</h5>${D.map((v, i) => `<div class="bar"><span>${names[i] || ''}</span><span class="t"><i class="${v < X.target ? 'hot' : ''}" style="width:${Math.round(100 * v)}%"></i><u style="left:${100 * X.target}%"></u></span><span class="n">${pc1(v)}</span></div>`).join('')}<p class="note">The line is your ${pc1(X.target)} target.</p></div>
+      <div><h5>How busy everyone is</h5>${U.map(([k, u]) => `<div class="bar"><span>${esc(ROLEW[k] || k)}</span><span class="t"><i class="${u > 0.85 ? 'hot' : ''}" style="width:${Math.round(100 * Math.min(1, u))}%"></i><u style="left:85%"></u></span><span class="n">${pct(u)}</span></div>`).join('')}<p class="note">Above 85% busy, work starts to queue.</p></div>
+      <div><h5>Without changing how you work</h5>${N ? `<p>${S.x.held ? `${Math.round(N.all.people)} people reach ${pc1(N.all.onTime)} for ${money0(N.all.cost)} a day:` : `Even the best crew only reaches ${pc1(N.all.onTime)}:`}</p>${crewList(X.base, N.job)}<div class="btns"><button class="btn" data-use-step="same">See it on the floor</button></div>` : wait(X)}</div></div>`;
+  },
+  pick: X => {
+    const O = X ? X.opts.filter(x => x.stage === 'pick') : [], S = X && stepOf('pick'); if (!O.length || !O.some(x => x.r)) return wait(X); const best = X.pick, W = [...new Set(O.map(x => x.about.route))], at = (m, w) => O.find(x => x.about.method === m && x.about.route === w), mx = Math.max(...O.map(x => x.r ? x.r.miles : 0));
+    return `<div class="s2 w"><div><h5>Same orders, same crew, ${O.length} ways to pick</h5><div class="tablewrap"><table class="opt3"><thead><tr><th>Style</th><th>Walking route</th><th class="r">On time</th><th>Miles walked by the pickers</th><th class="r">Pickers busy</th></tr></thead><tbody>${LAB.STYLES.map(m => W.map((w, i) => { const x = at(m, w), r = x && x.r, now = m === X.base.set.pickMethod && w === X.base.set.route; return `<tr class="${x && x === best ? 'win' : ''}">${i ? '' : `<td rowspan="${W.length}"><b>${PICKS.pickMethod.find(q => q.k === m).name}</b><small>${esc(PICKS.pickMethod.find(q => q.k === m).sub)}</small></td>`}<td>${PICKS.route.find(q => q.k === w).name}${now ? ' <small>today</small>' : ''}${x && x === best ? '&nbsp;<small>best</small>' : ''}</td>${r ? `<td class="r">${pc1(r.onTime)}</td><td><span class="hb"><i style="width:${Math.round(100 * r.miles / mx)}%"></i></span>${fmt(r.miles)}</td><td class="r">${pct(r.util.picker || 0)}</td>` : '<td></td><td></td><td></td>'}</tr>`; }).join('')).join('')}</tbody></table></div></div>
+      <div>${S ? `<h5>${esc(styleName(best.about.method, best.about.route))}</h5><p>${gain(X.opts[0].r, best.r)}</p>${S.r ? `<p>${S.held ? `Reaches ${pc1(S.r.onTime)} with ${Math.round(S.r.people)} people` : `Gets to ${pc1(S.r.onTime)} at best`} for ${money0(S.r.cost)} a day:</p>${crewList(X.base, S.job)}` : wait(X)}${doBtns('pick', S)}` : wait(X)}</div></div>`;
+  },
+  slot: X => {
+    const O = X ? X.opts.filter(x => x.stage === 'slot') : [], sm = O.find(x => x.key === 'smart'), S = X && stepOf('slot'), Z = sm && sm.r && sm.r.slots; if (!Z) return wait(X); const T = X.opts[0].r, known = app.data.skus.some(s => s.loc), L = app.Gm.pickLocs, hrs = Z.moves.length * 0.2, G0 = SITE.build(layoutSet()).pickLocs;
+    return `<div class="s2 w"><div><div class="maps"><figure><canvas data-heat="was" aria-label="Pick faces today, colored by picks a day"></canvas><figcaption><b>Today</b> ${fmt(T.miles)} miles a day</figcaption></figure><figure><canvas data-heat="now" aria-label="Pick faces after slotting, colored by picks a day"></canvas><figcaption><b>Optimized</b> ${fmt(sm.r.miles)} miles a day</figcaption></figure></div><p class="note"><span class="ramp"></span> Picks a day at each pick face, few to many. Shipping is at the bottom.${known ? '' : ' <b>Your file has no pick locations</b>, so today is an estimate: sorted by speed once and drifted since. Add the Pick location column to see your own.'}</p>
+      <div class="tablewrap"><table class="opt3"><thead><tr><th>Where products sit</th><th class="r">On time</th><th class="r">Miles walked</th><th class="r">Pickers busy</th></tr></thead><tbody>${O.map(x => x.r ? rowOf([`${placeName(x.key)}${x === X.slot ? ' <small>best</small>' : ''}<small>${esc(PICKS.placement.find(q => q.k === x.key).sub)}</small>`, pc1(x.r.onTime), fmt(x.r.miles), pct(x.r.util.picker || 0)], x === X.slot) : '').join('')}</tbody></table></div></div>
+      <div><h5>Move ${fmt(Z.moves.length)} of ${fmt(Z.faced)} products</h5><p>${gain(T, sm.r)} The moves take about ${fmt(hrs)} hours of work, once.</p><div class="tablewrap mv"><table><thead><tr><th>Move first</th><th class="r">From</th><th class="r">To</th><th class="r">Picks a day</th></tr></thead><tbody>${Z.moves.slice(0, 8).map(m => rowOf([`<span title="${esc(app.data.skus[m.i].desc || '')}">${esc(app.data.skus[m.i].id)}</span>`, G0[m.from].code, G0[m.to].code, m.lines.toFixed(m.lines < 10 ? 1 : 0)])).join('')}</tbody></table></div>
+      ${S && S.r ? `<p>${S.held ? `Reaches ${pc1(S.r.onTime)} with ${Math.round(S.r.people)} people` : `Gets to ${pc1(S.r.onTime)} at best`} for ${money0(S.r.cost)} a day.</p>` : wait(X)}<div class="btns">${S ? '<button class="btn pri" data-use-step="slot">See it on the floor</button>' : ''}<button class="btn" id="slotCsv">All moves (.csv)</button></div></div></div>`;
+  },
+  auto: X => {
+    const O = X ? X.opts.filter(x => x.stage === 'auto') : [], S = X && stepOf('auto'), T = X && X.opts[0] && X.opts[0].r; if (!T || !O.some(x => x.r)) return wait(X);
+    return `<div class="s2 w"><div><h5>Three levels of automation, sized for ${pc1(X.target)} on time</h5><div class="tablewrap"><table class="opt3"><thead><tr><th>Level</th><th class="r">On time</th><th class="r">People</th><th class="r">Extra to buy</th><th class="r">Running cost saved</th><th class="r">Pays back in</th></tr></thead><tbody>${O.map(x => { const r = x.need && x.need.all, n = `<b>${AKIND[x.key][0]}</b><small>${AKIND[x.key][1]}</small>`; if (!r) return rowOf([n, x.r ? '<small>sizing…</small>' : '', '', '', '', '']); const P = payback(r, T); return rowOf([n, pc1(r.onTime), Math.round(r.people), money(P.more), P.save > 0 ? money(P.save) + ' a year' : 'none', P.years == null ? 'never' : P.years < 0.1 ? 'at once' : P.years > 30 ? 'over 30 years' : `${P.years.toFixed(1)} years`], S && x === S.x); }).join('')}</tbody></table></div><p class="note">Next to today's crew of ${Math.round(T.people)}. Prices are industry rules of thumb; you can change them under Manual vs automated.</p></div>
+      <div>${S && S.r ? (() => { const P = payback(S.r, T), ok = P.years != null && P.years < app.cost.years; return `<h5>${ok ? `${AKIND[S.x.key][0]} pays back` : 'Automation does not pay for itself here'}</h5><p>${ok ? `${money(P.more)} more in equipment saves ${money(P.save)} a year in running cost, so it pays back in ${P.years < 0.1 ? 'under two months' : P.years.toFixed(1) + ' years'}.` : `At ${fmt(T.dayCases || T.cases)} cases a day and one shift, the labor it saves does not cover the equipment within its ${app.cost.years} years. More volume or a second shift changes that.`}</p>`; })() + doBtns('auto', S) : wait(X)}</div></div>`;
+  },
+  need: X => {
+    const S = X && stepOf('need'), a = X && X.base, F = app.find, tick = `<div class="frow"><span>What may change</span>${[['crew', 'Crew size'], ['how', 'Picking and slotting'], ['gear', 'Wrappers and jacks']].map(([k, l]) => `<label class="tick"><input type="checkbox" data-allow="${k}" ${app.allow[k] ? 'checked' : ''} ${X && X.on ? 'disabled' : ''}><span>${l}</span></label>`).join('')}</div>`; if (!S) return `<div class="s2 w"><div class="srch" id="srch"></div><div>${wait(X)}${tick}</div></div>`;
+    const b = S.job, r = S.r, T = X.opts[0].r, pk = peakStock(), stock = pk ?? r.stock, pos = Math.ceil(stock / 0.9), have = app.Gm.stats.positions, line = (l, x, y, why = '') => `<tr class="${String(x) === String(y) ? '' : 'dif'}"><td>${l}${why ? `<small>${why}</small>` : ''}</td><td class="r">${x}</td><td class="r"><b>${y}</b></td></tr>`, num = (l, k) => line(l, a.set[k], b.set[k]), save = perYear(T.cost - r.cost);
+    return `<div class="s2 w"><div><h5>Your warehouse at ${pc1(X.target)} on time</h5><div class="tablewrap"><table class="opt3 have"><thead><tr><th></th><th class="r">Today</th><th class="r">You need</th></tr></thead><tbody>${num('Pickers', 'pickers')}${num('Reach-truck drivers', 'forklifts')}${num('Receivers', 'receivers')}${num('Shippers', 'shippers')}${num('Stretch wrappers', 'wrappers')}${line('Picking', KW.pickMethod[1](a.set.pickMethod), KW.pickMethod[1](b.set.pickMethod))}${line('Walking route', KW.route[1](a.set.route), KW.route[1](b.set.route))}${line('Pallets a trip', a.set.palTrip, b.set.pickMethod === 'zone' ? 1 : b.set.palTrip)}${line('Slotting', placeName(a.set.placement), placeName(b.set.placement))}${line('Inbound doors', a.set.nIn, r.doorsIn, 'most in use at one time')}${line('Outbound doors', a.set.nOut, r.doorsOut, 'most in use at one time')}${line('Pallet positions', fmt(have), fmt(pos), pk ? `stock peak in ${seasonNow().peakInv.short}, 90% full` : 'for the stock you have, 90% full')}</tbody></table></div></div>
+      <div><h5>${save > 1000 ? `Saves ${money(save)} a year` : save < -1000 ? `Costs ${money(-save)} more a year` : 'Costs about the same'}</h5><p>${pc1(r.onTime)} on time over ${X.ks.length} days, ${pc1(r.worst)} on the worst one. ${money0(r.cost)} a day against ${money0(T.cost)} today, equipment included.${S.held ? '' : ` ${pc1(X.target)} was not reached with what may change.`}</p>${doBtns('need', S)}<div class="srch" id="srch" style="margin-top:12px;min-height:200px"></div>${tick}</div></div>`;
+  },
+};
+// what an option changes for the same crew
+function gain(t, r) { const m = 1 - r.miles / Math.max(0.1, t.miles), d = r.onTime - t.onTime, w = m > 0.02 ? `<b>${Math.round(100 * m)}% less walking</b>` : m < -0.02 ? `${Math.round(-100 * m)}% more walking` : 'About the same walking'; return `${w} and ${Math.abs(d) < 0.005 ? `still ${pc1(r.onTime)} on time` : `${pc1(r.onTime)} on time instead of ${pc1(t.onTime)}`} with today's crew.${r.wrapU > 0.8 && d < 0.05 && r.onTime < app.road.target ? ' The stretch wrapper is now the limit, not the pickers.' : ''}`; }
+function drawSlots() {
+  const X = app.road, sm = X.opts.find(x => x.key === 'smart'), Z = sm.r.slots, G = SITE.build(layoutSet()), all = [...Object.values(Z.was), ...Object.values(Z.now)].sort((a, b) => a - b), top = all[Math.floor(all.length * 0.98)] || 1;
+  $$('#sdet canvas[data-heat]').forEach(c => { const w = c.clientWidth || 300, k = w / G.W, y0 = G.RACK_Y0 - 6, h = (G.RACK_Y1 + 10 - y0) * k, q = Math.min(2, devicePixelRatio || 1); c.width = w * q; c.height = h * q; c.style.height = h + 'px'; const g = c.getContext('2d'); g.scale(q * k, q * k); g.translate(0, -y0);
+    const M = Z[c.dataset.heat]; for (const l of G.pickLocs) { const v = M[l.i], u = v ? Math.min(1, Math.sqrt(v / top)) : 0; g.fillStyle = u ? `rgba(${Math.round(47 + 130 * u)},${Math.round(92 + 120 * u)},${Math.round(153 + 102 * u)},${(0.35 + 0.65 * u).toFixed(2)})` : 'rgba(255,255,255,.055)'; g.fillRect(l.bay.x0 + 0.2, l.y - 1.9, l.bay.x1 - l.bay.x0 - 0.4, 3.8); }
+    g.fillStyle = 'rgba(246,183,60,.9)'; g.beginPath(); g.arc(G.EMPTY_STACK.x, G.RACK_Y1 + 6, 3.2, 0, 7); g.fill(); });
+}
+function slotCsv() { const Z = app.road.opts.find(x => x.key === 'smart').r.slots, L = SITE.build(layoutSet()).pickLocs, q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v; dl([['Order of work', 'SKU', 'Description', 'Picks a day', 'From', 'To'].join(','), ...Z.moves.map((m, i) => [i + 1, app.data.skus[m.i].id, app.data.skus[m.i].desc || '', m.lines, app.data.skus[m.i].loc || L[m.from].code, L[m.to].code].map(q).join(','))].join('\n'), 'slotting_moves.csv', 'text/csv'); }
 const money0 = v => '$' + fmt(v);
 function drawSearch() {
-  const box = $('#srch'), F = app.find; if (!F || !F.pts.length) { box.innerHTML = `<div class="empty">${F && F.on ? 'Running the first shift…' : 'Each setup it tries shows up here: cost of the day across, orders on time up. The best ones sit top left.'}</div>`; return; }
-  const W = Math.max(300, box.clientWidth), H = 330, L = 44, R = 30, T = 16, B = 38, P = F.pts, xs = P.map(p => p.r.cost), ys = P.map(p => p.r.onTime), lo = Math.floor(Math.min(...xs) / 500) * 500, hi = Math.max(lo + 1000, Math.ceil(Math.max(...xs) / 500) * 500), y0 = clamp(Math.floor((Math.min(ys[0], F.target - 0.2) - 0.1) * 10) / 10, 0, 0.7);
+  const box = $('#srch'), F = app.find; if (!box) return; if (!F || !F.pts.length) { box.innerHTML = `<div class="empty">Each setup it tries shows up here: cost of the day across, orders on time up. The best ones sit top left.</div>`; return; }
+  const W = Math.max(300, box.clientWidth), H = 270, L = 44, R = 30, T = 16, B = 38, P = F.pts, xs = P.map(p => p.r.cost), ys = P.map(p => p.r.onTime), lo = Math.floor(Math.min(...xs) / 500) * 500, hi = Math.max(lo + 1000, Math.ceil(Math.max(...xs) / 500) * 500), y0 = clamp(Math.floor((Math.min(ys[0], F.target - 0.2) - 0.1) * 10) / 10, 0, 0.7);
   const x = v => L + (v - lo) / (hi - lo) * (W - L - R), y = v => T + (1 - Math.max(v, y0)) / (1 - y0) * (H - T - B), stepY = 1 - y0 > 0.5 ? 0.2 : 0.1, stepX = (hi - lo) > 4000 ? 2000 : (hi - lo) > 2000 ? 1000 : 500; let g = '';
   for (let v = 1; v >= y0 - 1e-9; v -= stepY) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(100 * v)}%</text>`;
   for (let v = Math.ceil(lo / stepX) * stepX; v <= hi + 1; v += stepX) g += `<text class="ax" x="${x(v)}" y="${H - B + 18}" text-anchor="middle">${money0(v)}</text>`;
@@ -10159,23 +10387,13 @@ function drawSearch() {
   const seen = new Set(way); for (const p of P) if (!seen.has(p)) g += p.r.onTime < y0 ? `<path class="pt" d="M${x(p.r.cost) - 6} ${H - B - 9}h12l-6 9z"/>` : `<circle class="pt" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="5"/>`;   // an arrow for the ones below the chart
   g += `<polyline points="${way.map(p => `${x(p.r.cost)},${y(p.r.onTime)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>` + way.map(p => `<circle class="bp" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="${p === best ? 8 : 5.5}"/>`).join('');
   const lab = (p, t) => { const px = x(p.r.cost), left = px > W - 90; return `<text class="dl" x="${px + (left ? -12 : 12)}" y="${y(p.r.onTime) + (y(p.r.onTime) < T + 14 ? 20 : -10)}" text-anchor="${left ? 'end' : 'start'}">${t}</text>`; };
-  if (now) g += lab(now, 'Now'); if (best && best !== now) g += lab(best, F.on ? 'Best so far' : 'Best');
-  const tip = p => { const c = changes({ ...F.base }, p.job); return `${pc1(p.r.onTime)} on time, ${money0(p.r.cost)} a day. ${c.length ? c.map(([l, a, b]) => `${l}: ${b}`).join('. ') : 'The setup on screen'}.`; };
+  if (now) g += lab(now, 'Start'); if (best && best !== now) g += lab(best, F.on ? 'Best so far' : 'Best');
+  const tip = p => { const c = changes({ ...F.base }, p.job); return `${pc1(p.r.onTime)} on time, ${money0(p.r.cost)} a day. ${c.length ? c.map(([l, a, b]) => `${l}: ${b}`).join('. ') : 'Today\'s setup'}.`; };
   g += P.map(p => `<circle class="hit" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="11" data-tip="${esc(tip(p))}"/>`).join('');
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${P.length} setups tried: cost of the day against orders on time">${g}</svg>`;
 }
-function drawFound() {
-  const el = $('#fres'), F = app.find; if (!F) { el.innerHTML = `<p>It works on the busiest of five days, one step at a time: it adds where work queues, trims where people wait, and tests changes that help together.</p><p>The finalists then run all five days, so one lucky day does not win.</p><p>About ${app.mode === 'auto' || pool.size < 3 ? 'two minutes' : 'a minute'}. The floor keeps running meanwhile.</p>`; return; }
-  const b = F.path.at(-1);
-  if (F.on) { const p = F.of ? 0.8 + 0.2 * F.check / F.of : Math.min(0.78, F.n / 90); el.innerHTML = `<p class="big">${fmt(F.n)} setup${F.n === 1 ? '' : 's'} tried</p><div class="bar2"><i style="width:${Math.round(100 * p)}%"></i></div><p>${F.of ? 'Checking the finalists on four more days.' : b ? `Best so far on the busiest day: <b>${pc1(b.r.onTime)} on time</b> for <b>${money0(b.r.cost)}</b>.` : 'Starting with the setup you have now.'}</p>${b && b.path && b.path.length ? `<p>${esc(short(changes(F.base, b.job)))}.</p>` : ''}`; return; }
-  if (!F.R) { el.innerHTML = '<p>The search stopped before it could finish a shift. Try again.</p>'; return; }
-  const a = F.R.first.all, z = F.R.best.all, save = a.cost - z.cost, same = !F.chg.length, stale = findKey() !== F.k0, yr = Math.abs(save) * app.cost.days;
-  el.innerHTML = same ? `<p class="big">You already have it</p><p>None of the ${F.n} setups tried beats this one at ${pc1(F.target)} of orders on time.</p>`
-    : `<p class="big">${pc1(z.onTime)} on time for ${money0(z.cost)} a day</p><p>Now: ${pc1(a.onTime)} for ${money0(a.cost)}. ${Math.abs(save) < 20 ? 'Same cost, better service.' : save > 0 ? `<b>Saves ${money(yr)} a year</b>.` : `Costs ${money0(-save)} more a day to ship on time.`} ${F.R.held ? `Average of ${F.R.days} days, worst day ${pc1(z.worst)}.` : `<b>This is the closest it got to ${pc1(F.target)}</b> with what may change; the worst of ${F.R.days} days is ${pc1(z.worst)}.`}</p>
-      <ul class="chg">${F.chg.map(([l, x, y]) => `<li><span>${esc(l)}</span><b>${esc(x)} → ${esc(y)}</b></li>`).join('')}</ul><div class="btns"><button class="btn pri" id="findUse">Use this setup</button><button class="btn" id="findKeep">Compare it</button></div>${stale ? '<p style="margin-top:9px">You changed the setup or the day since this search.</p>' : ''}`;
-}
 function renderDash(force) {
-  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; } if (tab === 'best') { renderFinder(force); return; } if (tab === 'cmp') { renderCompare(force); return; }
+  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; } if (tab === 'best') { renderFinder(force || !$('#road')); return; } if (tab === 'cmp') { renderCompare(force); return; }
   const s = cur(), m = E.summary(s), ds = E.dockStats(s), ended = (!app.auto || app.auto.ended) && app.man.ended;
   // a detail tab holds still while it is read; only the dock timeline follows the shift
   const fresh = el.dataset.k === tab + app.show && !force; if (fresh && (tab !== 'dock' || Math.abs(+el.dataset.t - s.t) < 120)) return;
@@ -10341,7 +10559,7 @@ function renderLive() {
 }
 $('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') return openEvents(e.target); if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
 
-const TABS = [['live', 'Live'], ['best', 'Best setup'], ['cmp', 'Compare'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
+const TABS = [['live', 'Live'], ['best', 'Improve'], ['cmp', 'Compare'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
     ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
@@ -10524,7 +10742,7 @@ function frame(now) {
 }
 function showEnd() {
   app.endShown = true; updateKpis(); setPlay(false); const s = cur(), m = E.summary(s), bar = $('#endbar'); toast.classList.add('off');
-  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="best">Find a better setup</button><button class="btn" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
+  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="best">See what would help</button><button class="btn" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
   bar.hidden = false;
 }
 $('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto' || k === 'best') { $('#endbar').hidden = true; setTab(k); } else { restart(k === 'new'); setPlay(true); } });

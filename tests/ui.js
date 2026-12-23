@@ -14,14 +14,15 @@ const CASES = {
     await p.click('#start [data-g=crew][data-k=pickers][data-d="1"]'); await p.click('#start [data-goal="0.98"]'); assert.match(await p.textContent('#start .cstep >> nth=0'), /17/);
     await p.click('#start [data-a=go]'); assert(!(await p.isVisible('#start')), 'the start screen closes');
     const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing, WHS.app.set.pickers, WHS.app.goal]); assert.deepStrictEqual(s, ['double', 35, 'auto', true, 17, 0.98]); await p.waitForFunction(() => /goal 98%/.test(document.querySelector('#kpis').textContent));
-    const t0 = await clock(p); await p.waitForTimeout(1600); assert.notStrictEqual(await clock(p), t0, 'the clock runs');
+    const t0 = await clock(p); await p.waitForFunction(t => document.querySelector('#clock').textContent !== t, t0);   // the clock runs
     await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.lateP), 8, 'leaving a kind of day restores the settings');
     await p.click('#setupBtn'); await p.click('#start [data-g=op][data-k=manual]'); await p.click('#start [data-a=tune]'); assert(await p.isVisible('#settings [data-p=building]'), 'fine-tune opens the building settings');
   },
   // the walkthrough: every stop lights up something on the screen, the card never leaves it, and the lit part can be used
   async around(p) {
-    const stop = async (i, size) => { await p.waitForFunction(i => document.querySelector('.acard small').textContent.startsWith(i + ' of'), i); await p.waitForTimeout(450);
-      const o = await p.evaluate(() => { const c = document.querySelector('.acard').getBoundingClientRect(), r = document.querySelector('.aring').getBoundingClientRect(); return [c.left, c.top, innerWidth - c.right, innerHeight - c.bottom, r.width - 60, r.height - 30]; }); assert(o.every(v => v >= 0), `${size}, stop ${i}: the card or the light is off the screen ${o.map(Math.round)}`); };
+    const stop = async (i, size) => { await p.waitForFunction(i => document.querySelector('.acard small').textContent.startsWith(i + ' of'), i);
+      const room = () => { const c = document.querySelector('.acard').getBoundingClientRect(), r = document.querySelector('.aring').getBoundingClientRect(); return [c.left, c.top, innerWidth - c.right, innerHeight - c.bottom, r.width - 60, r.height - 30]; };
+      await p.waitForFunction(`(${room})().every(v => v >= 0)`).catch(async () => assert.fail(`${size}, stop ${i}: the card or the light is off the screen ${(await p.evaluate(room)).map(Math.round)}`)); };
     for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
       await p.setViewportSize({ width: w, height: h }); await go(p, '?view=2d'); await p.click('#start [data-a=tour]'); for (let i = 1; i <= 6; i++) { await stop(i, w); if (i < 6) await p.click(`.acard [data-n="${i}"].pri`); } await noOverflow(p, 'walkthrough');
       assert.strictEqual(await p.evaluate(() => WHS.app.tab), 'best'); await p.keyboard.press('ArrowLeft'); await stop(5, w); await p.keyboard.press('Escape'); assert.strictEqual(await p.locator('.around').count(), 0);
@@ -114,7 +115,8 @@ const CASES = {
     await p.click('#sampleBtn'); await p.waitForFunction(() => WHS.app.src === 'sample' && !WHS.app.data.orders);
   },
   async shift(p) {
-    await go(p); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 60000 }); assert.match(await p.textContent('#endbar'), /lines picked/);
+    await go(p); await p.waitForFunction(() => WHS.app.man.t > 420); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 60000 }); assert.match(await p.textContent('#endbar'), /lines picked/);
+    const [live, lab] = await p.evaluate(() => { const pick = r => [r.lines, r.cases, r.late, Math.round(r.miles * 100), r.stops]; return [pick(WHS.LAB.result(WHS.app.man, WHS.todayJob())), pick(WHS.LAB.run(WHS.todayJob(), WHS.app.data))]; }); assert.deepStrictEqual(live, lab, 'the day on screen and the same day in the background end the same');
     const s = await p.evaluate(() => ({ late: WHS.app.man.k.late, lines: WHS.app.man.k.lines, plan: WHS.app.plan.d.pickLines, adv: WHS.advice(WHS.app.man) })); assert(s.lines > 0.9 * s.plan, 'the day gets picked');
     if (s.adv && s.adv.act) { await p.click('#advBtn'); assert.strictEqual(await p.evaluate(k => WHS.app.set[k], s.adv.key), s.adv.val, 'the advice button applies the change'); }
     await p.click('#restart'); assert(!(await p.isVisible('#endbar')));
@@ -135,8 +137,8 @@ const CASES = {
 (async () => {
   const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CASES), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let bad = 0; const queue = names.slice();
-  const worker = async () => { while (queue.length) { const n = queue.shift(), t = Date.now(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.message));
+  const worker = async () => { while (queue.length) { const n = queue.shift(), t = Date.now(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.setDefaultTimeout(process.env.CI ? 60000 : 20000); p.on('pageerror', e => errs.push(e.message));
     try { await CASES[n](p); assert.strictEqual(errs.length, 0, 'page errors: ' + errs.join(' | ')); console.log(`ok    ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { bad++; console.log(`FAIL  ${n}: ${e.message.slice(0, 900)}${errs.length ? '\n      page errors: ' + errs.join(' | ') : ''}`); }
     await p.close(); } };
-  await Promise.all([worker(), worker(), worker()]); await b.close(); console.log(bad ? `${bad} of ${names.length} failed` : `all ${names.length} passed`); process.exit(bad ? 1 : 0);
+  await Promise.all(Array.from({ length: process.env.CI ? 1 : 3 }, worker)); await b.close(); console.log(bad ? `${bad} of ${names.length} failed` : `all ${names.length} passed`); process.exit(bad ? 1 : 0);
 })();

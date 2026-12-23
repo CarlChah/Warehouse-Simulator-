@@ -24,6 +24,10 @@ jobs:
   page:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cases: [best, view3d dashboard events, start around settings picking phone, shift upload year automated noworkers]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,4 +36,4 @@ jobs:
       - name: Install a headless browser
         run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
       - name: Click through the page
-        run: node tests/ui.js
+        run: node tests/ui.js ${{ matrix.cases }}

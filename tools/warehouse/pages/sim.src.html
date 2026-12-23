@@ -2278,8 +2278,9 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const sims = [app.man, app.auto].filter(Boolean);
   if (app.playing && !app.skipping && sims.length) {
-    let simDt = dt * app.speed; const t0 = performance.now();
-    while (simDt > 0 && performance.now() - t0 < 26) { const d = Math.min(0.5, simDt); for (const s of sims) if (!s.ended) stepSim(s, d); simDt -= d; }
+    // always whole half-second steps, so the day on screen ends exactly like the same day run in the background
+    app.owed = Math.min(app.speed, (app.owed || 0) + dt * app.speed); const t0 = performance.now();
+    while (app.owed >= 0.5 && performance.now() - t0 < 26) { for (const s of sims) if (!s.ended) stepSim(s, 0.5); app.owed -= 0.5; }
   }
   if (!app.starting || app.bg++ < 60) { if (view3.on) view3.frame(now); else drawFrame(now); }   // behind the start screen the floor holds still
   if (now - uiT > 250 && app.man && !app.starting) {
@@ -2307,7 +2308,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, scoreOf, pool, LAB, findBest, addSetup, useSetup, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, scoreOf, pool, LAB, todayJob, findBest, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

@@ -136,6 +136,14 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .dp .t{min-width:0}
 .feed li{display:grid;grid-template-columns:40px 7px 1fr;gap:7px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line)}.feed li.alert{color:#ffb3b3}
 .feed time{font:500 11.5px var(--mono);color:var(--muted)}.feed i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.evbtn{display:inline-flex;align-items:center;gap:6px}.evbtn svg{color:#f6b73c}
+.pop.ev{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}.evs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.evs button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px 1fr;gap:0 9px;align-items:center;align-content:center;border:1px solid var(--line2);border-radius:9px;padding:7px 9px}.evs button:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.03)}.evs button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.evs button[disabled]{opacity:.38;cursor:default;pointer-events:none}
+.evs i{grid-row:span 2;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(236,131,90,.15);color:#f0a183}.evs.res i{background:rgba(75,146,241,.16);color:#8fb8f0}.evs b{font:600 13px/1.25 var(--body)}.evs span{font-size:12px;line-height:1.3;color:var(--muted)}
+.evf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px}.evf>span{color:var(--ink2);margin-right:auto}
+.issues{position:absolute;left:12px;top:56px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.issues button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(58,18,18,.93);border:1px solid rgba(240,120,120,.42);font:600 12.5px var(--body)}.issues button.response{background:rgba(16,32,56,.94);border-color:rgba(120,170,240,.42)}.issues button:focus-visible{outline:2px solid var(--ink)}
+.issues i{width:7px;height:7px;border-radius:50%;background:#ff7d6e;animation:pulse 1.4s infinite}.issues .response i{background:#8fb8f0}.issues small{font:500 12px var(--body);color:#f3b6b6}.issues .response small{color:#b5cdf2}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.issues i{animation:none}}
+.track .mk.ev{top:-1px;height:36px;width:2px;opacity:.9}.track .mk.ev::before{content:"";position:absolute;left:-3px;top:0;width:8px;height:8px;border-radius:50%;background:inherit}
 .pop{position:fixed;z-index:30;width:min(440px,calc(100vw - 24px));padding:14px 16px;background:#1a1b1f;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px}.pop h4{margin:0 0 6px;font:600 13px var(--body);color:var(--ink)}.pop h4+p{margin:0 0 8px;color:var(--muted);font-size:12.5px}.pop .cols{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-bottom:12px}.pop label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer;color:var(--ink2)}.pop input{accent-color:var(--acc)}.pop label:has(input:disabled){opacity:.45}
 .card .who{display:flex;align-items:center;gap:8px;font:600 19px/1.1 var(--display);padding-right:22px}.card .who small{font:500 12.5px var(--body);color:var(--muted)}
 .card .now{margin-top:6px;font-weight:600;font-size:13px}.card .job{color:var(--muted);font-size:12.5px}
@@ -178,7 +186,7 @@ td small{color:var(--muted)}.good{color:#4ade80}.bad{color:#f29a9a}.warnc{color:
 .stdgrid h5{grid-column:1/-1;margin:8px 0 0;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 canvas#gantt{display:block;width:100%}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
-html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .drawer,.embed .dashp,.embed .transport,.embed .stagebar,.embed .floorhint,.embed .toast,.embed #endbar{display:none!important}.embed .cvbox{height:100vh;min-height:0}
+html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .drawer,.embed .dashp,.embed .transport,.embed .stagebar,.embed .floorhint,.embed .toast,.embed .issues,.embed #endbar{display:none!important}.embed .cvbox{height:100vh;min-height:0}
 .work{min-width:0}.stagerow{display:flex;min-width:0;min-height:0}.floor{flex:1}
 /* desktop: everything on one screen. The stage takes what the dashboard leaves; long tables scroll inside the dashboard. */
 @media (min-width:1000px) and (min-height:620px){html:not(.embed) body{height:100vh;display:flex;flex-direction:column;overflow:hidden}html:not(.embed) .work{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -314,6 +322,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
         <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><span id="ctl2"><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></span>
           <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false">▶ Tour</button><button id="labels3" aria-pressed="true">Labels</button></span><button id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button></div>
         </div>
+        <div class="issues" id="issues" aria-live="polite"></div>
         <div class="cap3" id="cap3" hidden></div>
         <div class="load3" id="load3" hidden>Building the 3D warehouse…</div>
         <div class="tip" id="tip" hidden></div>
@@ -327,7 +336,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
         <div class="clock" id="clock" aria-label="Simulated time">07:00</div>
         <div class="track" id="track" aria-hidden="true"><div class="rail"></div><div class="fill" id="tfill"></div></div>
         <div class="seg" role="group" aria-label="Speed" id="spd"><button data-s="15">15×</button><button data-s="60" aria-pressed="true">60×</button><button data-s="180">180×</button><button data-s="600">600×</button></div>
-        <button class="btn" id="skip" title="Run the rest of the shift instantly">Skip to end</button><button class="btn" id="restart" title="Run the same day again from the start">Restart</button>
+        <button class="btn evbtn" id="evBtn" aria-haspopup="dialog" title="Break something, or step in, while the shift runs"><svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M7 0 0 8.500h4.500L4 15l8-9H7z" fill="currentColor"/></svg>What if</button><button class="btn" id="skip" title="Run the rest of the shift instantly">Skip to end</button><button class="btn" id="restart" title="Run the same day again from the start">Restart</button>
       </div>
     </section>
 </div>
@@ -983,7 +992,7 @@ function drawAgent(g, a, now, sel) {
   if (a.onFoot) { g.fillStyle = col; g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1); g.beginPath(); g.arc(a.x, a.y, 1.15, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#ecebe8'; g.beginPath(); g.arc(a.x + Math.cos(a.hd) * 0.45, a.y + Math.sin(a.hd) * 0.45, 0.42, 0, Math.PI * 2); g.fill(); }
   else drawVehicle(g, a.role, a.x, a.y, a.hd, a.carry, false);
   const st = a.job && a.job.steps[a.si];
-  if (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen')) { const pulse = 0.5 + 0.5 * Math.sin(now / 180); g.strokeStyle = C.alert; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, 4.2 + pulse * 0.9, 0, Math.PI * 2); g.stroke(); }
+  if (a.down || (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen'))) { const pulse = 0.5 + 0.5 * Math.sin(now / 180); g.strokeStyle = C.alert; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, 4.2 + pulse * 0.9, 0, Math.PI * 2); g.stroke(); }
   else if (a.mode === 'work' && st && st.d > 0) {
     const fr = clamp(a.stepT / st.d, 0, 1), r = a.onFoot ? 2.6 : 4.1;
     g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, r, 0, Math.PI * 2); g.stroke();
@@ -1059,6 +1068,12 @@ function drawDyn(g, sim, now) {
     }
     const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { a: 'center', c: C.muted });
   }
+  for (const r of sim.issues) {
+    if (r.agent || r.x == null) continue; const z = r.zone;
+    if (z) { g.fillStyle = 'rgba(255,90,78,.28)'; g.fillRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); g.strokeStyle = '#ff7d6e'; g.lineWidth = px(1.5); g.setLineDash([px(4), px(3)]); g.strokeRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); g.setLineDash([]); }
+    else { g.strokeStyle = r.group === 'problem' ? '#ff7d6e' : '#8fb8f0'; g.lineWidth = px(2); g.beginPath(); g.arc(r.x, r.y, 5 + 0.8 * Math.sin(now / 200), 0, 7); g.stroke(); }
+  }
+  if (app.ping) { const u = (now - app.ping.at) / 1600; if (u > 1 || u < 0) app.ping = null; else { g.strokeStyle = `rgba(255,255,255,${(0.9 * (1 - u)).toFixed(2)})`; g.lineWidth = px(3); g.beginPath(); g.arc(app.ping.x, app.ping.y, 4 + 60 * u, 0, 7); g.stroke(); } }
   const passing = sim.trucks.some(T => (T.ph === 'drive' || T.ph === 'in') && T.rx - G.RIG < G.GATE_X + 4 && T.rx > G.GATE_X - 2);
   g.strokeStyle = '#d03b3b'; g.lineWidth = px(2.4); g.save(); g.translate(G.GATE_X, G.ROAD_Y - 8); g.rotate(passing ? -Math.PI / 2.4 : 0); line(g, 0, 0, 0, 15); g.restore();
   for (const T of sim.trucks) if (T.ph !== 'sched' && T.ph !== 'gone') drawTruck(g, T, sim, app.sel && app.sel.truck === T);
@@ -1204,7 +1219,8 @@ function buildMarkers() {
   const tr = $('#track'); tr.querySelectorAll('.mk').forEach(n => n.remove()); const P = app.plan, LEN = P.shift.len;
   const add = (t, cls, color, label, title) => { const m = document.createElement('div'); m.className = 'mk ' + cls + (t / LEN > 0.86 ? ' r' : ''); m.style.left = (100 * t / LEN) + '%'; m.style.background = color; m.title = title; tr.appendChild(m); };
   for (const t of P.inT) add(t.appt, 'in', C.inb, t.id, `${t.id} · ${t.vendor} · ${app.man.clock(t.appt)}`);
-  for (const c of P.carriers) add(c.depart, 'out', c.color, c.short, `${c.name} cut-off ${app.man.clock(c.depart)}`);
+  const s = cur() || app.man; for (const c of s.carriers) add(c.depart, 'out', c.color, c.short, `${c.name} cut-off ${s.clock(c.depart)}`);
+  for (const r of s.happened) add(r.t, 'ev', r.group === 'problem' ? '#ff7d6e' : '#8fb8f0', '', `${s.clock(r.t)} · ${r.text}`);
 }
 function kpi(l, v, cls = '', small = '') { return `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}${small ? `<small>${small}</small>` : ''}</div></div>`; }
 // the shared scorecard (tools/shared/kpi.js): the same KPIs and benchmarks everywhere
@@ -1241,7 +1257,7 @@ function updateCard() {
   el.hidden = !h; if (!h) return; const X = '<button class="x" data-unsel aria-label="Close">×</button>'; toast.classList.add('off');
   if (h.agent) {
     const a = h.agent, busy = sim.t ? a.stats.busy / sim.t : 0, pl = sim.ahead ? sim.ahead(a) : null;
-    const status = a.mode === 'wait' ? '<span class="bad">waiting</span>' : a.mode === 'move' ? 'moving' : a.mode === 'work' ? 'working' : (a.job && /break|lunch/i.test(a.job.name) ? 'on break' : 'idle');
+    const status = a.down ? '<span class="bad">broken down</span>' : a.mode === 'wait' ? '<span class="bad">waiting</span>' : a.mode === 'move' ? 'moving' : a.mode === 'work' ? 'working' : (a.job && /break|lunch/i.test(a.job.name) ? 'on break' : 'idle');
     el.innerHTML = `${X}<div class="who"><i class="sw" style="background:${C.role[a.role]}"></i>${esc(a.name)} <small>${esc(E.ROLE_NAME[a.role] || a.role)} · ${status}</small></div>
       <div class="now">${esc(a.label)}</div><div class="job">${esc(a.job ? a.job.name : 'Idle')}${a.isNew ? ' · new hire' : ''}</div>${pl ? `<div class="job">${pl.left.length} stop${pl.left.length === 1 ? '' : 's'} left, ${fmt(pl.ft)} ft to walk</div>` : ''}${a.bat != null ? `<div class="job">Battery ${pct(a.bat)}</div>` : ''}
       <dl><div><dt>Travel</dt><dd>${fmt(a.stats.travel)} ft</dd></div><div><dt>Busy</dt><dd>${pct(busy)}</dd></div><div><dt>Waiting</dt><dd>${(a.stats.wait / 60).toFixed(1)} min</dd></div><div><dt>Tasks</dt><dd>${a.stats.jobs}</dd></div></dl>`;
@@ -1681,7 +1697,7 @@ const clk = (s, t) => t == null ? '—' : s.clock(Math.min(t, s.LEN + 12 * 3600)
 const stOf = (k, key) => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b && b.v); };
 // each number: label, how to read it, and value({ s, k, m, areas, deps }) -> { v, u, sub, st }
 const TILES = {
-  onTime: { l: 'Orders on time', d: 'Orders loaded before their trailer left', f: c => ({ v: c.k.onTime == null ? '—' : (100 * c.k.onTime).toFixed(c.k.onTime > 0.995 || c.k.onTime < 0.9 ? 0 : 1), u: '%', sub: `${fmt(c.m.loadedOrders)} of ${fmt(c.s.plan.orders.length)} loaded`, st: stOf(c.k, 'onTime') }) },
+  onTime: { l: 'Orders on time', d: 'Orders loaded before their trailer left', f: c => ({ v: c.k.onTime == null ? '—' : (100 * c.k.onTime).toFixed(c.k.onTime > 0.995 || c.k.onTime < 0.9 ? 0 : 1), u: '%', sub: `${fmt(c.m.loadedOrders)} of ${fmt(c.s.ordersS.length)} loaded`, st: stOf(c.k, 'onTime') }) },
   risk: { l: 'Orders at risk', end: 'Orders missed', d: 'Open orders that miss their trailer at the current pace', f: c => { const r = OPS.atRisk(c.deps), n = c.deps.filter(d => d.risk).length; return { v: c.s.ended ? fmt(c.k.late) : fmt(r), u: '', sub: c.s.ended ? 'missed today' : r ? `on ${n} trailer${n > 1 ? 's' : ''}${c.k.late ? ` · ${c.k.late} already missed` : ''}` : c.k.late ? `${c.k.late} already missed` : 'at the current pace', st: c.s.ended ? (c.k.late ? 'bad' : 'good') : r > 0 ? (r > 8 ? 'bad' : 'warn') : 'good' }; } },
   finish: { l: 'Picking done by', d: 'Projected finish at the current pace', f: c => { const a = c.areas.find(x => x.key === 'pick'); return { v: a.left ? clk(c.s, a.eta) : 'Done', u: '', sub: a.left ? `due ${clk(c.s, a.due)}` : `${fmt(a.done)} lines`, st: { ok: 'good', done: 'good', risk: 'warn', late: 'bad' }[a.status] }; } },
   lph: { l: 'Lines per labor hour', d: 'Order lines picked per hour of everyone on the shift', f: c => { const h = c.k.people * c.k.paidH * Math.min(1, c.s.t / c.s.LEN); return { v: h > 0 && c.s.t > 900 ? one(c.m.lines / h) : '—', u: '', sub: `${fmt(c.m.lines)} lines so far` }; } },
@@ -1698,12 +1714,12 @@ const STW = { ok: 'on track', done: 'done', risk: 'tight', late: 'late', missed:
 const PANELS = {
   work: { l: 'Work progress', d: 'Done, left and projected finish by area', f: c => ({ sub: 'finish at this pace', h: c.areas.map(a => `<div class="wk" title="${fmt(a.done)} of ${fmt(a.total)} ${a.unit}${a.rate ? `, ${fmt(a.rate)} an hour` : ''}, due ${clk(c.s, a.due)}"><span>${a.name}</span><span class="t"><i class="${a.status === 'late' ? 'hot' : ''}" style="width:${Math.round(100 * a.done / Math.max(1, a.total))}%"></i></span><em class="${a.status}">${a.status === 'done' ? '✓ done' : a.eta == null ? (c.s.ended ? `${fmt(a.left)} left` : STW.wait) : `${clk(c.s, a.eta)} ${STW[a.status]}`}</em></div>`).join('') + (c.s.auto ? '' : `<div class="wk"><span>Replenish</span><span style="color:var(--muted);grid-column:2/-1">${fmt(c.m.replen + c.m.drops)} done · ${fmt(c.s.tasks.filter(t => t.type === 'replen' || t.type === 'drop').length)} waiting</span></div>`) }) },
   dep: { l: 'Departures', d: 'Each trailer against its cut-off', f: c => { const left = c.deps.filter(d => !d.left), miss = c.deps.filter(d => d.missed), list = c.s.ended ? miss.length ? miss : c.deps : left.length ? left : c.deps;
-    return { sub: c.s.ended ? `${miss.length ? `${miss.length} trailers left without orders` : 'all left complete'}` : `${left.length} to go`, h: list.slice(0, 8).map(d => `<div class="dp" title="${esc(d.name)}: ${d.loaded} of ${d.units} pallets loaded, ${d.orders} orders"><time>${c.s.clock(d.cutoff)}</time><span>${esc(d.name)}</span><span class="t"><i style="width:${Math.round(100 * d.loaded / Math.max(1, d.units))}%;background:${d.color}"></i></span><em class="${d.status}">${d.missed ? `${d.missed} missed` : d.risk ? `${d.risk} at risk` : d.status === 'done' ? '✓ loaded' : d.status === 'wait' ? 'starting' : d.status === 'late' ? 'left late' : `ready ${clk(c.s, d.eta)}`}</em></div>`).join('') }; } },
+    return { sub: c.s.ended ? `${miss.length ? `${miss.length} trailers left without orders` : 'all left complete'}` : `${left.length} to go`, h: list.slice(0, 8).map(d => `<div class="dp" title="${esc(d.name)}: ${d.loaded} of ${d.units} pallets loaded, ${d.orders} orders"><time>${c.s.clock(d.cutoff)}</time><span>${esc(d.name.replace(/^store route/i, 'Route'))}</span><span class="t"><i style="width:${Math.round(100 * d.loaded / Math.max(1, d.units))}%;background:${d.color}"></i></span><em class="${d.status}">${d.missed ? `${d.missed} missed` : d.risk ? `${d.risk} at risk` : d.status === 'done' ? '✓ loaded' : d.status === 'wait' ? 'starting' : d.status === 'late' ? 'left late' : `ready ${clk(c.s, d.eta)}`}</em></div>`).join('') }; } },
   crew: { l: 'Crew and machines', d: 'How busy each one is', f: c => ({ sub: 'limit 85%', h: resources(c.s).map(r => `<div class="wk"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><span class="t"><i class="${r.u > 0.85 ? 'hot' : ''}" style="width:${Math.round(100 * clamp(r.u || 0, 0, 1))}%"></i></span><em class="${r.u > 0.85 ? 'hot' : ''}">× ${r.n} · ${pct(r.u)}</em></div>`).join('') }) },
   time: { l: 'Where picker time goes', d: 'Walking is the part you can design away: routes, batching and product placement', f: c => { const r = ['picker', 'station', 'mover', 'driver'].find(x => c.s.agents.some(a => a.role === x)), T = r && E.timeSplit(c.s, r); if (!T) return { sub: '', h: '<p class="msg">Starts with the shift.</p>' };
     const P = [['Walking', T.walk, '#4b92f1'], [r === 'picker' ? 'Picking' : 'Working', T.hands, '#2fb27c'], ['Waiting', T.wait, '#e0a21b'], ['Breaks', T.brk, '#7d8089'], ['No work', T.idle, '#3f424a']];
     return { sub: `${T.miles.toFixed(0)} miles, ${(T.miles / T.n).toFixed(1)} each`, h: `<div class="split" role="img" aria-label="${P.map(p => `${p[0]} ${pct(p[1])}`).join(', ')}">${P.map(p => `<i style="width:${(100 * p[1]).toFixed(1)}%;background:${p[2]}"></i>`).join('')}</div><div class="spl">${P.map(p => `<span><i class="sw" style="background:${p[2]}"></i>${p[0]}<b>${pct(p[1])}</b></span>`).join('')}</div>` }; } },
-  doors: { l: 'Doors and yard', d: 'What is at each door now', f: c => { const y = c.s.stalls.filter(x => x.truck).length; return { sub: `${y} in the yard`, h: `<div class="doors">${c.s.doors.map(d => { const T = d.truck, col = !T ? '#3a3d44' : T.kind === 'in' ? C.inb : c.s.carriers[T.carrier].color; return `<div class="door" style="border-left-color:${col}" title="${T ? esc(T.partner) : 'free'}"><b>${d.id}</b> ${T ? esc(T.kind === 'in' ? T.id : c.s.carriers[T.carrier].short) : d.kind === 'in' ? 'inbound' : 'outbound'}<br>${!T ? 'free' : T.kind === 'in' ? `${T.total - T.remaining} of ${T.total} off` : `${T.loaded.length} on · ${c.s.clock(T.depart)}`}</div>`; }).join('')}</div>` }; } },
+  doors: { l: 'Doors and yard', d: 'What is at each door now', f: c => { const y = c.s.stalls.filter(x => x.truck).length; return { sub: `${y} in the yard`, h: `<div class="doors">${c.s.doors.map(d => { const T = d.truck, col = !T ? '#3a3d44' : T.kind === 'in' ? C.inb : c.s.carriers[T.carrier].color; return `<div class="door" style="border-left-color:${col}" title="${T ? esc(T.partner) : 'free'}"><b>${d.id}</b> ${T ? esc(T.kind === 'in' ? T.id : c.s.carriers[T.carrier].short) : d.kind === 'in' ? 'inbound' : 'outbound'}<br>${!T ? (d.down ? '<span class="bad">closed</span>' : 'free') : T.kind === 'in' ? `${T.total - T.remaining} of ${T.total} off` : `${T.loaded.length} on · ${c.s.clock(T.depart)}`}</div>`; }).join('')}</div>` }; } },
   hours: { l: 'Lines picked by hour', d: 'Output through the shift', f: c => { const H = OPS.hourly(c.s), mx = Math.max(1, ...H.map(x => x.v || 0)), W = 300, n = H.length, bw = W / n; return { sub: `${fmt(c.m.lph)} an hour on average`, h: `<svg viewBox="0 0 ${W} 112" role="img" aria-label="Lines picked by hour">${H.map((x, i) => x.v == null ? `<rect x="${(i * bw + 2).toFixed(1)}" y="96" width="${(bw - 4).toFixed(1)}" height="2" fill="#3a3d44"/>` : `<rect x="${(i * bw + 2).toFixed(1)}" y="${(98 - 82 * x.v / mx).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(82 * x.v / mx).toFixed(1)}" rx="2" fill="${x.live ? '#2f5c99' : '#4b92f1'}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${(94 - 82 * x.v / mx).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c4c3bf">${fmt(x.v)}</text>`).join('')}${H.map((x, i) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="110" text-anchor="middle" font-size="9.5" fill="#8e8d89">${pad2(x.h)}</text>`).join('')}</svg>` }; } },
   events: { l: 'Events', d: 'What just happened, problems in red', f: c => ({ sub: '', h: `<ul class="feed">${c.s.log.slice(0, 30).map(e => `<li class="${e.kind === 'alert' ? 'alert' : ''}"><time>${c.s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('')}</ul>` }) },
 };
@@ -1739,16 +1755,16 @@ function renderLive() {
   const s = cur(); if (!s) return; const c = liveCtx(s), sel = dashSel();
   $('#kpis').innerHTML = sel.tiles.map(k => { const T = TILES[k], r = T.f(c); return `<div class="k${r.st === 'bad' ? ' bad' : ''}" title="${esc(T.d)}"><div class="l">${s.ended && T.end ? T.end : T.l}</div><div class="v">${r.v}${r.u && r.v !== '—' ? `<small>${r.u}</small>` : ''}</div><div class="l">${r.sub || ''}</div>${r.st ? `<span class="dot ${r.st}" aria-label="${{ good: 'on target', warn: 'close to the limit', bad: 'off target' }[r.st]}">${ICO[r.st]}</span>` : ''}</div>`; }).join('');
   const risk = OPS.atRisk(c.deps), out = c.deps.filter(d => d.left).length, st = c.s.ended ? (c.k.late ? 'bad' : 'good') : risk > 8 ? 'bad' : risk || c.k.late ? 'warn' : s.t < 2700 ? 'idle' : 'good';
-  const line = s.ended ? (c.k.late ? `<b>${fmt(c.k.late)} of ${fmt(s.plan.orders.length)} orders missed their trailer</b> today.` : `<b>Every order made its trailer.</b>`)
-    : s.t < 2700 ? `<b>Shift just started.</b> ${fmt(s.plan.orders.length)} orders on ${c.deps.length} trailers today.` : risk ? `<b>${fmt(risk)} order${risk === 1 ? '' : 's'} at risk</b> at the current pace.` : `<b>On track.</b> ${out ? `${out} of ${c.deps.length} trailers gone${c.k.late ? `, ${fmt(c.k.late)} orders missed` : ', nothing missed'}.` : 'Every trailer is ready before its cut-off at this pace.'}`;
+  const line = s.ended ? (c.k.late ? `<b>${fmt(c.k.late)} of ${fmt(s.ordersS.length)} orders missed their trailer</b> today.` : `<b>Every order made its trailer.</b>`)
+    : s.t < 2700 ? `<b>Shift just started.</b> ${fmt(s.ordersS.length)} orders on ${c.deps.length} trailers today.` : risk ? `<b>${fmt(risk)} order${risk === 1 ? '' : 's'} at risk</b> at the current pace.` : `<b>On track.</b> ${out ? `${out} of ${c.deps.length} trailers gone${c.k.late ? `, ${fmt(c.k.late)} orders missed` : ', nothing missed'}.` : 'Every trailer is ready before its cut-off at this pace.'}`;
   adv = advice(s);
-  const h = `<i class="${st}">${ICO[st] || '•'}</i><span>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated: ' : 'Manual: ') : ''}${line}${adv ? ` ${esc(adv.text)}` : ''}</span>${adv && adv.act ? `<button class="btn" id="advBtn" title="Applies it and replays the same day">${adv.act}</button>` : ''}`;
+  const h = `<i class="${st}">${ICO[st] || '•'}</i><span>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated: ' : 'Manual: ') : ''}${line}${adv ? ` ${esc(adv.text)}` : ''}</span>${adv && adv.act ? `<button class="btn" id="advBtn" title="Applies it and replays the same day">${adv.act}</button>` : ''}${risk && !s.ended && s.t > 2700 ? '<button class="btn" id="actBtn" aria-haspopup="dialog" title="Call in help or ask a carrier to wait, without starting the day again">Act now</button>' : ''}`;
   if ($('#kpiHead').dataset.h !== h) { $('#kpiHead').innerHTML = h; $('#kpiHead').dataset.h = h; }
   const box = $('#panels'), key = sel.panels.join();
   if (box.dataset.k !== key) { box.dataset.k = key; box.innerHTML = sel.panels.map(p => `<section class="pn" data-pn="${p}"><h3><span>${PANELS[p].l}</span><small></small></h3><div class="bd"></div></section>`).join(''); }
   for (const p of sel.panels) { const el = box.querySelector(`[data-pn=${p}]`), r = PANELS[p].f(c), bd = el.lastElementChild; if (bd._h !== r.h) { bd._h = r.h; bd.innerHTML = r.h; } el.querySelector('small').textContent = r.sub || ''; }
 }
-$('#kpiHead').addEventListener('click', e => { if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
+$('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') return openEvents(e.target); if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
 
 const TABS = [['live', 'Live'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['days', 'Repeat days'], ['auto', 'Manual vs automated']];
 function renderTabs() {
@@ -1765,6 +1781,47 @@ function setTab(t) {
   $('#v-live').hidden = app.tab !== 'live'; $('#v-dash').hidden = app.tab === 'live';
   if (app.tab === 'live') renderLive(); else { renderDash(true); $('#v-dash').scrollTop = 0; }
 }
+/* ================= live events: break something or step in while the shift runs ================= */
+const EV = E.EVENTS, EIC = {
+  fork: '<path d="M3 3v9M3 12h4M7 5h4l2.500 4v3H7z"/><circle cx="8.500" cy="14" r="1.500"/><circle cx="13" cy="14" r="1.500"/>', crane: '<path d="M4 2v14M12 2v14M4 7h8M6 7v4h4V7"/>', wrapper: '<circle cx="9" cy="9" r="6.500"/><path d="M6 6h6v6H6z"/>', door: '<path d="M3 16V3h12v13M3 7h12M3 11h12"/>', spill: '<path d="M9 2c3 4 5 6 5 8.700A5 5 0 0 1 4 10.700C4 8 6 6 9 2z"/>',
+  rush: '<path d="M10 2 4 10h4l-1 6 6-8H9z"/>', cutoff: '<circle cx="9" cy="9" r="6.500"/><path d="M9 5v4l-3 2"/>', late: '<path d="M1.500 4h9v8h-9zM10.500 7h3l3 3v2h-6z"/><circle cx="5" cy="13.500" r="1.500"/><circle cx="13" cy="13.500" r="1.500"/>', leave: '<circle cx="6.500" cy="5" r="2.500"/><path d="M2 15c0-3 2-4.500 4.500-4.500M11 12h5m-2-2 2 2-2 2"/>',
+  temps: '<circle cx="6.500" cy="5" r="2.500"/><path d="M2 15c0-3 2-4.500 4.500-4.500S11 12 11 15M14 5v5m-2.500-2.500h5"/>', flex: '<path d="M2 6h11m-3-3 3 3-3 3M16 12H5m3-3-3 3 3 3"/>', hold: '<path d="M5 2h8M5 16h8M6 2c0 4 6 4 6 7s-6 3-6 7M12 2c0 4-6 4-6 7s6 3 6 7"/>' };
+const liveSims = () => [app.man, app.auto].filter(s => s && !s.ended);
+function openEvents(btn) {
+  const again = pop && pop.dataset.for === btn.id; closePop(); if (again) return;
+  const list = g => Object.entries(EV.KINDS).filter(([k, o]) => o.group === g && (k !== 'crane' || (app.auto && app.auto.auto)) && !(app.mode === 'auto' && cur().auto && ['fork', 'spill', 'leave', 'temps', 'flex'].includes(k))), on = k => liveSims().some(s => EV.KINDS[k].can(s));
+  const row = ([k, o]) => `<button type="button" data-ev="${k}" ${on(k) ? '' : 'disabled'}><i>${IC(EIC[k])}</i><b>${o.name}</b><span>${o.sub}</span></button>`;
+  pop = document.createElement('div'); pop.className = 'pop ev'; pop.dataset.for = btn.id; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'What if');
+  pop.innerHTML = `<h4>Break something</h4><p>It happens now, and the shift has to cope.</p><div class="evs">${list('problem').map(row).join('')}</div><h4>Step in</h4><p>What a supervisor can still do today.</p><div class="evs res">${list('response').map(row).join('')}</div>
+    <div class="evf"><span>Surprises through the day</span><div class="seg" role="group" aria-label="Surprises through the day">${[['none', 'None'], ['some', 'A few'], ['rough', 'Many']].map(([k, n]) => `<button type="button" data-tr="${k}" aria-pressed="${app.set.trouble === k}">${n}</button>`).join('')}</div></div>`;
+  document.body.appendChild(pop); const r = btn.getBoundingClientRect(); pop.style.left = clamp(r.right - pop.offsetWidth, 12, Math.max(12, innerWidth - pop.offsetWidth - 12)) + 'px'; pop.style.top = Math.max(12, Math.min(r.top - pop.offsetHeight - 8, innerHeight - pop.offsetHeight - 12)) + 'px';
+  pop.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tr) { app.set.trouble = b.dataset.tr; touch('trouble'); closePop(); restart(false); renderTech(); setPlay(true); return; }
+    closePop(); happen(b.dataset.ev);
+  });
+  const f = pop.querySelector('button:not([disabled])'); if (f) f.focus({ preventScroll: true });
+}
+$('#evBtn').addEventListener('click', e => openEvents(e.currentTarget));
+function happen(kind) {
+  let r = null; for (const s of liveSims()) { const x = EV.trigger(s, kind); if (x && s === cur()) r = x; else if (x && !r) r = x; }
+  if (!r) return null; goTo(r); syncEvents(); updateKpis(); updateFeed(); if (!app.playing) setPlay(true); return r;
+}
+function goTo(r) {   // show where it is
+  if (r.agent) { app.sel = { agent: r.agent }; updateCard(); }
+  if (r.x == null) return; app.ping = { x: r.x, y: r.y, at: performance.now() };
+  if (view3.on && view3.v) { if (r.agent) view3.v.follow(r.agent); else view3.v.look(r.x, r.y, !!r.zone); }
+}
+// the open problems on the stage, and a mark on the timeline for everything that happened
+let evKey = '';
+function syncEvents() {
+  const s = cur(); if (!s) return; const key = s.happened.length + '|' + s.issues.map(r => r.t + r.kind).join() + '|' + app.show + app.mode + s.plan.seed + (s === app.man);
+  if (key === evKey) return; evKey = key;
+  $('#issues').innerHTML = s.issues.map((r, i) => `<button type="button" class="${r.group}" data-i="${i}" title="Show it"><i></i>${esc(r.title)}<small>until ${s.clock(r.until)}</small></button>`).join('');
+  buildMarkers();
+}
+$('#issues').addEventListener('click', e => { const b = e.target.closest('button'), r = b && cur().issues[+b.dataset.i]; if (r) goTo(r); });
+
 let pop = null;
 const closePop = () => { if (pop) { pop.remove(); pop = null; } };
 function openCustomize(btn) {
@@ -1780,7 +1837,7 @@ function openCustomize(btn) {
   });
   const f = pop.querySelector('input'); if (f) f.focus();
 }
-document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
+document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
@@ -1801,8 +1858,9 @@ function updateFeed() {
 const SITS = [
   { k: 'typical', name: 'Typical day', sub: 'Average volume, trucks mostly on time', patch: () => ({}) },
   { k: 'peak', name: 'Peak day', sub: 'A busy day in the busiest month', patch: () => seasonNow() ? { season: 'peak' } : { mult: Math.min(3, +(app.set.mult * 1.3).toFixed(1)) } },
-  { k: 'late', name: 'Trucks running late', sub: 'One in three arrives over 30 min late', patch: () => ({ lateP: 35, arrSd: 30 }) },
+  { k: 'late', name: 'Late trucks', sub: 'One in three arrives over 30 min late', patch: () => ({ lateP: 35, arrSd: 30 }) },
   { k: 'short', name: 'Short crew', sub: 'One in four calls in sick', patch: () => ({ absentP: 25 }) },
+  { k: 'rough', name: 'Rough day', sub: 'Breakdowns, rush orders, a spill and more', patch: () => ({ trouble: 'rough' }) },
   { k: 'surge', name: '40% more orders', sub: 'A promotion lands on a normal day', patch: () => ({ mult: Math.min(3, +(app.set.mult * 1.4).toFixed(1)) }) },
 ];
 app.sit = 'typical'; app.sitBase = {}; app.panel = null; app.starting = false;
@@ -1885,7 +1943,7 @@ function frame(now) {
   if (now - uiT > 250 && app.man && !app.starting) {
     uiT = now; const s = cur();
     $('#clock').textContent = s.clock(s.t); $('#tfill').style.width = (100 * s.t / s.plan.shift.len) + '%';
-    updateKpis(); updateFeed(); if (app.sel && app.sel.agent) updateCard();
+    updateKpis(); updateFeed(); syncEvents(); if (app.sel && app.sel.agent) updateCard();
     if (app.tab !== 'live') renderDash(false);
     if (sims.every(x => x.ended) && !app.endShown) { if (EMBED) { app.endShown = true; setTimeout(() => restart(true), 2500); } else showEnd(); }
   }
@@ -1907,7 +1965,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
 })();
 </script>
 </body>

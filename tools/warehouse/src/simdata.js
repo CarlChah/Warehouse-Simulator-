@@ -40,6 +40,7 @@ const WHS_SIMDATA = (() => {
     ['battery', 'Reach-truck batteries', '', null, null, 'lead', 'choice', ['lead', 'lithium']],
     ['absentP', 'Crew calling in sick', '%', 0, 40, 0, 'pct'],
     ['newP', 'New hires and temps', '%', 0, 60, 0, 'pct'],
+    ['trouble', 'Surprises during the day', '', null, null, 'none', 'choice', ['none', 'some', 'rough']],
     ['season', 'Day to simulate', '', null, null, 'avg', 'choice', ['avg', 'peak', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']],
     ['peakDay', 'Peak day vs the peak month\'s average day', 'x', 1, 1.6, 1.15, 'num'],
     ['backlog', 'Orders waiting at shift start', '%', 0, 100, 40, 'pct'],

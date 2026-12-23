@@ -13,6 +13,7 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 - **Choose the setup first:** who does the work (a crew, a crew with robots, or cranes and robot arms), how pallets are stored, the kind of day, and sample data or your own. Everything can be changed while it runs, from the bar above the floor.
 - **Watch it live, in 3D or as a floor plan:** turn, zoom, follow a picker or a truck, take the guided tour, or color the floor by storage fill or traffic.
 - **Run the floor your way:** pick single orders, batches, zones or waves; walk an S-shape, return, largest-gap or shortest route; place products by speed, by category or at random; one or two pallets a trip; lead-acid or lithium trucks; sick calls and new hires. Click a picker to see the rest of the route.
+- **Break something and see if the shift copes:** a reach truck fails, the wrapper jams, a spill closes an aisle, a rush order lands, a carrier moves its pickup forward. Then step in: call temps, move a receiver to picking, or ask a trailer to wait. "Rough day" throws several at you.
 - **A dashboard with only what matters:** the numbers a control room watches first, on one screen under the floor. Work progress by area with a projected finish, every departure against its cut-off, orders at risk, crew load, and one recommendation you can apply with a click. Pick the Floor, Dock or Manager view, or choose your own 6 numbers and 3 panels.
 - **Go deeper:** dock timeline, storage layouts compared, 12 months of seasonality with a crew plan, several days in a row, and headcount, capital and payback of automation against the manual floor.
 - **Your own data:** load an Excel or CSV file in the format of the files in `templates/`.
@@ -27,6 +28,7 @@ It opens with generated sample data for a generic consumer-goods distributor. Re
 | `build.js` | Builds `index.html` and `templates/` from the sources |
 | `tools/warehouse/pages/sim.src.html` | The page: controls, floor view and dashboard |
 | `tools/warehouse/src/engine.js` | The shift simulation: orders, trucks, people and vehicles |
+| `tools/warehouse/src/events.js` | Problems during the shift and the ways to respond |
 | `tools/warehouse/src/ops.js` | Shift control: work progress, projected finish, departures and orders at risk |
 | `tools/warehouse/src/site.js` | Building geometry: racks, dock, yard |
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |

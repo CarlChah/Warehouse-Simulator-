@@ -14,14 +14,16 @@ function day(over, auto) {
   const crew = { receivers: set.receivers, forklifts: set.forklifts, pickers: set.pickers, shippers: set.shippers };
   const s = auto === 'asrs' ? new E.AutoSim(SITE.buildAsrs({ ...set, cranes: 0, asrsHeight: 60 }), plan, { tech: { asrs: true, arms: true, af: true, amr: true }, cells: 4, afs: 2, amrs: 2 })
     : new E.Sim(SITE.build(set), plan, auto ? { ...crew, tech: { af: true, amr: true, ptl: true }, amrs: 3 } : crew);
-  let n = 0; while (!s.ended) { s.step(0.5); if (++n % 60 === 0) OPS.tick(s); if (n % 3600 === 0) for (const a of s.agents) bad(isFinite(a.x) && isFinite(a.y) && isFinite(a.stats.travel), `${a.name} left the map at ${s.clock(s.t)}`); bad(n < 2e6, 'the day never ended'); }
+  // every kind of event, one every 25 min, starting with a different one each time
+  const kinds = Object.keys(E.EVENTS.KINDS); let ev = over.events ? over.events - 1 : 0, nx = over.events ? 2400 : Infinity;
+  let n = 0; while (!s.ended) { s.step(0.5); if (s.t >= nx) { nx += 1500; E.EVENTS.trigger(s, kinds[ev++ % kinds.length]); } if (++n % 60 === 0) OPS.tick(s); if (n % 3600 === 0) for (const a of s.agents) bad(isFinite(a.x) && isFinite(a.y) && isFinite(a.stats.travel), `${a.name} left the map at ${s.clock(s.t)}`); bad(n < 2e6, 'the day never ended'); }
   return s;
 }
 // everything that must hold at the end of any day
 function audit(s) {
   const m = E.summary(s), plan = s.plan, out = [];
-  bad(m.lines <= plan.d.pickLines + 1e-6, `picked ${m.lines} of ${plan.d.pickLines} lines`);
-  bad(m.cases <= plan.cases + 0.5, `picked ${m.cases} of ${plan.cases} cases`);
+  const total = plan.d.pickLines + s.addLines; bad(m.lines <= total + 1e-6, `picked ${m.lines} of ${total} lines`);
+  bad(m.cases <= plan.cases + s.addCases + 0.5, `picked ${m.cases} of ${plan.cases} cases`);
   const st = {}; for (const u of s.units) st[u.status] = (st[u.status] || 0) + 1;
   bad(Object.keys(st).every(k => ['wait', 'ready', 'picking', 'wrapq', 'loaded', 'late', 'held'].includes(k)), 'unknown pallet status ' + Object.keys(st));
   for (const o of s.ordersS) bad(o.loaded <= o.nUnits && !(o.done && o.loaded < o.nUnits), `order ${o.no} loaded ${o.loaded} of ${o.nUnits}`);
@@ -32,8 +34,9 @@ function audit(s) {
     s.G.pickLocs.forEach(l => bad(!(l.qty < 0), `pick face ${l.code} went to ${l.qty}`));
     const T = E.timeSplit(s, 'picker'), sum = T.walk + T.hands + T.wait + T.brk + T.idle; bad(Math.abs(sum - 1) < 0.03, `picker time adds up to ${(100 * sum).toFixed(1)}%`);
   }
+  bad(!s.agents.some(a => a.gone), 'someone who went home is still on the floor'); for (const r of s.happened) bad(r.text && !/undefined|NaN/.test(r.text + r.title), 'event text: ' + r.text);
   for (const a of OPS.areas(s)) bad(a.done <= a.total + 1e-6 && a.done >= 0, `${a.name}: ${a.done} of ${a.total}`);
-  return { ...m, picked: m.lines / plan.d.pickLines, miles: s.agents.filter(a => a.role === 'picker').reduce((n, a) => n + a.stats.travel, 0) / 5280, st, k: s.k };
+  return { ...m, picked: m.lines / total, miles: s.agents.filter(a => a.role === 'picker').reduce((n, a) => n + a.stats.travel, 0) / 5280, st, k: s.k, happened: s.happened.length };
 }
 
 const DAYS = {
@@ -44,6 +47,8 @@ const DAYS = {
   'random placement': [{ placement: 'random', route: 'best' }], 'by category': [{ placement: 'family', route: 'best' }],
   'sick calls and new hires': [{ absentP: 30, newP: 40 }], 'lithium, long shift': [{ battery: 'lithium', shiftEnd: 1320, forklifts: 2, mult: 1.5 }], 'lead-acid, long shift': [{ shiftEnd: 1320, forklifts: 2, mult: 1.5 }, r => bad(r.k.swaps > 0, 'no battery was swapped')],
   'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'mixed': [{ scenario: 'mixed' }], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
+  'rough day': [{ trouble: 'rough' }, r => bad(r.happened >= 5, `only ${r.happened} surprises`)], 'rough day, zones': [{ trouble: 'rough', pickMethod: 'zone' }], 'rough day, robots': [{ trouble: 'rough' }, null, true], 'rough day, automated': [{ trouble: 'rough' }, null, 'asrs'],
+  'every event': [{ events: 1 }, r => bad(r.happened >= 10, `only ${r.happened} events`)], 'every event, later': [{ events: 6, pickMethod: 'zone', route: 'best' }], 'every event, automated': [{ events: 3 }, null, 'asrs'],
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
 };
 // extremes, then random settings inside the allowed ranges (the same ones every time)

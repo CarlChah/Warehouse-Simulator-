@@ -1,0 +1,35 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The built page matches the sources
+        run: node build.js && git diff --exit-code --stat index.html
+      - name: Whole simulated days, data files, slotting and the search
+        run: node tests/engine.js
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install a headless browser
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Click through the page
+        run: node tests/ui.js

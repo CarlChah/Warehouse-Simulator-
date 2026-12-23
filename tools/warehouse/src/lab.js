@@ -206,6 +206,6 @@ const WHS_LAB = (() => {
   }
   // inside a worker: the data comes once, then one message per job
   function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
-  return { road, crewFor, STYLES, PLACES, history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+  return { road, crewFor, misses, STYLES, PLACES, history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_LAB;

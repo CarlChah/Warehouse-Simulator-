@@ -10,9 +10,12 @@ const swap = (s, from, to) => { if (!s.includes(from)) throw new Error('marker n
 // three.js is bundled from vendor/three.entry.js (see README); its license is kept next to it and at the top of the page.
 const three = fs.readFileSync(path.join(HERE, 'vendor', 'three.min.js'), 'utf8').trim();
 if (/<\/script/i.test(three)) throw new Error('vendor/three.min.js would close the script tag');
-const mods = ['warehouse/src/xlsx.js', 'shared/validate.js', 'warehouse/src/simdata.js', 'warehouse/src/site.js', 'warehouse/src/events.js', 'warehouse/src/engine.js', 'warehouse/src/ops.js', 'warehouse/src/costs.js', 'shared/brief.js', 'shared/kpi.js', 'warehouse/src/view3d.js'].map(mod).join('\n');
+// the simulation itself is one script of its own: the page hands its text to web workers to run whole days in the background
+const core = ['shared/validate.js', 'warehouse/src/simdata.js', 'warehouse/src/site.js', 'warehouse/src/events.js', 'warehouse/src/engine.js', 'warehouse/src/costs.js', 'warehouse/src/lab.js'].map(mod).join('\n');
+const mods = ['warehouse/src/xlsx.js', 'warehouse/src/ops.js', 'shared/brief.js', 'shared/kpi.js', 'warehouse/src/view3d.js'].map(mod).join('\n');
 let sim = fs.readFileSync(path.join(T, 'warehouse', 'pages', 'sim.src.html'), 'utf8');
 sim = swap(sim, '/*@@THREE@@*/', three);
+sim = swap(sim, '/*@@CORE@@*/', core);
 sim = swap(sim, '/*@@MODULES@@*/', mods);
 fs.writeFileSync(path.join(HERE, 'index.html'), sim);
 

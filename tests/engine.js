@@ -2,11 +2,12 @@
    routes   every walking policy visits each stop once, and the shortest path is never longer than the others
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
    odd      extreme and random settings must still finish the day
+   find     the search for a better setup only changes what it may, and never ends on something worse
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, OPS = require(SRC + 'ops.js');
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -55,7 +56,24 @@ const DAYS = {
 const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
 { const R = E.R32(4711); for (let i = 1; i <= 14; i++) { const o = { seed: 1000 + i }; for (const [k, , , lo, hi, , kind, ch] of SD.SETTINGS) { if (R() < 0.45) continue; if (kind === 'choice') o[k] = ch[Math.floor(R() * ch.length)]; else if (kind === 'bool') o[k] = R() < 0.5; else if (kind === 'time') continue; else { const v = lo + (hi - lo) * R(); o[k] = k === 'mult' ? +Math.min(v, 1.6).toFixed(1) : Math.round(v); } } ODD['random ' + i] = [o]; } }
 
-if (!isMainThread) {
+// the search for a better setup, small ones: the job it starts from, what may change, and what must come out
+const base = (o = {}, auto = null) => ({ set: { ...SD.DEFAULTS, ...o }, seed: SD.SAMPLE_SEED, sf: SD.dayFactors(DATA.monthly, 'avg', 1.15), rate: 38, auto });
+const FIND = {
+  'equipment': [base(), { crew: false, how: false }, 2, r => bad(r.best.job.set.wrappers === 2, 'a second wrapper pays here')],
+  'crew': [base({ route: 'best', wrappers: 2, pickers: 20, receivers: 6, forklifts: 8, shippers: 7 }), { how: false, gear: false }, 1, r => bad(r.held && r.best.r.people < 35 && r.best.r.cost < r.first.r.cost - 800, `an oversized crew stays at ${r.best.r.people} people`)],
+  'crew with robots': [base({}, { tech: { af: true, amr: true, ptl: true }, amrs: 2, autoForks: 3 }), { crew: false, how: false }, 1, r => bad(r.best.job.auto.amrs >= 1)],
+  'automated': [base({}, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 12, cells: 6, afs: 2, amrs: 3, height: 60 }), {}, 1, r => bad(r.best.r.onTime > 0.9, 'the automated floor should ship on time')],
+};
+async function find(name) {
+  const [b, allow, days, check] = FIND[name], events = []; let n = 0;
+  const r = await LAB.search({ base: b, target: 0.99, allow, days, budget: 14, lim: { cranes: 14, cells: 10 }, tell: e => events.push(e.type), run: async (jobs, each) => jobs.map((j, i) => { structuredClone(j); if (n++ > 60) throw new Error('never ends'); const x = LAB.run(j, DATA); if (each) each(i, x); return x; }) });
+  const G = x => LAB.goal(x, 0.99); bad(r && r.first && r.best && r.tested >= 1, 'no result'); bad(G(r.best.all) <= G(r.first.all) + 1e-6, 'the setup it picked is worse than the one it started from'); check(r);
+  const K = new Set(LAB.knobs(b, allow, {}).map(k => k.key)); for (const [k] of LAB.diff(b, r.best.job)) bad(K.has(k), `${k} changed without permission`);
+  return { tested: r.tested, onTime: r.best.all.onTime, from: r.first.all.onTime, cost: r.best.all.cost, was: r.first.all.cost };
+}
+if (!isMainThread && workerData[0] === 'find') {
+  const name = workerData[1], t0 = Date.now(); find(name).then(r => parentPort.postMessage({ ok: true, name, ms: Date.now() - t0, line: `search, ${name}: ${r.tested} setups tried, ${(100 * r.from).toFixed(0)}% on time for $${Math.round(r.was)} becomes ${(100 * r.onTime).toFixed(0)}% for $${Math.round(r.cost)}` }), e => parentPort.postMessage({ ok: false, name: 'search, ' + name, ms: Date.now() - t0, err: e.stack.split('\n').slice(0, 4).join('\n   '), o: {} }));
+} else if (!isMainThread) {
   const [set, name] = workerData, [o, check, auto] = (set === 'days' ? DAYS : ODD)[name], t0 = Date.now();
   try { const r = audit(day(o, auto)); if (check) check(r); parentPort.postMessage({ ok: true, name, ms: Date.now() - t0, r: { picked: r.picked, onTime: r.onTime, miles: r.miles } }); }
   catch (e) { parentPort.postMessage({ ok: false, name, ms: Date.now() - t0, err: e.stack.split('\n').slice(0, 4).join('\n   '), o }); }
@@ -75,11 +93,11 @@ if (!isMainThread) {
     console.log(`ok   routes: 400 trips, 4 policies; S-shape ${(100 * sum.sshape / sum.best - 100).toFixed(0)}% longer than the shortest path, return ${(100 * sum.return / sum.best - 100).toFixed(0)}%, largest gap ${(100 * sum.gap / sum.best - 100).toFixed(0)}%`);
   }
   if (on('days')) { const a = audit(day({})), b = audit(day({})); bad(a.lines === b.lines && a.late === b.late && a.miles === b.miles, 'the same day twice gave two results'); console.log('ok   the same day twice gives the same result'); }
-  const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : [])]; let i = 0;
+  const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : []), ...(on('find') ? Object.keys(FIND).map(n => ['find', n]) : [])]; let i = 0;
   await Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, async () => {
     while (i < jobs.length) {
       const j = jobs[i++]; const m = await new Promise((res, rej) => { const w = new Worker(__filename, { workerData: j }); w.once('message', res); w.once('error', rej); });
-      if (!m.ok) fail++; console.log(m.ok ? `ok   ${m.name}: ${(100 * m.r.picked).toFixed(0)}% picked, ${m.r.onTime == null ? 'no trailer left yet' : (100 * m.r.onTime).toFixed(0) + '% on time'}${m.r.miles ? `, ${m.r.miles.toFixed(0)} miles walked` : ''} (${(m.ms / 1000).toFixed(1)} s)` : `FAIL ${m.name}: ${m.err}\n   ${JSON.stringify(m.o)}`);
+      if (!m.ok) fail++; console.log(m.ok && m.line ? `ok   ${m.line} (${(m.ms / 1000).toFixed(1)} s)` : m.ok ? `ok   ${m.name}: ${(100 * m.r.picked).toFixed(0)}% picked, ${m.r.onTime == null ? 'no trailer left yet' : (100 * m.r.onTime).toFixed(0) + '% on time'}${m.r.miles ? `, ${m.r.miles.toFixed(0)} miles walked` : ''} (${(m.ms / 1000).toFixed(1)} s)` : `FAIL ${m.name}: ${m.err}\n   ${JSON.stringify(m.o)}`);
     }
   }));
   if (jobs.length) console.log(`${jobs.length - fail} of ${jobs.length} days passed`); process.exit(fail ? 1 : 0);

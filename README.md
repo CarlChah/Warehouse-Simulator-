@@ -1,6 +1,6 @@
 # Warehouse Simulator
 
-Set up a warehouse, then watch it run a day in 3D. Every truck, person, vehicle and pallet is simulated, and the dashboard says whether the orders will make their trailers and what to change if not. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
+What does a warehouse need to run efficiently and ship on time? Plug in your orders, describe the warehouse you have, and watch it run the day in 3D: every truck, person, vehicle and pallet. Then see what another picking style, better slotting or automation would change, and the smallest crew that still meets your service level. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
 
 ![Warehouse Simulator](docs/simulator.jpg)
 
@@ -10,7 +10,8 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 
 ## What it does
 
-- **Choose the setup first:** who does the work (a crew, a crew with robots, or cranes and robot arms), how pallets are stored, the kind of day, and sample data or your own. Everything can be changed while it runs, from the bar above the floor.
+- **Start with your data, your warehouse and your goal:** drop in an Excel or CSV export (or use the sample), say who does the work, how pallets are stored and how many people you have today, and choose how many orders must leave on time. Everything can be changed while the day runs, from the bar above the floor.
+- **"Show me around":** a six-stop walkthrough on the real screen that teaches how to use it, from loading your data to reading the answer. You can try each part as it is explained.
 - **Watch it live, in 3D or as a floor plan:** turn, zoom, follow a picker or a truck, take the guided tour, or color the floor by storage fill or traffic.
 - **Run the floor your way:** pick single orders, batches, zones or waves; walk an S-shape, return, largest-gap or shortest route; keep products where they are today, or place them by speed, by category or by what is picked together; one or two pallets a trip; lead-acid or lithium trucks; sick calls and new hires. Click a picker to see the rest of the route.
 - **Break something and see if the shift copes:** a reach truck fails, the wrapper jams, a spill closes an aisle, a rush order lands, a carrier moves its pickup forward. Then step in: call temps, move a receiver to picking, or ask a trailer to wait. "Rough day" throws several at you.

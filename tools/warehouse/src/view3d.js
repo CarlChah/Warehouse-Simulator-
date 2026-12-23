@@ -216,7 +216,7 @@ const WHS_VIEW3D = (() => {
     fx.add(ring, pathL, selBox);
     const alertGeo = new T.RingGeometry(3.6, 4.8, 28), alertMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.9, side: T.DoubleSide, toneMapped: false, depthWrite: false }), alerts = [];
     const alertAt = (i, x, z, k) => { let a = alerts[i]; if (!a) { a = new T.Mesh(alertGeo, alertMat); a.rotation.x = -Math.PI / 2; alerts.push(a); fx.add(a); } a.visible = true; a.position.set(x, 0.12, z); a.scale.setScalar(0.8 + 0.35 * k); };
-    const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [], stopMat = new T.MeshBasicMaterial({ color: '#f6b73c', toneMapped: false }), stopM = [];
+    const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [], stopMat = new T.MeshBasicMaterial({ color: '#f6b73c', toneMapped: false }), stopM = [], issueL = [];
 
     function sprite(size) { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false, fog: false })); s.userData.size = size; s.renderOrder = 10; s.center.set(0.5, 0); return s; }
     function setLabel(s, text, o = {}) { const k = text + (o.sub || '') + (o.bg || '') + (o.bar || ''); if (s.userData.k === k) return; s.userData.k = k; const e = labelTex(text, o), h = s.userData.size * e.h / 60; s.material.map = e.t; s.material.needsUpdate = true; s.userData.dim = [h * e.r, h]; sizeLabel(s); }
@@ -408,7 +408,7 @@ const WHS_VIEW3D = (() => {
     /* ---------- crew and vehicles ---------- */
     const FORK = new Set(['forklift', 'autofork', 'agv', 'driver']);
     function agentObj(a) {
-      let o = S.agents.get(a); if (o) return o;
+      let o = S.agents.get(a); if (o && o.role === a.role) return o; if (o) scene.remove(o.g);   // someone who changes jobs changes vehicle
       const cl = api.roleColor(a.role), ge = geoFor(a.role, cl), g = new T.Group(), veh = new T.Group(), body = new T.Mesh(ge.veh, M.vc); body.castShadow = true; veh.add(body);
       o = { g, veh, h: a.hd, fy: 0, walk: 0, role: a.role };
       if (FORK.has(a.role)) { o.fork = new T.Mesh(VG.fork, M.vc); o.fork.castShadow = true; o.mast = new T.Mesh(VG.mast, M.vc); veh.add(o.fork, o.mast); }
@@ -422,6 +422,7 @@ const WHS_VIEW3D = (() => {
     }
     function drawAgents(sim, dt, now, sel) {
       const G = sim.G, far = cam.position.distanceTo(ctl.target); let nA = 0;
+      if (S.agents.size !== sim.agents.length) for (const [a, o] of S.agents) if (!sim.agents.includes(a)) { scene.remove(o.g); S.agents.delete(a); }
       for (const a of sim.agents) {
         const o = agentObj(a), st = a.job && a.job.steps[a.si], work = a.mode === 'work' && st, fr = work && st.d > 0 ? clamp(a.stepT / st.d, 0, 1) : 0; let hd = a.hd, fy = 0;
         const lifting = work && st.kind === 'lift' && !sim.auto && FORK.has(a.role) && a.y < G.RACK_Y1 && a.y > G.RACK_Y0;
@@ -441,10 +442,16 @@ const WHS_VIEW3D = (() => {
           if (o.rider) { const rx = FORK.has(a.role) ? -2.4 : 0.1, ry = FORK.has(a.role) ? 1.5 : 1.1; o.rider.position.set(rx * c, ry, rx * s); o.rider.rotation.y = -o.h; }
           if (a.carry) loadOn(a.role, a.carry, a.x, a.y, o.h, o.fy, sim.carriers);
         }
-        const bad = a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen'); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
+        const bad = !!a.down || (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen')); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
         const show = a === sel || bad || far < 230; o.lab.visible = show && api.labels();
         if (o.lab.visible) { o.lab.position.y = Math.max(9.6, a.onFoot ? 7 : FORK.has(a.role) ? Math.min(o.fy, 12) + 10 : 8.4); if (a === sel || bad) setLabel(o.lab, a.name, { bar: bad ? PAL.alert : api.roleColor(a.role), sub: a.label.length > 44 ? a.label.slice(0, 43) + '…' : a.label }); else setLabel(o.lab, a.name, { bar: api.roleColor(a.role) }); }
       }
+      // what is broken or closed right now, marked where it is
+      let nI = 0; for (const r of sim.issues || []) {
+        if (r.agent || r.x == null) continue; alertAt(nA++, r.x, r.y, 0.5 + 0.5 * Math.sin(now / 160));
+        let s = issueL[nI]; if (!s) { s = sprite(15); issueL.push(s); fx.add(s); } s.visible = api.labels(); s.position.set(r.x, 11, r.y); setLabel(s, r.title, { bar: r.group === 'problem' ? PAL.alert : '#4b92f1', sub: `until ${sim.clock(r.until)}` }); nI++;
+      }
+      for (let i = nI; i < issueL.length; i++) issueL[i].visible = false;
       for (let i = nA; i < alerts.length; i++) alerts[i].visible = false;
     }
 
@@ -495,6 +502,7 @@ const WHS_VIEW3D = (() => {
       for (const arr of [sim.inSpots, sim.wrapSpots, sim.laneSpots, sim.outBuf, sim.handSpots, ...sim.pdSpots]) for (const s of arr) if (s.p) pallet(s.p, s.x, 0.05, s.y, 0, sim.carriers);
       sim.wrappers.forEach((w, i) => { if (w.p) pallet(w.p, w.x, 0.4, w.y, w.spin ? sim.t * 2.2 : 0, sim.carriers); const k = S.wrap[i]; if (k) k.m.position.y = w.spin ? 1.5 + 2.2 * (1 + Math.sin(sim.t * 0.25)) : 1; });
       let i = 0; for (const d of sim.drops) { const a = d.aisleObj; pallet({ kind: 'res', sku: d.sku ?? 0 }, d.x, 0.05, d.y, 0); let m = dropM[i]; if (!m) { m = new T.Mesh(UNIT.box, dropMat); dropM.push(m); fx.add(m); } m.visible = true; m.position.set(a.cx, 0.35, d.y); m.scale.set(a.x1 - a.x0, 0.5, 5.2); i++; }
+      for (const r of sim.issues) if (r.zone) { const z = r.zone; let m = dropM[i]; if (!m) { m = new T.Mesh(UNIT.box, dropMat); dropM.push(m); fx.add(m); } m.visible = true; m.position.set((z.x0 + z.x1) / 2, 0.35, (z.y0 + z.y1) / 2); m.scale.set(z.x1 - z.x0, 0.5, z.y1 - z.y0); i++; }
       for (; i < dropM.length; i++) dropM[i].visible = false;
     }
 
@@ -574,7 +582,7 @@ const WHS_VIEW3D = (() => {
       if (sim.auto) for (const m of dropM) m.visible = false;
       drawAgents(sim, dt, now, sel && sel.agent); drawTrucks(sim, sel && sel.truck, night);
       dynM.count = nDyn; tagM.count = nTag; dynM.instanceMatrix.needsUpdate = tagM.instanceMatrix.needsUpdate = true; if (dynM.instanceColor) dynM.instanceColor.needsUpdate = true; if (tagM.instanceColor) tagM.instanceColor.needsUpdate = true;
-      for (const k of S.doors) { const t = sim.trucks.find(q => q.door === k.d || (q.door && q.door.id === k.d.id && q.ph === 'docked')), dock = t && t.ph === 'docked'; k.open = lerp(k.open, dock ? 1 : 0, Math.min(1, dt * 4)); k.panel.position.y = k.open * 9.4; k.panel.visible = k.open < 0.97; k.lm.material.color.set(dock ? '#ff5247' : t && t.ph === 'back' ? '#ffb02e' : '#2fd07a'); }
+      for (const k of S.doors) { const t = sim.trucks.find(q => q.door === k.d || (q.door && q.door.id === k.d.id && q.ph === 'docked')), dock = t && t.ph === 'docked'; k.open = lerp(k.open, dock ? 1 : 0, Math.min(1, dt * 4)); k.panel.position.y = k.open * 9.4; k.panel.visible = k.open < 0.97; k.lm.material.color.set(k.d.down || (sim.doors.find(q => q.id === k.d.id) || {}).down ? '#ff5247' : dock ? '#ff5247' : t && t.ph === 'back' ? '#ffb02e' : '#2fd07a'); }
       const passing = sim.trucks.some(t => (t.ph === 'drive' || t.ph === 'in') && t.rx - sim.G.RIG < sim.G.GATE_X + 4 && t.rx > sim.G.GATE_X - 2); S.arm.rotation.x = lerp(S.arm.rotation.x, passing ? -1.35 : 0, Math.min(1, dt * 5));
       S.heat.visible = api.view() === 'heat'; if (S.heat.visible && now - S.heatAt > 600) { S.heatAt = now; const c = api.heat(sim); if (c) { if (!S.heat.material.map || S.heat.material.map.image !== c) { if (S.heat.material.map) S.heat.material.map.dispose(); S.heat.material.map = new T.CanvasTexture(c); S.heat.material.map.colorSpace = T.SRGBColorSpace; S.heat.material.needsUpdate = true; } S.heat.material.map.needsUpdate = true; } }
       /* selection */
@@ -588,7 +596,9 @@ const WHS_VIEW3D = (() => {
       camera(now, dt); renderer.render(scene, cam);
     }
     const dolly = k => { S.fly = null; S.user = true; const o = cam.position.clone().sub(ctl.target); o.setLength(clamp(o.length() * k, ctl.minDistance, ctl.maxDistance)); cam.position.copy(ctl.target).add(o); };
-    return { draw, resize, pick, dolly, follow, tour, preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
+    const look = (x, y, down) => { stopAuto(); S.follow = null; S.user = true; flyTo({ p: down ? new T.Vector3(x, 50, y + 48) : new T.Vector3(x + 34, 62, y + 74),   // down: along an aisle, between the racks
+       t: new T.Vector3(x, 0, y) }); };
+    return { draw, resize, pick, dolly, follow, look, tour, preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
   }
   return { create, supported };
 })();

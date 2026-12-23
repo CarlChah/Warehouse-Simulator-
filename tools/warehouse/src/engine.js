@@ -4,6 +4,7 @@
    No DOM: the page draws sim state; node runs it headless for tests. */
 const WHS_ENGINE = (() => {
   const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : require('./site.js');
+  const EVENTS = typeof WHS_EVENTS !== 'undefined' ? WHS_EVENTS : require('./events.js');
   /* ---------- helpers ---------- */
   const R32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const gauss = R => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -50,6 +51,7 @@ const WHS_ENGINE = (() => {
     placement: 'velocity', // velocity: fastest movers closest; family: by category; random
     battery: 'lead',       // lead: swap at 20%; lithium: tops up at breaks and when parked
     absentP: 0, newP: 0,   // sick calls and new hires, % of the floor crew
+    trouble: 'none',       // surprises during the day: none, some or rough
     putRule: 'receipt',    // receipt: putaway waits until the receipt closes; pallet: each pallet is free once labeled
   };
   const NEW_PACE = 0.75;                                   // a new hire's pace against the standard
@@ -290,7 +292,7 @@ const WHS_ENGINE = (() => {
       this.tech = { ...(cfg.tech || {}) }; this.T = { ...TECH0, ...(cfg.perf || {}) };
       this.std = { ...STD0, ...(cfg.std || {}) }; if (G.pitch && !G.auto) this.std.pitch = G.pitch;   // lift heights follow the layout's level height
       if (this.tech.ptl) this.std.pickLine *= 1 - this.T.ptlCut / 100;
-      this.LEN = plan.shift.len; this.carriers = plan.carriers;
+      this.LEN = plan.shift.len; this.carriers = plan.carriers.map(c => ({ ...c }));
       this.ops = Object.fromEntries(Object.keys(OPS0).map(k => [k, (cfg.ops && cfg.ops[k]) ?? plan.set[k] ?? OPS0[k]]));
       this.speed = { receiver: this.std.vRecv, forklift: this.std.vFork, autofork: this.std.vFork / this.T.afRatio, picker: this.std.vPick, shipper: this.std.vShip, clerk: this.std.vWalk, supervisor: this.std.vWalk, amr: this.T.amrSpeed, agv: 5.0, driver: this.std.vFork, mover: 4.6, tech: this.std.vWalk, station: this.std.vWalk };
       this.grid = new Grid(G); this.gridVer = 0;
@@ -304,6 +306,7 @@ const WHS_ENGINE = (() => {
       this.breakWins = plan.shift.wins;
       this.dirtyRes = true;
       this.slotting(); this.initSpots(); this.initDemand(); this.initAgents(); this.callOuts(); if (!G.auto) this.initZones();
+      this.R2 = R32(plan.seed ^ 0x3c6ef3); this.issues = []; this.happened = []; this.addLines = 0; this.addCases = 0; this.surprises = EVENTS.draw(this);
     }
     ev(text, kind = 'info') { this.log.unshift({ t: this.t, text, kind, id: ++this.logSeq }); if (this.log.length > 80) this.log.length = 80; }
     role(a) { return a.role; }
@@ -528,9 +531,10 @@ const WHS_ENGINE = (() => {
       if (this.ended) return;
       this.t += dt;
       for (const T of this.trucks) this.truckStep(T, dt);
-      this.receipts();
+      this.receipts(); EVENTS.step(this);
       this.release();
       for (const a of this.agents) this.tick(a, dt);
+      if (this.leavers) { this.agents = this.agents.filter(a => !a.gone); this.leavers = false; }
       for (const d of this.drops) if (!d.gone) this.k.aisleBlk += dt;
       this.k.wrapBusy = (this.k.wrapBusy || 0) + dt * this.wrappers.filter(w => w.res).length / this.wrappers.length;   // the wrappers' busy time
       if (this.t >= this.LEN) { this.t = this.LEN; this.ended = true; this.ev('Shift ended', 'info'); }
@@ -550,7 +554,7 @@ const WHS_ENGINE = (() => {
       u.status = 'picking'; this.tasks.push({ type: 'full', unit: u, sku: u.lines[0].sku, created: this.t, assigned: null, pt: this.ss[u.lines[0].sku].slots[0] ? slotPt(this.G, this.ss[u.lines[0].sku].slots[0]) : this.G.EMPTY_STACK }); }
 
     /* --- trucks: road, gate, yard, door, road --- */
-    freeDoor(kind) { return this.doors.find(d => d.kind === kind && !d.truck); }
+    freeDoor(kind) { return this.doors.find(d => d.kind === kind && !d.truck && !d.down); }
     backMv(x0, tx, ty) { const RY = this.G.ROAD_Y; return { u: 0, dur: this.std.back, p0: { x: x0, y: RY }, p1: { x: tx + 3, y: RY - 2 }, p2: { x: tx, y: ty }, a0: Math.PI, a1: Math.PI / 2 }; }
     pullMv(x0, y0, ex) { const RY = this.G.ROAD_Y; return { u: 0, dur: this.std.pull, p0: { x: x0, y: y0 }, p1: { x: x0, y: RY - 2 }, p2: { x: ex, y: RY }, a0: Math.PI / 2, a1: Math.PI }; }
     mvStep(T, dt) { const m = T.mv; m.u = Math.min(1, m.u + dt / m.dur); const e = ease(m.u), q = 1 - e; T.rx = q * q * m.p0.x + 2 * q * e * m.p1.x + e * e * m.p2.x; T.ry = q * q * m.p0.y + 2 * q * e * m.p1.y + e * e * m.p2.y; T.phi = m.a0 + (m.a1 - m.a0) * e; return m.u >= 1; }
@@ -640,7 +644,25 @@ const WHS_ENGINE = (() => {
       for (const w of this.breakWins) { const s = this.breakStart(a, w); if (this.t >= s && this.t < s + 3600 && !a.took.has(w.id)) return w; }
       return null;
     }
+    // extra pickers for the rest of the shift, through the staff door
+    addPickers(n) {
+      const names = [], G = this.G; let top = Math.max(0, ...this.agents.filter(a => /^P\d+$/.test(a.name)).map(a => +a.name.slice(1)));
+      for (let i = 0; i < n; i++) {
+        const a = new Agent('picker', `P${++top}`, G.homes.picker(this.agents.filter(b => b.role === 'picker').length), i % 2); a.x = (G.STAFF_DOOR.x0 + G.STAFF_DOOR.x1) / 2; a.y = G.H - 2.5; a.since = this.t; a.skill = NEW_PACE; a.isNew = true;
+        for (const w of this.breakWins) if (this.t > w.start) a.took.add(w.id);
+        this.toZone(a); this.agents.push(a); names.push(a.name);
+      }
+      return names;
+    }
+    toZone(a) { if (!this.zones.length) return; const n = z => this.agents.filter(b => b.role === 'picker' && b.zone === z.k).length, z = this.zones.slice().sort((x, y) => n(x) - n(y))[0]; a.zone = z.k; a.home = { x: z.cx, y: this.G.RACK_Y1 + 8 }; }
+    goHome(a) { const D = this.G.STAFF_DOOR; return { name: 'Going home', busy: false, lock: true, steps: [{ t: 'go', to: a.home, label: 'Parking the pallet jack' }, { t: 'call', fn: () => { a.onFoot = true; } }, { t: 'go', to: { x: (D.x0 + D.x1) / 2, y: this.G.H - 2.5 }, label: 'Going home sick' }, { t: 'call', fn: () => { a.gone = true; this.leavers = true; } }] }; }
     tick(a, dt) {
+      if (a.gone) return;
+      if (a.down) { if (this.t < a.down) { a.stats.down = (a.stats.down || 0) + dt; return; } a.down = 0; a.mode = a.was.mode; a.label = a.was.label; }
+      if ((a.leaving || a.flex) && !a.held && (!a.job || (!a.job.busy && !a.job.lock))) {
+        if (a.leaving) { a.leaving = false; a.job = this.goHome(a); a.si = -1; this.advance(a); }
+        else { a.role = a.flex; a.flex = null; a.job = null; a.home = this.G.homes.picker(this.agents.filter(b => b.role === 'picker').length); this.toZone(a); }
+      }
       if (FLOOR_ROLES.has(a.role) && this.breakWins.length && (!a.job || (!a.job.busy && !a.job.lock))) {
         const w = this.dueBreak(a); if (w) { a.took.add(w.id); a.job = this.breakJob(a, w); a.si = -1; this.advance(a); }
       }
@@ -946,7 +968,7 @@ const WHS_ENGINE = (() => {
     makeTrip(pool, pals = 1) {
       if (!pool.length) return null;
       const C = this.carriers, o = this.ops, single = o.pickMethod === 'single', max = single ? 1 : clamp(o.tripMax, 1, 12), trip = [];
-      pool.sort((x, y) => C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i);
+      pool.sort((x, y) => (y.rush ? 1 : 0) - (x.rush ? 1 : 0) || C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i);
       const near = pool.filter(u => u.carrier === pool[0].carrier), seen = new Set();
       const extra = (u, as) => { let n = 0; for (const x of this.unitAisles(u)) if (!as.has(x)) n++; return n; };
       while (trip.length < pals && near.length) {
@@ -1098,7 +1120,7 @@ const WHS_ENGINE = (() => {
     jobShipper(a) {
       const T = this.trucks.find(T => T.kind === 'out' && T.ph === 'docked' && !T.closing && this.laneSpots.some(s => s.p && !s.lres && s.p.carrier === T.carrier));
       // wrap the pallet with the earliest cut-off that has somewhere to go: its trailer, its lane or the next-day hold
-      const free = this.wrapQ.length && this.wrappers.some(w => !w.res), buf = this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : this.laneSpots.some(s => !s.p && !s.res), C = this.carriers;
+      const hand = this.wrappers.every(w => w.down), free = this.wrapQ.length && (hand ? this.agents.filter(b => b.handWrap).length < 3 : this.wrappers.some(w => !w.res && !w.down)), buf = this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : this.laneSpots.some(s => !s.p && !s.res), C = this.carriers;
       const next = free ? this.wrapQ.filter(s => buf || this.carDeparted[s.p.carrier] || (!this.tech.amr && this.dockFor(s.p.carrier))).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || (x.p.qt || 0) - (y.p.qt || 0))[0] : null;
       const wrapReady = !!next;
       if (T && (T.depart - this.t < 25 * 60 || !wrapReady)) return this.jobLoad(a, T);
@@ -1108,15 +1130,16 @@ const WHS_ENGINE = (() => {
     }
     jobWrap(a, spot) {
       this.wrapQ.splice(this.wrapQ.indexOf(spot), 1);
-      const pal = spot.p, G = this.G, std = this.std, W = this.wrappers.find(w => !w.res) || this.wrappers[0]; W.res = true;
+      const pal = spot.p, G = this.G, std = this.std, W = this.wrappers.find(w => !w.res && !w.down), hand = !W; if (hand) a.handWrap = true; else W.res = true;
       const cn = this.carriers[pal.carrier].name;
       const job = { name: `Wrap and stage · ${cn}`, busy: true, steps: [
         { t: 'go', to: { x: spot.x, y: spot.y }, label: 'To the wrap queue' },
+        ...(hand ? [{ t: 'work', dur: 210, label: 'Wrapping by hand', done: () => { spot.p = null; a.carry = pal; pal.wrapped = true; this.k.wrapped++; a.handWrap = false; } }] : [
         { t: 'work', dur: std.handle, label: 'Pick up the picked pallet', done: () => { spot.p = null; a.carry = pal; } },
         { t: 'go', to: W.pt, label: 'To the stretch wrapper' },
         { t: 'work', dur: std.handle + 1, label: 'Load the turntable', done: () => { W.p = pal; a.carry = null; } },
         { t: 'work', dur: std.wrap, label: 'Stretch-wrapping', onStart: () => { W.spin = true; }, done: () => { W.spin = false; pal.wrapped = true; this.k.wrapped++; } },
-        { t: 'work', dur: std.handle, label: 'Unload the turntable', done: () => { W.p = null; W.res = false; a.carry = pal; } },
+        { t: 'work', dur: std.handle, label: 'Unload the turntable', done: () => { W.p = null; W.res = false; a.carry = pal; } }]),
       ] };
       if (this.tech.amr) {
         job.steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for space on the AMR pickup', until: () => { if (job.spot || job.hold) return true; if (this.carDeparted[pal.carrier]) { job.hold = true; return true; } const sp = this.outBuf.find(s => !s.p && !s.res); if (sp) { sp.res = true; job.spot = sp; return true; } return false; } });
@@ -1256,9 +1279,9 @@ const WHS_ENGINE = (() => {
       if (this.ended) return;
       this.t += dt;
       for (const T of this.trucks) this.truckStep(T, dt);
-      this.release();
+      this.release(); EVENTS.step(this);
       this.assignUnits(); this.requestSources();
-      for (const c of this.cranes) this.craneStep(c, dt);
+      for (const c of this.cranes) if (!c.down) this.craneStep(c, dt);
       this.bufStep(); this.convStep(dt); this.qaStep(dt); this.robotStep(dt); this.wrapStep(dt);
       for (const a of this.agents) this.tick(a, dt);
       if (this.t >= this.LEN) { this.t = this.LEN; this.ended = true; this.ev('Shift ended', 'info'); }
@@ -1358,7 +1381,7 @@ const WHS_ENGINE = (() => {
       for (const cell of this.cells) for (const b of cell.b) {
         if (b.job || !b.pal || !b.pal.empty) continue;
         if (!this.tech.arms && (!cell.op || cell.op.job && cell.op.job.lock)) continue;
-        const u = this.units.filter(x => x.status === 'ready').sort((x, y) => C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i)[0];
+        const u = this.units.filter(x => x.status === 'ready').sort((x, y) => (y.rush ? 1 : 0) - (x.rush ? 1 : 0) || C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i)[0];
         if (!u) return;
         u.status = 'picking'; u.outLeft = 0;
         const lines = [];
@@ -1440,7 +1463,7 @@ const WHS_ENGINE = (() => {
     }
     toWrapIn(p) { if (this.wrapIn.length >= 3) return false; this.wrapIn.push(p); return true; }
     wrapStep(dt) {
-      const w = this.wrap3, A = this.A;
+      const w = this.wrap3, A = this.A; if (w.down) return;
       if (!w.pal) { if (!this.wrapIn.length) return; w.pal = this.wrapIn.shift(); w.t = 0; w.phase = 'wrap'; }
       w.t += dt; this.k.wrapBusy += dt;
       if (w.phase === 'wrap' && w.t >= AUTO_STD.wrap) { w.phase = 'label'; w.t = 0; w.pal.wrapped = true; this.k.wrapped++; }
@@ -1582,10 +1605,11 @@ const WHS_ENGINE = (() => {
     const gated = T.filter(x => x.tl.gate != null), docked = gated.filter(x => x.tl.dock != null), gone = gated.filter(x => x.tl.out != null);
     const waits = docked.map(x => (x.tl.dock - x.tl.gate) / 60), turns = gone.map(x => (x.tl.out - x.tl.gate) / 60);
     const dwell = x => ((x.tl.out ?? now) - x.tl.gate), held = gated.filter(x => dwell(x) > free), det = gated.reduce((a, x) => a + Math.max(0, dwell(x) - free), 0) / 3600 * detRate;
-    const outs = T.filter(x => x.kind === 'out' && x.tl.out != null), lateOut = outs.filter(x => x.tl.out > x.depart + 15 * 60).length;
+    const outs = T.filter(x => x.kind === 'out' && x.tl.out != null), lateOut = outs.filter(x => x.tl.out > (x.depart0 ?? x.depart) + 15 * 60).length;
     const m = summary(s), roles = FLOOR_ROLES ? [...FLOOR_ROLES] : [], crewU = Math.max(0, ...roles.map(r => util(s, r) || 0));
     const people = crew(s).filter(c => c.human).reduce((a, c) => a + c.n, 0), paidH = s.plan.shift.paid ?? s.plan.shift.len / 3600, loaded = o.loaded ?? 38;
-    const labor = people * paidH * loaded * Math.min(1, now / Math.max(1, s.plan.shift.len));
+    const came = s.agents.reduce((n, a) => n + (a.since || 0), 0) / Math.max(1, s.plan.shift.len);   // people called in are paid from when they arrive
+    const labor = Math.max(0, people * Math.min(1, now / Math.max(1, s.plan.shift.len)) - came) * paidH * loaded;
     return { wait: avg(waits), maxWait: waits.length ? Math.max(...waits) : null, turn: avg(turns), held: held.length, live: gated.length, heldPct: gated.length ? held.length / gated.length : 0, detCost: det,
       lateOut, outs: outs.length, outsAll: T.filter(x => x.kind === 'out').length, onTime: m.onTime, late: m.late, d2s: m.d2s != null ? m.d2s / 3600 : null, d2sOpen: m.d2sOpen, crewU, people, paidH, labor, loaded, cases: m.cases,
       wrapU: s.wrappers && now ? (s.k.wrapBusy || 0) / now : null, wrappers: s.wrappers ? s.wrappers.length : 0 };
@@ -1602,14 +1626,15 @@ const WHS_ENGINE = (() => {
     add('clerk', n('clerk'), true); add('supervisor', n('supervisor'), true);
     return out;
   }
+  const present = (s, ag) => ag.reduce((n, a) => n + s.t - (a.since || 0), 0);   // seconds on the floor so far
   function util(s, role) {
     const ag = s.agents.filter(a => a.role === role); if (!ag.length || !s.t) return null;
     const busy = ag.reduce((a, x) => a + x.stats.busy, 0), brk = s.k.brk[role] || 0;
-    return busy / Math.max(1, s.t * ag.length - brk);
+    return Math.min(1, busy / Math.max(1, present(s, ag) - brk));
   }
   // where a role's paid time went so far, as shares: walking or driving, hands on, waiting, breaks, no work
   function timeSplit(s, role) {
-    const ag = s.agents.filter(a => a.role === role), tot = ag.length * s.t; if (!tot) return null;
+    const ag = s.agents.filter(a => a.role === role), tot = present(s, ag); if (!tot) return null;
     const f = k => ag.reduce((a, x) => a + x.stats[k], 0) / tot, walk = f('walk'), hands = f('hands'), busy = f('busy'), brk = (s.k.brk[role] || 0) / tot;
     return { walk, hands, wait: Math.max(0, busy - walk - hands), brk, idle: Math.max(0, 1 - busy - brk), miles: ag.reduce((a, x) => a + x.stats.travel, 0) / 5280, n: ag.length };
   }
@@ -1627,6 +1652,6 @@ const WHS_ENGINE = (() => {
       lph: s.t > 600 ? k.lines / (s.t / 3600) : 0, cph: s.t > 600 ? k.cases / (s.t / 3600) : 0, unplaced: s.unplaced, positions: s.G.stats.positions, reserve: s.G.stats.reserve, occ, resNeed: s.resNeed,
       faces: s.G.stats.faces, faced: s.nFaced, resOnly: s.nResOnly, scanned: k.scanned, aisleBlk: k.aisleBlk, cong: k.cong, waitDrop: k.waitDrop, waitRep: k.waitRep, cycles: k.craneCycles || 0, robotLines: k.robotLines || 0, lateDep: k.lateDep, held: k.held || 0 };
   }
-  return { STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
+  return { EVENTS, STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_ENGINE;

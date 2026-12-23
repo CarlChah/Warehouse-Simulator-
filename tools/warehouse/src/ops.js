@@ -42,7 +42,7 @@ const WHS_OPS = (() => {
     };
     add('receive', 'Receive', 'pallets', Math.min(p.received, pallets), pallets, 'received', s.LEN, lastIn);
     add('put', 'Put away', 'pallets', Math.min(p.put, pallets), pallets, 'put', s.LEN, lastIn, Math.max(0, p.received - p.put));
-    const lines = s.plan.d.pickLines, gone = s.units.filter(u => u.status === 'late').reduce((n, u) => n + u.lines.length, 0);   // lines whose trailer left without them are not today's work any more
+    const lines = s.plan.d.pickLines + (s.addLines || 0), gone = s.units.filter(u => u.status === 'late').reduce((n, u) => n + u.lines.length, 0);   // lines whose trailer left without them are not today's work any more
     const lastRel = s.relIdx < s.units.length ? s.units[s.units.length - 1].release + 20 * 60 : 0;
     add('pick', 'Pick', 'lines', Math.min(p.lines, lines), Math.max(p.lines, lines - gone), 'lines', Math.max(0, lastOut - TAIL), lastRel, s.units.filter(u => u.status === 'ready').length);
     const n = s.units.length, missed = s.units.filter(u => u.status === 'late' || u.status === 'held').length;

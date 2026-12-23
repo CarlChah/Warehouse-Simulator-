@@ -37,6 +37,13 @@ const CASES = {
     assert.match(await p.textContent('#setbar [data-p=pick]'), /Batch picking.*Shortest route, 2 pallets/);
     await p.click('#dviews [data-v=manager]'); assert.match(await p.textContent('#panels'), /Where picker time goes.*Walking/);
   },
+  async events(p) {
+    await go(p); await p.evaluate(() => { document.querySelector('#play').click(); for (let i = 0; i < 11000; i++) WHS.stepSim(WHS.app.man, 0.5); }); const has = k => p.evaluate(k => WHS.app.man.happened.some(r => r.kind === k), k);
+    for (const k of ['fork', 'spill', 'wrapper', 'door', 'rush', 'cutoff', 'late', 'leave', 'temps', 'flex', 'hold']) { await p.click('#evBtn'); await p.click(`.pop.ev [data-ev=${k}]`); assert(await has(k), k + ' happened'); assert(!(await p.locator('.pop').count()), 'the list closes'); }
+    await p.waitForFunction(() => document.querySelectorAll('#issues button').length >= 4); assert.match(await p.textContent('#issues'), /broken down.*until \d\d:\d\d/); assert(await p.locator('#track .mk.ev').count() >= 11, 'each event is marked on the timeline');
+    await p.click('#issues button >> nth=1'); await p.evaluate(() => { WHS.app.playing = false; for (let i = 0; i < 12000; i++) WHS.stepSim(WHS.app.man, 0.5); }); await p.waitForFunction(() => !document.querySelectorAll('#issues button').length);
+    await p.click('#evBtn'); await p.click('.pop.ev [data-tr=rough]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.surprises.length), 7); await p.click('#sits [data-k=typical]');
+  },
   async dashboard(p) {
     await go(p); await p.evaluate(() => { document.querySelector('#play').click(); for (let i = 0; i < 24000; i++) WHS.stepSim(WHS.app.man, 0.5); });
     for (const v of ['dock', 'manager', 'floor']) { await p.click(`#dviews [data-v=${v}]`); assert.strictEqual(await p.locator('#kpis .k').count(), 6); assert.strictEqual(await p.locator('#panels .pn').count(), 3); }

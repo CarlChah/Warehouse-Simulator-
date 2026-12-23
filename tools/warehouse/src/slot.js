@@ -73,7 +73,7 @@ const WHS_SLOT = (() => {
   // the same question is asked for every simulated day, so the answer is kept
   const kept = new Map();
   function smartFaces(G, want, learn, route) {
-    const key = [G.W, G.H, G.stats.faces, G.stats.rowsD, G.stats.rowsT, G.stats.rowsQ, G.levels, route === 'sshape', learn.key].join('|'); let r = kept.get(key);
+    const key = [G.W, G.H, G.EMPTY_STACK.x, G.stats.faces, G.stats.rowsD, G.stats.rowsT, G.stats.rowsQ, G.levels, route === 'sshape', learn.key].join('|'); let r = kept.get(key);
     if (!r) { r = smart(G, want, learn, route, today(G, want).map(([i, l]) => [i, l.i])); kept.set(key, r); if (kept.size > 24) kept.delete(kept.keys().next().value); } return r;
   }
   return { today, smart, smartFaces, byCode };

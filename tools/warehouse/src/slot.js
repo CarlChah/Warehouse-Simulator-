@@ -21,8 +21,8 @@ const WHS_SLOT = (() => {
   }
 
   /* better faces: start from where the products are and keep moving one, or swapping two, whenever the past trips get shorter by more than the move is worth.
-     trips: lists of product indexes picked on one pallet. route: how pickers walk, because it decides what makes a trip short. */
-  function smart(G, want, trips, route, home) {
+     trips: lists of product indexes picked on one pallet. route: how pickers walk, because it decides what makes a trip short. days: how many days of picking the trips come from. */
+  function smart(G, want, trips, route, home, days = 3) {
     const L = G.pickLocs, H = new Map(home), W = want.filter(s => H.has(s.i)), n = W.length, m = L.length, nA = G.aisles.length, LEN = G.RACK_Y1 - G.RACK_Y0 + 10, OX = G.EMPTY_STACK.x, through = route === 'sshape';
     const K = new Map(W.map((s, k) => [s.i, k])), T = trips.map(t => [...new Set(t.map(i => K.get(i)).filter(k => k != null))]).filter(t => t.length > 1), of = W.map(() => []); T.forEach((t, i) => t.forEach(k => of[k].push(i)));
     const A = L.map(l => l.aisle), D = L.map(l => 2 * (G.RACK_Y1 - l.y) + 10), X = G.aisles.map(a => a.cx), was = Int32Array.from(W, s => H.get(s.i)), at = was.slice(), who = new Int32Array(m).fill(-1); at.forEach((f, k) => { who[f] = k; });
@@ -34,7 +34,7 @@ const WHS_SLOT = (() => {
       return sum + 2 * (hi - lo);
     };
     const cost = Float64Array.from(T, feet), sum = () => cost.reduce((a, x) => a + x, 0) / Math.max(1, T.length), before = sum(), cap = 2.6 * total / nA, crowd = a => Math.max(0, load[a] - cap) * 40;   // an aisle that takes too many of the picks gets crowded
-    const R = R32(9157), cum = [], close = L.map((l, f) => f).sort((a, b) => near(G, L[a]) - near(G, L[b]) || a - b); let c = 0; for (let k = 0; k < n; k++) cum.push(c += Math.sqrt(vis[k] + 0.2)); const seen = new Int32Array(T.length).fill(-1), nw = new Float64Array(T.length), MOVE = T.length;   // a move has to save this many feet over the past orders
+    const R = R32(9157), cum = [], close = L.map((l, f) => f).sort((a, b) => near(G, L[a]) - near(G, L[b]) || a - b); let c = 0; for (let k = 0; k < n; k++) cum.push(c += Math.sqrt(vis[k] + 0.2)); const seen = new Int32Array(T.length).fill(-1), nw = new Float64Array(T.length), MOVE = 330 * days;   // feet a move has to save: over the past days, enough to earn back its 12 minutes of work in about two weeks
     const pick = () => { const x = R() * c; let a = 0, b = n - 1; while (a < b) { const q = (a + b) >> 1; if (cum[q] < x) a = q + 1; else b = q; } return a; }, away = k => k >= 0 && at[k] !== was[k] ? MOVE : 0;
     for (let it = 0; it < 110000; it++) {
       const k = pick(), f = at[k]; let g;   // half the time next to a product it is often picked with, otherwise anywhere, the close faces first
@@ -50,7 +50,7 @@ const WHS_SLOT = (() => {
   const kept = new Map();
   function smartFaces(G, want, learn, route) {
     const key = [G.W, G.H, G.stats.faces, G.stats.rowsD, G.stats.rowsT, G.stats.rowsQ, G.levels, route === 'sshape', learn.key].join('|'); let r = kept.get(key);
-    if (!r) { r = smart(G, want, learn.trips, route, today(G, want).map(([i, l]) => [i, l.i])); kept.set(key, r); if (kept.size > 24) kept.delete(kept.keys().next().value); } return r;
+    if (!r) { r = smart(G, want, learn.trips, route, today(G, want).map(([i, l]) => [i, l.i]), learn.days); kept.set(key, r); if (kept.size > 24) kept.delete(kept.keys().next().value); } return r;
   }
   return { today, smart, smartFaces, byCode };
 })();

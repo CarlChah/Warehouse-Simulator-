@@ -223,6 +223,17 @@ const WHS_VIEW3D = (() => {
     // label size in screen pixels, whatever the window height
     function sizeLabel(s) { const d = s.userData.dim; if (!d) return; const k = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, S.h || 600); s.scale.set(d[0] * k, d[1] * k, 1); }
 
+    // labels that would cover one another: trucks and problems move up, people's names give way; the nearest one keeps its place
+    const taken = [], lp = new T.Vector3();
+    function spreadLabels() {
+      const W = S.w || 1200, H = S.h || 600, L = []; for (const o of S.trucks.values()) if (o.lab.visible) L.push(o.lab); for (const s of issueL) if (s.visible) L.push(s); const nT = L.length; for (const o of S.agents.values()) if (o.lab.visible) L.push(o.lab);
+      for (const s of L) { s.getWorldPosition(lp); s.userData.far = lp.distanceTo(cam.position); lp.project(cam); s.userData.at = lp.z < 1 ? [(lp.x + 1) / 2 * W, (1 - lp.y) / 2 * H] : null; }
+      taken.length = 0; const T0 = L.slice(0, nT).sort((a, b) => a.userData.far - b.userData.far), P0 = L.slice(nT).sort((a, b) => a.userData.far - b.userData.far);
+      const hits = (x0, y0, x1, y1) => taken.find(q => x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]);
+      for (const s of T0) { const p = s.userData.at, d = s.userData.dim; if (!p || !d) continue; let y = p[1], q; const x0 = p[0] - d[0] / 2 - 2, x1 = p[0] + d[0] / 2 + 2; for (let n = 0; n < 9 && (q = hits(x0, y - d[1], x1, y)); n++) y = q[1] - 2; taken.push([x0, y - d[1], x1, y]); s.center.y = -(p[1] - y) / d[1]; }
+      for (const s of P0) { const p = s.userData.at, d = s.userData.dim; if (!p || !d) continue; const r = [p[0] - d[0] / 2, p[1] - d[1], p[0] + d[0] / 2, p[1]]; if (!s.userData.keep && hits(...r)) s.visible = false; else taken.push(r); }
+    }
+
     function dispose(g) { g.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); if (o.userData.own && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); scene.remove(g); }
     const own = m => { m.userData.own = true; return m; };
 
@@ -444,7 +455,7 @@ const WHS_VIEW3D = (() => {
         }
         const bad = !!a.down || (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen')); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
         const show = a === sel || bad || far < 230; o.lab.visible = show && api.labels();
-        if (o.lab.visible) { o.lab.position.y = Math.max(9.6, a.onFoot ? 7 : FORK.has(a.role) ? Math.min(o.fy, 12) + 10 : 8.4); if (a === sel || bad) setLabel(o.lab, a.name, { bar: bad ? PAL.alert : api.roleColor(a.role), sub: a.label.length > 44 ? a.label.slice(0, 43) + '…' : a.label }); else setLabel(o.lab, a.name, { bar: api.roleColor(a.role) }); }
+        o.lab.userData.keep = a === sel || bad; if (o.lab.visible) { o.lab.position.y = Math.max(9.6, a.onFoot ? 7 : FORK.has(a.role) ? Math.min(o.fy, 12) + 10 : 8.4); if (a === sel || bad) setLabel(o.lab, a.name, { bar: bad ? PAL.alert : api.roleColor(a.role), sub: a.label.length > 44 ? a.label.slice(0, 43) + '…' : a.label }); else setLabel(o.lab, a.name, { bar: api.roleColor(a.role) }); }
       }
       // what is broken or closed right now, marked where it is
       let nI = 0; for (const r of sim.issues || []) {
@@ -593,7 +604,7 @@ const WHS_VIEW3D = (() => {
       for (let i = nd; i < stopM.length; i++) stopM[i].visible = false;
       if (!plan && sel && sel.agent && sel.agent.mode === 'move' && sel.agent.path) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (let k = a.pi; k < a.path.length && n < 300; k++) P.setXYZ(n++, a.path[k].x, 0.4, a.path[k].y); P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; }
       if (sel && sel.loc) { const b = sel.loc.bay, G = sim.G, l = sel.lvl || 0; selBox.visible = true; selBox.position.set((b.x0 + b.x1) / 2, (l + 0.45) * G.pitch, sel.loc.y); selBox.scale.set(b.x1 - b.x0 + 0.5, G.pitch * 0.95, G.BAY_W / 2); }
-      camera(now, dt); renderer.render(scene, cam);
+      camera(now, dt); cam.updateMatrixWorld(); spreadLabels(); renderer.render(scene, cam);
     }
     const dolly = k => { S.fly = null; S.user = true; const o = cam.position.clone().sub(ctl.target); o.setLength(clamp(o.length() * k, ctl.minDistance, ctl.maxDistance)); cam.position.copy(ctl.target).add(o); };
     const look = (x, y, down) => { stopAuto(); S.follow = null; S.user = true; flyTo({ p: down ? new T.Vector3(x, 50, y + 48) : new T.Vector3(x + 34, 62, y + 74),   // down: along an aisle, between the racks

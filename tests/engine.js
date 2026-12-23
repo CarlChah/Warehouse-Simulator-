@@ -4,12 +4,13 @@
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
+   profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -55,7 +56,7 @@ const DAYS = {
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
 };
 // extremes, then random settings inside the allowed ranges (the same ones every time)
-const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
+const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'everyone and everything': [{ mult: 2, pickers: 80, forklifts: 24, receivers: 14, shippers: 16, wrappers: 4, nIn: 6, nOut: 8, width: 520 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
 { const R = E.R32(4711); for (let i = 1; i <= 14; i++) { const o = { seed: 1000 + i }; for (const [k, , , lo, hi, , kind, ch] of SD.SETTINGS) { if (R() < 0.45) continue; if (kind === 'choice') o[k] = ch[Math.floor(R() * ch.length)]; else if (kind === 'bool') o[k] = R() < 0.5; else if (kind === 'time') continue; else { const v = lo + (hi - lo) * R(); o[k] = k === 'mult' ? +Math.min(v, 1.6).toFixed(1) : Math.round(v); } } ODD['random ' + i] = [o]; } }
 
 // the search for a better setup, small ones: the job it starts from, what may change, and what must come out
@@ -113,6 +114,17 @@ if (!isMainThread && workerData[0] === 'find') {
     m = SLOT.today(G, mine.skus.map((s, i) => ({ i, loc: `Z${String(i).padStart(3, '0')}` }))); const seq = m.sort((a, b) => a[0] - b[0]).map(([, l]) => l.code); bad(seq.every((c, i) => !i || SLOT.byCode(seq[i - 1], c) < 0), 'unknown codes should keep their order');
     for (const placement of ['today', 'velocity', 'family', 'smart', 'random']) { const s = at({ set: { placement } }), used = s.ss.flatMap(q => q.locs.map(l => l.i)); bad(used.length > 500 && new Set(used).size === used.length, `${placement}: a pick face holds two products`); }
     console.log(`ok   slot: trips ${Object.entries(feet).map(([k, v]) => `${Math.round(100 * v)}% shorter (${k})`).join(', ')}`);
+  }
+  if (on('profile')) {
+    const p = PROFILE.products(DATA.skus), near = (a, b, what) => bad(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a}, not ${b}`), add = (a, f) => a.reduce((x, y) => x + f(y), 0), stock = add(DATA.skus, s => s.stock);
+    near(add(p.classes, c => c.lines), 1, 'picks by class'); near(add(p.classes, c => c.n), DATA.skus.length, 'products by class'); near(add(p.buckets, b => b.stock), stock, 'pallets by age'); bad(p.classes[0].lines >= 0.8 && p.classes[0].n < p.n / 2, 'A products make 80% of the picks'); bad(p.curve.every((q, i) => !i || q[1] >= p.curve[i - 1][1]), 'the curve only goes up');
+    const T = PROFILE.types(DATA.skus); near(add(T, t => t.stock), stock, 'pallets by type'); near(add(T, t => t.lines), 1, 'picks by type');
+    const odd = PROFILE.products([{ id: 'dead', d: 0, l: 0, cpp: 40, stock: 12 }, { id: 'slow', d: 1, l: 1, cpp: 40, stock: 10 }, { id: 'fast', d: 400, l: 40, cpp: 40, stock: 50 }]); bad(odd.slow.n === 2 && odd.slow.list[0].s.id === 'dead' && odd.slow.list[0].extra === 12 && odd.classes.some(c => c.k === 'none' && c.n === 1), 'slow stock: ' + JSON.stringify(odd.slow)); PROFILE.products([]); PROFILE.types([]);
+    // four weeks without a trend stay without one; the same weeks with one product taking off and one fading find both
+    const days = LAB.history(DATA, D, 20, 7).days, calm = PROFILE.trend(days, DATA.skus.length); bad(calm.up.length + calm.down.length <= 1, `${calm.up.length + calm.down.length} trends found in days without any`); bad(PROFILE.trend(days.slice(0, 5), DATA.skus.length) === null, 'five days are too few');
+    const moved = days.map((d, i) => ({ ...d, orders: d.orders.map((o, j) => ({ ...o, lines: [...o.lines.filter(l => (l.sku ?? l[0]) !== 0 || i < 10), ...(i >= 10 && j < 20 ? [[700, 3]] : [])] })) })), t = PROFILE.trend(moved, DATA.skus.length); bad(t.up[0] && t.up[0].i === 700 && t.down[0] && t.down[0].i === 0, 'the trends that were put in were not found');
+    const o = PROFILE.orders([{ lines: [{ sku: 0, cases: 100 }] }, { lines: [{ sku: 0, cases: 1 }, { sku: 1, cases: 1 }] }], DATA.skus); bad(o.single === 0.5 && o.lines === 3 && Math.abs(o.cpl - 34) < 1e-9 && Math.abs(o.full - 1 / 3) < 1e-9, 'order shape: ' + JSON.stringify(o));
+    console.log(`ok   profile: top 10% of the products make ${(100 * p.top10).toFixed(0)}% of the picks, stock lasts ${p.cover.toFixed(0)} days, ${p.slow.pallets} slow pallets`);
   }
   if (on('data')) {
     const X = require(SRC + 'xlsx.js'), plan = E.makePlan(SD.SAMPLE_SEED, DATA, { ...D }), rows = SD.orderRows(DATA, plan), say = (what, r) => bad(r.report.ok, `${what}: ${r.report.errors.map(e => e.text).join(' ')}`);

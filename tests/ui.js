@@ -20,7 +20,7 @@ const CASES = {
   },
   // the walkthrough: every stop lights up something on the screen, the card never leaves it, and the lit part can be used
   async around(p) {
-    const stop = async (i, size) => { await p.waitForFunction(i => document.querySelector('.acard small').textContent.startsWith(i + ' of'), i);
+    const stop = async (i, size) => { await p.waitForFunction(i => document.querySelector('.acard small').textContent.startsWith(i + ' of'), i); 
       const room = () => { const c = document.querySelector('.acard').getBoundingClientRect(), r = document.querySelector('.aring').getBoundingClientRect(); return [c.left, c.top, innerWidth - c.right, innerHeight - c.bottom, r.width - 60, r.height - 30]; };
       await p.waitForFunction(`(${room})().every(v => v >= 0)`).catch(async () => assert.fail(`${size}, stop ${i}: the card or the light is off the screen ${(await p.evaluate(room)).map(Math.round)}`)); };
     for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
@@ -89,7 +89,7 @@ const CASES = {
     for (const v of ['dock', 'manager', 'floor']) { await p.click(`#dviews [data-v=${v}]`); assert.strictEqual(await p.locator('#kpis .k').count(), 6); assert.strictEqual(await p.locator('#panels .pn').count(), 3); }
     await p.click('#custBtn'); assert(await p.isDisabled('.pop [data-tile=wait]'), 'the seventh number waits for a free place'); await p.uncheck('.pop [data-tile=cost]'); await p.check('.pop [data-tile=wait]');
     assert.match(await p.textContent('#kpis'), /Truck wait/); assert.doesNotMatch(await p.textContent('#kpis'), /Labor cost/); await p.keyboard.press('Escape');
-    for (const t of ['best', 'cmp', 'dock', 'storage', 'year', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
+    for (const t of ['best', 'cmp', 'data', 'dock', 'storage', 'year', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
     const fit = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); assert(fit <= 0, 'everything fits one screen on a desktop');
   },
   async view3d(p) {
@@ -109,7 +109,8 @@ const CASES = {
     await p.click('#setbar [data-p=data]'); await p.click('#ownBtn');
     const rows = ['Order,Item,Qty,Date']; for (let d = 2; d < 7; d++) for (let o = 0; o < 20 + 10 * d; o++) for (let l = 0; l < 4; l++) rows.push(`${d}-${o},SKU${(o * 7 + l * 3) % 40},${1 + (o + l) % 6},2026-11-0${d}`);
     await p.evaluate(t => { const dt = new DataTransfer(); dt.items.add(new File([t], 'orders-export.csv')); for (const k of ['dragover', 'drop']) window.dispatchEvent(Object.assign(new DragEvent(k, { bubbles: true, cancelable: true, dataTransfer: dt }))); }, rows.join('\n')); await said('orders-export.csv is loaded');
-    await p.click('#dbox [data-a=done]'); assert.strictEqual(await p.locator('#dbars button').count(), 5); await p.click('#dbars button:last-child'); await p.waitForFunction(() => WHS.app.plan.date === '2026-11-06'); assert.strictEqual(await p.evaluate(() => WHS.app.plan.orders.length), 80);
+    await p.click('#dbox [data-a=done]'); await p.click('#tabs [data-t=data]'); assert.match(await p.textContent('#dataCard'), /orders-export\.csv: 40 products[\s\S]*5 days of orders[\s\S]*What it means here[\s\S]*An order has 4 lines/); assert.doesNotMatch(await p.textContent('#dataCard'), /NaN|undefined|Infinity/);
+    await p.click('[data-see=pick]'); assert.strictEqual(await p.getAttribute('#steps [data-step=pick]', 'aria-selected'), 'true'); await p.click('#tabs [data-t=live]'); assert.strictEqual(await p.locator('#dbars button').count(), 5); await p.click('#dbars button:last-child'); await p.waitForFunction(() => WHS.app.plan.date === '2026-11-06'); assert.strictEqual(await p.evaluate(() => WHS.app.plan.orders.length), 80);
     await p.click('#sits [data-k=peak]'); assert.match(await p.textContent('#seasonHint'), /busiest one/); await p.click('#seasonSeg [data-s=avg]'); await p.waitForFunction(() => WHS.app.plan.date === null);
     await p.click('#sampleBtn'); await p.waitForFunction(() => WHS.app.src === 'sample' && !WHS.app.data.orders);
   },
@@ -129,7 +130,7 @@ const CASES = {
   async phone(p) {
     await p.setViewportSize({ width: 390, height: 844 }); await go(p, '?view=2d'); await noOverflow(p, 'start'); await p.click('#start [data-a=go]'); await noOverflow(p, 'live');
     await p.click('#setbar [data-p=storage]'); assert(await p.isVisible('#settings')); await p.click('#dClose');
-    for (const t of ['best', 'cmp', 'dock', 'storage', 'year', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
+    for (const t of ['best', 'cmp', 'data', 'dock', 'storage', 'year', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
   },
 };
 

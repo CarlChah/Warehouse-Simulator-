@@ -85,7 +85,7 @@ const WHS_ENGINE = (() => {
   function learnFrom(data, set) {
     let M = learned.get(data); if (!M) learned.set(data, M = new Map());
     const D = data.orders && data.orders.days, days = D ? (D.length > 1 ? D.filter(d => d.date !== set.orderDay) : D).slice(-4).map(d => d.date) : [null, null, null], key = D ? days.join() : 'made up'; let r = M.get(key);
-    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, trips: days.flatMap((d, k) => makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }).units.map(u => u.lines.map(l => l.sku))) }; M.set(key, r); }
+    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, days: days.length, trips: days.flatMap((d, k) => makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }).units.map(u => u.lines.map(l => l.sku))) }; M.set(key, r); }
     return r;
   }
   function makePlan(seed, data, set) {

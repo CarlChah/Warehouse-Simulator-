@@ -27,7 +27,8 @@ const WHS_SITE = (() => {
   function dockNeed(set) {
     const nLanes = clamp(set.nLanes || 4, 1, 6);
     const inbW = Math.max(44, set.nIn * 22), outW = Math.max(nLanes * 18.5, set.nOut * 14);
-    return { nLanes, inbW, outW, need: 18 + inbW + 4 + 42 + 1 + 24 + 2 + outW + 2 };
+    const wrapW = 24 + 11 * Math.max(0, clamp(set.wrappers || 1, 1, 4) - 2);   // two stretch wrappers fit in 24 ft; each one more takes 11
+    return { nLanes, inbW, outW, wrapW, need: 18 + inbW + 4 + 42 + 1 + wrapW + 2 + outW + 2 };
   }
 
   function frame(set) {
@@ -42,8 +43,8 @@ const WHS_SITE = (() => {
     const Z = G.ZONES = { mhe: { x: 2, y: y + 9, w: 14, h: ZONE_H - 10 }, inb: { x: 18, y: y + 4, w: inbW, h: 32 } };
     const ox = Z.inb.x + inbW + 4;
     const OFF = G.OFF = { x0: ox, x1: ox + 42, y0: y + 9, y1: H, corrY: y + 27.5 };
-    Z.wrap = { x: OFF.x1 + 1, y: y + 4, w: 24, h: ZONE_H - 5 };
-    Z.outb = { x: Z.wrap.x + 26, y: y + 4, w: outW, h: 32 };
+    Z.wrap = { x: OFF.x1 + 1, y: y + 4, w: dn.wrapW, h: ZONE_H - 5 };
+    Z.outb = { x: Z.wrap.x + dn.wrapW + 2, y: y + 4, w: outW, h: 32 };
     const sp = outW / dn.nLanes;
     G.LANES = Array.from({ length: dn.nLanes }, (_, i) => Z.outb.x + i * sp + (sp - 9.4) / 2);
     const R = (x0, y0, x1, y1, door, seat, label) => ({ x0: ox + x0, y0: OFF.y0 + y0, x1: ox + x1, y1: OFF.y0 + y1, door: { x: ox + door[0], y: OFF.y0 + door[1] }, seat: seat ? { x: ox + seat[0], y: OFF.y0 + seat[1] } : null, label });
@@ -61,18 +62,18 @@ const WHS_SITE = (() => {
     G.DOORS.forEach((d, i) => d.id = 'D' + (i + 1));
     G.GARAGE = { x0: 4, x1: 14 }; G.STAFF_DOOR = { x0: ox + 2.5, x1: ox + 6.5 };
     const wx = Z.wrap.x;
-    // one stretch wrapper in the middle of the wrap zone, or two side by side
-    G.WRAPPERS = (clamp(set.wrappers || 1, 1, 2) === 2 ? [wx + 6.5, wx + 17.5] : [wx + 12.5]).map(x => ({ x, y: y + 12, r: 3.4, pt: { x, y: y + 18.6 } }));
-    G.WRAPPER = G.WRAPPERS[0]; G.WRAP_PT = G.WRAPPER.pt; G.WRAP_C = wx + 12.5;
+    // one stretch wrapper in the middle of the wrap zone, or up to four side by side
+    const nW = clamp(set.wrappers || 1, 1, 4); G.WRAPPERS = (nW > 1 ? Array.from({ length: nW }, (_, i) => wx + 6.5 + 11 * i) : [wx + 12.5]).map(x => ({ x, y: y + 12, r: 3.4, pt: { x, y: y + 18.6 } }));
+    G.WRAPPER = G.WRAPPERS[0]; G.WRAP_PT = G.WRAPPER.pt; G.WRAP_C = wx + dn.wrapW / 2 + 0.5;
     G.EMPTY_STACK = { x: wx + 6, y: H - 7 }; G.WRAP_Q = { x: wx + 11, y: H - 14 };
     G.inSpots = []; const ic = Math.floor((inbW - 1) / 4.4); for (let r = 0; r < 7; r++) for (let c = 0; c < ic; c++) G.inSpots.push({ x: Z.inb.x + 2.2 + c * 4.4, y: y + 6.4 + r * 4.4 });
-    G.wrapSpots = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) G.wrapSpots.push({ x: wx + 5 + c * 4.5, y: y + 25 + r * 4.5 });
+    G.wrapSpots = []; for (let r = 0; r < 3; r++) for (let c = 0; c < Math.floor((dn.wrapW - 5) / 4.5); c++) G.wrapSpots.push({ x: wx + 5 + c * 4.5, y: y + 25 + r * 4.5 });
     G.laneSpots = []; G.LANES.forEach((lx, ci) => { for (let r = 0; r < 7; r++) for (let c = 0; c < 2; c++) G.laneSpots.push({ x: lx + 2.2 + c * 4.5, y: y + 7.6 + r * 4.4, lane: ci }); });
     G.homes = {
-      forklift: i => ({ x: Z.mhe.x + 3.6 + (i % 2) * 6.6, y: Z.mhe.y + 5 + Math.floor(i / 2) * 9 }),
-      receiver: i => ({ x: Z.inb.x + 4 + (i % 6) * 5, y: H - 11 + Math.floor(i / 6) * 0 }),
-      picker: i => ({ x: OFF.x0 + 4 + (i % 8) * 4.4, y: y + 4.4 - Math.floor(i / 8) * 4.4 }),
-      shipper: i => ({ x: wx + 21.5, y: H - 7 - i * 5 }),
+      forklift: i => ({ x: Z.mhe.x + 3.6 + (i % 2) * 6.6, y: Z.mhe.y + 5 + (Math.floor(i / 2) % 4) * 9 + Math.floor(i / 8) * 2.5 }),
+      receiver: i => ({ x: Z.inb.x + 4 + (i % 6) * 5, y: H - 11 + Math.floor(i / 6) * 3 }),
+      picker: i => ({ x: OFF.x0 + 4 + (i % 8) * 4.4 + (Math.floor(i / 32) % 2) * 2.2, y: y + 4.4 - (Math.floor(i / 8) % 4) * 4.4 }),
+      shipper: i => ({ x: wx + dn.wrapW - 2.5 - Math.floor(i / 8) * 2, y: H - 7 - (i % 8) * 5 }),
       amr: i => ({ x: Z.outb.x + 3 + (i % 6) * 5.5, y: y - 3.6 - Math.floor(i / 6) * 4 }),
     };
     G.SUP_SPOT = { x: wx + 17, y: y + 1.5 };
@@ -133,7 +134,7 @@ const WHS_SITE = (() => {
 
   /* ---------- AS/RS layout: crane aisles west, robot or goods-to-person cells east of them ---------- */
   function buildAsrs(set) {
-    const G = frame(set), DD = DEPTH.D, aw = 5.5, mod = DD * 2 + aw, cellsW = 72;
+    const G = frame({ ...set, wrappers: Math.min(2, set.wrappers || 1) }), DD = DEPTH.D, aw = 5.5, mod = DD * 2 + aw, cellsW = 72;
     const maxN = Math.max(2, Math.floor((G.W - 3 - cellsW + FLUE) / (mod + FLUE)));
     const n = clamp(set.cranes || 6, 1, maxN);
     const levels = clamp(Math.floor(((set.asrsHeight || set.clear) - 3) / (PITCH + 0.5)), 3, 20);

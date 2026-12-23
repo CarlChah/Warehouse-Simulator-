@@ -4,7 +4,7 @@ const WHS_COSTS = (() => {
   const COST0 = {
     wage: 26.02, burden: 46, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
     rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation
-    reach: 55000, jack: 8000, wrapper: 15000,
+    reach: 55000, liIon: 9000, jack: 8000, jack2: 12000, wrapper: 15000,
     crane: 1000000, asrsPos: 300, cell: 450000, station: 60000, af: 150000, fork: 40000, amr: 60000, conveyor: 1000, qa: 150000, inline: 180000, disp: 40000,
     ptlFace: 150, ptlBase: 40000, shuttlePos: 1200,
     ctrl: 12, integ: 40, integAssist: 15, cont: 15, maint: 6, energy: 60000,
@@ -48,10 +48,12 @@ const WHS_COSTS = (() => {
   function rackCapex(G, C) { const p = positionsByType(G); return Object.entries(p).reduce((a, [t, n]) => a + n * C[RACK_KEY[t]], 0); }
   const row = (label, qty, unit, src) => ({ label, qty, unit, total: qty * unit, src });
   // crew: { receivers, forklifts, pickers, shippers } as run
-  function manualCapex(G, crew, C) {
+  // set: { palTrip, battery }, when the pickers use double-length jacks or the reach trucks run on lithium
+  function manualCapex(G, crew, C, set = {}) {
     const p = positionsByType(G), rows = [];
     for (const [t, lab] of [['S', 'Selective rack positions'], ['D', 'Double-deep rack positions'], ['T', 'Push-back 3-deep positions'], ['Q', 'Push-back 4-deep positions']]) if (p[t]) rows.push(row(lab, p[t], C[RACK_KEY[t]], t === 'T' || t === 'Q' ? 'push' : 'rack'));
-    rows.push(row('Reach trucks', crew.forklifts, C.reach, 'assumed'), row('Electric pallet jacks', crew.receivers + crew.pickers + crew.shippers, C.jack, 'assumed'), row('Stretch wrapper', (G.WRAPPERS || [1]).length, C.wrapper, 'assumed'));
+    const two = set.palTrip === 2 && set.pickMethod !== 'zone';
+    rows.push(row('Reach trucks', crew.forklifts, C.reach + (set.battery === 'lithium' ? C.liIon : 0), 'assumed'), row('Electric pallet jacks', crew.receivers + crew.shippers + (two ? 0 : crew.pickers), C.jack, 'assumed'), ...(two ? [row('Double-length pallet jacks', crew.pickers, C.jack2, 'assumed')] : []), row('Stretch wrapper', (G.WRAPPERS || [1]).length, C.wrapper, 'assumed'));
     return { rows, total: rows.reduce((a, r) => a + r.total, 0) };
   }
   // the automated design: tech flags plus fleet sizes and the geometry it ran on

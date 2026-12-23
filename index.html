@@ -162,6 +162,22 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stfoot .go{font-size:16px;padding:12px 22px;border-radius:10px}
 .need{margin-top:9px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.035);font-size:13px;color:var(--ink2);line-height:1.5}.need .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.need b{color:var(--ink)}
 .dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
+.finder{display:grid;grid-template-columns:270px minmax(0,1fr) 320px;gap:20px;align-items:start}.finder .lead{margin-bottom:12px}
+.frow{margin:0 0 12px}.frow>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}.frow .seg{display:flex}.frow .seg button{flex:1;font-weight:600}
+.tick{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tick input{accent-color:var(--acc);margin:2px 0 0}.tick small{color:var(--muted);font-size:12px;margin-left:6px}
+.srch{position:relative;min-height:250px}.srch svg{display:block;width:100%;height:auto;overflow:visible}.srch .ax{font:500 11.5px var(--body);fill:var(--muted)}.srch .dl{font:600 12.5px var(--body);fill:var(--ink)}
+.srch .pt{fill:#6d7078;stroke:var(--panel);stroke-width:2}.srch .bp{fill:var(--acc);stroke:var(--panel);stroke-width:2}.srch .hit{fill:transparent;cursor:default}.srch .hit:hover{fill:rgba(255,255,255,.14)}
+.srch .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--line2);border-radius:10px;padding:20px}
+.fres .big{font:600 30px/1.05 var(--display);margin:0 0 4px}.fres p{margin:0 0 10px;font-size:13px;color:var(--ink2)}.fres p b{color:var(--ink)}
+.chg{list-style:none;margin:0 0 12px;padding:0;font-size:13px}.chg li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.chg span{color:var(--muted)}.chg b{font-weight:600;text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.bar2{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 8px}.bar2 i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.ctop{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ctop h4{margin:0}.ctop .sp{flex:1}.ideas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.chip{cursor:pointer;border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:4px 11px;font:500 12.5px var(--body);color:var(--ink2)}.chip:hover{border-color:var(--acc);color:var(--ink)}
+.cmp{table-layout:fixed;min-width:640px}.cmp th,.cmp td{vertical-align:top;white-space:normal;padding:8px 12px}.cmp thead th{position:static;letter-spacing:0;text-transform:none;font:600 14px/1.3 var(--body);color:var(--ink);background:transparent}
+.cmp th:first-child,.cmp td:first-child{width:170px;padding-left:0;color:var(--muted);font:500 13px/1.4 var(--body)}.cmp td b{font:600 17px/1.2 var(--display);color:var(--ink)}.cmp td small{display:block;font-size:12px}.cmp .win b{color:#4ade80}
+.cmp input.nm{all:unset;width:100%;box-sizing:border-box;font:600 14px/1.3 var(--body);border-bottom:1px solid transparent;text-overflow:ellipsis}.cmp input.nm:hover{border-color:var(--line2)}.cmp input.nm:focus{border-color:var(--acc)}
+.cmp .what{font:400 12.5px/1.4 var(--body);color:var(--muted);min-height:35px;margin:3px 0 8px}.cmp .btn{padding:4px 9px;font-size:12.5px}.cmp td i.b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.cmp td i.b u{display:block;height:100%;background:var(--acc);border-radius:3px}
+@media(max-width:1100px){.finder{grid-template-columns:240px minmax(0,1fr)}.fres{grid-column:1/-1}}@media(max-width:700px){.finder{grid-template-columns:minmax(0,1fr)}}
 .krow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .tablewrap{overflow:auto;max-height:380px}
 table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -4725,161 +4741,7 @@ void main() {
 	}
 
 }`,$l=class{constructor(){this.texture=null,this.mesh=null,this.depthNear=0,this.depthFar=0}init(t,e){if(this.texture===null){let n=new Ns(t.texture);(t.depthNear!==e.depthNear||t.depthFar!==e.depthFar)&&(this.depthNear=t.depthNear,this.depthFar=t.depthFar),this.texture=n}}getMesh(t){if(this.texture!==null&&this.mesh===null){let e=t.cameras[0].viewport,n=new Sn({vertexShader:a_,fragmentShader:o_,uniforms:{depthColor:{value:this.texture},depthWidth:{value:e.z},depthHeight:{value:e.w}}});this.mesh=new Be(new ci(20,20),n)}return this.mesh}reset(){this.texture=null,this.mesh=null}getDepthTexture(){return this.texture}},jl=class extends hn{constructor(t,e){super();let n=this,s=null,r=1,a=null,o="local-floor",l=1,c=null,h=null,m=null,u=null,g=null,_=null,y=typeof XRWebGLBinding<"u",p=new $l,f={},T=e.getContextAttributes(),C=null,E=null,A=[],S=[],d=new St,M=null,D=null,R=new De;R.viewport=new ee;let U=new De;U.viewport=new ee;let B=[R,U],I=new Sa,z=null,H=null;this.cameraAutoUpdate=!0,this.enabled=!1,this.isPresenting=!1,this.getController=function(Z){let ft=A[Z];return ft===void 0&&(ft=new Vi,A[Z]=ft),ft.getTargetRaySpace()},this.getControllerGrip=function(Z){let ft=A[Z];return ft===void 0&&(ft=new Vi,A[Z]=ft),ft.getGripSpace()},this.getHand=function(Z){let ft=A[Z];return ft===void 0&&(ft=new Vi,A[Z]=ft),ft.getHandSpace()};function J(Z){let ft=S.indexOf(Z.inputSource);if(ft===-1)return;let vt=A[ft];vt!==void 0&&(vt.update(Z.inputSource,Z.frame,c||a),vt.dispatchEvent({type:Z.type,data:Z.inputSource}))}function G(){s.removeEventListener("select",J),s.removeEventListener("selectstart",J),s.removeEventListener("selectend",J),s.removeEventListener("squeeze",J),s.removeEventListener("squeezestart",J),s.removeEventListener("squeezeend",J),s.removeEventListener("end",G),s.removeEventListener("inputsourceschange",$);for(let Z=0;Z<A.length;Z++){let ft=S[Z];ft!==null&&(S[Z]=null,A[Z].disconnect(ft))}z=null,H=null,p.reset();for(let Z in f)delete f[Z];if(t.setRenderTarget(C),g=null,u=null,m=null,s=null,E=null,Gt.stop(),n.isPresenting=!1,t.setPixelRatio(M),t.setSize(d.width,d.height,!1),D!==null){let Z=D.camera;Z.fov=D.fov,Z.zoom=D.zoom,Z.updateProjectionMatrix(),D=null}n.dispatchEvent({type:"sessionend"})}this.setFramebufferScaleFactor=function(Z){r=Z,n.isPresenting===!0&&Rt("WebXRManager: Cannot change framebuffer scale while presenting.")},this.setReferenceSpaceType=function(Z){o=Z,n.isPresenting===!0&&Rt("WebXRManager: Cannot change reference space type while presenting.")},this.getReferenceSpace=function(){return c||a},this.setReferenceSpace=function(Z){c=Z},this.getBaseLayer=function(){return u!==null?u:g},this.getBinding=function(){return m===null&&y&&(m=new XRWebGLBinding(s,e)),m},this.getFrame=function(){return _},this.getSession=function(){return s},this.setSession=async function(Z){if(s=Z,s!==null){if(C=t.getRenderTarget(),s.addEventListener("select",J),s.addEventListener("selectstart",J),s.addEventListener("selectend",J),s.addEventListener("squeeze",J),s.addEventListener("squeezestart",J),s.addEventListener("squeezeend",J),s.addEventListener("end",G),s.addEventListener("inputsourceschange",$),T.xrCompatible!==!0&&await e.makeXRCompatible(),M=t.getPixelRatio(),t.getSize(d),y&&"createProjectionLayer"in XRWebGLBinding.prototype){let vt=null,At=null,pt=null;T.depth&&(pt=T.stencil?e.DEPTH24_STENCIL8:e.DEPTH_COMPONENT24,vt=T.stencil?Tn:yn,At=T.stencil?pi:dn);let Ft={colorFormat:e.RGBA8,depthFormat:pt,scaleFactor:r};m=this.getBinding(),u=m.createProjectionLayer(Ft),s.updateRenderState({layers:[u]}),t.setPixelRatio(1),t.setSize(u.textureWidth,u.textureHeight,!1),E=new Xe(u.textureWidth,u.textureHeight,{format:pn,type:ze,depthTexture:new Un(u.textureWidth,u.textureHeight,At,void 0,void 0,void 0,void 0,void 0,void 0,vt),stencilBuffer:T.stencil,colorSpace:t.outputColorSpace,samples:T.antialias?4:0,resolveDepthBuffer:u.ignoreDepthValues===!1,resolveStencilBuffer:u.ignoreDepthValues===!1,storeMultisampledDepthBuffer:u.ignoreDepthValues===!1,storeMultisampledStencilBuffer:u.ignoreDepthValues===!1})}else{let vt={antialias:T.antialias,alpha:!0,depth:T.depth,stencil:T.stencil,framebufferScaleFactor:r};g=new XRWebGLLayer(s,e,vt),s.updateRenderState({baseLayer:g}),t.setPixelRatio(1),t.setSize(g.framebufferWidth,g.framebufferHeight,!1),E=new Xe(g.framebufferWidth,g.framebufferHeight,{format:pn,type:ze,colorSpace:t.outputColorSpace,stencilBuffer:T.stencil,resolveDepthBuffer:g.ignoreDepthValues===!1,resolveStencilBuffer:g.ignoreDepthValues===!1,storeMultisampledDepthBuffer:g.ignoreDepthValues===!1,storeMultisampledStencilBuffer:g.ignoreDepthValues===!1})}E.isXRRenderTarget=!0,this.setFoveation(l),c=null,a=await s.requestReferenceSpace(o),Gt.setContext(s),Gt.start(),n.isPresenting=!0,n.dispatchEvent({type:"sessionstart"})}},this.getEnvironmentBlendMode=function(){if(s!==null)return s.environmentBlendMode},this.getDepthTexture=function(){return p.getDepthTexture()};function $(Z){for(let ft=0;ft<Z.removed.length;ft++){let vt=Z.removed[ft],At=S.indexOf(vt);At>=0&&(S[At]=null,A[At].disconnect(vt))}for(let ft=0;ft<Z.added.length;ft++){let vt=Z.added[ft],At=S.indexOf(vt);if(At===-1){for(let Ft=0;Ft<A.length;Ft++)if(Ft>=S.length){S.push(vt),At=Ft;break}else if(S[Ft]===null){S[Ft]=vt,At=Ft;break}if(At===-1)break}let pt=A[At];pt&&pt.connect(vt)}}function W(Z,ft){ft===null?Z.matrixWorld.copy(Z.matrix):Z.matrixWorld.multiplyMatrices(ft.matrixWorld,Z.matrix),Z.matrixWorldInverse.copy(Z.matrixWorld).invert()}this.updateCamera=function(Z){if(s===null)return;let ft=Z.near,vt=Z.far;p.texture!==null&&(p.depthNear>0&&(ft=p.depthNear),p.depthFar>0&&(vt=p.depthFar)),I.near=U.near=R.near=ft,I.far=U.far=R.far=vt,(z!==I.near||H!==I.far)&&(s.updateRenderState({depthNear:I.near,depthFar:I.far}),z=I.near,H=I.far),I.layers.mask=Z.layers.mask|6,R.layers.mask=I.layers.mask&-5,U.layers.mask=I.layers.mask&-3;let At=Z.parent,pt=I.cameras;W(I,At);for(let Ft=0;Ft<pt.length;Ft++)W(pt[Ft],At);I.projectionMatrix.copy(R.projectionMatrix),I.projectionMatrixInverse.copy(R.projectionMatrixInverse),D===null&&Z.isPerspectiveCamera&&(D={camera:Z,fov:Z.fov,zoom:Z.zoom}),j(Z,I,At)};function j(Z,ft,vt){vt===null?Z.matrix.copy(ft.matrixWorld):(Z.matrix.copy(vt.matrixWorld),Z.matrix.invert(),Z.matrix.multiply(ft.matrixWorld)),Z.matrix.decompose(Z.position,Z.quaternion,Z.scale),Z.updateMatrixWorld(!0),Z.projectionMatrix.copy(ft.projectionMatrix),Z.projectionMatrixInverse.copy(ft.projectionMatrixInverse),Z.isPerspectiveCamera&&(Z.fov=Bi*2*Math.atan(1/Z.projectionMatrix.elements[5]),Z.zoom=1)}this.getCamera=function(){return I},this.getFoveation=function(){if(!(u===null&&g===null))return l},this.setFoveation=function(Z){l=Z,u!==null&&(u.fixedFoveation=Z),g!==null&&g.fixedFoveation!==void 0&&(g.fixedFoveation=Z)},this.hasDepthSensing=function(){return p.texture!==null},this.getDepthSensingMesh=function(){return p.getMesh(I)},this.getCameraTexture=function(Z){return f[Z]};let gt=null;function _t(Z,ft){if(h=ft.getViewerPose(c||a),_=ft,h!==null){let vt=h.views;g!==null&&(t.setRenderTargetFramebuffer(E,g.framebuffer),t.setRenderTarget(E));let At=!1;vt.length!==I.cameras.length&&(I.cameras.length=0,At=!0);for(let Ct=0;Ct<vt.length;Ct++){let $t=vt[Ct],se=null;if(g!==null)se=g.getViewport($t);else{let Me=m.getViewSubImage(u,$t);se=Me.viewport,Ct===0&&(t.setRenderTargetTextures(E,Me.colorTexture,Me.depthStencilTexture),t.setRenderTarget(E))}let Ht=B[Ct];Ht===void 0&&(Ht=new De,Ht.layers.enable(Ct),Ht.viewport=new ee,B[Ct]=Ht),Ht.matrix.fromArray($t.transform.matrix),Ht.matrix.decompose(Ht.position,Ht.quaternion,Ht.scale),Ht.projectionMatrix.fromArray($t.projectionMatrix),Ht.projectionMatrixInverse.copy(Ht.projectionMatrix).invert(),Ht.viewport.set(se.x,se.y,se.width,se.height),Ct===0&&(I.matrix.copy(Ht.matrix),I.matrix.decompose(I.position,I.quaternion,I.scale)),At===!0&&I.cameras.push(Ht)}let pt=s.enabledFeatures;if(pt&&pt.includes("depth-sensing")&&s.depthUsage=="gpu-optimized"&&y){m=n.getBinding();let Ct=m.getDepthInformation(vt[0]);Ct&&Ct.isValid&&Ct.texture&&p.init(Ct,s.renderState)}if(pt&&pt.includes("camera-access")&&y){t.state.unbindTexture(),m=n.getBinding();for(let Ct=0;Ct<vt.length;Ct++){let $t=vt[Ct].camera;if($t){let se=f[$t];se||(se=new Ns,f[$t]=se);let Ht=m.getCameraImage($t);se.sourceTexture=Ht}}}}for(let vt=0;vt<A.length;vt++){let At=S[vt],pt=A[vt];At!==null&&pt!==void 0&&pt.update(At,ft,c||a)}gt&&gt(Z,ft),ft.detectedPlanes&&n.dispatchEvent({type:"planesdetected",data:ft}),_=null}let Gt=new eu;Gt.setAnimationLoop(_t),this.setAnimationLoop=function(Z){gt=Z},this.dispose=function(){}}},l_=new Yt,uu=new Dt;uu.set(-1,0,0,0,1,0,0,0,1);function c_(i,t){function e(p,f){p.matrixAutoUpdate===!0&&p.updateMatrix(),f.value.copy(p.matrix)}function n(p,f){f.color.getRGB(p.fogColor.value,Dl(i)),f.isFog?(p.fogNear.value=f.near,p.fogFar.value=f.far):f.isFogExp2&&(p.fogDensity.value=f.density)}function s(p,f,T,C,E){f.isNodeMaterial?f.uniformsNeedUpdate=!1:f.isMeshBasicMaterial?r(p,f):f.isMeshLambertMaterial?(r(p,f),f.envMap&&(p.envMapIntensity.value=f.envMapIntensity)):f.isMeshToonMaterial?(r(p,f),m(p,f)):f.isMeshPhongMaterial?(r(p,f),h(p,f),f.envMap&&(p.envMapIntensity.value=f.envMapIntensity)):f.isMeshStandardMaterial?(r(p,f),u(p,f),f.isMeshPhysicalMaterial&&g(p,f,E)):f.isMeshMatcapMaterial?(r(p,f),_(p,f)):f.isMeshDepthMaterial?r(p,f):f.isMeshDistanceMaterial?(r(p,f),y(p,f)):f.isMeshNormalMaterial?r(p,f):f.isLineBasicMaterial?(a(p,f),f.isLineDashedMaterial&&o(p,f)):f.isPointsMaterial?l(p,f,T,C):f.isSpriteMaterial?c(p,f):f.isShadowMaterial?(p.color.value.copy(f.color),p.opacity.value=f.opacity):f.isShaderMaterial&&(f.uniformsNeedUpdate=!1)}function r(p,f){p.opacity.value=f.opacity,f.color&&p.diffuse.value.copy(f.color),f.emissive&&p.emissive.value.copy(f.emissive).multiplyScalar(f.emissiveIntensity),f.map&&(p.map.value=f.map,e(f.map,p.mapTransform)),f.alphaMap&&(p.alphaMap.value=f.alphaMap,e(f.alphaMap,p.alphaMapTransform)),f.bumpMap&&(p.bumpMap.value=f.bumpMap,e(f.bumpMap,p.bumpMapTransform),p.bumpScale.value=f.bumpScale,f.side===be&&(p.bumpScale.value*=-1)),f.normalMap&&(p.normalMap.value=f.normalMap,e(f.normalMap,p.normalMapTransform),p.normalScale.value.copy(f.normalScale),f.side===be&&p.normalScale.value.negate()),f.displacementMap&&(p.displacementMap.value=f.displacementMap,e(f.displacementMap,p.displacementMapTransform),p.displacementScale.value=f.displacementScale,p.displacementBias.value=f.displacementBias),f.emissiveMap&&(p.emissiveMap.value=f.emissiveMap,e(f.emissiveMap,p.emissiveMapTransform)),f.specularMap&&(p.specularMap.value=f.specularMap,e(f.specularMap,p.specularMapTransform)),f.alphaTest>0&&(p.alphaTest.value=f.alphaTest);let T=t.get(f),C=T.envMap,E=T.envMapRotation;C&&(p.envMap.value=C,p.envMapRotation.value.setFromMatrix4(l_.makeRotationFromEuler(E)).transpose(),C.isCubeTexture&&C.isRenderTargetTexture===!1&&p.envMapRotation.value.premultiply(uu),p.reflectivity.value=f.reflectivity,p.ior.value=f.ior,p.refractionRatio.value=f.refractionRatio),f.lightMap&&(p.lightMap.value=f.lightMap,p.lightMapIntensity.value=f.lightMapIntensity,e(f.lightMap,p.lightMapTransform)),f.aoMap&&(p.aoMap.value=f.aoMap,p.aoMapIntensity.value=f.aoMapIntensity,e(f.aoMap,p.aoMapTransform))}function a(p,f){p.diffuse.value.copy(f.color),p.opacity.value=f.opacity,f.map&&(p.map.value=f.map,e(f.map,p.mapTransform))}function o(p,f){p.dashSize.value=f.dashSize,p.totalSize.value=f.dashSize+f.gapSize,p.scale.value=f.scale}function l(p,f,T,C){p.diffuse.value.copy(f.color),p.opacity.value=f.opacity,p.size.value=f.size*T,p.scale.value=C*.5,f.map&&(p.map.value=f.map,e(f.map,p.uvTransform)),f.alphaMap&&(p.alphaMap.value=f.alphaMap,e(f.alphaMap,p.alphaMapTransform)),f.alphaTest>0&&(p.alphaTest.value=f.alphaTest)}function c(p,f){p.diffuse.value.copy(f.color),p.opacity.value=f.opacity,p.rotation.value=f.rotation,f.map&&(p.map.value=f.map,e(f.map,p.mapTransform)),f.alphaMap&&(p.alphaMap.value=f.alphaMap,e(f.alphaMap,p.alphaMapTransform)),f.alphaTest>0&&(p.alphaTest.value=f.alphaTest)}function h(p,f){p.specular.value.copy(f.specular),p.shininess.value=Math.max(f.shininess,1e-4)}function m(p,f){f.gradientMap&&(p.gradientMap.value=f.gradientMap)}function u(p,f){p.metalness.value=f.metalness,f.metalnessMap&&(p.metalnessMap.value=f.metalnessMap,e(f.metalnessMap,p.metalnessMapTransform)),p.roughness.value=f.roughness,f.roughnessMap&&(p.roughnessMap.value=f.roughnessMap,e(f.roughnessMap,p.roughnessMapTransform)),f.envMap&&(p.envMapIntensity.value=f.envMapIntensity)}function g(p,f,T){p.ior.value=f.ior,f.diffuseRoughness>0&&(p.diffuseRoughness.value=f.diffuseRoughness,f.diffuseRoughnessMap&&(p.diffuseRoughnessMap.value=f.diffuseRoughnessMap,e(f.diffuseRoughnessMap,p.diffuseRoughnessMapTransform))),f.sheen>0&&(p.sheenColor.value.copy(f.sheenColor).multiplyScalar(f.sheen),p.sheenRoughness.value=f.sheenRoughness,f.sheenColorMap&&(p.sheenColorMap.value=f.sheenColorMap,e(f.sheenColorMap,p.sheenColorMapTransform)),f.sheenRoughnessMap&&(p.sheenRoughnessMap.value=f.sheenRoughnessMap,e(f.sheenRoughnessMap,p.sheenRoughnessMapTransform))),f.clearcoat>0&&(p.clearcoat.value=f.clearcoat,p.clearcoatRoughness.value=f.clearcoatRoughness,f.clearcoatMap&&(p.clearcoatMap.value=f.clearcoatMap,e(f.clearcoatMap,p.clearcoatMapTransform)),f.clearcoatRoughnessMap&&(p.clearcoatRoughnessMap.value=f.clearcoatRoughnessMap,e(f.clearcoatRoughnessMap,p.clearcoatRoughnessMapTransform)),f.clearcoatNormalMap&&(p.clearcoatNormalMap.value=f.clearcoatNormalMap,e(f.clearcoatNormalMap,p.clearcoatNormalMapTransform),p.clearcoatNormalScale.value.copy(f.clearcoatNormalScale),f.side===be&&p.clearcoatNormalScale.value.negate())),f.dispersion>0&&(p.dispersion.value=f.dispersion),f.retroreflectivity>0&&(p.retroreflectivity.value=f.retroreflectivity),f.iridescence>0&&(p.iridescence.value=f.iridescence,p.iridescenceIOR.value=f.iridescenceIOR,p.iridescenceThicknessMinimum.value=f.iridescenceThicknessMinimum,p.iridescenceThicknessMaximum.value=f.iridescenceThicknessMaximum,f.iridescenceMap&&(p.iridescenceMap.value=f.iridescenceMap,e(f.iridescenceMap,p.iridescenceMapTransform)),f.iridescenceThicknessMap&&(p.iridescenceThicknessMap.value=f.iridescenceThicknessMap,e(f.iridescenceThicknessMap,p.iridescenceThicknessMapTransform))),f.transmission>0&&(p.transmission.value=f.transmission,p.transmissionSamplerMap.value=T.texture,p.transmissionSamplerSize.value.set(T.width,T.height),f.transmissionMap&&(p.transmissionMap.value=f.transmissionMap,e(f.transmissionMap,p.transmissionMapTransform)),p.thickness.value=f.thickness,f.thicknessMap&&(p.thicknessMap.value=f.thicknessMap,e(f.thicknessMap,p.thicknessMapTransform)),p.attenuationDistance.value=f.attenuationDistance,p.attenuationColor.value.copy(f.attenuationColor)),f.anisotropy>0&&(p.anisotropyVector.value.set(f.anisotropy*Math.cos(f.anisotropyRotation),f.anisotropy*Math.sin(f.anisotropyRotation)),f.anisotropyMap&&(p.anisotropyMap.value=f.anisotropyMap,e(f.anisotropyMap,p.anisotropyMapTransform))),p.specularIntensity.value=f.specularIntensity,p.specularColor.value.copy(f.specularColor),f.specularColorMap&&(p.specularColorMap.value=f.specularColorMap,e(f.specularColorMap,p.specularColorMapTransform)),f.specularIntensityMap&&(p.specularIntensityMap.value=f.specularIntensityMap,e(f.specularIntensityMap,p.specularIntensityMapTransform))}function _(p,f){f.matcap&&(p.matcap.value=f.matcap)}function y(p,f){let T=t.get(f).light;p.referencePosition.value.setFromMatrixPosition(T.matrixWorld),p.nearDistance.value=T.shadow.camera.near,p.farDistance.value=T.shadow.camera.far}return{refreshFogUniforms:n,refreshMaterialUniforms:s}}function h_(i,t,e,n){let s={},r={};function a(T,C){let E=C.program;n.uniformBlockBinding(T,E,s[T.id])}function o(T,C){let E=s[T.id];E===void 0&&(_(T),E=l(T),s[T.id]=E,T.addEventListener("dispose",p));let A=C.program;n.updateUBOMapping(T,A);let S=t.render.frame;r[T.id]!==S&&(c(T),r[T.id]=S)}function l(T){let C=i.createBuffer(),E=T.__size,A=T.usage;return i.bindBuffer(i.UNIFORM_BUFFER,C),i.bufferData(i.UNIFORM_BUFFER,E,A),i.bindBuffer(i.UNIFORM_BUFFER,null),C}function c(T){let C=s[T.id],E=T.uniforms,A=T.__cache;i.bindBuffer(i.UNIFORM_BUFFER,C);for(let S=0,d=E.length;S<d;S++){let M=E[S];if(Array.isArray(M))for(let D=0,R=M.length;D<R;D++)h(M[D],S,D,A);else h(M,S,0,A)}i.bindBuffer(i.UNIFORM_BUFFER,null)}function h(T,C,E,A){if(u(T,C,E,A)===!0){let S=T.__offset,d=T.value;if(Array.isArray(d)){let M=0;for(let D=0;D<d.length;D++){let R=d[D],U=y(R,!0);m(R,T.__data,M),M+=U.storage/Float32Array.BYTES_PER_ELEMENT}}else m(d,T.__data,0);i.bufferSubData(i.UNIFORM_BUFFER,S,T.__data)}}function m(T,C,E){typeof T=="number"||typeof T=="boolean"?C[E]=T:T.isMatrix3?(C[E]=T.elements[0],C[E+1]=T.elements[1],C[E+2]=T.elements[2],C[E+3]=0,C[E+4]=T.elements[3],C[E+5]=T.elements[4],C[E+6]=T.elements[5],C[E+7]=0,C[E+8]=T.elements[6],C[E+9]=T.elements[7],C[E+10]=T.elements[8],C[E+11]=0):ArrayBuffer.isView(T)?C.set(T.subarray(0,C.length-E),E):T.toArray(C,E)}function u(T,C,E,A){let S=T.value,d=C+"_"+E;if(Array.isArray(S)){A[d]===void 0&&(A[d]=[]);let M=A[d],D=!1;for(let R=0;R<S.length;R++)g(S[R],M,R)===!0&&(D=!0);return D}return g(S,A,d)}function g(T,C,E){if(C[E]===void 0)return typeof T=="number"||typeof T=="boolean"?C[E]=T:ArrayBuffer.isView(T)?C[E]=T.slice():C[E]=T.clone(),!0;{let A=C[E];if(typeof T=="number"||typeof T=="boolean"){if(A!==T)return C[E]=T,!0}else{if(ArrayBuffer.isView(T))return!0;if(A.equals(T)===!1)return A.copy(T),!0}}return!1}function _(T){let C=T.uniforms,E=0,A=16;for(let d=0,M=C.length;d<M;d++){let D=Array.isArray(C[d])?C[d]:[C[d]];for(let R=0,U=D.length;R<U;R++){let B=D[R],I=Array.isArray(B.value)?B.value:[B.value],z=Array.isArray(C[d])||Array.isArray(B.value),H=E;for(let G=0,$=I.length;G<$;G++){let W=I[G],j=y(W,z),gt=E%A,_t=gt%j.boundary,Gt=gt+_t;E+=_t,Gt!==0&&A-Gt<j.storage&&(E+=A-Gt),G===0&&(H=E),E+=j.storage}let J=B.type==="int"?Int32Array:B.type==="uint"?Uint32Array:Float32Array;B.__data=new J((E-H)/Float32Array.BYTES_PER_ELEMENT),B.__offset=H}}let S=E%A;return S>0&&(E+=A-S),T.__size=E,T.__cache={},this}function y(T,C){let E={boundary:0,storage:0};return typeof T=="number"||typeof T=="boolean"?(E.boundary=4,E.storage=4):T.isVector2?(E.boundary=8,E.storage=8):T.isVector3||T.isColor?(E.boundary=16,E.storage=12):T.isVector4?(E.boundary=16,E.storage=16):T.isMatrix3?(E.boundary=16,E.storage=48):T.isMatrix4?(E.boundary=16,E.storage=64):T.isTexture?Rt("WebGLRenderer: Texture samplers can not be part of an uniforms group."):ArrayBuffer.isView(T)?(E.boundary=16,E.storage=T.byteLength):Rt("WebGLRenderer: Unsupported uniform value type.",T),C===!0&&(E.boundary=16,E.storage=Math.ceil(E.storage/16)*16),E}function p(T){let C=T.target;C.removeEventListener("dispose",p),i.deleteBuffer(s[C.id]),delete s[C.id],delete r[C.id]}function f(){for(let T in s)i.deleteBuffer(s[T]);s={},r={}}return{bind:a,update:o,dispose:f}}var u_=new Uint16Array([12469,15057,12620,14925,13266,14620,13807,14376,14323,13990,14545,13625,14713,13328,14840,12882,14931,12528,14996,12233,15039,11829,15066,11525,15080,11295,15085,10976,15082,10705,15073,10495,13880,14564,13898,14542,13977,14430,14158,14124,14393,13732,14556,13410,14702,12996,14814,12596,14891,12291,14937,11834,14957,11489,14958,11194,14943,10803,14921,10506,14893,10278,14858,9960,14484,14039,14487,14025,14499,13941,14524,13740,14574,13468,14654,13106,14743,12678,14818,12344,14867,11893,14889,11509,14893,11180,14881,10751,14852,10428,14812,10128,14765,9754,14712,9466,14764,13480,14764,13475,14766,13440,14766,13347,14769,13070,14786,12713,14816,12387,14844,11957,14860,11549,14868,11215,14855,10751,14825,10403,14782,10044,14729,9651,14666,9352,14599,9029,14967,12835,14966,12831,14963,12804,14954,12723,14936,12564,14917,12347,14900,11958,14886,11569,14878,11247,14859,10765,14828,10401,14784,10011,14727,9600,14660,9289,14586,8893,14508,8533,15111,12234,15110,12234,15104,12216,15092,12156,15067,12010,15028,11776,14981,11500,14942,11205,14902,10752,14861,10393,14812,9991,14752,9570,14682,9252,14603,8808,14519,8445,14431,8145,15209,11449,15208,11451,15202,11451,15190,11438,15163,11384,15117,11274,15055,10979,14994,10648,14932,10343,14871,9936,14803,9532,14729,9218,14645,8742,14556,8381,14461,8020,14365,7603,15273,10603,15272,10607,15267,10619,15256,10631,15231,10614,15182,10535,15118,10389,15042,10167,14963,9787,14883,9447,14800,9115,14710,8665,14615,8318,14514,7911,14411,7507,14279,7198,15314,9675,15313,9683,15309,9712,15298,9759,15277,9797,15229,9773,15166,9668,15084,9487,14995,9274,14898,8910,14800,8539,14697,8234,14590,7790,14479,7409,14367,7067,14178,6621,15337,8619,15337,8631,15333,8677,15325,8769,15305,8871,15264,8940,15202,8909,15119,8775,15022,8565,14916,8328,14804,8009,14688,7614,14569,7287,14448,6888,14321,6483,14088,6171,15350,7402,15350,7419,15347,7480,15340,7613,15322,7804,15287,7973,15229,8057,15148,8012,15046,7846,14933,7611,14810,7357,14682,7069,14552,6656,14421,6316,14251,5948,14007,5528,15356,5942,15356,5977,15353,6119,15348,6294,15332,6551,15302,6824,15249,7044,15171,7122,15070,7050,14949,6861,14818,6611,14679,6349,14538,6067,14398,5651,14189,5311,13935,4958,15359,4123,15359,4153,15356,4296,15353,4646,15338,5160,15311,5508,15263,5829,15188,6042,15088,6094,14966,6001,14826,5796,14678,5543,14527,5287,14377,4985,14133,4586,13869,4257,15360,1563,15360,1642,15358,2076,15354,2636,15341,3350,15317,4019,15273,4429,15203,4732,15105,4911,14981,4932,14836,4818,14679,4621,14517,4386,14359,4156,14083,3795,13808,3437,15360,122,15360,137,15358,285,15355,636,15344,1274,15322,2177,15281,2765,15215,3223,15120,3451,14995,3569,14846,3567,14681,3466,14511,3305,14344,3121,14037,2800,13753,2467,15360,0,15360,1,15359,21,15355,89,15346,253,15325,479,15287,796,15225,1148,15133,1492,15008,1749,14856,1882,14685,1886,14506,1783,14324,1608,13996,1398,13702,1183]),En=null;function d_(){return En===null&&(En=new ws(u_,16,16,Qn,fn),En.name="DFG_LUT",En.minFilter=Ne,En.magFilter=Ne,En.wrapS=xn,En.wrapT=xn,En.generateMipmaps=!1,En.needsUpdate=!0),En}var xo=class{constructor(t={}){let{canvas:e=Eh(),context:n=null,depth:s=!0,stencil:r=!1,alpha:a=!1,antialias:o=!1,premultipliedAlpha:l=!0,preserveDrawingBuffer:c=!1,powerPreference:h="default",failIfMajorPerformanceCaveat:m=!1,reversedDepthBuffer:u=!1,outputBufferType:g=ze}=t;this.isWebGLRenderer=!0;let _;if(n!==null){if(typeof WebGLRenderingContext<"u"&&n instanceof WebGLRenderingContext)throw new Error("THREE.WebGLRenderer: WebGL 1 is not supported since r163.");_=n.getContextAttributes().alpha}else _=a;let y=g,p=new Set([Na,Da,La]),f=new Set([ze,dn,ji,pi,Ca,Pa]),T=new Uint32Array(4),C=new Int32Array(4),E={textures:[],min:[],max:[],resolution:[],intensity:[]},A=null,S=null,d=[],M=[],D=null;this.domElement=e,this.debug={checkShaderErrors:!0,diagnostics:{keywords:!1},onShaderError:null},this.autoClear=!0,this.autoClearColor=!0,this.autoClearDepth=!0,this.autoClearStencil=!0,this.sortObjects=!0,this.clippingPlanes=[],this.localClippingEnabled=!1,this.toneMapping=bn,this.toneMappingExposure=1,this.transmissionResolutionScale=1;let R=this,U=!1,B=null,I=null,z=null,H=null;this._outputColorSpace=Le;let J=0,G=0,$=null,W=-1,j=null,gt=new ee,_t=new ee,Gt=null,Z=new Ut(0),ft=0,vt=e.width,At=e.height,pt=1,Ft=null,ue=null,Ct=new ee(0,0,vt,At),$t=new ee(0,0,vt,At),se=!1,Ht=new Wn,Me=new ra,ce=!1,Ze=!1,re=new Yt,nn=new N,Se=new ee,Ve={background:null,fog:null,environment:null,overrideMaterial:null,isScene:!0},Je=!1;function Ke(){return $===null?pt:1}let L=n;function $e(v,P){return e.getContext(v,P)}let ae,oe,rt,pe,Pt,Nt,b,x,F,Q,K,it,at,q,Y,st,xt,w,X,tt,nt,ct,ht;try{let v={alpha:!0,depth:s,stencil:r,antialias:o,premultipliedAlpha:l,preserveDrawingBuffer:c,powerPreference:h,failIfMajorPerformanceCaveat:m};if("setAttribute"in e&&e.setAttribute("data-engine",`three.js r${"188"}`),e.addEventListener("webglcontextlost",Ot,!1),e.addEventListener("webglcontextrestored",Tt,!1),e.addEventListener("webglcontextcreationerror",ut,!1),L===null){let P="webgl2";if(L=$e(P,v),L===null)throw $e(P)?new Error("THREE.WebGLRenderer: Error creating WebGL context with your selected attributes."):new Error("THREE.WebGLRenderer: Error creating WebGL context.")}It()}catch(v){throw e.removeEventListener("webglcontextlost",Ot,!1),e.removeEventListener("webglcontextrestored",Tt,!1),e.removeEventListener("webglcontextcreationerror",ut,!1),wt("WebGLRenderer: "+v.message),v}function It(){ae=new bm(L),ae.init(),nt=new r_(L,ae),oe=new dm(L,ae,t,nt),rt=new i_(L,ae),oe.reversedDepthBuffer&&u&&rt.buffers.depth.setReversed(!0),I=L.createFramebuffer(),z=L.createFramebuffer(),H=L.createFramebuffer(),pe=new Am(L),Pt=new Hg,Nt=new s_(L,ae,rt,Pt,oe,nt,pe),b=new Sm(R),x=new Td(L),ct=new hm(L,x),F=new Tm(L,x,pe,ct),Q=new Rm(L,F,x,ct,pe),w=new wm(L,oe,Nt),Y=new fm(Pt),K=new Gg(R,b,ae,oe,ct,Y),it=new c_(R,Pt),at=new Xg,q=new $g(ae),xt=new cm(R,b,rt,Q,_,l),st=new n_(R,Q,oe),ht=new h_(L,pe,oe,rt),X=new um(L,ae,pe),tt=new Em(L,ae,pe),pe.programs=K.programs,R.capabilities=oe,R.extensions=ae,R.properties=Pt,R.renderLists=at,R.shadowMap=st,R.state=rt,R.info=pe}y!==ze&&(D=new Pm(y,e.width,e.height,o,s,r));let et=new jl(R,L);this.xr=et,this.getContext=function(){return L},this.getContextAttributes=function(){return L.getContextAttributes()},this.forceContextLoss=function(){let v=ae.get("WEBGL_lose_context");v&&v.loseContext()},this.forceContextRestore=function(){let v=ae.get("WEBGL_lose_context");v&&v.restoreContext()},this.getPixelRatio=function(){return pt},this.setPixelRatio=function(v){v===void 0||v===pt||(pt=v,this.setSize(vt,At,!1))},this.getSize=function(v){return v.set(vt,At)},this.setSize=function(v,P,V=!0){if(et.isPresenting){Rt("WebGLRenderer: Can't change size while VR device is presenting.");return}vt=v,At=P,e.width=Math.floor(v*pt),e.height=Math.floor(P*pt),V===!0&&(e.style.width=v+"px",e.style.height=P+"px"),D!==null&&D.setSize(e.width,e.height),this.setViewport(0,0,v,P)},this.getDrawingBufferSize=function(v){return v.set(vt*pt,At*pt).floor()},this.setDrawingBufferSize=function(v,P,V){vt=v,At=P,pt=V,e.width=Math.floor(v*V),e.height=Math.floor(P*V),D!==null&&D.setSize(e.width,e.height),this.setViewport(0,0,v,P)},this.setEffects=function(v){if(y===ze){wt("WebGLRenderer: setEffects() requires outputBufferType set to HalfFloatType or FloatType.");return}if(v){for(let P=0;P<v.length;P++)if(v[P].isOutputPass===!0){Rt("WebGLRenderer: OutputPass is not needed in setEffects(). Tone mapping and color space conversion are applied automatically.");break}}D.setEffects(v||[])},this.getCurrentViewport=function(v){return v.copy(gt)},this.getViewport=function(v){return v.copy(Ct)},this.setViewport=function(v,P,V,O){v.isVector4?Ct.set(v.x,v.y,v.z,v.w):Ct.set(v,P,V,O),rt.viewport(gt.copy(Ct).multiplyScalar(Ke()).round())},this.getScissor=function(v){return v.copy($t)},this.setScissor=function(v,P,V,O){v.isVector4?$t.set(v.x,v.y,v.z,v.w):$t.set(v,P,V,O),rt.scissor(_t.copy($t).multiplyScalar(Ke()).round())},this.getScissorTest=function(){return se},this.setScissorTest=function(v){rt.setScissorTest(se=v)},this.setOpaqueSort=function(v){Ft=v},this.setTransparentSort=function(v){ue=v},this.getClearColor=function(v){return v.copy(xt.getClearColor())},this.setClearColor=function(){xt.setClearColor(...arguments)},this.getClearAlpha=function(){return xt.getClearAlpha()},this.setClearAlpha=function(){xt.setClearAlpha(...arguments)},this.clear=function(v=!0,P=!0,V=!0){let O=0;if(v){let k=!1;if($!==null){let ot=$.texture.format;k=p.has(ot)}if(k){let ot=$.texture.type,yt=f.has(ot),lt=xt.getClearColor(),mt=xt.getClearAlpha(),Et=lt.r,Lt=lt.g,Wt=lt.b;yt?(T[0]=Et,T[1]=Lt,T[2]=Wt,T[3]=mt,L.clearBufferuiv(L.COLOR,0,T)):(C[0]=Et,C[1]=Lt,C[2]=Wt,C[3]=mt,L.clearBufferiv(L.COLOR,0,C))}else O|=L.COLOR_BUFFER_BIT}P&&(O|=L.DEPTH_BUFFER_BIT,this.state.buffers.depth.setMask(!0)),V&&(O|=L.STENCIL_BUFFER_BIT,this.state.buffers.stencil.setMask(4294967295)),O!==0&&L.clear(O)},this.clearColor=function(){this.clear(!0,!1,!1)},this.clearDepth=function(){this.clear(!1,!0,!1)},this.clearStencil=function(){this.clear(!1,!1,!0)},this.setNodesHandler=function(v){v.setRenderer(this),B=v},this.dispose=function(){e.removeEventListener("webglcontextlost",Ot,!1),e.removeEventListener("webglcontextrestored",Tt,!1),e.removeEventListener("webglcontextcreationerror",ut,!1),D!==null&&D.dispose(),xt.dispose(),at.dispose(),q.dispose(),Nt.dispose(),Pt.dispose(),b.dispose(),Q.dispose(),F.dispose(),ct.dispose(),ht.dispose(),K.dispose(),et.dispose(),et.removeEventListener("sessionstart",nc),et.removeEventListener("sessionend",ic),ei.stop()};function Ot(v){v.preventDefault(),vs("WebGLRenderer: Context Lost."),U=!0}function Tt(){vs("WebGLRenderer: Context Restored."),U=!1;let v=pe.autoReset,P=st.enabled,V=st.autoUpdate,O=st.needsUpdate,k=st.type;It(),pe.autoReset=v,st.enabled=P,st.autoUpdate=V,st.needsUpdate=O,st.type=k}function ut(v){wt("WebGLRenderer: A WebGL context could not be created. Reason: ",v.statusMessage)}function Bt(v){let P=v.target;P.removeEventListener("dispose",Bt),de(P)}function de(v){sn(v),Pt.remove(v)}function sn(v){let P=Pt.get(v).programs;P!==void 0&&(P.forEach(function(V){K.releaseProgram(V)}),(v.isShaderMaterial||v.isNodeMaterial)&&K.releaseShaderCache(v))}this.renderBufferDirect=function(v,P,V,O,k,ot){P===null&&(P=Ve);let yt=k.isMesh&&k.matrixWorld.determinantAffine()<0,lt=_u(v,P,V,O,k);rt.setMaterial(O,yt);let mt=V.index,Et=1;if(O.wireframe===!0){if(mt=F.getWireframeAttribute(V),mt===void 0)return;Et=2}let Lt=V.drawRange,Wt=V.attributes.position,bt=Lt.start*Et,Vt=(Lt.start+Lt.count)*Et;ot!==null&&(bt=Math.max(bt,ot.start*Et),Vt=Math.min(Vt,(ot.start+ot.count)*Et)),mt!==null?(bt=Math.max(bt,0),Vt=Math.min(Vt,mt.count)):Wt!=null&&(bt=Math.max(bt,0),Vt=Math.min(Vt,Wt.count));let he=Vt-bt;if(he<0||he===1/0)return;ct.setup(k,O,lt,V,mt);let te,jt=X;if(mt!==null&&(te=x.get(mt),jt=tt,jt.setIndex(te)),k.isMesh)O.wireframe===!0?(rt.setLineWidth(O.wireframeLinewidth*Ke()),jt.setMode(L.LINES)):jt.setMode(L.TRIANGLES);else if(k.isLine){let Te=O.linewidth;Te===void 0&&(Te=1),rt.setLineWidth(Te*Ke()),k.isLineSegments?jt.setMode(L.LINES):k.isLineLoop?jt.setMode(L.LINE_LOOP):jt.setMode(L.LINE_STRIP)}else k.isPoints?jt.setMode(L.POINTS):k.isSprite&&jt.setMode(L.TRIANGLES);if(k.isBatchedMesh)if(ae.get("WEBGL_multi_draw"))jt.renderMultiDraw(k._multiDrawStarts,k._multiDrawCounts,k._multiDrawCount);else{let Te=k._multiDrawStarts,Mt=k._multiDrawCounts,Pe=k._multiDrawCount,Zt=mt?x.get(mt).bytesPerElement:1,ni=Pt.get(O).currentProgram.getUniforms();for(let Ee=0;Ee<Pe;Ee++)ni.setValue(L,"_gl_DrawID",Ee),jt.render(Te[Ee]/Zt,Mt[Ee])}else if(k.isInstancedMesh)jt.renderInstances(bt,he,k.count);else if(V.isInstancedBufferGeometry){let Te=V._maxInstanceCount!==void 0?V._maxInstanceCount:1/0,Mt=Math.min(V.instanceCount,Te);jt.renderInstances(bt,he,Mt)}else jt.render(bt,he)};function ec(v,P,V,O){B!==null&&v.isNodeMaterial&&B.setObject(O,v),ce===!0&&Y.setState(v,V,!1),v.transparent===!0&&v.side===en&&v.forceSinglePass===!1?(v.side=be,v.needsUpdate=!0,ns(v,P,O),v.side=$n,v.needsUpdate=!0,ns(v,P,O),v.side=en):ns(v,P,O)}this.compile=function(v,P,V=null){V===null&&(V=v),B!==null&&B.renderStart(v,P,V),S=q.get(V),S.init(P),M.push(S),V.traverseVisible(function(k){k.isLight&&k.layers.test(P.layers)&&(S.pushLight(k),k.castShadow&&S.pushShadow(k))}),v!==V&&v.traverseVisible(function(k){k.isLight&&k.layers.test(P.layers)&&(S.pushLight(k),k.castShadow&&S.pushShadow(k))}),S.setupLights(),B!==null&&B.updateLights(S.state.lightsArray),Ze=this.localClippingEnabled,ce=Y.init(this.clippingPlanes,Ze),ce===!0&&Y.setGlobalState(this.clippingPlanes,P),B!==null&&st.render(S.state.shadowsArray,V,P);let O=new Set;return v.traverse(function(k){if(!(k.isMesh||k.isPoints||k.isLine||k.isSprite))return;let ot=k.material;if(ot)if(Array.isArray(ot))for(let yt=0;yt<ot.length;yt++){let lt=ot[yt];ec(lt,V,P,k),O.add(lt)}else ec(ot,V,P,k),O.add(ot)}),S=M.pop(),B!==null&&B.renderEnd(),O},this.compileAsync=function(v,P,V=null){let O=this.compile(v,P,V);return new Promise(k=>{function ot(){if(O.forEach(function(yt){let mt=Pt.get(yt).currentProgram;(mt===void 0||mt.isReady())&&O.delete(yt)}),O.size===0){k(v);return}setTimeout(ot,10)}ae.get("KHR_parallel_shader_compile")!==null?ot():setTimeout(ot,10)})};let bo=null;function mu(v){bo&&bo(v)}function nc(){ei.stop()}function ic(){ei.start()}let ei=new eu;ei.setAnimationLoop(mu),typeof self<"u"&&ei.setContext(self),this.setAnimationLoop=function(v){bo=v,et.setAnimationLoop(v),v===null?ei.stop():ei.start()},et.addEventListener("sessionstart",nc),et.addEventListener("sessionend",ic),this.render=function(v,P){if(P!==void 0&&P.isCamera!==!0){wt("WebGLRenderer.render: camera is not an instance of THREE.Camera.");return}if(U===!0)return;B!==null&&B.renderStart(v,P);let V=et.enabled===!0&&et.isPresenting===!0,O=D!==null&&($===null||V)&&D.begin(R,$);if(v.matrixWorldAutoUpdate===!0&&v.updateMatrixWorld(),P.parent===null&&P.matrixWorldAutoUpdate===!0&&P.updateMatrixWorld(),et.enabled===!0&&et.isPresenting===!0&&(D===null||D.isCompositing()===!1)&&(et.cameraAutoUpdate===!0&&et.updateCamera(P),P=et.getCamera()),v.isScene===!0&&v.onBeforeRender(R,v,P,$),S=q.get(v,M.length),S.init(P),S.state.textureUnits=Nt.getTextureUnits(),M.push(S),re.multiplyMatrices(P.projectionMatrix,P.matrixWorldInverse),P.isArrayCamera?Me.setFromArrayCamera(P):Ht.setFromProjectionMatrix(re,Qe,P.reversedDepth),Ze=this.localClippingEnabled,ce=Y.init(this.clippingPlanes,Ze),A=at.get(v,d.length),A.init(),d.push(A),this.info.render.frame++,et.enabled===!0&&et.isPresenting===!0){let yt=R.xr.getDepthSensingMesh();yt!==null&&To(yt,P,-1/0,R.sortObjects)}To(v,P,0,R.sortObjects),A.finish(),B!==null&&B.updateLights(S.state.lightsArray),R.sortObjects===!0&&A.sort(Ft,ue),Je=et.enabled===!1||et.isPresenting===!1||et.hasDepthSensing()===!1,Je&&xt.addToRenderList(A,v),this.info.autoReset===!0&&this.info.reset(),ce===!0&&Y.beginShadows();let k=S.state.shadowsArray;if(st.render(k,v,P),ce===!0&&Y.endShadows(),(O&&D.hasRenderPass())===!1){let yt=A.opaque,lt=A.transmissive;if(S.setupLights(),P.isArrayCamera){let mt=P.cameras;if(lt.length>0)for(let Et=0,Lt=mt.length;Et<Lt;Et++){let Wt=mt[Et];rc(yt,lt,v,Wt)}Je&&xt.render(v);for(let Et=0,Lt=mt.length;Et<Lt;Et++){let Wt=mt[Et];sc(A,v,Wt,Wt.viewport)}}else lt.length>0&&rc(yt,lt,v,P),Je&&xt.render(v),sc(A,v,P)}$!==null&&G===0&&(Nt.updateMultisampleRenderTarget($),Nt.updateRenderTargetMipmap($)),O&&D.end(R),v.isScene===!0&&v.onAfterRender(R,v,P),ct.resetDefaultState(),W=-1,j=null,M.pop(),M.length>0?(S=M[M.length-1],Nt.setTextureUnits(S.state.textureUnits),ce===!0&&Y.setGlobalState(R.clippingPlanes,S.state.camera)):S=null,d.pop(),d.length>0?A=d[d.length-1]:A=null,B!==null&&B.renderEnd()};function To(v,P,V,O){if(v.visible===!1)return;if(v.layers.test(P.layers)){if(v.isGroup)V=v.renderOrder;else if(v.isLOD)v.autoUpdate===!0&&v.update(P);else if(v.isLight)S.pushLight(v),v.castShadow&&S.pushShadow(v);else if(v.isSprite){let yt=P.isArrayCamera?Me:Ht;if(!v.frustumCulled||v.intersectsFrustum(yt)){O&&Se.setFromMatrixPosition(v.matrixWorld).applyMatrix4(re);let lt=Q.update(v),mt=v.material;mt.visible&&A.push(v,lt,mt,V,Se.z,null,P)}}else if(v.isMesh||v.isLine||v.isPoints){let yt=P.isArrayCamera?Me:Ht;if(!v.frustumCulled||v.intersectsFrustum(yt)){let lt=Q.update(v),mt=v.material;if(O&&(v.boundingSphere!==void 0?(v.boundingSphere===null&&v.computeBoundingSphere(),Se.copy(v.boundingSphere.center)):(lt.boundingSphere===null&&lt.computeBoundingSphere(),Se.copy(lt.boundingSphere.center)),Se.applyMatrix4(v.matrixWorld).applyMatrix4(re)),Array.isArray(mt)){let Et=lt.groups;for(let Lt=0,Wt=Et.length;Lt<Wt;Lt++){let bt=Et[Lt],Vt=mt[bt.materialIndex];Vt&&Vt.visible&&A.push(v,lt,Vt,V,Se.z,bt,P)}}else mt.visible&&A.push(v,lt,mt,V,Se.z,null,P)}}}let ot=v.children;for(let yt=0,lt=ot.length;yt<lt;yt++)To(ot[yt],P,V,O)}function sc(v,P,V,O){let{opaque:k,transmissive:ot,transparent:yt}=v;S.setupLightsView(V),ce===!0&&Y.setGlobalState(R.clippingPlanes,V),O&&rt.viewport(gt.copy(O)),k.length>0&&hr(k,P,V),ot.length>0&&hr(ot,P,V),yt.length>0&&hr(yt,P,V),rt.buffers.depth.setTest(!0),rt.buffers.depth.setMask(!0),rt.buffers.color.setMask(!0),rt.setPolygonOffset(!1)}function rc(v,P,V,O){if((V.isScene===!0?V.overrideMaterial:null)!==null)return;if(S.state.transmissionRenderTarget[O.id]===void 0){let bt=ae.has("EXT_color_buffer_half_float")||ae.has("EXT_color_buffer_float");S.state.transmissionRenderTarget[O.id]=new Xe(1,1,{generateMipmaps:!0,type:bt?fn:ze,minFilter:fi,samples:Math.max(4,oe.samples),stencilBuffer:r,resolveDepthBuffer:!1,resolveStencilBuffer:!1,storeMultisampledDepthBuffer:!1,storeMultisampledStencilBuffer:!1,colorSpace:Xt.workingColorSpace})}let ot=S.state.transmissionRenderTarget[O.id],yt=O.viewport||gt;ot.setSize(yt.z*R.transmissionResolutionScale,yt.w*R.transmissionResolutionScale);let lt=R.getRenderTarget(),mt=R.getActiveCubeFace(),Et=R.getActiveMipmapLevel();R.setRenderTarget(ot),R.getClearColor(Z),ft=R.getClearAlpha(),ft<1&&R.setClearColor(16777215,.5),R.clear(),Je&&xt.render(V);let Lt=R.toneMapping;R.toneMapping=bn;let Wt=O.viewport;if(O.viewport!==void 0&&(O.viewport=void 0),S.setupLightsView(O),ce===!0&&Y.setGlobalState(R.clippingPlanes,O),hr(v,V,O),Nt.updateMultisampleRenderTarget(ot),Nt.updateRenderTargetMipmap(ot),ae.has("WEBGL_multisampled_render_to_texture")===!1){let bt=!1;for(let Vt=0,he=P.length;Vt<he;Vt++){let te=P[Vt],{object:jt,geometry:Te,material:Mt,group:Pe}=te;if(Mt.side===en&&jt.layers.test(O.layers)){let Zt=Mt.side;Mt.side=be,Mt.needsUpdate=!0,ac(jt,V,O,Te,Mt,Pe),Mt.side=Zt,Mt.needsUpdate=!0,bt=!0}}bt===!0&&(Nt.updateMultisampleRenderTarget(ot),Nt.updateRenderTargetMipmap(ot))}R.setRenderTarget(lt,mt,Et),R.setClearColor(Z,ft),Wt!==void 0&&(O.viewport=Wt),R.toneMapping=Lt}function hr(v,P,V){let O=P.isScene===!0?P.overrideMaterial:null;for(let k=0,ot=v.length;k<ot;k++){let yt=v[k],{object:lt,geometry:mt,group:Et}=yt,Lt=yt.material;Lt.allowOverride===!0&&O!==null&&(Lt=O),lt.layers.test(V.layers)&&ac(lt,P,V,mt,Lt,Et)}}function ac(v,P,V,O,k,ot){B!==null&&k.isNodeMaterial&&B.setObject(v,k),v.onBeforeRender(R,P,V,O,k,ot),v.modelViewMatrix.multiplyMatrices(V.matrixWorldInverse,v.matrixWorld),v.normalMatrix.getNormalMatrix(v.modelViewMatrix),k.onBeforeRender(R,P,V,O,v,ot),k.transparent===!0&&k.side===en&&k.forceSinglePass===!1?(k.side=be,k.needsUpdate=!0,R.renderBufferDirect(V,P,O,k,v,ot),k.side=$n,k.needsUpdate=!0,R.renderBufferDirect(V,P,O,k,v,ot),k.side=en):R.renderBufferDirect(V,P,O,k,v,ot),v.onAfterRender(R,P,V,O,k,ot)}function oc(v){let P=0;for(let V of v)V.texture!==null&&P++;return P}function ns(v,P,V){P.isScene!==!0&&(P=Ve);let O=Pt.get(v),k=S.state.lights,ot=S.state.shadowsArray,yt=k.state.version,lt=K.getParameters(v,k.state,ot,P,V,S.state.lightProbeGridArray),mt=K.getProgramCacheKey(lt),Et=O.programs;O.environment=v.isMeshStandardMaterial||v.isMeshLambertMaterial||v.isMeshPhongMaterial?P.environment:null,O.fog=P.fog;let Lt=v.isMeshStandardMaterial||v.isMeshLambertMaterial&&!v.envMap||v.isMeshPhongMaterial&&!v.envMap;O.envMap=b.get(v.envMap||O.environment,Lt),O.envMapRotation=O.environment!==null&&v.envMap===null?P.environmentRotation:v.envMapRotation,Et===void 0&&(v.addEventListener("dispose",Bt),Et=new Map,O.programs=Et,O.programVariants=new Map);let Wt=Et.get(mt);if(Wt!==void 0){if(O.currentProgram===Wt&&O.lightsStateVersion===yt)return cc(v,lt),Wt}else lt.uniforms=K.getUniforms(v),B!==null&&v.isNodeMaterial&&B.build(v,V,lt),v.onBeforeCompile(lt,R),Wt=K.acquireProgram(lt,mt),Et.set(mt,Wt),O.uniforms=lt.uniforms;let bt=O.uniforms;return(!v.isShaderMaterial&&!v.isRawShaderMaterial||v.clipping===!0)&&(bt.clippingPlanes=Y.uniform),cc(v,lt),O.needsLights=vu(v),O.lightsStateVersion=yt,O.needsLights&&(bt.ambientLightColor.value=k.state.ambient,bt.sunLights.value=k.state.sun,bt.sunLightShadows.value=k.state.sunShadow,bt.directionalLights.value=k.state.directional,bt.directionalLightShadows.value=k.state.directionalShadow,bt.spotLights.value=k.state.spot,bt.spotLightShadows.value=k.state.spotShadow,bt.rectAreaLights.value=k.state.rectArea,bt.ltc_1.value=k.state.rectAreaLTC1,bt.ltc_2.value=k.state.rectAreaLTC2,bt.pointLights.value=k.state.point,bt.pointLightShadows.value=k.state.pointShadow,bt.hemisphereLights.value=k.state.hemi,bt.sunShadowMatrix.value=k.state.sunShadowMatrix,bt.sunShadowCascade.value=k.state.sunShadowCascade,bt.directionalShadowMatrix.value=k.state.directionalShadowMatrix,bt.spotLightMatrix.value=k.state.spotLightMatrix,bt.spotLightMap.value=k.state.spotLightMap,bt.pointShadowMatrix.value=k.state.pointShadowMatrix),O.numLightProbeGrids=oc(S.state.lightProbeGridArray),O.currentProgram=Wt,O.uniformsList=null,Wt}function gu(v,P,V,O,k){let ot=Pt.get(v),yt=ot.currentProgram.id+","+O+","+k,lt=ot.programVariants.get(yt);return lt===void 0?(lt=ns(v,P,V),ot.programVariants.set(yt,lt)):(ot.currentProgram=lt,ot.uniformsList=null,ot.outputColorSpace=O,ot.toneMapping=k),lt}function lc(v){if(v.uniformsList===null){let P=v.currentProgram.getUniforms();v.uniformsList=Qi.seqWithValue(P.seq,v.uniforms)}return v.uniformsList}function cc(v,P){let V=Pt.get(v);V.outputColorSpace=P.outputColorSpace,V.batching=P.batching,V.batchingColor=P.batchingColor,V.instancing=P.instancing,V.instancingColor=P.instancingColor,V.instancingMorph=P.instancingMorph,V.skinning=P.skinning,V.morphTargets=P.morphTargets,V.morphNormals=P.morphNormals,V.morphColors=P.morphColors,V.morphTargetsCount=P.morphTargetsCount,V.numClippingPlanes=P.numClippingPlanes,V.numIntersection=P.numClipIntersection,V.vertexAlphas=P.vertexAlphas,V.vertexTangents=P.vertexTangents,V.toneMapping=P.toneMapping}function _u(v,P,V,O,k){P.isScene!==!0&&(P=Ve),Nt.resetTextureUnits();let ot=P.fog,yt=O.isMeshStandardMaterial||O.isMeshLambertMaterial||O.isMeshPhongMaterial?P.environment:null,lt=$===null?R.outputColorSpace:$.isXRRenderTarget===!0?$.texture.colorSpace:Xt.workingColorSpace,mt=O.isMeshStandardMaterial||O.isMeshLambertMaterial&&!O.envMap||O.isMeshPhongMaterial&&!O.envMap,Et=b.get(O.envMap||yt,mt),Lt=O.vertexColors===!0&&!!V.attributes.color&&V.attributes.color.itemSize===4,Wt=!!V.attributes.tangent&&(!!O.normalMap||O.anisotropy>0),bt=!!V.morphAttributes.position,Vt=!!V.morphAttributes.normal,he=!!V.morphAttributes.color,te=bn;O.toneMapped&&($===null||$.isXRRenderTarget===!0)&&(te=R.toneMapping);let jt=V.morphAttributes.position||V.morphAttributes.normal||V.morphAttributes.color,Te=jt!==void 0?jt.length:0,Mt=Pt.get(O),Pe=S.state.lights;if(ce===!0&&(Ze===!0||v!==j)){let ne=v===j&&O.id===W;Y.setState(O,v,ne)}let Zt=!1,ni=!1;O.version===Mt.__version?Mt.needsLights&&Mt.lightsStateVersion!==Pe.state.version||k.isBatchedMesh&&Mt.batching===!1||!k.isBatchedMesh&&Mt.batching===!0||k.isBatchedMesh&&Mt.batchingColor===!0&&k._colorsTexture===null||k.isBatchedMesh&&Mt.batchingColor===!1&&k._colorsTexture!==null||k.isInstancedMesh&&Mt.instancing===!1||!k.isInstancedMesh&&Mt.instancing===!0||k.isSkinnedMesh&&Mt.skinning===!1||!k.isSkinnedMesh&&Mt.skinning===!0||k.isInstancedMesh&&Mt.instancingColor===!0&&k.instanceColor===null||k.isInstancedMesh&&Mt.instancingColor===!1&&k.instanceColor!==null||k.isInstancedMesh&&Mt.instancingMorph===!0&&k.morphTexture===null||k.isInstancedMesh&&Mt.instancingMorph===!1&&k.morphTexture!==null||Mt.envMap!==Et||O.fog===!0&&Mt.fog!==ot||Mt.numClippingPlanes!==void 0&&(Mt.numClippingPlanes!==Y.numPlanes||Mt.numIntersection!==Y.numIntersection)||Mt.vertexAlphas!==Lt||Mt.vertexTangents!==Wt||Mt.morphTargets!==bt||Mt.morphNormals!==Vt||Mt.morphColors!==he||Mt.morphTargetsCount!==Te||Mt.numLightProbeGrids!==oc(S.state.lightProbeGridArray)?Zt=!0:(Mt.outputColorSpace!==lt||Mt.toneMapping!==te)&&(ni=!0):(Zt=!0,Mt.__version=O.version);let Ee=Mt.currentProgram;(Zt===!0||ni===!0)&&(Ee=ni===!0?gu(O,P,k,lt,te):ns(O,P,k),B&&O.isNodeMaterial&&B.onUpdateProgram(O,Ee,Mt));let ur=!1,Bn=!1,ii=!1,qt=Ee.getUniforms(),ve=Mt.uniforms;if(rt.useProgram(Ee.program)&&(ur=!0,Bn=!0,ii=!0),O.id!==W&&(W=O.id,Bn=!0),ur||j!==v){rt.buffers.depth.getReversed()&&v.reversedDepth!==!0&&(v._reversedDepth=!0,v.updateProjectionMatrix()),qt.setValue(L,"projectionMatrix",v.projectionMatrix),qt.setValue(L,"viewMatrix",v.matrixWorldInverse);let me=qt.map.cameraPosition;me!==void 0&&me.setValue(L,nn.setFromMatrixPosition(v.matrixWorld)),oe.logarithmicDepthBuffer&&qt.setValue(L,"logDepthBufFC",2/(Math.log(v.far+1)/Math.LN2)),(O.isMeshPhongMaterial||O.isMeshToonMaterial||O.isMeshLambertMaterial||O.isMeshBasicMaterial||O.isMeshStandardMaterial||O.isShaderMaterial)&&qt.setValue(L,"isOrthographic",v.isOrthographicCamera===!0),j!==v&&(j=v,Bn=!0,ii=!0)}if(Mt.needsLights&&(Pe.state.sunShadowMap.length>0&&qt.setValue(L,"sunShadowMap",Pe.state.sunShadowMap,Nt),Pe.state.directionalShadowMap.length>0&&qt.setValue(L,"directionalShadowMap",Pe.state.directionalShadowMap,Nt),Pe.state.spotShadowMap.length>0&&qt.setValue(L,"spotShadowMap",Pe.state.spotShadowMap,Nt),Pe.state.pointShadowMap.length>0&&qt.setValue(L,"pointShadowMap",Pe.state.pointShadowMap,Nt)),k.isSkinnedMesh){qt.setOptional(L,k,"bindMatrix"),qt.setOptional(L,k,"bindMatrixInverse");let ne=k.skeleton;ne&&(ne.boneTexture===null&&ne.computeBoneTexture(),qt.setValue(L,"boneTexture",ne.boneTexture,Nt))}k.isBatchedMesh&&(qt.setOptional(L,k,"batchingTexture"),qt.setValue(L,"batchingTexture",k._matricesTexture,Nt),qt.setOptional(L,k,"batchingIdTexture"),qt.setValue(L,"batchingIdTexture",k._indirectTexture,Nt),qt.setOptional(L,k,"batchingColorTexture"),k._colorsTexture!==null&&qt.setValue(L,"batchingColorTexture",k._colorsTexture,Nt));let rn=V.morphAttributes;if((rn.position!==void 0||rn.normal!==void 0||rn.color!==void 0)&&w.update(k,V,Ee),(Bn||Mt.receiveShadow!==k.receiveShadow)&&(Mt.receiveShadow=k.receiveShadow,qt.setValue(L,"receiveShadow",k.receiveShadow)),(O.isMeshStandardMaterial||O.isMeshLambertMaterial||O.isMeshPhongMaterial)&&O.envMap===null&&P.environment!==null&&(ve.envMapIntensity.value=P.environmentIntensity),ve.dfgLUT!==void 0&&(ve.dfgLUT.value=d_()),Bn){if(qt.setValue(L,"toneMappingExposure",R.toneMappingExposure),Mt.needsLights&&xu(ve,ii),ot&&O.fog===!0&&it.refreshFogUniforms(ve,ot),it.refreshMaterialUniforms(ve,O,pt,At,S.state.transmissionRenderTarget[v.id]),Mt.needsLights&&Mt.numLightProbeGrids>0){let ne=E,me=0;for(let mn of S.state.lightProbeGridArray)mn.texture!==null&&(ne.textures[me]=mn.texture,ne.min[me]=mn.boundingBox.min,ne.max[me]=mn.boundingBox.max,ne.resolution[me]=mn.resolution,ne.intensity[me]=mn.intensity,me++);for(let mn in ne)ne[mn].length=me;ve.probesSH.value=ne.textures,ve.probesMin.value=ne.min,ve.probesMax.value=ne.max,ve.probesResolution.value=ne.resolution,ve.probesIntensity.value=ne.intensity}Qi.upload(L,lc(Mt),ve,Nt)}if(O.isShaderMaterial&&O.uniformsNeedUpdate===!0&&(Qi.upload(L,lc(Mt),ve,Nt),O.uniformsNeedUpdate=!1),O.isSpriteMaterial&&qt.setValue(L,"center",k.center),qt.setValue(L,"modelViewMatrix",k.modelViewMatrix),qt.setValue(L,"normalMatrix",k.normalMatrix),qt.setValue(L,"modelMatrix",k.matrixWorld),O.uniformsGroups!==void 0){let ne=O.uniformsGroups;for(let me=0,mn=ne.length;me<mn;me++){let uc=ne[me];ht.update(uc,Ee),ht.bind(uc,Ee)}}return Ee}function xu(v,P){v.ambientLightColor.needsUpdate=P,v.sunLights.needsUpdate=P,v.sunLightShadows.needsUpdate=P,v.directionalLights.needsUpdate=P,v.directionalLightShadows.needsUpdate=P,v.pointLights.needsUpdate=P,v.pointLightShadows.needsUpdate=P,v.spotLights.needsUpdate=P,v.spotLightShadows.needsUpdate=P,v.rectAreaLights.needsUpdate=P,v.hemisphereLights.needsUpdate=P}function vu(v){return v.isMeshLambertMaterial||v.isMeshToonMaterial||v.isMeshPhongMaterial||v.isMeshStandardMaterial||v.isShadowMaterial||v.isShaderMaterial&&v.lights===!0}this.getActiveCubeFace=function(){return J},this.getActiveMipmapLevel=function(){return G},this.getRenderTarget=function(){return $},this.setRenderTargetTextures=function(v,P,V){let O=Pt.get(v);O.__autoAllocateDepthBuffer=v.resolveDepthBuffer===!1,O.__autoAllocateDepthBuffer===!1&&(O.__useRenderToTexture=!1),Pt.get(v.texture).__webglTexture=P,Pt.get(v.depthTexture).__webglTexture=O.__autoAllocateDepthBuffer?void 0:V,O.__hasExternalTextures=!0},this.setRenderTargetFramebuffer=function(v,P){let V=Pt.get(v);V.__webglFramebuffer=P,V.__useDefaultFramebuffer=P===void 0},this.setRenderTarget=function(v,P=0,V=0){$=v,J=P,G=V;let O=null,k=!1,ot=!1;if(v){let lt=Pt.get(v);if(lt.__useDefaultFramebuffer!==void 0){rt.bindFramebuffer(L.FRAMEBUFFER,lt.__webglFramebuffer),gt.copy(v.viewport),_t.copy(v.scissor),Gt=v.scissorTest,rt.viewport(gt),rt.scissor(_t),rt.setScissorTest(Gt),W=-1;return}else if(lt.__webglFramebuffer===void 0)Nt.setupRenderTarget(v);else if(lt.__hasExternalTextures)Nt.rebindTextures(v,Pt.get(v.texture).__webglTexture,Pt.get(v.depthTexture).__webglTexture);else if(v.depthBuffer){let Lt=v.depthTexture;if(lt.__boundDepthTexture!==Lt){if(Lt!==null&&Pt.has(Lt)&&(v.width!==Lt.image.width||v.height!==Lt.image.height))throw new Error("THREE.WebGLRenderer: Attached DepthTexture is initialized to the incorrect size.");Nt.setupDepthRenderbuffer(v)}}let mt=v.texture;(mt.isData3DTexture||mt.isDataArrayTexture||mt.isCompressedArrayTexture)&&(ot=!0);let Et=Pt.get(v).__webglFramebuffer;v.isWebGLCubeRenderTarget?(Array.isArray(Et[P])?O=Et[P][V]:O=Et[P],k=!0):v.samples>0&&Nt.useMultisampledRTT(v)===!1?O=Pt.get(v).__webglMultisampledFramebuffer:Array.isArray(Et)?O=Et[V]:O=Et,gt.copy(v.viewport),_t.copy(v.scissor),Gt=v.scissorTest}else gt.copy(Ct).multiplyScalar(pt).round(),_t.copy($t).multiplyScalar(pt).round(),Gt=se;if(V!==0&&(O=I),rt.bindFramebuffer(L.FRAMEBUFFER,O)&&rt.drawBuffers(v,O),rt.viewport(gt),rt.scissor(_t),rt.setScissorTest(Gt),k){let lt=Pt.get(v.texture);L.framebufferTexture2D(L.FRAMEBUFFER,L.COLOR_ATTACHMENT0,L.TEXTURE_CUBE_MAP_POSITIVE_X+P,lt.__webglTexture,V)}else if(ot){let lt=P;for(let mt=0;mt<v.textures.length;mt++){let Et=Pt.get(v.textures[mt]);L.framebufferTextureLayer(L.FRAMEBUFFER,L.COLOR_ATTACHMENT0+mt,Et.__webglTexture,V,lt)}}else if(v!==null&&V!==0){let lt=Pt.get(v.texture);L.framebufferTexture2D(L.FRAMEBUFFER,L.COLOR_ATTACHMENT0,L.TEXTURE_2D,lt.__webglTexture,V)}W=-1};function hc(v){let P=Pt.get(v);return(P.__readFormat!==v.format||P.__readType!==v.type)&&(P.__readFormat=v.format,P.__readType=v.type,P.__formatReadable=oe.textureFormatReadable(v.format),P.__typeReadable=oe.textureTypeReadable(v.type)),P}this.readRenderTargetPixels=function(v,P,V,O,k,ot,yt,lt=0){if(!(v&&v.isWebGLRenderTarget)){wt("WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");return}let mt=Pt.get(v).__webglFramebuffer;if(v.isWebGLCubeRenderTarget&&yt!==void 0&&(mt=mt[yt]),Array.isArray(mt)&&(mt=mt[0]),mt){let Et=rt.getBoundFramebuffer(L.READ_FRAMEBUFFER);rt.bindFramebuffer(L.READ_FRAMEBUFFER,mt);try{let Lt=v.textures[lt],Wt=Lt.format,bt=Lt.type;v.textures.length>1&&L.readBuffer(L.COLOR_ATTACHMENT0+lt);let Vt=hc(Lt);if(Vt.__formatReadable===!1){wt("WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.");return}if(Vt.__typeReadable===!1){wt("WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");return}P>=0&&P<=v.width-O&&V>=0&&V<=v.height-k&&L.readPixels(P,V,O,k,nt.convert(Wt),nt.convert(bt),ot)}finally{rt.bindFramebuffer(L.READ_FRAMEBUFFER,Et)}}},this.readRenderTargetPixelsAsync=async function(v,P,V,O,k,ot,yt,lt=0){if(!(v&&v.isWebGLRenderTarget))throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");let mt=Pt.get(v).__webglFramebuffer;if(v.isWebGLCubeRenderTarget&&yt!==void 0&&(mt=mt[yt]),Array.isArray(mt)&&(mt=mt[0]),mt)if(P>=0&&P<=v.width-O&&V>=0&&V<=v.height-k){let Et=rt.getBoundFramebuffer(L.READ_FRAMEBUFFER);rt.bindFramebuffer(L.READ_FRAMEBUFFER,mt);let Lt=v.textures[lt],Wt=Lt.format,bt=Lt.type;v.textures.length>1&&L.readBuffer(L.COLOR_ATTACHMENT0+lt);let Vt=hc(Lt);if(Vt.__formatReadable===!1)throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");if(Vt.__typeReadable===!1)throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");let he=L.createBuffer();L.bindBuffer(L.PIXEL_PACK_BUFFER,he),L.bufferData(L.PIXEL_PACK_BUFFER,ot.byteLength,L.STREAM_READ),L.readPixels(P,V,O,k,nt.convert(Wt),nt.convert(bt),0),L.bindBuffer(L.PIXEL_PACK_BUFFER,null),rt.bindFramebuffer(L.READ_FRAMEBUFFER,Et);let te=L.fenceSync(L.SYNC_GPU_COMMANDS_COMPLETE,0);return L.flush(),await wh(L,te,4),L.bindBuffer(L.PIXEL_PACK_BUFFER,he),L.getBufferSubData(L.PIXEL_PACK_BUFFER,0,ot),L.bindBuffer(L.PIXEL_PACK_BUFFER,null),L.deleteBuffer(he),L.deleteSync(te),ot}else throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.")},this.copyFramebufferToTexture=function(v,P=null,V=0){let O=Math.pow(2,-V),k=Math.floor(v.image.width*O),ot=Math.floor(v.image.height*O),yt=P!==null?P.x:0,lt=P!==null?P.y:0;Nt.setTexture2D(v,0),rt.activeTexture(L.TEXTURE0),L.copyTexSubImage2D(L.TEXTURE_2D,V,0,0,yt,lt,k,ot),rt.unbindTexture()},this.copyTextureToTexture=function(v,P,V=null,O=null,k=0,ot=0){let yt,lt,mt,Et,Lt,Wt,bt,Vt,he,te=v.isCompressedTexture?v.mipmaps[ot]:v.image;if(V!==null)yt=V.max.x-V.min.x,lt=V.max.y-V.min.y,mt=V.isBox3?V.max.z-V.min.z:1,Et=V.min.x,Lt=V.min.y,Wt=V.isBox3?V.min.z:0;else{let qt=Math.pow(2,-k);yt=Math.floor(v.width*qt),lt=Math.floor(v.height*qt),v.isDataArrayTexture?mt=te.depth:v.isData3DTexture?mt=Math.floor(te.depth*qt):mt=1,Et=0,Lt=0,Wt=0}O!==null?(bt=O.x,Vt=O.y,he=O.z):(bt=0,Vt=0,he=0);let jt=nt.convert(P.format),Te=nt.convert(P.type),Mt;P.isData3DTexture?(Nt.setTexture3D(P,0),Mt=L.TEXTURE_3D):P.isDataArrayTexture||P.isCompressedArrayTexture?(Nt.setTexture2DArray(P,0),Mt=L.TEXTURE_2D_ARRAY):(Nt.setTexture2D(P,0),Mt=L.TEXTURE_2D),rt.activeTexture(L.TEXTURE0),rt.pixelStorei(L.UNPACK_FLIP_Y_WEBGL,P.flipY),rt.pixelStorei(L.UNPACK_PREMULTIPLY_ALPHA_WEBGL,P.premultiplyAlpha),rt.pixelStorei(L.UNPACK_ALIGNMENT,P.unpackAlignment);let Pe=rt.getParameter(L.UNPACK_ROW_LENGTH),Zt=rt.getParameter(L.UNPACK_IMAGE_HEIGHT),ni=rt.getParameter(L.UNPACK_SKIP_PIXELS),Ee=rt.getParameter(L.UNPACK_SKIP_ROWS),ur=rt.getParameter(L.UNPACK_SKIP_IMAGES);rt.pixelStorei(L.UNPACK_ROW_LENGTH,te.width),rt.pixelStorei(L.UNPACK_IMAGE_HEIGHT,te.height),rt.pixelStorei(L.UNPACK_SKIP_PIXELS,Et),rt.pixelStorei(L.UNPACK_SKIP_ROWS,Lt),rt.pixelStorei(L.UNPACK_SKIP_IMAGES,Wt);let Bn=v.isDataArrayTexture||v.isData3DTexture,ii=P.isDataArrayTexture||P.isData3DTexture;if(v.isDepthTexture){let qt=Pt.get(v),ve=Pt.get(P),rn=Pt.get(qt.__renderTarget),ne=Pt.get(ve.__renderTarget);rt.bindFramebuffer(L.READ_FRAMEBUFFER,rn.__webglFramebuffer),rt.bindFramebuffer(L.DRAW_FRAMEBUFFER,ne.__webglFramebuffer);for(let me=0;me<mt;me++)Bn&&(L.framebufferTextureLayer(L.READ_FRAMEBUFFER,L.COLOR_ATTACHMENT0,Pt.get(v).__webglTexture,k,Wt+me),L.framebufferTextureLayer(L.DRAW_FRAMEBUFFER,L.COLOR_ATTACHMENT0,Pt.get(P).__webglTexture,ot,he+me)),L.blitFramebuffer(Et,Lt,Et+yt,Lt+lt,bt,Vt,bt+yt,Vt+lt,L.DEPTH_BUFFER_BIT,L.NEAREST);rt.bindFramebuffer(L.READ_FRAMEBUFFER,null),rt.bindFramebuffer(L.DRAW_FRAMEBUFFER,null)}else if(k!==0||v.isRenderTargetTexture||Pt.has(v)){let qt=Pt.get(v),ve=Pt.get(P);rt.bindFramebuffer(L.READ_FRAMEBUFFER,z),rt.bindFramebuffer(L.DRAW_FRAMEBUFFER,H);for(let rn=0;rn<mt;rn++)Bn?L.framebufferTextureLayer(L.READ_FRAMEBUFFER,L.COLOR_ATTACHMENT0,qt.__webglTexture,k,Wt+rn):L.framebufferTexture2D(L.READ_FRAMEBUFFER,L.COLOR_ATTACHMENT0,L.TEXTURE_2D,qt.__webglTexture,k),ii?L.framebufferTextureLayer(L.DRAW_FRAMEBUFFER,L.COLOR_ATTACHMENT0,ve.__webglTexture,ot,he+rn):L.framebufferTexture2D(L.DRAW_FRAMEBUFFER,L.COLOR_ATTACHMENT0,L.TEXTURE_2D,ve.__webglTexture,ot),k!==0?L.blitFramebuffer(Et,Lt,Et+yt,Lt+lt,bt,Vt,bt+yt,Vt+lt,L.COLOR_BUFFER_BIT,L.NEAREST):ii?L.copyTexSubImage3D(Mt,ot,bt,Vt,he+rn,Et,Lt,yt,lt):L.copyTexSubImage2D(Mt,ot,bt,Vt,Et,Lt,yt,lt);rt.bindFramebuffer(L.READ_FRAMEBUFFER,null),rt.bindFramebuffer(L.DRAW_FRAMEBUFFER,null)}else ii?v.isDataTexture||v.isData3DTexture?L.texSubImage3D(Mt,ot,bt,Vt,he,yt,lt,mt,jt,Te,te.data):P.isCompressedArrayTexture?L.compressedTexSubImage3D(Mt,ot,bt,Vt,he,te.width,te.height,mt,jt,te.data):L.texSubImage3D(Mt,ot,bt,Vt,he,yt,lt,mt,jt,Te,te):v.isDataTexture?L.texSubImage2D(L.TEXTURE_2D,ot,bt,Vt,yt,lt,jt,Te,te.data):v.isCompressedTexture?L.compressedTexSubImage2D(L.TEXTURE_2D,ot,bt,Vt,te.width,te.height,jt,te.data):L.texSubImage2D(L.TEXTURE_2D,ot,bt,Vt,yt,lt,jt,Te,te);rt.pixelStorei(L.UNPACK_ROW_LENGTH,Pe),rt.pixelStorei(L.UNPACK_IMAGE_HEIGHT,Zt),rt.pixelStorei(L.UNPACK_SKIP_PIXELS,ni),rt.pixelStorei(L.UNPACK_SKIP_ROWS,Ee),rt.pixelStorei(L.UNPACK_SKIP_IMAGES,ur),ot===0&&P.generateMipmaps===!0&&P.mipmapsAutoUpdate===!0&&L.generateMipmap(Mt),rt.unbindTexture()},this.initRenderTarget=function(v){Pt.get(v).__webglFramebuffer===void 0&&Nt.setupRenderTarget(v)},this.initTexture=function(v){v.isCubeTexture?Nt.setTextureCube(v,0):v.isData3DTexture?Nt.setTexture3D(v,0):v.isDataArrayTexture||v.isCompressedArrayTexture?Nt.setTexture2DArray(v,0):Nt.setTexture2D(v,0),rt.unbindTexture()},this.resetState=function(){J=0,G=0,$=null,rt.reset(),ct.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return Qe}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(t){this._outputColorSpace=t;let e=this.getContext();e.drawingBufferColorSpace=Xt._getDrawingBufferColorSpace(t),e.unpackColorSpace=Xt._getUnpackColorSpace()}};var du={type:"change"},tc={type:"start"},pu={type:"end"},Mo=new Hn,fu=new We,f_=Math.cos(70*Ll.DEG2RAD),xe=new N,ke=2*Math.PI,Jt={NONE:-1,ROTATE:0,DOLLY:1,PAN:2,TOUCH_ROTATE:3,TOUCH_PAN:4,TOUCH_DOLLY_PAN:5,TOUCH_DOLLY_ROTATE:6},Ql=1e-6,So=class extends Zs{constructor(t,e=null){super(t,e),this.state=Jt.NONE,this.target=new N,this.cursor=new N,this.minDistance=0,this.maxDistance=1/0,this.minZoom=0,this.maxZoom=1/0,this.minTargetRadius=0,this.maxTargetRadius=1/0,this.minPolarAngle=0,this.maxPolarAngle=Math.PI,this.minAzimuthAngle=-1/0,this.maxAzimuthAngle=1/0,this.enableDamping=!1,this.dampingFactor=.05,this.enableZoom=!0,this.zoomSpeed=1,this.enableRotate=!0,this.rotateSpeed=1,this.keyRotateSpeed=1,this.enablePan=!0,this.panSpeed=1,this.screenSpacePanning=!0,this.keyPanSpeed=7,this.zoomToCursor=!1,this.autoRotate=!1,this.autoRotateSpeed=2,this.keys={LEFT:"ArrowLeft",UP:"ArrowUp",RIGHT:"ArrowRight",BOTTOM:"ArrowDown"},this.mouseButtons={LEFT:Jn.ROTATE,MIDDLE:Jn.DOLLY,RIGHT:Jn.PAN},this.touches={ONE:Kn.ROTATE,TWO:Kn.DOLLY_PAN},this.target0=this.target.clone(),this.position0=this.object.position.clone(),this.zoom0=this.object.zoom,this._cursorStyle="",this._domElementKeyEvents=null,this._lastPosition=new N,this._lastQuaternion=new Ue,this._lastTargetPosition=new N,this._quat=new Ue().setFromUnitVectors(t.up,new N(0,1,0)),this._quatInverse=this._quat.clone().invert(),this._spherical=new Ji,this._sphericalDelta=new Ji,this._scale=1,this._panOffset=new N,this._rotateStart=new St,this._rotateEnd=new St,this._rotateDelta=new St,this._panStart=new St,this._panEnd=new St,this._panDelta=new St,this._dollyStart=new St,this._dollyEnd=new St,this._dollyDelta=new St,this._dollyDirection=new N,this._mouse=new St,this._performCursorZoom=!1,this._pointers=[],this._pointerPositions={},this._controlActive=!1,this._onPointerMove=m_.bind(this),this._onPointerDown=p_.bind(this),this._onPointerUp=g_.bind(this),this._onContextMenu=b_.bind(this),this._onMouseWheel=v_.bind(this),this._onKeyDown=y_.bind(this),this._onTouchStart=M_.bind(this),this._onTouchMove=S_.bind(this),this._onMouseDown=__.bind(this),this._onMouseMove=x_.bind(this),this._interceptControlDown=T_.bind(this),this._interceptControlUp=E_.bind(this),this.domElement!==null&&this.connect(this.domElement),this.update()}set cursorStyle(t){this._cursorStyle=t,t==="grab"?this.domElement.style.cursor="grab":this.domElement.style.cursor=""}get cursorStyle(){return this._cursorStyle}connect(t){super.connect(t),this.domElement.addEventListener("pointerdown",this._onPointerDown),this.domElement.addEventListener("pointercancel",this._onPointerUp),this.domElement.addEventListener("contextmenu",this._onContextMenu),this.domElement.addEventListener("wheel",this._onMouseWheel,{passive:!1}),this.domElement.ownerDocument.addEventListener("keydown",this._interceptControlDown,{passive:!0,capture:!0}),this.domElement.style.touchAction="none"}disconnect(){this.state=Jt.NONE,this.domElement.removeEventListener("pointerdown",this._onPointerDown),this.domElement.ownerDocument.removeEventListener("pointermove",this._onPointerMove),this.domElement.ownerDocument.removeEventListener("pointerup",this._onPointerUp),this.domElement.removeEventListener("pointercancel",this._onPointerUp),this.domElement.removeEventListener("wheel",this._onMouseWheel),this.domElement.removeEventListener("contextmenu",this._onContextMenu),this.stopListenToKeyEvents(),this.domElement.ownerDocument.removeEventListener("keydown",this._interceptControlDown,{capture:!0}),this.domElement.ownerDocument.removeEventListener("keyup",this._interceptControlUp,{capture:!0}),this._controlActive=!1,this._pointers.length=0,this._pointerPositions={},this.domElement.style.touchAction="",this._cursorStyle==="grab"&&(this.domElement.style.cursor="")}dispose(){this.disconnect()}getPolarAngle(){return this._spherical.phi}getAzimuthalAngle(){return this._spherical.theta}getDistance(){return this.object.position.distanceTo(this.target)}listenToKeyEvents(t){t.addEventListener("keydown",this._onKeyDown),this._domElementKeyEvents=t}stopListenToKeyEvents(){this._domElementKeyEvents!==null&&(this._domElementKeyEvents.removeEventListener("keydown",this._onKeyDown),this._domElementKeyEvents=null)}saveState(){this.target0.copy(this.target),this.position0.copy(this.object.position),this.zoom0=this.object.zoom}reset(){this.target.copy(this.target0),this.object.position.copy(this.position0),this.object.zoom=this.zoom0,this._sphericalDelta.set(0,0,0),this._panOffset.set(0,0,0),this.object.updateProjectionMatrix(),this.dispatchEvent(du),this.update(),this.state=Jt.NONE}pan(t,e){this._pan(t,e),this.update()}dollyIn(t){this._dollyIn(t),this.update()}dollyOut(t){this._dollyOut(t),this.update()}rotateLeft(t){this._rotateLeft(t),this.update()}rotateUp(t){this._rotateUp(t),this.update()}update(t=null){let e=this.object.position;xe.copy(e).sub(this.target),xe.applyQuaternion(this._quat),this._spherical.setFromVector3(xe),this.autoRotate&&this.state===Jt.NONE&&this._rotateLeft(this._getAutoRotationAngle(t)),this.enableDamping?(this._spherical.theta+=this._sphericalDelta.theta*this.dampingFactor,this._spherical.phi+=this._sphericalDelta.phi*this.dampingFactor):(this._spherical.theta+=this._sphericalDelta.theta,this._spherical.phi+=this._sphericalDelta.phi);let n=this.minAzimuthAngle,s=this.maxAzimuthAngle;isFinite(n)&&isFinite(s)&&(n<-Math.PI?n+=ke:n>Math.PI&&(n-=ke),s<-Math.PI?s+=ke:s>Math.PI&&(s-=ke),n<=s?this._spherical.theta=Math.max(n,Math.min(s,this._spherical.theta)):this._spherical.theta=this._spherical.theta>(n+s)/2?Math.max(n,this._spherical.theta):Math.min(s,this._spherical.theta)),this._spherical.phi=Math.max(this.minPolarAngle,Math.min(this.maxPolarAngle,this._spherical.phi)),this._spherical.makeSafe(),this.enableDamping===!0?this.target.addScaledVector(this._panOffset,this.dampingFactor):this.target.add(this._panOffset),this.target.sub(this.cursor),this.target.clampLength(this.minTargetRadius,this.maxTargetRadius),this.target.add(this.cursor);let r=!1;if(this.zoomToCursor&&this._performCursorZoom||this.object.isOrthographicCamera)this._spherical.radius=this._clampDistance(this._spherical.radius);else{let a=this._spherical.radius;this._spherical.radius=this._clampDistance(this._spherical.radius*this._scale),r=a!=this._spherical.radius}if(xe.setFromSpherical(this._spherical),xe.applyQuaternion(this._quatInverse),e.copy(this.target).add(xe),this.object.lookAt(this.target),this.enableDamping===!0?(this._sphericalDelta.theta*=1-this.dampingFactor,this._sphericalDelta.phi*=1-this.dampingFactor,this._panOffset.multiplyScalar(1-this.dampingFactor)):(this._sphericalDelta.set(0,0,0),this._panOffset.set(0,0,0)),this.zoomToCursor&&this._performCursorZoom){let a=null;if(this.object.isPerspectiveCamera){let o=xe.length();a=this._clampDistance(o*this._scale);let l=o-a;this.object.position.addScaledVector(this._dollyDirection,l),this.object.updateMatrixWorld(),r=!!l}else if(this.object.isOrthographicCamera){let o=new N(this._mouse.x,this._mouse.y,0);o.unproject(this.object);let l=this.object.zoom;this.object.zoom=Math.max(this.minZoom,Math.min(this.maxZoom,this.object.zoom/this._scale)),this.object.updateProjectionMatrix(),r=l!==this.object.zoom;let c=new N(this._mouse.x,this._mouse.y,0);c.unproject(this.object),this.object.position.sub(c).add(o),this.object.updateMatrixWorld(),a=xe.length()}else console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."),this.zoomToCursor=!1;a!==null&&(this.screenSpacePanning?this.target.set(0,0,-1).transformDirection(this.object.matrix).multiplyScalar(a).add(this.object.position):(Mo.origin.copy(this.object.position),Mo.direction.set(0,0,-1).transformDirection(this.object.matrix),Math.abs(this.object.up.dot(Mo.direction))<f_?this.object.lookAt(this.target):(fu.setFromNormalAndCoplanarPoint(this.object.up,this.target),Mo.intersectPlane(fu,this.target))))}else if(this.object.isOrthographicCamera){let a=this.object.zoom;this.object.zoom=Math.max(this.minZoom,Math.min(this.maxZoom,this.object.zoom/this._scale)),a!==this.object.zoom&&(this.object.updateProjectionMatrix(),r=!0)}return this._scale=1,this._performCursorZoom=!1,r||this._lastPosition.distanceToSquared(this.object.position)>Ql||8*(1-this._lastQuaternion.dot(this.object.quaternion))>Ql||this._lastTargetPosition.distanceToSquared(this.target)>Ql?(this.dispatchEvent(du),this._lastPosition.copy(this.object.position),this._lastQuaternion.copy(this.object.quaternion),this._lastTargetPosition.copy(this.target),!0):!1}_getAutoRotationAngle(t){return t!==null?ke/60*this.autoRotateSpeed*t:ke/60/60*this.autoRotateSpeed}_getZoomScale(t){let e=Math.abs(t*.01);return Math.pow(.95,this.zoomSpeed*e)}_rotateLeft(t){this._sphericalDelta.theta-=t}_rotateUp(t){this._sphericalDelta.phi-=t}_panLeft(t,e){xe.setFromMatrixColumn(e,0),xe.multiplyScalar(-t),this._panOffset.add(xe)}_panUp(t,e){this.screenSpacePanning===!0?xe.setFromMatrixColumn(e,1):(xe.setFromMatrixColumn(e,0),xe.crossVectors(this.object.up,xe)),xe.multiplyScalar(t),this._panOffset.add(xe)}_pan(t,e){let n=this.domElement;if(this.object.isPerspectiveCamera){let s=this.object.position;xe.copy(s).sub(this.target);let r=xe.length();r*=Math.tan(this.object.fov/2*Math.PI/180),this._panLeft(2*t*r/n.clientHeight,this.object.matrix),this._panUp(2*e*r/n.clientHeight,this.object.matrix)}else this.object.isOrthographicCamera?(this._panLeft(t*(this.object.right-this.object.left)/this.object.zoom/n.clientWidth,this.object.matrix),this._panUp(e*(this.object.top-this.object.bottom)/this.object.zoom/n.clientHeight,this.object.matrix)):(console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."),this.enablePan=!1)}_dollyOut(t){this.object.isPerspectiveCamera||this.object.isOrthographicCamera?this._scale/=t:(console.warn("WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled."),this.enableZoom=!1)}_dollyIn(t){this.object.isPerspectiveCamera||this.object.isOrthographicCamera?this._scale*=t:(console.warn("WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled."),this.enableZoom=!1)}_updateZoomParameters(t,e){if(!this.zoomToCursor)return;this._performCursorZoom=!0;let n=this.domElement.getBoundingClientRect(),s=t-n.left,r=e-n.top,a=n.width,o=n.height;this._mouse.x=s/a*2-1,this._mouse.y=-(r/o)*2+1,this._dollyDirection.set(this._mouse.x,this._mouse.y,1).unproject(this.object).sub(this.object.position).normalize()}_clampDistance(t){return Math.max(this.minDistance,Math.min(this.maxDistance,t))}_handleMouseDownRotate(t){this._rotateStart.set(t.clientX,t.clientY)}_handleMouseDownDolly(t){this._updateZoomParameters(t.clientX,t.clientY),this._dollyStart.set(t.clientX,t.clientY)}_handleMouseDownPan(t){this._panStart.set(t.clientX,t.clientY)}_handleMouseMoveRotate(t){this._rotateEnd.set(t.clientX,t.clientY),this._rotateDelta.subVectors(this._rotateEnd,this._rotateStart).multiplyScalar(this.rotateSpeed);let e=this.domElement;this._rotateLeft(ke*this._rotateDelta.x/e.clientHeight),this._rotateUp(ke*this._rotateDelta.y/e.clientHeight),this._rotateStart.copy(this._rotateEnd),this.update()}_handleMouseMoveDolly(t){this._dollyEnd.set(t.clientX,t.clientY),this._dollyDelta.subVectors(this._dollyEnd,this._dollyStart),this._dollyDelta.y>0?this._dollyOut(this._getZoomScale(this._dollyDelta.y)):this._dollyDelta.y<0&&this._dollyIn(this._getZoomScale(this._dollyDelta.y)),this._dollyStart.copy(this._dollyEnd),this.zoomToCursor&&(this._performCursorZoom=!0,this._dollyDirection.set(this._mouse.x,this._mouse.y,1).unproject(this.object).sub(this.object.position).normalize()),this.update()}_handleMouseMovePan(t){this._panEnd.set(t.clientX,t.clientY),this._panDelta.subVectors(this._panEnd,this._panStart).multiplyScalar(this.panSpeed),this._pan(this._panDelta.x,this._panDelta.y),this._panStart.copy(this._panEnd),this.update()}_handleMouseWheel(t){this._updateZoomParameters(t.clientX,t.clientY),t.deltaY<0?this._dollyIn(this._getZoomScale(t.deltaY)):t.deltaY>0&&this._dollyOut(this._getZoomScale(t.deltaY)),this.update()}_handleKeyDown(t){let e=!1;switch(t.code){case this.keys.UP:t.ctrlKey||t.metaKey||t.shiftKey?this.enableRotate&&this._rotateUp(ke*this.keyRotateSpeed/this.domElement.clientHeight):this.enablePan&&this._pan(0,this.keyPanSpeed),e=!0;break;case this.keys.BOTTOM:t.ctrlKey||t.metaKey||t.shiftKey?this.enableRotate&&this._rotateUp(-ke*this.keyRotateSpeed/this.domElement.clientHeight):this.enablePan&&this._pan(0,-this.keyPanSpeed),e=!0;break;case this.keys.LEFT:t.ctrlKey||t.metaKey||t.shiftKey?this.enableRotate&&this._rotateLeft(ke*this.keyRotateSpeed/this.domElement.clientHeight):this.enablePan&&this._pan(this.keyPanSpeed,0),e=!0;break;case this.keys.RIGHT:t.ctrlKey||t.metaKey||t.shiftKey?this.enableRotate&&this._rotateLeft(-ke*this.keyRotateSpeed/this.domElement.clientHeight):this.enablePan&&this._pan(-this.keyPanSpeed,0),e=!0;break}e&&(t.preventDefault(),this.update())}_handleTouchStartRotate(t){if(this._pointers.length===1)this._rotateStart.set(t.pageX,t.pageY);else{let e=this._getSecondPointerPosition(t),n=.5*(t.pageX+e.x),s=.5*(t.pageY+e.y);this._rotateStart.set(n,s)}}_handleTouchStartPan(t){if(this._pointers.length===1)this._panStart.set(t.pageX,t.pageY);else{let e=this._getSecondPointerPosition(t),n=.5*(t.pageX+e.x),s=.5*(t.pageY+e.y);this._panStart.set(n,s)}}_handleTouchStartDolly(t){let e=this._getSecondPointerPosition(t),n=t.pageX-e.x,s=t.pageY-e.y,r=Math.sqrt(n*n+s*s);this._dollyStart.set(0,r)}_handleTouchStartDollyPan(t){this.enableZoom&&this._handleTouchStartDolly(t),this.enablePan&&this._handleTouchStartPan(t)}_handleTouchStartDollyRotate(t){this.enableZoom&&this._handleTouchStartDolly(t),this.enableRotate&&this._handleTouchStartRotate(t)}_handleTouchMoveRotate(t){if(this._pointers.length==1)this._rotateEnd.set(t.pageX,t.pageY);else{let n=this._getSecondPointerPosition(t),s=.5*(t.pageX+n.x),r=.5*(t.pageY+n.y);this._rotateEnd.set(s,r)}this._rotateDelta.subVectors(this._rotateEnd,this._rotateStart).multiplyScalar(this.rotateSpeed);let e=this.domElement;this._rotateLeft(ke*this._rotateDelta.x/e.clientHeight),this._rotateUp(ke*this._rotateDelta.y/e.clientHeight),this._rotateStart.copy(this._rotateEnd)}_handleTouchMovePan(t){if(this._pointers.length===1)this._panEnd.set(t.pageX,t.pageY);else{let e=this._getSecondPointerPosition(t),n=.5*(t.pageX+e.x),s=.5*(t.pageY+e.y);this._panEnd.set(n,s)}this._panDelta.subVectors(this._panEnd,this._panStart).multiplyScalar(this.panSpeed),this._pan(this._panDelta.x,this._panDelta.y),this._panStart.copy(this._panEnd)}_handleTouchMoveDolly(t){let e=this._getSecondPointerPosition(t),n=t.pageX-e.x,s=t.pageY-e.y,r=Math.sqrt(n*n+s*s);this._dollyEnd.set(0,r),this._dollyDelta.set(0,Math.pow(this._dollyEnd.y/this._dollyStart.y,this.zoomSpeed)),this._dollyOut(this._dollyDelta.y),this._dollyStart.copy(this._dollyEnd);let a=(t.pageX+e.x)*.5,o=(t.pageY+e.y)*.5;this._updateZoomParameters(a,o)}_handleTouchMoveDollyPan(t){this.enableZoom&&this._handleTouchMoveDolly(t),this.enablePan&&this._handleTouchMovePan(t)}_handleTouchMoveDollyRotate(t){this.enableZoom&&this._handleTouchMoveDolly(t),this.enableRotate&&this._handleTouchMoveRotate(t)}_addPointer(t){this._pointers.push(t.pointerId)}_removePointer(t){delete this._pointerPositions[t.pointerId];for(let e=0;e<this._pointers.length;e++)if(this._pointers[e]==t.pointerId){this._pointers.splice(e,1);return}}_isTrackingPointer(t){for(let e=0;e<this._pointers.length;e++)if(this._pointers[e]==t.pointerId)return!0;return!1}_trackPointer(t){let e=this._pointerPositions[t.pointerId];e===void 0&&(e=new St,this._pointerPositions[t.pointerId]=e),e.set(t.pageX,t.pageY)}_getSecondPointerPosition(t){let e=t.pointerId===this._pointers[0]?this._pointers[1]:this._pointers[0];return this._pointerPositions[e]}_customWheelEvent(t){let e=t.deltaMode,n={clientX:t.clientX,clientY:t.clientY,deltaY:t.deltaY};switch(e){case 1:n.deltaY*=16;break;case 2:n.deltaY*=100;break}return t.ctrlKey&&!this._controlActive&&(n.deltaY*=10),n}};function p_(i){this.enabled!==!1&&(this._pointers.length===0&&(this.domElement.setPointerCapture(i.pointerId),this.domElement.ownerDocument.addEventListener("pointermove",this._onPointerMove),this.domElement.ownerDocument.addEventListener("pointerup",this._onPointerUp)),!this._isTrackingPointer(i)&&(this._addPointer(i),i.pointerType==="touch"?this._onTouchStart(i):this._onMouseDown(i),this._cursorStyle==="grab"&&(this.domElement.style.cursor="grabbing")))}function m_(i){this.enabled!==!1&&(i.pointerType==="touch"?this._onTouchMove(i):this._onMouseMove(i))}function g_(i){switch(this._removePointer(i),this._pointers.length){case 0:this.domElement.releasePointerCapture(i.pointerId),this.domElement.ownerDocument.removeEventListener("pointermove",this._onPointerMove),this.domElement.ownerDocument.removeEventListener("pointerup",this._onPointerUp),this.dispatchEvent(pu),this.state=Jt.NONE,this._cursorStyle==="grab"&&(this.domElement.style.cursor="grab");break;case 1:let t=this._pointers[0],e=this._pointerPositions[t];this._onTouchStart({pointerId:t,pageX:e.x,pageY:e.y});break}}function __(i){let t;switch(i.button){case 0:t=this.mouseButtons.LEFT;break;case 1:t=this.mouseButtons.MIDDLE;break;case 2:t=this.mouseButtons.RIGHT;break;default:t=-1}switch(t){case Jn.DOLLY:if(this.enableZoom===!1)return;this._handleMouseDownDolly(i),this.state=Jt.DOLLY;break;case Jn.ROTATE:if(i.ctrlKey||i.metaKey||i.shiftKey){if(this.enablePan===!1)return;this._handleMouseDownPan(i),this.state=Jt.PAN}else{if(this.enableRotate===!1)return;this._handleMouseDownRotate(i),this.state=Jt.ROTATE}break;case Jn.PAN:if(i.ctrlKey||i.metaKey||i.shiftKey){if(this.enableRotate===!1)return;this._handleMouseDownRotate(i),this.state=Jt.ROTATE}else{if(this.enablePan===!1)return;this._handleMouseDownPan(i),this.state=Jt.PAN}break;default:this.state=Jt.NONE}this.state!==Jt.NONE&&this.dispatchEvent(tc)}function x_(i){switch(this.state){case Jt.ROTATE:if(this.enableRotate===!1)return;this._handleMouseMoveRotate(i);break;case Jt.DOLLY:if(this.enableZoom===!1)return;this._handleMouseMoveDolly(i);break;case Jt.PAN:if(this.enablePan===!1)return;this._handleMouseMovePan(i);break}}function v_(i){this.enabled===!1||this.enableZoom===!1||this.state!==Jt.NONE||(i.preventDefault(),this.dispatchEvent(tc),this._handleMouseWheel(this._customWheelEvent(i)),this.dispatchEvent(pu))}function y_(i){this.enabled!==!1&&this._handleKeyDown(i)}function M_(i){switch(this._trackPointer(i),this._pointers.length){case 1:switch(this.touches.ONE){case Kn.ROTATE:if(this.enableRotate===!1){this.state=Jt.NONE;break}this._handleTouchStartRotate(i),this.state=Jt.TOUCH_ROTATE;break;case Kn.PAN:if(this.enablePan===!1){this.state=Jt.NONE;break}this._handleTouchStartPan(i),this.state=Jt.TOUCH_PAN;break;default:this.state=Jt.NONE}break;case 2:switch(this.touches.TWO){case Kn.DOLLY_PAN:if(this.enableZoom===!1&&this.enablePan===!1)return;this._handleTouchStartDollyPan(i),this.state=Jt.TOUCH_DOLLY_PAN;break;case Kn.DOLLY_ROTATE:if(this.enableZoom===!1&&this.enableRotate===!1)return;this._handleTouchStartDollyRotate(i),this.state=Jt.TOUCH_DOLLY_ROTATE;break;default:this.state=Jt.NONE}break;default:this.state=Jt.NONE}this.state!==Jt.NONE&&this.dispatchEvent(tc)}function S_(i){switch(this._trackPointer(i),this.state){case Jt.TOUCH_ROTATE:if(this.enableRotate===!1)return;this._handleTouchMoveRotate(i),this.update();break;case Jt.TOUCH_PAN:if(this.enablePan===!1)return;this._handleTouchMovePan(i),this.update();break;case Jt.TOUCH_DOLLY_PAN:if(this.enableZoom===!1&&this.enablePan===!1)return;this._handleTouchMoveDollyPan(i),this.update();break;case Jt.TOUCH_DOLLY_ROTATE:if(this.enableZoom===!1&&this.enableRotate===!1)return;this._handleTouchMoveDollyRotate(i),this.update();break;default:this.state=Jt.NONE}}function b_(i){this.enabled!==!1&&i.preventDefault()}function T_(i){i.key==="Control"&&(this._controlActive=!0,this.domElement.ownerDocument.addEventListener("keyup",this._interceptControlUp,{passive:!0,capture:!0}))}function E_(i){i.key==="Control"&&(this._controlActive=!1,this.domElement.ownerDocument.removeEventListener("keyup",this._interceptControlUp,{passive:!0,capture:!0}))}return Eu(A_);})();</script>
-<script>
-/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: stored zip. */
-const XLSX_MIN = (() => {
-  const td = new TextDecoder();
-  const u16 = (b, o) => b[o] | (b[o + 1] << 8);
-  const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
-  const ent = s => s.replace(/&(#x?[0-9a-fA-F]+|amp|lt|gt|quot|apos);/g, (m, e) => e === 'amp' ? '&' : e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'" : e[1] === 'x' ? String.fromCodePoint(parseInt(e.slice(2), 16)) : String.fromCodePoint(parseInt(e.slice(1), 10)));
-  async function inflate(bytes) {
-    const ds = new DecompressionStream('deflate-raw');
-    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
-    return new Uint8Array(buf);
-  }
-  async function unzip(ab) {
-    const b = new Uint8Array(ab); let e = -1;
-    for (let i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) if (u32(b, i) === 0x06054b50) { e = i; break; }
-    if (e < 0) throw new Error('This file is not a valid .xlsx workbook.');
-    const n = u16(b, e + 10); let p = u32(b, e + 16); const files = {};
-    for (let k = 0; k < n; k++) {
-      if (u32(b, p) !== 0x02014b50) break;
-      const method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42);
-      const name = td.decode(b.subarray(p + 46, p + 46 + nl));
-      const ds = lo + 30 + u16(b, lo + 26) + u16(b, lo + 28);
-      files[name] = { method, data: b.subarray(ds, ds + csize) };
-      p += 46 + nl + xl + cl;
-    }
-    return files;
-  }
-  async function text(files, name) { const f = files[name]; if (!f) return null; return td.decode(f.method === 8 ? await inflate(f.data) : f.data); }
-  const colIdx = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c < 65 || c > 90) break; n = n * 26 + (c - 64); } return n - 1; };
-  async function read(ab) {
-    const files = await unzip(ab);
-    const wbx = await text(files, 'xl/workbook.xml'); if (!wbx) throw new Error('Workbook part missing: is this an .xlsx file?');
-    const rels = (await text(files, 'xl/_rels/workbook.xml.rels')) || '';
-    const relMap = {}; rels.replace(/<Relationship\b[^>]*>/g, m => { const id = /Id="([^"]+)"/.exec(m), t = /Target="([^"]+)"/.exec(m); if (id && t) relMap[id[1]] = t[1]; return ''; });
-    const ssx = await text(files, 'xl/sharedStrings.xml'); const ss = [];
-    if (ssx) ssx.replace(/<si>([\s\S]*?)<\/si>/g, (m, inner) => { let s = ''; inner.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (mm, t) => { s += t; return ''; }); ss.push(ent(s)); return ''; });
-    const out = {};
-    const sheetTags = wbx.match(/<sheet\b[^>]*>/g) || [];
-    for (const tag of sheetTags) {
-      const name = ent((/name="([^"]*)"/.exec(tag) || [])[1] || ''); const rid = (/r:id="([^"]+)"/.exec(tag) || [])[1];
-      let target = relMap[rid] || ''; target = target.replace(/^\/?xl\//, '').replace(/^\//, '');
-      const xml = await text(files, 'xl/' + target); if (!xml) continue;
-      const rows = [];
-      const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g; let rm;
-      while ((rm = rowRe.exec(xml))) {
-        const cells = []; const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let cm;
-        while ((cm = cRe.exec(rm[1]))) {
-          const attrs = cm[1], body = cm[2] || '';
-          const r = (/\br="([A-Z]+)\d+"/.exec(attrs) || [])[1]; const t = (/\bt="([^"]+)"/.exec(attrs) || [])[1] || 'n';
-          let v = null;
-          if (t === 'inlineStr') { let s = ''; body.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (mm, x) => { s += x; return ''; }); v = ent(s); }
-          else { const vm = /<v>([\s\S]*?)<\/v>/.exec(body); if (vm) { const raw = vm[1]; v = t === 's' ? ss[+raw] : t === 'str' || t === 'e' ? ent(raw) : t === 'b' ? raw === '1' : +raw; } }
-          if (v === '' ) v = null;
-          if (r) cells[colIdx(r)] = v;
-        }
-        rows.push(cells);
-      }
-      let hi = rows.findIndex(r => r && r.some(v => v != null)); if (hi < 0) { out[name] = { headers: [], rows: [] }; continue; }
-      const headers = rows[hi].map(h => h == null ? '' : String(h).trim());
-      const objs = [];
-      for (let i = hi + 1; i < rows.length; i++) {
-        const r = rows[i]; if (!r || !r.some(v => v != null)) continue;
-        const o = {}; headers.forEach((h, j) => { if (h) o[h] = r[j] === undefined ? null : r[j]; }); objs.push(o);
-      }
-      out[name] = { headers: headers.filter(Boolean), rows: objs };
-    }
-    return out;
-  }
-  // ---------- writer ----------
-  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  const te = new TextEncoder();
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
-  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  function zip(entries) {
-    const parts = [], cds = []; let off = 0;
-    for (const { name, data } of entries) {
-      const nb = te.encode(name), crc = crc32(data), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
-      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
-      parts.push(h, data);
-      const c = new Uint8Array(46 + nb.length), cv = new DataView(c.buffer);
-      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
-      cds.push(c); off += h.length + data.length;
-    }
-    const cdSize = cds.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
-    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
-    const all = [...parts, ...cds, end], total = all.reduce((a, p) => a + p.length, 0), outb = new Uint8Array(total); let q = 0;
-    for (const p of all) { outb.set(p, q); q += p.length; }
-    return outb;
-  }
-  // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]
-  function write(sheets) {
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-    const FMT = { int: 2, dec: 3, pct: 4, dec2: 5 };
-    const entries = [];
-    const ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
-    let wbs = '', wrels = '';
-    sheets.forEach((sh, i) => {
-      ct.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
-      wbs += `<sheet name="${esc(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`;
-      wrels += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`;
-      const cols = (sh.widths || sh.headers.map(h => Math.max(10, Math.min(48, String(h).length + 3)))).map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join('');
-      let rowsXml = '';
-      const all = [sh.headers, ...sh.rows];
-      all.forEach((r, ri) => {
-        let cx = '';
-        r.forEach((v, ci) => {
-          if (v === null || v === undefined || v === '') return;
-          const ref = colName(ci) + (ri + 1);
-          if (ri === 0) { cx += `<c r="${ref}" t="inlineStr" s="1"><is><t>${esc(v)}</t></is></c>`; return; }
-          if (typeof v === 'number' && isFinite(v)) { const f = sh.formats && sh.formats[ci]; cx += `<c r="${ref}"${f ? ` s="${FMT[f]}"` : ''}><v>${v}</v></c>`; }
-          else cx += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
-        });
-        rowsXml += `<row r="${ri + 1}"${ri === 0 ? ' ht="30" customHeight="1"' : ''}>${cx}</row>`;
-      });
-      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="13"/><cols>${cols}</cols><sheetData>${rowsXml}</sheetData></worksheet>`;
-      entries.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: te.encode(xml) });
-    });
-    ct.push('</Types>');
-    entries.unshift(
-      { name: '[Content_Types].xml', data: te.encode(ct.join('')) },
-      { name: '_rels/.rels', data: te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
-      { name: 'xl/workbook.xml', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbs}</sheets></workbook>`) },
-      { name: 'xl/_rels/workbook.xml.rels', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wrels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
-      { name: 'xl/styles.xml', data: te.encode(styles) },
-    );
-    return zip(entries);
-  }
-  // compact column encoding for embedding sheets in a page
-  function pack(sheets, names) {
-    const o = {};
-    for (const n of names) {
-      const sh = sheets[n]; if (!sh) continue;
-      const cols = sh.headers.map(h => {
-        const vals = sh.rows.map(r => r[h] === undefined ? null : r[h]);
-        if (vals.every(v => v === null || typeof v === 'number')) return vals;
-        const dict = [], idx = new Map(), ix = vals.map(v => { if (v === null) return -1; const k = typeof v + ':' + v; if (!idx.has(k)) { idx.set(k, dict.length); dict.push(v); } return idx.get(k); });
-        return { d: dict, i: ix };
-      });
-      o[n] = { h: sh.headers, c: cols, n: sh.rows.length };
-    }
-    return o;
-  }
-  function unpack(p) {
-    const o = {};
-    for (const [n, s] of Object.entries(p)) {
-      const rows = new Array(s.n);
-      for (let r = 0; r < s.n; r++) { const ob = {}; s.h.forEach((h, j) => { const c = s.c[j]; ob[h] = Array.isArray(c) ? c[r] : (c.i[r] < 0 ? null : c.d[c.i[r]]); }); rows[r] = ob; }
-      o[n] = { headers: s.h.slice(), rows };
-    }
-    return o;
-  }
-  return { read, write, pack, unpack };
-})();
-
+<script id="core">
 /* Upload checks shared by every tool: file type, sheets, columns (missing, duplicate, extra, near-miss names),
    cell values, and a report that tells the user exactly what to fix. Pure functions; the page renders the report. */
 const UPLOAD_CHECK = (() => {
@@ -6011,14 +5873,22 @@ const WHS_ENGINE = (() => {
       }
       return -1;
     }
-    los(p, q, tmp) { const d = Math.hypot(q.x - p.x, q.y - p.y), n = Math.ceil(d / (CELL * 0.4)); for (let k = 1; k < n; k++) { if (!this.ok(this.ci(p.x + (q.x - p.x) * k / n, p.y + (q.y - p.y) * k / n), tmp)) return false; } return true; }
+    // straight line between two points with no blocked cell on it
+    los(p, q, tmp) {
+      const px = p.x, py = p.y, vx = q.x - px, vy = q.y - py, n = Math.ceil(Math.sqrt(vx * vx + vy * vy) / (CELL * 0.4)), cols = this.cols, C = cols - 1, R = this.rows - 1, B = this.block, D = this.dyn;
+      for (let k = 1; k < n; k++) {
+        let c = Math.floor((px + vx * k / n) / CELL), r = Math.floor((py + vy * k / n) / CELL); c = c < 0 ? 0 : c > C ? C : c; r = r < 0 ? 0 : r > R ? R : r;
+        const i = r * cols + c; if (B[i] || D[i] || (tmp && tmp.has(i))) return false;
+      }
+      return true;
+    }
     find(sx, sy, tx, ty, tmp) {
       let s = this.ci(sx, sy), t = this.ci(tx, ty);
       if (!this.ok(s, tmp)) s = this.nearest(s, tmp);
       if (!this.ok(t, tmp)) t = this.nearest(t, tmp);
       if (s < 0 || t < 0) return null;
       if (s === t) return [{ x: tx, y: ty }];
-      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done;
+      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn, off = (i, t) => B[i] || D[i] || (t && t.has(i));
       const tc = t % cols, tr = (t / cols) | 0;
       const h = i => { const dx = Math.abs(i % cols - tc), dy = Math.abs(((i / cols) | 0) - tr); return dx + dy - 0.5858 * Math.min(dx, dy); };
       const hi = [], hf = [];
@@ -6032,8 +5902,8 @@ const WHS_ENGINE = (() => {
         for (let d = 0; d < 8; d++) {
           const nc = c + DX[d], nr = r + DY[d];
           if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-          const j = nr * cols + nc; if (!this.ok(j, tmp) || done[j] === gen) continue;
-          if (DX[d] && DY[d] && (!this.ok(r * cols + nc, tmp) || !this.ok(nr * cols + c, tmp))) continue;
+          const j = nr * cols + nc; if (done[j] === gen || off(j, tmp)) continue;
+          if (d > 3 && (off(r * cols + nc, tmp) || off(nr * cols + c, tmp))) continue;
           const ng = G[i] + DW[d];
           if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(j)); }
         }
@@ -6060,6 +5930,7 @@ const WHS_ENGINE = (() => {
       this.stepT = 0; this.blockT = 0; this.rer = false; this.cong = false; this.idleCheck = 0;
       this.inOffice = false; this.exitVia = null; this.onFoot = PEDS.has(role); this.parkAt = null; this.took = new Set(); this.nextWalk = 20 * 60;
       this.stats = { travel: 0, btravel: 0, busy: 0, walk: 0, hands: 0, wait: 0, jobs: 0 };
+      this.bat = null; this.skill = null; this.isNew = false; this.zone = null; this.qAt = null; this.held = null; this.down = 0; this.was = null; this.leaving = false; this.flex = null; this.gone = false; this.since = 0; this.pathVer = 0; this.handWrap = false; this.plan = null;
     }
   }
   const slotPt = (G, s) => ({ x: s.bay.ax, y: G.posY(s.bay, s.pos) });
@@ -6551,8 +6422,9 @@ const WHS_ENGINE = (() => {
       let dx = p.x - a.x, dy = p.y - a.y; const d = Math.hypot(dx, dy); if (d < 1e-6) return { f: 1 }; dx /= d; dy /= d;
       let f = 1, o = null;
       for (const b of this.agents) {
+        const rx = b.x - a.x, ry = b.y - a.y; if (rx > 6 || rx < -6 || ry > 6 || ry < -6) continue;
         if (b === a || b.mode === 'idle' || b.y > H - 1 || this.inOfficeArea(b)) continue;
-        const rx = b.x - a.x, ry = b.y - a.y; const fw = rx * dx + ry * dy; if (fw < 0.5 || fw > 5.2) continue;
+        const fw = rx * dx + ry * dy; if (fw < 0.5 || fw > 5.2) continue;
         if (Math.abs(rx * dy - ry * dx) > 2.1) continue;
         if (b.mode === 'wait' && b.qAt != null) continue;   // waiting in line, out of the way
         if (b.mode !== 'move') return { f: 0, o: b };
@@ -7482,6 +7354,402 @@ const WHS_ENGINE = (() => {
   return { EVENTS, STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
 })();
 
+/* Warehouse Simulator costs: racking and equipment capex, labor, and the payback of an automated design against
+   the manual baseline. Unit costs are industry rules of thumb (USD); SOURCES lists where each comes from. */
+const WHS_COSTS = (() => {
+  const COST0 = {
+    wage: 26.02, burden: 46, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
+    rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation
+    reach: 55000, liIon: 9000, jack: 8000, jack2: 12000, wrapper: 15000,
+    crane: 1000000, asrsPos: 300, cell: 450000, station: 60000, af: 150000, fork: 40000, amr: 60000, conveyor: 1000, qa: 150000, inline: 180000, disp: 40000,
+    ptlFace: 150, ptlBase: 40000, shuttlePos: 1200,
+    ctrl: 12, integ: 40, integAssist: 15, cont: 15, maint: 6, energy: 60000,
+  };
+  const SOURCES = {
+    wage: ['BLS: warehousing and storage, average hourly earnings of production and nonsupervisory employees, $26.02 (Sep 2026, preliminary)', 'https://www.bls.gov/iag/tgs/iag493.htm'],
+    burden: ['BLS Employer Costs for Employee Compensation: transportation and material moving, benefits $11.59 an hour on $25.06 of wages (46%)', 'https://www.bls.gov/news.release/ecec.t02.htm'],
+    rack: ['MMH / TranSystems "Rules of Thumb": selective rack steel $50–75, double-deep $65–90 per position; plus wire decks about $40 a deck (Uline) and 15–25% installation (MH-USA)', 'https://www.mmh.com/article/pallet_rack_basics_behind_the_backbone/Equipment_101'],
+    deck: ['Uline: pallet rack wire decking 46 × 42 in, $41–45 a deck', 'https://www.uline.com/BL_1487/Pallet-Rack-Wire-Decking'],
+    install: ['MH-USA: professional installation typically adds 15–25% to the material cost', 'https://mh-usa.com/pallet-rack/cost-pricing/'],
+    push: ['MMH / TranSystems "Rules of Thumb": push-back $130–170 (3 deep), $155–200 (4 deep) per position, plus 15–25% installation', 'https://www.mmh.com/article/pallet_rack_basics_behind_the_backbone/equipment_report'],
+    crane: ['Inbound Logistics: about $1 million per AS/RS crane', 'https://www.inboundlogistics.com/articles/determining-if-asrs-fits-your-facility/'],
+    cycles: ['Conveyco: about 25 dual cycles an hour per unit-load crane (loads under 2,000 lb)', 'https://conveyco.com/?p=6848'],
+    cell: ['Standard Bots: complete palletizing cells $50K to $500K+', 'https://standardbots.com/blog/the-3-best-case-palletizing-robots-in-2024'],
+    robot: ['MMH: a robotic palletizing cell handles up to eight cases a minute', 'https://www.mmh.com/article/robotic_rotary_palletizers_find_new_use'],
+    af: ['Robotomated: autonomous forklifts $100K to $250K', 'https://robotomated.com/learn/warehouse/autonomous-forklift-guide'],
+    afRatio: ['Crown via MMH: about 1.5 autonomous lift trucks per manual truck replaced; they move slower', 'https://www.mmh.com/article/autonomous_lift_trucks_emerge/AMR'],
+    amr: ['Robotomated: transport AMRs $30K to $80K', 'https://robotomated.com/learn/cost/how-much-does-a-warehouse-robot-cost-2026'],
+    ptl: ['Honeywell: an RF pick takes about 3 s, a light pick about 1.5 s; up to 50% more productive than paper', 'https://sps.honeywell.com/us/en/support/blog/automation/picking-speed-light'],
+    ptlCost: ['ekko: pick-to-light hardware €10 to €250 per compartment', 'https://www.ekko.io/en/wissen/pick-to-light-cost'],
+    shuttle: ['AK Material Handling: pallet runner systems $1,200 to $2,000 per pallet position', 'https://www.akequipment.com/pallet-shuttle-systems/'],
+    count: ['Gather AI: a person cycle-counting checks about 60 locations an hour', 'https://gather.ai/news-and-insights/inventory-counting-machines'],
+    integ: ['CHG-Meridian: AS/RS engineering and integration add 40% to 60%', 'https://www.chg-meridian.com/us-en/insights/blog/how-much-does-warehouse-automation-cost/'],
+    maint: ['GetTransport: maintenance 5% to 15% of equipment a year', 'https://blog.gettransport.com/trends-in-logistic/is-warehouse-automation-worth-the-investment-roi-costs-and-benefits'],
+  };
+  // [key, label, unit, step, source key or 'assumed']
+  const META = [
+    ['Operating model', 'shifts', 'Shifts a day like the simulated one', '', 1, 'assumed'], ['Operating model', 'days', 'Operating days per year', 'days', 1, 'assumed'], ['Operating model', 'years', 'Horizon', 'years', 1, 'assumed'], ['Operating model', 'disc', 'Discount rate', '%', 0.5, 'assumed'], ['Operating model', 'wageG', 'Wage growth', '%/yr', 0.5, 'assumed'], ['Operating model', 'counts', 'Full cycle counts per year', '', 1, 'assumed'],
+    ['Labor', 'wage', 'Warehouse wage', '$/h', 0.5, 'wage'], ['Labor', 'burden', 'Benefits and payroll burden', '%', 1, 'burden'], ['Labor', 'techWage', 'Controls technician wage', '$/h', 0.5, 'assumed'],
+    ['Racking and manual equipment', 'rackS', 'Selective rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackD', 'Double-deep rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackT', 'Push-back 3 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'rackQ', 'Push-back 4 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'reach', 'Reach truck, each', '$', 1000, 'assumed'], ['Racking and manual equipment', 'jack', 'Electric pallet jack, each', '$', 500, 'assumed'], ['Racking and manual equipment', 'wrapper', 'Turntable stretch wrapper', '$', 500, 'assumed'],
+    ['Automation', 'crane', 'AS/RS crane, each', '$', 10000, 'crane'], ['Automation', 'asrsPos', 'AS/RS rack, per position', '$', 10, 'assumed'], ['Automation', 'cell', 'Robot picking cell, each', '$', 10000, 'cell'], ['Automation', 'station', 'Goods-to-person station, each', '$', 1000, 'assumed'], ['Automation', 'af', 'Autonomous forklift, each', '$', 5000, 'af'], ['Automation', 'amr', 'Pallet AMR, each', '$', 1000, 'amr'], ['Automation', 'ptlFace', 'Pick-to-light, per pick face', '$', 10, 'ptlCost'], ['Automation', 'shuttlePos', 'Pallet shuttle lanes, per deep position', '$', 50, 'shuttle'],
+    ['Project and running costs', 'ctrl', 'Controls and WCS software (AS/RS)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'integ', 'Engineering and integration (AS/RS)', '% of equipment', 1, 'integ'], ['Project and running costs', 'integAssist', 'Integration (robots added to a manual floor)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'cont', 'Contingency', '%', 1, 'assumed'], ['Project and running costs', 'maint', 'Maintenance and support', '% of equipment/yr', 0.5, 'maint'], ['Project and running costs', 'energy', 'AS/RS energy and spares', '$/yr', 1000, 'assumed'],
+  ];
+  const RACK_KEY = { S: 'rackS', D: 'rackD', T: 'rackT', Q: 'rackQ' };
+  // positions per rack type (floor-level pick lanes included)
+  function positionsByType(G) {
+    const out = { S: 0, D: 0, T: 0, Q: 0 }; if (G.auto) return out;
+    for (const L of G.lines) out[L.type] += G.NB * 2 * L.deep * G.levels;
+    return out;
+  }
+  function rackCapex(G, C) { const p = positionsByType(G); return Object.entries(p).reduce((a, [t, n]) => a + n * C[RACK_KEY[t]], 0); }
+  const row = (label, qty, unit, src) => ({ label, qty, unit, total: qty * unit, src });
+  // crew: { receivers, forklifts, pickers, shippers } as run
+  // set: { palTrip, battery }, when the pickers use double-length jacks or the reach trucks run on lithium
+  function manualCapex(G, crew, C, set = {}) {
+    const p = positionsByType(G), rows = [];
+    for (const [t, lab] of [['S', 'Selective rack positions'], ['D', 'Double-deep rack positions'], ['T', 'Push-back 3-deep positions'], ['Q', 'Push-back 4-deep positions']]) if (p[t]) rows.push(row(lab, p[t], C[RACK_KEY[t]], t === 'T' || t === 'Q' ? 'push' : 'rack'));
+    const two = set.palTrip === 2 && set.pickMethod !== 'zone';
+    rows.push(row('Reach trucks', crew.forklifts, C.reach + (set.battery === 'lithium' ? C.liIon : 0), 'assumed'), row('Electric pallet jacks', crew.receivers + crew.shippers + (two ? 0 : crew.pickers), C.jack, 'assumed'), ...(two ? [row('Double-length pallet jacks', crew.pickers, C.jack2, 'assumed')] : []), row('Stretch wrapper', (G.WRAPPERS || [1]).length, C.wrapper, 'assumed'));
+    return { rows, total: rows.reduce((a, r) => a + r.total, 0) };
+  }
+  // the automated design: tech flags plus fleet sizes and the geometry it ran on
+  function autoCapex(G, cfg, C, base) {
+    const t = cfg.tech || {}, rows = [];
+    if (G.auto) {
+      const n = G.aisles.length;
+      rows.push(row('AS/RS cranes', n, C.crane, 'crane'), row('AS/RS rack positions', G.stats.positions, C.asrsPos, 'assumed'));
+      rows.push(t.arms ? row('Robot picking cells', cfg.cells, C.cell, 'cell') : row('Goods-to-person stations', cfg.cells, C.station, 'assumed'));
+      rows.push(t.af ? row('Autonomous forklifts', cfg.afs, C.af, 'af') : row('Counterbalance forklifts', cfg.afs, C.fork, 'assumed'));
+      rows.push(t.amr ? row('Pallet AMRs', cfg.amrs, C.amr, 'amr') : row('Electric pallet jacks', cfg.amrs, C.jack, 'assumed'));
+      const ft = Math.round(n * 2 * 18 + 2 * (G.A.CV.spine - G.A.AS.x0) + cfg.cells * 40 + 160);
+      rows.push(row('Pallet conveyors (ft)', ft, C.conveyor, 'assumed'), row('Inbound QA and LPN station', 1, C.qa, 'assumed'), row('In-line wrapper and labeler', 1, C.inline, 'assumed'), row('Pallet dispenser', 1, C.disp, 'assumed'));
+      if (t.ptl && !t.arms) rows.push(row('Put-to-light at the stations', cfg.cells * 2, C.ptlFace * 10, 'ptlCost'));
+      const E = rows.reduce((a, r) => a + r.total, 0), ctrl = E * C.ctrl / 100, integ = E * C.integ / 100, cont = (E + ctrl + integ) * C.cont / 100;
+      return { rows, equip: E, extra: [['Controls and WCS software', ctrl], ['Engineering and integration', integ], ['Contingency', cont]], total: E + ctrl + integ + cont, maintBase: E + ctrl, energy: C.energy, tech: 1 };
+    }
+    // a manual floor with robots added: the baseline equipment, plus what each technology adds
+    rows.push(...base.rows.filter(r => !(t.af && r.label === 'Reach trucks')));
+    const added = [];
+    if (t.af) added.push(row('Autonomous reach trucks', cfg.forklifts, C.af, 'af'));
+    if (t.amr) added.push(row('Pallet AMRs', cfg.amrs, C.amr, 'amr'));
+    if (t.ptl) added.push(row('Pick-to-light modules', G.pickLocs.length, C.ptlFace, 'ptlCost'), row('Pick-to-light software', 1, C.ptlBase, 'assumed'));
+    if (t.shuttle) { const deep = G.slots.filter(s => s.rear || (s.lane && s.k > 0)).length; if (deep) added.push(row('Pallet shuttle lanes (deep positions)', deep, C.shuttlePos, 'shuttle')); }
+    const A = added.reduce((a, r) => a + r.total, 0), integ = A * C.integAssist / 100, cont = A * C.cont / 100;
+    rows.push(...added);
+    return { rows, equip: rows.reduce((a, r) => a + r.total, 0), extra: [['Integration', integ], ['Contingency', cont]], total: rows.reduce((a, r) => a + r.total, 0) + integ + cont, maintBase: A, energy: 0, tech: 0 };
+  }
+  // people = human headcount per shift (right-sized); returns yearly labor
+  // people = headcount per shift on every working day, or pd = person-days per shift over the year (month by month)
+  function labor(people, techs, hours, C, days = C.days, pd = null) { const load = 1 + C.burden / 100; return ((pd != null ? pd : people * days) * C.wage + techs * C.techWage * days) * load * hours * C.shifts; }
+  function countHours(positions, C) { return positions * C.counts / C.days / 60; }   // manual cycle counting, hours a day
+  function roi(base, auto, C) {
+    // base/auto: { people, techs, hours, capex, maintBase, energy, countH } and, for a whole year from monthly runs, { pd, days }
+    const delta = auto.capex - base.capex, cfs = [-delta], rows = [];
+    for (let y = 1; y <= C.years; y++) {
+      const wg = Math.pow(1 + C.wageG / 100, y - 1);
+      const lab = x => { const days = x.days || C.days, cnt = x.countH / x.hours; return labor(x.people + cnt, x.techs, x.hours, C, days, x.pd != null ? x.pd + cnt * days : null); };
+      const lb = lab(base) * wg, la = lab(auto) * wg;
+      const ob = base.maintBase * C.maint / 100 + base.energy, oa = auto.maintBase * C.maint / 100 + auto.energy;
+      const save = lb - la + ob - oa; cfs.push(save); rows.push({ y, lb, la, ob, oa, save });
+    }
+    const npv = cfs.reduce((a, c, t) => a + c / Math.pow(1 + C.disc / 100, t), 0);
+    let cum = 0, pay = null; for (let t = 0; t < cfs.length; t++) { const prev = cum; cum += cfs[t]; if (pay === null && t > 0 && cum >= 0) pay = t - 1 + (cfs[t] ? -prev / cfs[t] : 0); }
+    if (delta <= 0 && rows[0] && rows[0].save >= 0) pay = 0;
+    return { delta, cfs, rows, npv, pay, save1: rows[0] ? rows[0].save : 0 };
+  }
+  return { COST0, SOURCES, META, positionsByType, rackCapex, manualCapex, autoCapex, labor, countHours, roi };
+})();
+
+/* Whole days run away from the screen: one setup over several days, several setups on the same days,
+   and a search for the setup that ships the orders at the lowest cost. A job is plain data, so the page
+   can hand it to web workers and the live floor keeps moving; without workers the same code runs in slices. */
+const WHS_LAB = (() => {
+  const node = typeof module !== 'undefined';
+  const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : node && require('./site.js'), E = typeof WHS_ENGINE !== 'undefined' ? WHS_ENGINE : node && require('./engine.js');
+  const CO = typeof WHS_COSTS !== 'undefined' ? WHS_COSTS : node && require('./costs.js'), SD = typeof WHS_SIMDATA !== 'undefined' ? WHS_SIMDATA : node && require('./simdata.js');
+  const clamp = E.clamp;
+
+  /* ---------- one day ---------- */
+  // job: { set, seed, vol, sf, std, perf, cost, rate, auto }
+  //   set   the settings of the page (building, crew, picking, shift)      vol   this day's volume against the average day
+  //   auto  null for the crew alone, or { tech, cells, afs, amrs, autoForks, cranes, height }
+  function build(job, data) {
+    const lay = { ...job.set, nLanes: Math.min(6, data.carriers.length) }, A = job.auto, t = A && A.tech;
+    const plan = E.makePlan(job.seed >>> 0, data, { ...job.set, mult: (job.set.mult || 1) * (job.vol || 1), sf: job.sf }), std = { std: job.std, perf: job.perf };
+    if (t && t.asrs) { const G = SITE.buildAsrs({ ...lay, cranes: A.cranes, asrsHeight: A.height }); return new E.AutoSim(G, plan, { ...A, cells: clamp(A.cells, 1, G.A.nCellMax), ...std }); }
+    const crew = { receivers: job.set.receivers, forklifts: t && t.af ? A.autoForks : job.set.forklifts, pickers: job.set.pickers, shippers: job.set.shippers };
+    return new E.Sim(SITE.build(lay), plan, { ...crew, ...(A ? { tech: t, amrs: A.amrs } : {}), ...std });
+  }
+  // what the setup is worth: racks, trucks, wrappers and robots
+  function capex(s, job) {
+    const C = { ...CO.COST0, ...job.cost }, A = job.auto, set = job.set, base = CO.manualCapex(s.G.auto ? SITE.build({ ...set, nLanes: 6 }) : s.G, set, C, set);
+    if (!A) return { total: base.total, maint: base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0), energy: 0 };
+    const c = CO.autoCapex(s.G, { ...A, forklifts: A.tech.asrs ? 0 : A.autoForks }, C, base); return { total: c.total, maint: c.maintBase + (A.tech.asrs ? 0 : base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0)), energy: c.energy };
+  }
+  const HUMANS = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
+  function roleUtil(s, role) { return role === 'station' && s.cells ? (s.t ? s.cells.reduce((a, c) => a + c.busyT, 0) / (s.t * s.cells.length) : 0) : E.util(s, role) || 0; }
+  function result(s, job) {
+    const C = { ...CO.COST0, ...job.cost }, k = E.score(s, { loaded: job.rate }), m = E.summary(s), util = {}, count = {};
+    for (const c of E.crew(s)) { util[c.role] = roleUtil(s, c.role); count[c.role] = c.n; }
+    if (s.cranes) util.cranes = s.cranes.reduce((a, c) => a + c.busyT, 0) / s.cranes.length / s.t;
+    if (s.cells) util.cells = s.cells.reduce((a, c) => a + c.busyT, 0) / s.cells.length / s.t;
+    const who = Object.entries(util).filter(([r]) => HUMANS.has(r) || r === 'cranes' || r === 'cells').concat(k.wrapU != null ? [['wrapper', k.wrapU]] : []).sort((a, b) => b[1] - a[1])[0] || ['', 0];
+    const cap = capex(s, job), equip = (cap.total / C.years + cap.maint * C.maint / 100 + cap.energy) / C.days;
+    const walkers = s.agents.filter(a => HUMANS.has(a.role)), busyH = walkers.reduce((a, x) => a + x.stats.busy, 0) / 3600;
+    return { onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
+      util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
+      lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, k, m };
+  }
+  function run(job, data) { const s = build(job, data); while (!s.ended) s.step(0.5); return result(s, job); }
+
+  // the average of several days, with the worst one kept
+  function mean(R) {
+    const n = R.length, avg = f => R.reduce((a, r) => a + (f(r) || 0), 0) / n, util = {}; for (const r in R[0].util) util[r] = avg(x => x.util[r]);
+    const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
+    const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
+    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
+    o.perCase = o.cost / Math.max(1, o.cases); return o;
+  }
+  // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
+  const day = (k, seed) => ({ seed: (seed + 7919 * k) >>> 0, vol: SD.dayVar(k) });
+  const onDays = (job, ks) => ks.map(k => ({ ...job, ...day(k, job.seed) }));
+
+  /* ---------- the search ---------- */
+  // knobs: what may change. Crew and machines go up or down one step at a time; the way of working switches between its choices.
+  const get = (job, k) => k.at === 'auto' ? job.auto[k.key] : job.set[k.key];
+  const put = (job, ch) => { const j = { ...job, set: { ...job.set }, auto: job.auto && { ...job.auto } }; for (const [k, v] of ch) (k.at === 'auto' ? j.auto : j.set)[k.key] = v; return j; };
+  const PEOPLE = { pickers: 'picker', receivers: 'receiver', forklifts: 'forklift', shippers: 'shipper' };
+  function knobs(job, allow = {}, lim = {}) {
+    const A = job.auto, t = A && A.tech, K = [], on = x => allow[x] !== false;
+    const crew = (key, role, min, max, at) => K.push({ key, role, min, max, at, kind: 'crew' }), pick = (key, opts) => K.push({ key, opts, kind: 'how' });
+    if (t && t.asrs) {
+      if (on('gear')) { crew('cranes', 'cranes', 2, lim.cranes || 12, 'auto'); crew('cells', t.arms ? 'cells' : 'station', 1, lim.cells || 12, 'auto'); }
+      if (on(t.af ? 'gear' : 'crew')) crew('afs', t.af ? 'agv' : 'driver', 1, 6, 'auto'); if (on(t.amr ? 'gear' : 'crew')) crew('amrs', t.amr ? 'amr' : 'mover', 1, 8, 'auto');
+      return K;
+    }
+    if (on('crew')) { crew('pickers', 'picker', 1, 40); if (!(t && t.af)) crew('forklifts', 'forklift', 2, 16); crew('receivers', 'receiver', 2, 8); crew('shippers', 'shipper', 2, 10); }   // nobody works a role alone, so one sick call does not stop it
+    if (on('gear')) { crew('wrappers', 'wrapper', 1, 2); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
+    if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['velocity', 'family']); pick('putRule', ['receipt', 'pallet']); }
+    return K;
+  }
+  // lower is better: first reach the target, then the cost of the day. Spare time counts a little, because it lets the next step remove a person.
+  // The dock keeps to its limits too: pallets put away within 4 h, trucks turned in 2 h, trailers out by their cut-off.
+  const misses = r => (r.d2s > 4) + (r.turn > 120) + (r.heldPct > 0.1) + (r.lateOut > 0);
+  // Nobody can work every minute: above 90% busy, a crew that is too thin costs more than the person it saves.
+  const strain = r => Object.entries(r.util).reduce((a, [k, u]) => a + (HUMANS.has(k) ? 8 * Math.max(0, u - 0.9) * r.count[k] * r.labor / Math.max(1, r.people) : 0), 0);
+  const goal = (r, target) => (r.onTime < target - 1e-9 ? 1e7 + (target - r.onTime) * 1e8 : 0) + 3e5 * misses(r) + r.cost + 0.4 * r.busyCost + strain(r);
+  const same = job => JSON.stringify([job.set, job.auto]);
+  // o: { base, target, allow, lim, run(jobs) -> Promise<results>, tell(event), stop() -> bool, budget, days }
+  // It works on the busiest of the days, so the crew it finds is not sized for a quiet one.
+  async function search(o) {
+    const all = Array.from({ length: Math.max(1, o.days ?? 5) }, (_, i) => i), busy = all.reduce((a, k) => SD.dayVar(k) > SD.dayVar(a) ? k : a, 0), rest = all.filter(k => k !== busy), at0 = o.base;
+    const { target } = o, base = { ...at0, ...day(busy, at0.seed) }, K = knobs(base, o.allow, o.lim), seen = new Map(), dropped = new Set(), log = []; let n = 0;
+    const tell = e => o.tell && o.tell({ n, ...e }), G = x => goal(x.r, target);
+    const tryAll = async (from, sets) => {   // sets: lists of [knob, value]; each new one runs that day
+      const T = []; for (const ch of sets) { const job = put(from.job, ch), key = same(job); if (seen.has(key) || T.some(t => t.key === key)) continue; T.push({ job, key, ch, from }); }
+      if (!T.length) return []; const R = await o.run(T.map(t => t.job), (i, r) => { n++; T[i].r = r; seen.set(T[i].key, T[i]); tell({ type: 'tried', c: T[i] }); });
+      T.forEach((t, i) => { t.r = R[i]; }); return T.filter(t => t.r);
+    };
+    let best = (await tryAll({ job: base }, [[]]))[0]; if (!best) return null; const first = best; best.path = []; tell({ type: 'best', c: best });
+    for (let round = 0; round < 14 && n < (o.budget || 90) && !(o.stop && o.stop()); round++) {
+      const r = best.r, moves = [], hot = K.filter(k => k.kind === 'crew').map(k => ({ k, u: k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0 })).sort((a, b) => b.u - a.u), short = r.onTime < target - 1e-9;
+      hot.forEach(({ k, u }, i) => {
+        const v = get(best.job, k), big = Math.max(1, Math.round(v * 0.15));
+        if (short ? u > 0.6 || i < 2 : u > 0.9) { if (v < k.max) moves.push([[k, v + 1]]); if (short && big > 1 && v + big <= k.max) moves.push([[k, v + big]]); }
+        if ((!short || u < 0.55) && u < 0.9 && v > k.min) { moves.push([[k, v - 1]]); if (big > 1 && u < 0.8 && v - big >= k.min) moves.push([[k, v - big]]); }
+      });
+      for (const k of K) if (k.kind === 'how') for (const v of k.opts) if (v !== get(best.job, k) && !dropped.has(k.key + v)) moves.push([[k, v]]);
+      const T = await tryAll(best, moves), g0 = G(best); for (const t of T) if (t.ch.length === 1 && t.ch[0][0].kind === 'how' && G(t) > g0 + (short ? 2e6 : 0.04 * r.cost)) dropped.add(t.ch[0][0].key + t.ch[0][1]);
+      let good = T.filter(t => G(t) < g0 - 1).sort((a, b) => G(a) - G(b)); if (!good.length) break;
+      // changes that each help are also tried together: the best two, three, and all of them
+      const uniq = []; for (const t of good) if (!uniq.some(u => u.ch[0][0].key === t.ch[0][0].key)) uniq.push(t);
+      if (uniq.length > 1 && !(o.stop && o.stop())) good = good.concat(await tryAll(best, [2, 3, 5, uniq.length].filter((x, i, a) => x <= uniq.length && a.indexOf(x) === i).map(x => uniq.slice(0, x).flatMap(u => u.ch)))).sort((a, b) => G(a) - G(b));
+      const next = good[0]; next.path = [...best.path, { ch: next.ch.map(([k, v]) => ({ key: k.key, at: k.at, from: get(best.job, k), to: v })), before: best.r, after: next.r }]; best = next; tell({ type: 'best', c: best });
+      if (next.ch.some(([k]) => k.kind === 'how' || k.role === 'wrapper')) dropped.clear();   // what did not help before may help now: two pallets a trip only pays with a second wrapper
+    }
+    // one day can be lucky: the best few also run the other days, and the cheapest that holds the target over all of them wins
+    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol } }, tested: n, held: ok(win), days: all.length });
+    const check = async L => { const jobs = L.flatMap(c => rest.map(k => ({ ...c.job, ...day(k, at0.seed) }))), R = rest.length ? await o.run(jobs, () => tell({ type: 'checked' })) : []; L.forEach((c, i) => { c.all = mean([c.r, ...R.slice(i * rest.length, (i + 1) * rest.length).filter(Boolean)]); }); };
+    tell({ type: 'check', k: pool.length + 1 }); await check([first, ...pool]);
+    const ok = c => c.all.onTime >= target - 1e-9, rank = (a, b) => (ok(b) - ok(a)) || (ok(a) ? a.all.cost - b.all.cost : b.all.onTime - a.all.onTime);
+    let win = pool.slice().sort(rank)[0] || first;
+    // not enough on the other days: one more of whoever is busiest, twice at most
+    for (let i = 0; i < 2 && win !== first && !ok(win) && !(o.stop && o.stop()); i++) {
+      const u = win.all, k = K.filter(k => k.kind === 'crew' && get(win.job, k) < k.max).sort((a, b) => (b.role === 'wrapper' ? u.wrapU : u.util[b.role] || 0) - (a.role === 'wrapper' ? u.wrapU : u.util[a.role] || 0))[0]; if (!k) break;
+      const v = get(win.job, k), add = Math.max(1, Math.round(v * 0.08)), t = seen.get(same(put(win.job, [[k, v + add]]))) || (await tryAll(win, [[[k, Math.min(k.max, v + add)]]]))[0]; if (!t) break; await check([t]); if (rank(t, win) < 0) win = t; else break;
+    }
+    if (win !== first && ok(first) && first.all.cost <= win.all.cost) win = first;   // nothing beats the setup it started from
+    return done(win);
+  }
+  // the difference between two setups as [key, from, to]
+  function diff(a, b, keys) {
+    const out = []; for (const k of keys || Object.keys(b.set)) if (JSON.stringify(a.set[k]) !== JSON.stringify(b.set[k])) out.push([k, a.set[k], b.set[k]]);
+    const x = a.auto, y = b.auto; if (!x !== !y) out.push(['auto', x, y]); else if (x) for (const k of ['cranes', 'height', 'cells', 'afs', 'amrs', 'autoForks']) if (x[k] !== y[k] && !(k === 'autoForks' ? y.tech.asrs || !y.tech.af : k === 'amrs' ? !y.tech.asrs && !y.tech.amr : !y.tech.asrs)) out.push([k, x[k], y[k], 'auto']);
+    return out;
+  }
+
+  /* ---------- running many ---------- */
+  // inside a worker: the data comes once, then one message per job
+  function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
+  return { build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+})();
+
+</script>
+<script>
+/* Minimal .xlsx reader and writer (no dependencies). Reader: deflate via DecompressionStream. Writer: stored zip. */
+const XLSX_MIN = (() => {
+  const td = new TextDecoder();
+  const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+  const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  const ent = s => s.replace(/&(#x?[0-9a-fA-F]+|amp|lt|gt|quot|apos);/g, (m, e) => e === 'amp' ? '&' : e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'" : e[1] === 'x' ? String.fromCodePoint(parseInt(e.slice(2), 16)) : String.fromCodePoint(parseInt(e.slice(1), 10)));
+  async function inflate(bytes) {
+    const ds = new DecompressionStream('deflate-raw');
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+  async function unzip(ab) {
+    const b = new Uint8Array(ab); let e = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) if (u32(b, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('This file is not a valid .xlsx workbook.');
+    const n = u16(b, e + 10); let p = u32(b, e + 16); const files = {};
+    for (let k = 0; k < n; k++) {
+      if (u32(b, p) !== 0x02014b50) break;
+      const method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42);
+      const name = td.decode(b.subarray(p + 46, p + 46 + nl));
+      const ds = lo + 30 + u16(b, lo + 26) + u16(b, lo + 28);
+      files[name] = { method, data: b.subarray(ds, ds + csize) };
+      p += 46 + nl + xl + cl;
+    }
+    return files;
+  }
+  async function text(files, name) { const f = files[name]; if (!f) return null; return td.decode(f.method === 8 ? await inflate(f.data) : f.data); }
+  const colIdx = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c < 65 || c > 90) break; n = n * 26 + (c - 64); } return n - 1; };
+  async function read(ab) {
+    const files = await unzip(ab);
+    const wbx = await text(files, 'xl/workbook.xml'); if (!wbx) throw new Error('Workbook part missing: is this an .xlsx file?');
+    const rels = (await text(files, 'xl/_rels/workbook.xml.rels')) || '';
+    const relMap = {}; rels.replace(/<Relationship\b[^>]*>/g, m => { const id = /Id="([^"]+)"/.exec(m), t = /Target="([^"]+)"/.exec(m); if (id && t) relMap[id[1]] = t[1]; return ''; });
+    const ssx = await text(files, 'xl/sharedStrings.xml'); const ss = [];
+    if (ssx) ssx.replace(/<si>([\s\S]*?)<\/si>/g, (m, inner) => { let s = ''; inner.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (mm, t) => { s += t; return ''; }); ss.push(ent(s)); return ''; });
+    const out = {};
+    const sheetTags = wbx.match(/<sheet\b[^>]*>/g) || [];
+    for (const tag of sheetTags) {
+      const name = ent((/name="([^"]*)"/.exec(tag) || [])[1] || ''); const rid = (/r:id="([^"]+)"/.exec(tag) || [])[1];
+      let target = relMap[rid] || ''; target = target.replace(/^\/?xl\//, '').replace(/^\//, '');
+      const xml = await text(files, 'xl/' + target); if (!xml) continue;
+      const rows = [];
+      const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g; let rm;
+      while ((rm = rowRe.exec(xml))) {
+        const cells = []; const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let cm;
+        while ((cm = cRe.exec(rm[1]))) {
+          const attrs = cm[1], body = cm[2] || '';
+          const r = (/\br="([A-Z]+)\d+"/.exec(attrs) || [])[1]; const t = (/\bt="([^"]+)"/.exec(attrs) || [])[1] || 'n';
+          let v = null;
+          if (t === 'inlineStr') { let s = ''; body.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (mm, x) => { s += x; return ''; }); v = ent(s); }
+          else { const vm = /<v>([\s\S]*?)<\/v>/.exec(body); if (vm) { const raw = vm[1]; v = t === 's' ? ss[+raw] : t === 'str' || t === 'e' ? ent(raw) : t === 'b' ? raw === '1' : +raw; } }
+          if (v === '' ) v = null;
+          if (r) cells[colIdx(r)] = v;
+        }
+        rows.push(cells);
+      }
+      let hi = rows.findIndex(r => r && r.some(v => v != null)); if (hi < 0) { out[name] = { headers: [], rows: [] }; continue; }
+      const headers = rows[hi].map(h => h == null ? '' : String(h).trim());
+      const objs = [];
+      for (let i = hi + 1; i < rows.length; i++) {
+        const r = rows[i]; if (!r || !r.some(v => v != null)) continue;
+        const o = {}; headers.forEach((h, j) => { if (h) o[h] = r[j] === undefined ? null : r[j]; }); objs.push(o);
+      }
+      out[name] = { headers: headers.filter(Boolean), rows: objs };
+    }
+    return out;
+  }
+  // ---------- writer ----------
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const te = new TextEncoder();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function zip(entries) {
+    const parts = [], cds = []; let off = 0;
+    for (const { name, data } of entries) {
+      const nb = te.encode(name), crc = crc32(data), h = new Uint8Array(30 + nb.length), dv = new DataView(h.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, nb.length, true); h.set(nb, 30);
+      parts.push(h, data);
+      const c = new Uint8Array(46 + nb.length), cv = new DataView(c.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); c.set(nb, 46);
+      cds.push(c); off += h.length + data.length;
+    }
+    const cdSize = cds.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+    const all = [...parts, ...cds, end], total = all.reduce((a, p) => a + p.length, 0), outb = new Uint8Array(total); let q = 0;
+    for (const p of all) { outb.set(p, q); q += p.length; }
+    return outb;
+  }
+  // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]
+  function write(sheets) {
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const FMT = { int: 2, dec: 3, pct: 4, dec2: 5 };
+    const entries = [];
+    const ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
+    let wbs = '', wrels = '';
+    sheets.forEach((sh, i) => {
+      ct.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+      wbs += `<sheet name="${esc(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`;
+      wrels += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`;
+      const cols = (sh.widths || sh.headers.map(h => Math.max(10, Math.min(48, String(h).length + 3)))).map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join('');
+      let rowsXml = '';
+      const all = [sh.headers, ...sh.rows];
+      all.forEach((r, ri) => {
+        let cx = '';
+        r.forEach((v, ci) => {
+          if (v === null || v === undefined || v === '') return;
+          const ref = colName(ci) + (ri + 1);
+          if (ri === 0) { cx += `<c r="${ref}" t="inlineStr" s="1"><is><t>${esc(v)}</t></is></c>`; return; }
+          if (typeof v === 'number' && isFinite(v)) { const f = sh.formats && sh.formats[ci]; cx += `<c r="${ref}"${f ? ` s="${FMT[f]}"` : ''}><v>${v}</v></c>`; }
+          else cx += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+        });
+        rowsXml += `<row r="${ri + 1}"${ri === 0 ? ' ht="30" customHeight="1"' : ''}>${cx}</row>`;
+      });
+      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="13"/><cols>${cols}</cols><sheetData>${rowsXml}</sheetData></worksheet>`;
+      entries.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: te.encode(xml) });
+    });
+    ct.push('</Types>');
+    entries.unshift(
+      { name: '[Content_Types].xml', data: te.encode(ct.join('')) },
+      { name: '_rels/.rels', data: te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+      { name: 'xl/workbook.xml', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbs}</sheets></workbook>`) },
+      { name: 'xl/_rels/workbook.xml.rels', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wrels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
+      { name: 'xl/styles.xml', data: te.encode(styles) },
+    );
+    return zip(entries);
+  }
+  // compact column encoding for embedding sheets in a page
+  function pack(sheets, names) {
+    const o = {};
+    for (const n of names) {
+      const sh = sheets[n]; if (!sh) continue;
+      const cols = sh.headers.map(h => {
+        const vals = sh.rows.map(r => r[h] === undefined ? null : r[h]);
+        if (vals.every(v => v === null || typeof v === 'number')) return vals;
+        const dict = [], idx = new Map(), ix = vals.map(v => { if (v === null) return -1; const k = typeof v + ':' + v; if (!idx.has(k)) { idx.set(k, dict.length); dict.push(v); } return idx.get(k); });
+        return { d: dict, i: ix };
+      });
+      o[n] = { h: sh.headers, c: cols, n: sh.rows.length };
+    }
+    return o;
+  }
+  function unpack(p) {
+    const o = {};
+    for (const [n, s] of Object.entries(p)) {
+      const rows = new Array(s.n);
+      for (let r = 0; r < s.n; r++) { const ob = {}; s.h.forEach((h, j) => { const c = s.c[j]; ob[h] = Array.isArray(c) ? c[r] : (c.i[r] < 0 ? null : c.d[c.i[r]]); }); rows[r] = ob; }
+      o[n] = { headers: s.h.slice(), rows };
+    }
+    return o;
+  }
+  return { read, write, pack, unpack };
+})();
+
 /* Shift control: what a warehouse control room watches while the shift runs. Pure functions over a running
    simulation (no page code), so the page and the tests share them.
    - tick(s): keeps a history point every 5 simulated minutes
@@ -7564,110 +7832,6 @@ const WHS_OPS = (() => {
     return out;
   }
   return { tick, areas, departures, atRisk, hourly, pace };
-})();
-
-/* Warehouse Simulator costs: racking and equipment capex, labor, and the payback of an automated design against
-   the manual baseline. Unit costs are industry rules of thumb (USD); SOURCES lists where each comes from. */
-const WHS_COSTS = (() => {
-  const COST0 = {
-    wage: 26.02, burden: 46, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
-    rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation
-    reach: 55000, jack: 8000, wrapper: 15000,
-    crane: 1000000, asrsPos: 300, cell: 450000, station: 60000, af: 150000, fork: 40000, amr: 60000, conveyor: 1000, qa: 150000, inline: 180000, disp: 40000,
-    ptlFace: 150, ptlBase: 40000, shuttlePos: 1200,
-    ctrl: 12, integ: 40, integAssist: 15, cont: 15, maint: 6, energy: 60000,
-  };
-  const SOURCES = {
-    wage: ['BLS: warehousing and storage, average hourly earnings of production and nonsupervisory employees, $26.02 (Sep 2026, preliminary)', 'https://www.bls.gov/iag/tgs/iag493.htm'],
-    burden: ['BLS Employer Costs for Employee Compensation: transportation and material moving, benefits $11.59 an hour on $25.06 of wages (46%)', 'https://www.bls.gov/news.release/ecec.t02.htm'],
-    rack: ['MMH / TranSystems "Rules of Thumb": selective rack steel $50–75, double-deep $65–90 per position; plus wire decks about $40 a deck (Uline) and 15–25% installation (MH-USA)', 'https://www.mmh.com/article/pallet_rack_basics_behind_the_backbone/Equipment_101'],
-    deck: ['Uline: pallet rack wire decking 46 × 42 in, $41–45 a deck', 'https://www.uline.com/BL_1487/Pallet-Rack-Wire-Decking'],
-    install: ['MH-USA: professional installation typically adds 15–25% to the material cost', 'https://mh-usa.com/pallet-rack/cost-pricing/'],
-    push: ['MMH / TranSystems "Rules of Thumb": push-back $130–170 (3 deep), $155–200 (4 deep) per position, plus 15–25% installation', 'https://www.mmh.com/article/pallet_rack_basics_behind_the_backbone/equipment_report'],
-    crane: ['Inbound Logistics: about $1 million per AS/RS crane', 'https://www.inboundlogistics.com/articles/determining-if-asrs-fits-your-facility/'],
-    cycles: ['Conveyco: about 25 dual cycles an hour per unit-load crane (loads under 2,000 lb)', 'https://conveyco.com/?p=6848'],
-    cell: ['Standard Bots: complete palletizing cells $50K to $500K+', 'https://standardbots.com/blog/the-3-best-case-palletizing-robots-in-2024'],
-    robot: ['MMH: a robotic palletizing cell handles up to eight cases a minute', 'https://www.mmh.com/article/robotic_rotary_palletizers_find_new_use'],
-    af: ['Robotomated: autonomous forklifts $100K to $250K', 'https://robotomated.com/learn/warehouse/autonomous-forklift-guide'],
-    afRatio: ['Crown via MMH: about 1.5 autonomous lift trucks per manual truck replaced; they move slower', 'https://www.mmh.com/article/autonomous_lift_trucks_emerge/AMR'],
-    amr: ['Robotomated: transport AMRs $30K to $80K', 'https://robotomated.com/learn/cost/how-much-does-a-warehouse-robot-cost-2026'],
-    ptl: ['Honeywell: an RF pick takes about 3 s, a light pick about 1.5 s; up to 50% more productive than paper', 'https://sps.honeywell.com/us/en/support/blog/automation/picking-speed-light'],
-    ptlCost: ['ekko: pick-to-light hardware €10 to €250 per compartment', 'https://www.ekko.io/en/wissen/pick-to-light-cost'],
-    shuttle: ['AK Material Handling: pallet runner systems $1,200 to $2,000 per pallet position', 'https://www.akequipment.com/pallet-shuttle-systems/'],
-    count: ['Gather AI: a person cycle-counting checks about 60 locations an hour', 'https://gather.ai/news-and-insights/inventory-counting-machines'],
-    integ: ['CHG-Meridian: AS/RS engineering and integration add 40% to 60%', 'https://www.chg-meridian.com/us-en/insights/blog/how-much-does-warehouse-automation-cost/'],
-    maint: ['GetTransport: maintenance 5% to 15% of equipment a year', 'https://blog.gettransport.com/trends-in-logistic/is-warehouse-automation-worth-the-investment-roi-costs-and-benefits'],
-  };
-  // [key, label, unit, step, source key or 'assumed']
-  const META = [
-    ['Operating model', 'shifts', 'Shifts a day like the simulated one', '', 1, 'assumed'], ['Operating model', 'days', 'Operating days per year', 'days', 1, 'assumed'], ['Operating model', 'years', 'Horizon', 'years', 1, 'assumed'], ['Operating model', 'disc', 'Discount rate', '%', 0.5, 'assumed'], ['Operating model', 'wageG', 'Wage growth', '%/yr', 0.5, 'assumed'], ['Operating model', 'counts', 'Full cycle counts per year', '', 1, 'assumed'],
-    ['Labor', 'wage', 'Warehouse wage', '$/h', 0.5, 'wage'], ['Labor', 'burden', 'Benefits and payroll burden', '%', 1, 'burden'], ['Labor', 'techWage', 'Controls technician wage', '$/h', 0.5, 'assumed'],
-    ['Racking and manual equipment', 'rackS', 'Selective rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackD', 'Double-deep rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackT', 'Push-back 3 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'rackQ', 'Push-back 4 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'reach', 'Reach truck, each', '$', 1000, 'assumed'], ['Racking and manual equipment', 'jack', 'Electric pallet jack, each', '$', 500, 'assumed'], ['Racking and manual equipment', 'wrapper', 'Turntable stretch wrapper', '$', 500, 'assumed'],
-    ['Automation', 'crane', 'AS/RS crane, each', '$', 10000, 'crane'], ['Automation', 'asrsPos', 'AS/RS rack, per position', '$', 10, 'assumed'], ['Automation', 'cell', 'Robot picking cell, each', '$', 10000, 'cell'], ['Automation', 'station', 'Goods-to-person station, each', '$', 1000, 'assumed'], ['Automation', 'af', 'Autonomous forklift, each', '$', 5000, 'af'], ['Automation', 'amr', 'Pallet AMR, each', '$', 1000, 'amr'], ['Automation', 'ptlFace', 'Pick-to-light, per pick face', '$', 10, 'ptlCost'], ['Automation', 'shuttlePos', 'Pallet shuttle lanes, per deep position', '$', 50, 'shuttle'],
-    ['Project and running costs', 'ctrl', 'Controls and WCS software (AS/RS)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'integ', 'Engineering and integration (AS/RS)', '% of equipment', 1, 'integ'], ['Project and running costs', 'integAssist', 'Integration (robots added to a manual floor)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'cont', 'Contingency', '%', 1, 'assumed'], ['Project and running costs', 'maint', 'Maintenance and support', '% of equipment/yr', 0.5, 'maint'], ['Project and running costs', 'energy', 'AS/RS energy and spares', '$/yr', 1000, 'assumed'],
-  ];
-  const RACK_KEY = { S: 'rackS', D: 'rackD', T: 'rackT', Q: 'rackQ' };
-  // positions per rack type (floor-level pick lanes included)
-  function positionsByType(G) {
-    const out = { S: 0, D: 0, T: 0, Q: 0 }; if (G.auto) return out;
-    for (const L of G.lines) out[L.type] += G.NB * 2 * L.deep * G.levels;
-    return out;
-  }
-  function rackCapex(G, C) { const p = positionsByType(G); return Object.entries(p).reduce((a, [t, n]) => a + n * C[RACK_KEY[t]], 0); }
-  const row = (label, qty, unit, src) => ({ label, qty, unit, total: qty * unit, src });
-  // crew: { receivers, forklifts, pickers, shippers } as run
-  function manualCapex(G, crew, C) {
-    const p = positionsByType(G), rows = [];
-    for (const [t, lab] of [['S', 'Selective rack positions'], ['D', 'Double-deep rack positions'], ['T', 'Push-back 3-deep positions'], ['Q', 'Push-back 4-deep positions']]) if (p[t]) rows.push(row(lab, p[t], C[RACK_KEY[t]], t === 'T' || t === 'Q' ? 'push' : 'rack'));
-    rows.push(row('Reach trucks', crew.forklifts, C.reach, 'assumed'), row('Electric pallet jacks', crew.receivers + crew.pickers + crew.shippers, C.jack, 'assumed'), row('Stretch wrapper', (G.WRAPPERS || [1]).length, C.wrapper, 'assumed'));
-    return { rows, total: rows.reduce((a, r) => a + r.total, 0) };
-  }
-  // the automated design: tech flags plus fleet sizes and the geometry it ran on
-  function autoCapex(G, cfg, C, base) {
-    const t = cfg.tech || {}, rows = [];
-    if (G.auto) {
-      const n = G.aisles.length;
-      rows.push(row('AS/RS cranes', n, C.crane, 'crane'), row('AS/RS rack positions', G.stats.positions, C.asrsPos, 'assumed'));
-      rows.push(t.arms ? row('Robot picking cells', cfg.cells, C.cell, 'cell') : row('Goods-to-person stations', cfg.cells, C.station, 'assumed'));
-      rows.push(t.af ? row('Autonomous forklifts', cfg.afs, C.af, 'af') : row('Counterbalance forklifts', cfg.afs, C.fork, 'assumed'));
-      rows.push(t.amr ? row('Pallet AMRs', cfg.amrs, C.amr, 'amr') : row('Electric pallet jacks', cfg.amrs, C.jack, 'assumed'));
-      const ft = Math.round(n * 2 * 18 + 2 * (G.A.CV.spine - G.A.AS.x0) + cfg.cells * 40 + 160);
-      rows.push(row('Pallet conveyors (ft)', ft, C.conveyor, 'assumed'), row('Inbound QA and LPN station', 1, C.qa, 'assumed'), row('In-line wrapper and labeler', 1, C.inline, 'assumed'), row('Pallet dispenser', 1, C.disp, 'assumed'));
-      if (t.ptl && !t.arms) rows.push(row('Put-to-light at the stations', cfg.cells * 2, C.ptlFace * 10, 'ptlCost'));
-      const E = rows.reduce((a, r) => a + r.total, 0), ctrl = E * C.ctrl / 100, integ = E * C.integ / 100, cont = (E + ctrl + integ) * C.cont / 100;
-      return { rows, equip: E, extra: [['Controls and WCS software', ctrl], ['Engineering and integration', integ], ['Contingency', cont]], total: E + ctrl + integ + cont, maintBase: E + ctrl, energy: C.energy, tech: 1 };
-    }
-    // a manual floor with robots added: the baseline equipment, plus what each technology adds
-    rows.push(...base.rows.filter(r => !(t.af && r.label === 'Reach trucks')));
-    const added = [];
-    if (t.af) added.push(row('Autonomous reach trucks', cfg.forklifts, C.af, 'af'));
-    if (t.amr) added.push(row('Pallet AMRs', cfg.amrs, C.amr, 'amr'));
-    if (t.ptl) added.push(row('Pick-to-light modules', G.pickLocs.length, C.ptlFace, 'ptlCost'), row('Pick-to-light software', 1, C.ptlBase, 'assumed'));
-    if (t.shuttle) { const deep = G.slots.filter(s => s.rear || (s.lane && s.k > 0)).length; if (deep) added.push(row('Pallet shuttle lanes (deep positions)', deep, C.shuttlePos, 'shuttle')); }
-    const A = added.reduce((a, r) => a + r.total, 0), integ = A * C.integAssist / 100, cont = A * C.cont / 100;
-    rows.push(...added);
-    return { rows, equip: rows.reduce((a, r) => a + r.total, 0), extra: [['Integration', integ], ['Contingency', cont]], total: rows.reduce((a, r) => a + r.total, 0) + integ + cont, maintBase: A, energy: 0, tech: 0 };
-  }
-  // people = human headcount per shift (right-sized); returns yearly labor
-  // people = headcount per shift on every working day, or pd = person-days per shift over the year (month by month)
-  function labor(people, techs, hours, C, days = C.days, pd = null) { const load = 1 + C.burden / 100; return ((pd != null ? pd : people * days) * C.wage + techs * C.techWage * days) * load * hours * C.shifts; }
-  function countHours(positions, C) { return positions * C.counts / C.days / 60; }   // manual cycle counting, hours a day
-  function roi(base, auto, C) {
-    // base/auto: { people, techs, hours, capex, maintBase, energy, countH } and, for a whole year from monthly runs, { pd, days }
-    const delta = auto.capex - base.capex, cfs = [-delta], rows = [];
-    for (let y = 1; y <= C.years; y++) {
-      const wg = Math.pow(1 + C.wageG / 100, y - 1);
-      const lab = x => { const days = x.days || C.days, cnt = x.countH / x.hours; return labor(x.people + cnt, x.techs, x.hours, C, days, x.pd != null ? x.pd + cnt * days : null); };
-      const lb = lab(base) * wg, la = lab(auto) * wg;
-      const ob = base.maintBase * C.maint / 100 + base.energy, oa = auto.maintBase * C.maint / 100 + auto.energy;
-      const save = lb - la + ob - oa; cfs.push(save); rows.push({ y, lb, la, ob, oa, save });
-    }
-    const npv = cfs.reduce((a, c, t) => a + c / Math.pow(1 + C.disc / 100, t), 0);
-    let cum = 0, pay = null; for (let t = 0; t < cfs.length; t++) { const prev = cum; cum += cfs[t]; if (pay === null && t > 0 && cum >= 0) pay = t - 1 + (cfs[t] ? -prev / cfs[t] : 0); }
-    if (delta <= 0 && rows[0] && rows[0].save >= 0) pay = 0;
-    return { delta, cfs, rows, npv, pay, save1: rows[0] ? rows[0].save : 0 };
-  }
-  return { COST0, SOURCES, META, positionsByType, rackCapex, manualCapex, autoCapex, labor, countHours, roi };
 })();
 
 /* One-page design brief shared by the tools: a Letter-size sheet (key numbers, small charts, takeaways, design basis)
@@ -8443,7 +8607,7 @@ const WHS_VIEW3D = (() => {
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS;
+const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB;
 const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -9366,11 +9530,12 @@ function roleUtil(s, role) {
 // headcount from a full day: each role at or under 85% busy, plus cover for absence (about 8% of scheduled days),
 // and never fewer than one per role on the shift
 const ABSENCE = 0.08;
-function needed(s) {
+const needed = s => headcount(E.crew(s).filter(c => c.human).map(c => ({ ...c, u: roleUtil(s, c.role) })));
+function headcount(rows) {
   const out = [];
-  for (const c of E.crew(s)) {
-    if (!c.human || c.role === 'clerk' || c.role === 'supervisor' || c.role === 'tech') continue;
-    const u = roleUtil(s, c.role), floor = c.n * (u || 0) / 0.85;
+  for (const { u, ...c } of rows) {
+    if (c.role === 'clerk' || c.role === 'supervisor' || c.role === 'tech') continue;
+    const floor = c.n * (u || 0) / 0.85;
     const need = c.role === 'station' ? c.n : Math.max(1, Math.ceil(floor / (1 - ABSENCE) - 0.05));
     out.push({ ...c, u, need, floorNeed: Math.max(1, Math.ceil(floor - 1e-9)) });
   }
@@ -9470,34 +9635,23 @@ function seasonCard() {
 // One simulated day for every month: the manual floor (crew plan) and, in Automated mode, the automated floor (whole-year payback).
 const autoKey = () => app.mode === 'auto' ? JSON.stringify([app.tech, app.fleet, app.perf, app.asrsN || 0]) : null;
 const yearReady = withAuto => { const Y = app.year; return !!Y && Y.key === crewKey() && (!withAuto || (Y.autoKey && Y.autoKey === autoKey())); };
-function autoSimFor(plan, crew) {   // the automated warehouse of the current settings, on another day's plan
-  const cfg = techCfg();
-  if (cfg.tech.asrs) { const G = SITE.buildAsrs({ ...layoutSet(), cranes: app.asrsN, asrsHeight: app.fleet.height }); cfg.cells = clamp(app.fleet.cells, 1, G.A.nCellMax); return new E.AutoSim(G, plan, cfg); }
-  return new E.Sim(SITE.build(layoutSet()), plan, { ...cfg, receivers: crew.receivers, forklifts: app.tech.af ? app.fleet.autoForks : crew.forklifts, pickers: crew.pickers, shippers: crew.shippers });
-}
 function runYear(withAuto) {
   const Z = seasonNow(); if (!Z || app.yearRun) return;
-  const key = crewKey(), ak = withAuto ? autoKey() : null, rows = [], maxC = { receivers: 4, forklifts: 8, pickers: 12, shippers: 4 };
-  const roleN = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' };
-  app.yearRun = { k: 0, n: Z.months.length, auto: withAuto };
-  const prog = () => { const r = app.yearRun; if (!r) return; const t = `Simulating ${Z.months[Math.min(r.k, r.n - 1)].short} · ${Math.min(r.k + 1, r.n)} of ${r.n}${r.auto ? ', both floors' : ''}`; document.querySelectorAll('[data-yearprog]').forEach(el => el.textContent = t); };
-  const pack = (s, crew) => { const nd = needed(s), sm = E.summary(s); return { need: Object.fromEntries(nd.map(r => [r.role, r.need])), capped: Object.fromEntries(nd.map(r => [r.role, !!crew && roleN[r.role] && crew[roleN[r.role]] >= maxC[roleN[r.role]] && r.u > 0.85])), total: nd.reduce((a, r) => a + r.need, 0), onTime: sm.onTime, lines: sm.lines, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0 }; };
-  let k = 0;
-  const next = () => {
-    if (k >= Z.months.length) { app.yearRun = null; app.year = { key, autoKey: ak, rows }; renderDash(true); if (app.briefWait) { const f = app.briefWait; app.briefWait = null; f(); } return; }
-    app.yearRun.k = k; prog();
-    const m = Z.months[k], f = SD.factors(app.data.monthly, m.key), set = { ...app.set, season: m.key, sf: f };
-    const g = Math.max(f.out, f.in), crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
-    const plan = E.makePlan(app.seed, app.data, set), s = new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf }), sa = withAuto ? autoSimFor(plan, crew) : null;
-    const run = () => {
-      const t0 = performance.now(); while (performance.now() - t0 < 35 && (!s.ended || (sa && !sa.ended))) { if (!s.ended) s.step(0.5); if (sa && !sa.ended) sa.step(0.5); }
-      if (!s.ended || (sa && !sa.ended)) { prog(); setTimeout(run, 0); return; }
-      rows.push({ m, days: m.days || 21, cases: plan.d.day, man: pack(s, crew), auto: sa ? pack(sa, null) : null });
-      k++; setTimeout(next, 0);
-    };
-    run();
-  };
-  next();
+  const key = crewKey(), ak = withAuto ? autoKey() : null, maxC = { receivers: 8, forklifts: 16, pickers: 40, shippers: 10 }, N = Z.months.length;
+  const roleN = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' }, base = jobNow(), jobs = [], crews = [];
+  for (const m of Z.months) {
+    const f = SD.factors(app.data.monthly, m.key), g = Math.max(f.out, f.in);   // enough people for the month, so the count of who is really needed is not cut short
+    const crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
+    crews.push(crew); jobs.push({ ...base, auto: null, set: { ...base.set, season: m.key, ...crew }, sf: f }); if (withAuto) jobs.push({ ...base, set: { ...base.set, season: m.key, ...crew }, sf: f });
+  }
+  app.yearRun = { k: 0, n: N, auto: withAuto };
+  const prog = () => { const r = app.yearRun; if (!r) return; document.querySelectorAll('[data-yearprog]').forEach(el => { el.textContent = `Simulating the year · ${Math.floor(r.k / (withAuto ? 2 : 1))} of ${N} months done${withAuto ? ', both floors' : ''}`; }); };
+  const pack = (r, crew) => { const nd = headcount(Object.entries(r.count).filter(([k]) => HUMAN.includes(k)).map(([k, n]) => ({ role: k, name: E.ROLE_NAME[k], n, human: true, u: r.util[k] }))); return { need: Object.fromEntries(nd.map(x => [x.role, x.need])), capped: Object.fromEntries(nd.map(x => [x.role, !!crew && roleN[x.role] && crew[roleN[x.role]] >= maxC[roleN[x.role]] && r.util[x.role] > 0.85])), total: nd.reduce((a, x) => a + x.need, 0), onTime: r.onTime, lines: r.lines, full: r.full }; };
+  prog();
+  pool.run(jobs, () => { app.yearRun.k++; prog(); }).then(R => {
+    const q = withAuto ? 2 : 1, rows = Z.months.map((m, i) => ({ m, days: m.days || 21, cases: R[i * q].dayCases, man: pack(R[i * q], crews[i]), auto: withAuto ? pack(R[i * q + 1], null) : null }));
+    app.yearRun = null; app.year = { key, autoKey: ak, rows }; renderDash(true); if (app.briefWait) { const f = app.briefWait; app.briefWait = null; f(); }
+  }).catch(e => { console.error(e); app.yearRun = null; });
 }
 // Manual vs automated over the whole year: person-days month by month, equipment for the peak crew
 function compareYear() {
@@ -9505,7 +9659,7 @@ function compareYear() {
   const days = rows.reduce((a, r) => a + r.days, 0), pdB = rows.reduce((a, r) => a + r.man.total * r.days, 0), pdA = rows.reduce((a, r) => a + r.auto.total * r.days, 0);
   const roleMax = role => Math.max(1, ...rows.map(r => r.man.need[role] || 0));
   const crewPk = { receivers: roleMax('receiver'), forklifts: roleMax('forklift'), pickers: roleMax('picker'), shippers: roleMax('shipper') };
-  const capB = CO.manualCapex(app.Gm, crewPk, C0), capA = CO.autoCapex(app.Ga, app.auto.cfg, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewPk, C0));
+  const capB = CO.manualCapex(app.Gm, crewPk, C0, app.set), capA = CO.autoCapex(app.Ga, app.auto.cfg, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewPk, C0, app.set));
   const base = { ...R.base, people: pdB / days, pd: pdB, days, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0) };
   const auto = { ...R.auto, people: pdA / days, pd: pdA, days, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (app.auto.auto ? 0 : 1) };
   const hours = app.plan.shift.len / 3600, linesY = w => rows.reduce((a, r) => a + r[w].lines * r.days, 0);
@@ -9632,8 +9786,8 @@ function compare() {
   const nb = needed(b), na = needed(a);
   const peopleB = nb.reduce((x, r) => x + r.need, 0), peopleA = na.reduce((x, r) => x + r.need, 0);
   const crewB = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
-  const capB = CO.manualCapex(app.Gm, crewB, C0);
-  const cfgA = a.cfg, capA = CO.autoCapex(app.Ga, cfgA, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewB, C0));
+  const capB = CO.manualCapex(app.Gm, crewB, C0, app.set);
+  const cfgA = a.cfg, capA = CO.autoCapex(app.Ga, cfgA, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewB, C0, app.set));
   const countB = CO.countHours(b.G.stats.positions, C0), countA = a.auto ? 0 : CO.countHours(a.G.stats.positions, C0);
   const base = { people: peopleB, techs: 0, hours, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0), energy: 0, countH: countB };
   const auto = { people: peopleA, techs: capA.tech, hours, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (a.auto ? 0 : 1), energy: capA.energy, countH: countA };
@@ -9648,53 +9802,186 @@ function insight(R) {
   if (R.peopleB - R.peopleA <= 1) out.push('Automation pays when it removes whole roles; more shifts, higher volume or higher wages all shorten the payback.');
   return out.join(' ');
 }
-/* ---------- many days: the same floor over several days ---------- */
-app.nDays = 5; app.daysRes = null;
-function daysCard() {
-  const lab = app.set.season === 'avg' ? 'the average day' : app.set.season === 'peak' ? 'the peak day' : `${(seasonNow() && seasonNow().sel ? seasonNow().sel.label : 'this month')}'s average day`;
-  let h = `<section class="panel" id="daysCard"><h4>Many days · ${app.mode === 'auto' && app.show === 'auto' ? 'automated floor' : 'manual floor'}</h4>
-    <p class="lead">One day can be lucky. Run several days like ${esc(lab)}, each with its own orders and arrivals and about ±7% volume, and see the average, the worst day and how often the floor meets every benchmark.</p>
-    <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg" role="group" aria-label="Days to run" id="nDays">${[5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} days</button>`).join('')}</div><button class="btn pri" id="runDays">Run the days</button><span class="msg" id="daysProg">${app.nDays === 5 ? 'about 15 seconds' : 'about 30 seconds'}</span></div>`;
-  if (app.daysRes) h += daysTable(app.daysRes);
-  return h + '</section>';
+/* ================= whole days in the background: web workers, or slices of this page's time without them ================= */
+const pool = (() => {
+  const q = [], size = clamp((navigator.hardwareConcurrency || 4) - 1, 1, 6); let W = null, off = false, busy = false;
+  const done = (t, r) => { if (r) t.b.out[t.i] = r; if (r && t.b.each) t.b.each(t.i, r); if (--t.b.left === 0) t.b.res(t.b.out); };
+  function start() {
+    if (W || off) return;
+    try {
+      const url = URL.createObjectURL(new Blob([$('#core').textContent, '\nWHS_LAB.serve(self);'], { type: 'text/javascript' }));
+      W = Array.from({ length: size }, () => {
+        const w = { w: new Worker(url), t: null, data: null };
+        w.w.onmessage = e => { const t = w.t; w.t = null; if (e.data.err) console.error('A simulated day failed: ' + e.data.err); done(t, e.data.r); next(); };
+        w.w.onerror = e => { e.preventDefault(); if (off) return; off = true; const open = W.map(x => x.t).filter(Boolean); W.forEach(x => x.w.terminate()); W = null; q.unshift(...open); next(); };   // no workers here: carry on in this page
+        return w;
+      });
+    } catch (e) { off = true; W = null; }
+  }
+  const skip = () => { while (q.length && q[0].b.o.stop && q[0].b.o.stop()) done(q.shift(), null); };
+  function next() {
+    skip(); if (!q.length) return; start();
+    if (W) { for (const w of W) { skip(); if (w.t || !q.length) continue; const t = w.t = q.shift(); if (w.data !== app.data) { w.data = app.data; w.w.postMessage({ data: app.data }); } w.w.postMessage({ id: 0, job: t.job }); } return; }
+    if (busy) return; busy = true; const t = q.shift(), s = LAB.build(t.job, app.data);
+    const slice = () => { const t0 = performance.now(); while (performance.now() - t0 < 30 && !s.ended) s.step(0.5); if (!s.ended) return setTimeout(slice, 0); busy = false; done(t, LAB.result(s, t.job)); next(); }; slice();
+  }
+  // run(jobs, each(i, result), { stop }) -> results in the order of the jobs; jobs not started when stop() turns true stay empty
+  const run = (jobs, each, o = {}) => new Promise(res => { if (!jobs.length) return res([]); const b = { out: [], left: jobs.length, each, res, o }; jobs.forEach((job, i) => q.push({ job, i, b })); next(); });
+  return { run, get size() { return off ? 1 : size; } };
+})();
+
+/* ================= setups: what a person chooses, apart from the day's orders ================= */
+const SETUP_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
+const setupNow = () => ({ set: Object.fromEntries(SETUP_KEYS.map(k => [k, app.set[k]])), mode: app.mode, tech: { ...app.tech }, fleet: { ...app.fleet, ...(asrsOn() && app.asrsN ? { cranes: app.asrsN } : {}) } });
+function jobFor(st) {   // a setup on today's orders, as plain data for the background runs
+  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = st.set.scenario !== 'single';
+  const auto = st.mode !== 'auto' ? null : { tech: asrs ? { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle } : { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, cranes: F.cranes || app.asrsN || 6, cells: F.cells, afs: F.afs, amrs: F.amrs, autoForks: F.autoForks, height: F.height };
+  return { set: { ...app.set, ...st.set }, seed: app.seed, sf: sfNow(), std: app.std, perf: app.perf, cost: app.cost, rate: SCORE.labor().loaded, auto };
 }
-function daysTable(R) {
-  const res = R.rows, avg = f => { const v = res.map(r => f(r.k)).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, mn = v => v == null ? '—' : Math.round(v);
-  const metAll = res.filter(r => SCORE.headline(E.benchItems(r.k)).st === 'good').length, worst = res.slice().sort((a, b) => (a.k.onTime ?? 1) - (b.k.onTime ?? 1) || (b.k.d2s ?? 0) - (a.k.d2s ?? 0))[0];
-  const late = res.reduce((a, r) => a + r.k.late, 0), lateT = res.reduce((a, r) => a + r.k.lateOut, 0), outs = res.reduce((a, r) => a + r.k.outs, 0);
-  const H = SCORE.headline([{ key: 'onTime', v: 100 * avg(k => k.onTime) }, { key: 'lateOut', v: outs ? 100 * lateT / outs : null }, { key: 'd2s', v: avg(k => k.d2s) }, { key: 'wait', v: avg(k => k.wait) }, { key: 'turn', v: avg(k => k.turn) }, { key: 'held', v: 100 * avg(k => k.heldPct) }, { key: 'crew', v: 100 * avg(k => k.crewU) }]);
-  let h = `<div class="verdict"><div><b>${metAll} of ${res.length}</b><span>days meeting every benchmark</span></div><div><b>${(100 * avg(k => k.onTime)).toFixed(1)}%</b><span>orders on their trailer, average · ${fmt(late)} missed in all</span></div><div><b>${esc(worst.label)}</b><span>worst day · ${(100 * (worst.k.onTime ?? 1)).toFixed(1)}% on time · dock-to-stock ${hm(worst.k.d2s).replace(/<[^>]+>/g, ' ')}</span></div><div><b>$${fmt(avg(k => k.labor))}</b><span>labor, average day</span></div></div>`;
-  h += SCORE.headHtml({ ...H, text: `Across the ${res.length} days: ${H.text}` });
-  h += `<div class="tablewrap"><table><thead><tr><th>Day</th><th class="r">Cases</th><th class="r">On their trailer</th><th class="r">Missed</th><th class="r">Late trailers</th><th class="r">Dock-to-stock</th><th class="r">Wait</th><th class="r">Busiest crew</th><th class="r">Wrapper</th><th class="r">Labor</th><th>Benchmarks</th></tr></thead><tbody>`;
-  for (const r of res) { const k = r.k, hd = SCORE.headline(E.benchItems(k)); h += `<tr${r === worst ? ' class="worst"' : ''}><td>${esc(r.label)}</td><td class="r">${fmt(k.cases)}</td><td class="r">${k.onTime == null ? '—' : (100 * k.onTime).toFixed(1) + '%'}</td><td class="r">${fmt(k.late)}</td><td class="r">${k.lateOut} of ${k.outs}</td><td class="r">${hm(k.d2s).replace(/<[^>]+>/g, ' ')}</td><td class="r">${mn(k.wait)} min</td><td class="r">${Math.round(100 * k.crewU)}%</td><td class="r">${k.wrapU != null ? Math.round(100 * k.wrapU) + '%' : '—'}</td><td class="r">$${fmt(k.labor)}</td><td>${hd.met ?? 0} of ${hd.n ?? 7} ${SCORE.pill(hd.st)}</td></tr>`; }
-  return h + '</tbody></table></div>';
+const jobNow = () => jobFor(setupNow());
+function setupFrom(job, st) { const s = JSON.parse(JSON.stringify(st)); for (const k of SETUP_KEYS) s.set[k] = job.set[k]; if (job.auto) for (const k of ['cranes', 'cells', 'afs', 'amrs', 'autoForks']) s.fleet[k] = job.auto[k]; if (job.auto && job.auto.tech.asrs) s.fleet.amrsSet = true; return s; }
+function useSetup(st, why) {
+  if (why) keepSetup(setupNow(), 'Before: ' + why);
+  for (const k of SETUP_KEYS) { app.set[k] = st.set[k]; touch(k); } app.tech = { ...st.tech }; app.fleet = { ...st.fleet };
+  syncSliders(); renderScen(); setMode(st.mode); setTab('live'); setPlay(true);
 }
-function runDays() {
-  const n = app.nDays, autoFloor = app.mode === 'auto' && app.show === 'auto' && app.auto, rows = []; let k = 0, sim = null, t0 = 0;
-  const btn = $('#runDays'); if (btn) btn.disabled = true;
-  const start = () => {
-    const set = { ...app.set, mult: (app.set.mult || 1) * SD.dayVar(k), sf: sfNow() }, plan = E.makePlan((SD.SAMPLE_SEED + 7919 * k) >>> 0, app.data, set);
-    const crew = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
-    sim = autoFloor ? autoSimFor(plan, crew) : new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf });
-  };
-  const tick = () => {
-    if (!sim) start();
-    t0 = performance.now(); while (performance.now() - t0 < 35 && !sim.ended) sim.step(0.5);
-    const p = $('#daysProg'); if (p) p.textContent = `Day ${k + 1} of ${n} · ${sim.clock(sim.t)}`;
-    if (sim.ended) { rows.push({ label: `Day ${k + 1}`, k: scoreOf(sim) }); k++; sim = null; if (k >= n) { app.daysRes = { rows, auto: !!autoFloor }; renderDash(true); return; } }
-    setTimeout(tick, 0);
-  };
-  tick();
+const KW = {
+  pickers: ['Pickers'], forklifts: ['Reach-truck drivers'], receivers: ['Receivers'], shippers: ['Shippers'], wrappers: ['Stretch wrappers'], palTrip: ['Pallets per trip'], tripMax: ['Orders on one pallet', v => `up to ${v}`], zones: ['Pick zones'], waveMin: ['Time between waves', v => `${v} min`],
+  pickMethod: ['Picking', v => PICKS.pickMethod.find(x => x.k === v).name], route: ['Walking route', v => PICKS.route.find(x => x.k === v).name], placement: ['Product placement', v => PICKS.placement.find(x => x.k === v).name], putRule: ['Putaway starts', v => v === 'pallet' ? 'pallet by pallet' : 'after the truck'],
+  battery: ['Truck batteries', v => v === 'lithium' ? 'Lithium' : 'Lead-acid'], scenario: ['Storage', v => SCEN.find(x => x.k === v).name], width: ['Building width', v => v + ' ft'], depth: ['Building depth', v => v + ' ft'], clear: ['Clear height', v => v + ' ft'], pitch: ['Beam spacing', v => v + ' in'], nIn: ['Inbound doors'], nOut: ['Outbound doors'], stalls: ['Yard stalls'],
+  shiftStart: ['Shift starts', hhmm], shiftEnd: ['Shift ends', hhmm], breaks: ['Breaks', v => v ? 'yes' : 'no'], cranes: ['AS/RS cranes'], cells: ['Pick stations'], afs: ['Dock forklifts'], amrs: ['Pallet robots'], autoForks: ['Driverless reach trucks'], height: ['AS/RS height', v => v + ' ft'],
+};
+const techWords = A => !A ? 'Manual crew' : A.tech.asrs ? (A.tech.arms ? 'Cranes and robot arms' : 'Cranes and pick stations') : Object.keys(TNAME).filter(k => A.tech[k]).map(k => TNAME[k]).join(', ') || 'Automation, nothing chosen';
+// [label, from, to] for each choice that differs
+function changes(a, b) {
+  const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
+  if (a.auto && b.auto && JSON.stringify(a.auto.tech) !== JSON.stringify(b.auto.tech) || !a.auto !== !b.auto) out.unshift(['Work done by', techWords(a.auto), techWords(b.auto)]); return out;
+}
+const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
+
+/* ---------- compare: the same days, setup by setup ---------- */
+app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
+try { const d = JSON.parse(localStorage.getItem('whs.setups') || '[]'); if (Array.isArray(d)) app.setups = d.filter(x => x && x.st && x.st.set && SETUP_KEYS.every(k => x.st.set[k] !== undefined)).slice(0, 4).map(x => ({ id: ++setupId, name: String(x.name).slice(0, 40), st: x.st })); } catch (e) {}
+const saveSetups = () => { try { localStorage.setItem('whs.setups', JSON.stringify(app.setups.map(({ name, st }) => ({ name, st })))); } catch (e) {} };
+function keepSetup(st, name) {
+  const k = JSON.stringify(st.set) + st.mode + JSON.stringify(st.mode === 'auto' ? [st.tech, st.fleet] : 0), has = app.setups.find(x => JSON.stringify(x.st.set) + x.st.mode + JSON.stringify(x.st.mode === 'auto' ? [x.st.tech, x.st.fleet] : 0) === k); if (has) return has;
+  if (app.setups.length >= 4) app.setups.shift(); const x = { id: ++setupId, name: name.slice(0, 40), st }; app.setups.push(x); saveSetups(); return x;
+}
+function addSetup(st, name) { const x = keepSetup(st, name); if (app.tab === 'cmp') renderCompare(true); return x; }
+const IDEAS = [
+  ['Second wrapper', c => c.set.wrappers < 2 && c.mode !== 'auto', s => { s.set.wrappers = 2; }], ['Shortest walking route', c => c.set.route !== 'best' && !(c.mode === 'auto' && (c.tech.asrs || c.tech.arms)), s => { s.set.route = 'best'; }],
+  ['Two pallets a trip', c => c.set.palTrip < 2 && c.set.pickMethod !== 'zone' && c.mode !== 'auto', s => { s.set.palTrip = 2; }], ['Zone picking', c => c.set.pickMethod !== 'zone' && c.mode !== 'auto', s => { s.set.pickMethod = 'zone'; s.set.palTrip = 1; }],
+  ['Two more pickers', c => c.set.pickers <= 38 && c.mode !== 'auto', s => { s.set.pickers += 2; }], ['Double-deep racks', c => c.set.scenario === 'single' && c.mode !== 'auto', s => { s.set.scenario = 'double'; }],
+  ['Add robots', c => c.mode !== 'auto', s => { s.mode = 'auto'; Object.assign(s.tech, { asrs: false, arms: false, af: true, amr: true, ptl: true }); }],
+];
+const dayKey = job => JSON.stringify([job, app.nDays, app.data.name, app.data.skus.length]);
+function runSetup(job) {   // each setup runs the same days; results are kept until something about it changes
+  const key = dayKey(job); let r = app.cmpRes.get(key); if (r) return r;
+  r = { k: 0, n: app.nDays, R: null }; app.cmpRes.set(key, r); if (app.cmpRes.size > 40) app.cmpRes.delete(app.cmpRes.keys().next().value);
+  pool.run(LAB.onDays(job, Array.from({ length: app.nDays }, (_, i) => i)), () => { r.k++; paintCompare(); }).then(R => { r.R = LAB.mean(R.filter(Boolean)); paintCompare(); }); return r;
+}
+const ROLEW = { receiver: 'Receivers', forklift: 'Reach-truck drivers', autofork: 'Driverless trucks', picker: 'Pickers', shipper: 'Shippers', wrapper: 'Stretch wrapper', cranes: 'Cranes', cells: 'Pick stations', station: 'Pick stations', driver: 'Dock forklifts', mover: 'Pallet movers', agv: 'Dock forklifts', amr: 'Pallet robots' };
+const pc1 = v => (100 * v).toFixed(v > 0.995 || v < 0.9 ? 0 : 1) + '%';
+// label, value, how it reads, small print, which way is better, bar
+const CMP = [
+  ['Orders on time', r => r.onTime, r => pc1(r.onTime), r => r.n > 1 ? `worst day ${pc1(r.worst)}` : '', 1, r => r.onTime],
+  ['Cost of the day', r => r.cost, r => '$' + fmt(r.cost), r => `$${fmt(r.labor)} labor, $${fmt(r.equip)} equipment`, -1, (r, mx) => r.cost / mx],
+  ['Cost per case shipped', r => r.perCase, r => '$' + r.perCase.toFixed(2), () => '', -1],
+  ['People on the shift', r => r.people, r => fmt(r.people), r => `${r.lph.toFixed(1)} lines per labor hour`, -1],
+  ['Busiest', r => 0, r => esc(ROLEW[r.busiest] || r.busiest), r => `${pct(r.busiest === 'wrapper' ? r.wrapU : r.util[r.busiest])} busy, 85% is the limit`, 0],
+  ['Miles walked', r => r.miles, r => fmt(r.miles), () => 'by the pickers', -1],
+  ['Truck to rack', r => r.d2s, r => r.d2s < 1 ? `${Math.round(r.d2s * 60)} min` : `${r.d2s.toFixed(1)} h`, () => 'arrival to putaway', -1],
+  ['Racks and equipment', r => r.capex, r => money(r.capex), () => 'to buy', -1],
+];
+let cmpKey = '';
+function renderCompare(force) {
+  const now = setupNow(), key = JSON.stringify([jobFor(now), app.nDays, app.setups.map(s => s.id)]); if (!force && key === cmpKey) return; cmpKey = key;
+  const cols = [{ id: 0, name: 'Now', st: now }, ...app.setups], J = cols.map(c => jobFor(c.st)), ideas = IDEAS.filter(i => i[1](now)).slice(0, 6), full = app.setups.length >= 4;
+  $('#v-dash').innerHTML = `<section class="panel" id="cmpCard"><div class="ctop"><h4>Compare setups</h4><span class="msg">Every setup runs the same orders and trucks.</span><span class="sp"></span><div class="seg" role="group" aria-label="Days to run" id="nDays">${[1, 5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div><button class="btn" id="keepNow" ${full ? 'disabled title="Up to four saved setups"' : ''}>Save the current setup</button></div>
+    <div class="ideas" id="ideas" style="margin-bottom:8px">${full ? 'Remove a setup to try another idea.' : `Try an idea on today's setup: ${ideas.map(i => `<button class="chip" data-i="${IDEAS.indexOf(i)}">+ ${i[0]}</button>`).join('')}`}</div>
+    <div class="tablewrap" style="max-height:none"><table class="cmp"><thead><tr><th scope="col"><span class="msg">${app.nDays > 1 ? `Average of ${app.nDays} days` : 'The day on screen'}</span></th>${cols.map((c, i) => `<th scope="col">${c.id ? `<input class="nm" data-id="${c.id}" value="${esc(c.name)}" maxlength="40" aria-label="Name of this setup">` : 'Now'}<div class="what">${i ? esc(short(changes(J[0], J[i]))) : 'What runs on the floor above'}</div>${c.id ? `<div class="btns"><button class="btn" data-use="${c.id}">Use it</button><button class="btn" data-del="${c.id}" aria-label="Remove ${esc(c.name)}">Remove</button></div>` : ''}</th>`).join('')}</tr></thead><tbody id="cmpBody"></tbody></table></div></section>`;
+  app.cmpJobs = J; J.forEach(runSetup); paintCompare();
+}
+function paintCompare() {
+  const box = $('#cmpBody'); if (!box || app.tab !== 'cmp' || !app.cmpJobs) return;
+  const X = app.cmpJobs.map(j => app.cmpRes.get(dayKey(j)) || { k: 0, n: app.nDays }), ok = X.filter(x => x.R).map(x => x.R), mx = Math.max(1, ...ok.map(r => r.cost));
+  box.innerHTML = CMP.map(([l, val, show, sub, dir, bar], ri) => {
+    const V = ok.map(val), top = dir && ok.length > 1 && ok.length === X.length ? (dir > 0 ? Math.max(...V) : Math.min(...V)) : null, spread = V.length && Math.max(...V) - Math.min(...V) > 0.004 * Math.max(...V.map(Math.abs));
+    return `<tr><td>${l}</td>${X.map(x => { if (!x.R) return ri ? '<td></td>' : `<td><small>Running day ${Math.min(x.n, x.k + 1)} of ${x.n}</small><i class="b"><u style="width:${Math.round(100 * x.k / x.n)}%"></u></i></td>`; const r = x.R, best = top != null && spread && Math.abs(val(r) - top) <= 1e-9 + 0.002 * Math.abs(top); return `<td${best ? ' class="win"' : ''}><b>${show(r)}</b>${best ? ' <small style="display:inline">best</small>' : ''}${sub(r) ? `<small>${sub(r)}</small>` : ''}${bar ? `<i class="b"><u style="width:${Math.round(100 * clamp(bar(r, mx), 0, 1))}%"></u></i>` : ''}</td>`; }).join('')}</tr>`;
+  }).join('');
+}
+$('#v-dash').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.parentElement.id === 'nDays') { app.nDays = +d.n; renderCompare(true); } else if (b.id === 'keepNow') { addSetup(setupNow(), `Setup ${String.fromCharCode(65 + app.setups.length)}`); renderCompare(true); }
+  else if (d.i != null && b.closest('#ideas')) { const st = JSON.parse(JSON.stringify(setupNow())); IDEAS[+d.i][2](st); addSetup(st, IDEAS[+d.i][0]); }
+  else if (d.use) { const x = app.setups.find(s => s.id === +d.use); app.setups = app.setups.filter(s => s !== x); useSetup(x.st, x.name); } else if (d.del) { app.setups = app.setups.filter(s => s.id !== +d.del); saveSetups(); renderCompare(true); }
+  else if (b.id === 'findGo') findBest(); else if (b.id === 'findStop') { if (app.find && app.find.on) app.find.halt = true; b.disabled = true; } else if (d.goal) { app.goal = +d.goal; renderFinder(true); }
+  else if (b.id === 'findUse') useSetup(app.find.st, 'best setup search'); else if (b.id === 'findKeep') { keepSetup(app.find.st, `Best for ${pc1(app.find.target)} on time`); setTab('cmp'); }
+});
+$('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; const g = $('#findGo'); if (g) g.disabled = !Object.values(app.allow).some(Boolean); } });
+$('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best') chartTip(e); }); $('#v-dash').addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; });
+
+/* ---------- find the best setup ---------- */
+app.goal = 0.99; app.allow = { crew: true, how: true, gear: true }; app.find = null;
+const findKey = () => JSON.stringify([jobNow(), app.data.name]);
+async function findBest() {
+  if (app.find && app.find.on) return; const st = setupNow(), base = jobNow(), F = app.find = { on: true, halt: false, target: app.goal, pts: [], path: [], n: 0, k0: findKey(), base, t0: performance.now(), check: 0, of: 0 }; renderFinder(true);
+  const lim = app.mode === 'auto' && app.Ga && app.Ga.auto ? { cranes: SITE.buildAsrs({ ...layoutSet(), cranes: 99, asrsHeight: app.fleet.height }).stats.maxCranes, cells: app.Ga.A.nCellMax } : {};
+  try {
+    const R = await LAB.search({ base, target: F.target, allow: app.allow, lim, stop: () => F.halt, run: (jobs, each) => pool.run(jobs, each, { stop: () => F.halt }),
+      tell: e => { F.n = e.n; if (e.type === 'tried') F.pts.push(e.c); else if (e.type === 'best') F.path.push(e.c); else if (e.type === 'check') F.of = e.k * 4; else if (e.type === 'checked') F.check++; paintFinder(); } });
+    F.R = R; if (R) { F.st = setupFrom(R.best.job, st); F.chg = changes(base, R.best.job); }
+  } catch (err) { console.error(err); F.err = true; }
+  F.on = false; if (app.find === F && app.tab === 'best') renderFinder(true);
+}
+function renderFinder(force) {
+  if (!force && $('#finder')) return; const F = app.find, on = !!(F && F.on);
+  $('#v-dash').innerHTML = `<section class="panel"><div class="finder" id="finder"><div>
+      <h4>Find the best setup</h4><p class="lead">Runs whole shifts in the background and keeps the cheapest setup that ships on time, with nobody over 90% busy.</p>
+      <div class="frow"><span>Orders on time, at least</span><div class="seg" role="group" aria-label="Orders on time, at least">${[0.95, 0.98, 0.99, 1].map(g => `<button data-goal="${g}" aria-pressed="${app.goal === g}" ${on ? 'disabled' : ''}>${Math.round(100 * g)}%</button>`).join('')}</div></div>
+      <div class="frow"><span>What may change</span>${[['crew', 'Crew size', 'two or more a role'], ['how', 'Way of working', 'picking, routes, placement'], ['gear', 'Equipment', 'wrappers, jacks, robots']].map(([k, l, s]) => `<label class="tick"><input type="checkbox" data-allow="${k}" ${app.allow[k] ? 'checked' : ''} ${on ? 'disabled' : ''}><span>${l}<small>${s}</small></span></label>`).join('')}</div>
+      ${on ? '<button class="btn" id="findStop">Stop and use the best so far</button>' : `<button class="btn pri" id="findGo">${F ? 'Search again' : 'Find the best setup'}</button>`}</div>
+    <div class="srch" id="srch"></div><div class="fres" id="fres" aria-live="polite"></div></div></section>`;
+  paintFinder();
+}
+let finderDue = false;
+function paintFinder() { if (finderDue) return; finderDue = true; requestAnimationFrame(() => { finderDue = false; if (app.tab === 'best' && $('#srch')) { drawSearch(); drawFound(); } }); }
+const money0 = v => '$' + fmt(v);
+function drawSearch() {
+  const box = $('#srch'), F = app.find; if (!F || !F.pts.length) { box.innerHTML = `<div class="empty">${F && F.on ? 'Running the first shift…' : 'Each setup it tries shows up here: cost of the day across, orders on time up. The best ones sit top left.'}</div>`; return; }
+  const W = Math.max(300, box.clientWidth), H = 330, L = 44, R = 30, T = 16, B = 38, P = F.pts, xs = P.map(p => p.r.cost), ys = P.map(p => p.r.onTime), lo = Math.floor(Math.min(...xs) / 500) * 500, hi = Math.max(lo + 1000, Math.ceil(Math.max(...xs) / 500) * 500), y0 = clamp(Math.floor((Math.min(ys[0], F.target - 0.2) - 0.1) * 10) / 10, 0, 0.7);
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - R), y = v => T + (1 - Math.max(v, y0)) / (1 - y0) * (H - T - B), stepY = 1 - y0 > 0.5 ? 0.2 : 0.1, stepX = (hi - lo) > 4000 ? 2000 : (hi - lo) > 2000 ? 1000 : 500; let g = '';
+  for (let v = 1; v >= y0 - 1e-9; v -= stepY) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(100 * v)}%</text>`;
+  for (let v = Math.ceil(lo / stepX) * stepX; v <= hi + 1; v += stepX) g += `<text class="ax" x="${x(v)}" y="${H - B + 18}" text-anchor="middle">${money0(v)}</text>`;
+  g += `<text class="ax" x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">Cost of the busiest day, labor and equipment</text>`;
+  if (F.target < 0.999) g += `<line x1="${L}" x2="${W - R}" y1="${y(F.target)}" y2="${y(F.target)}" stroke="#c4c3bf" stroke-dasharray="4 4"/>`;
+  const now = F.path[0], best = F.R ? P.find(p => p.key === F.R.best.key) || F.path.at(-1) : F.path.at(-1), way = F.path.filter(Boolean); if (F.R && !way.includes(best)) way.push(best);
+  const seen = new Set(way); for (const p of P) if (!seen.has(p)) g += p.r.onTime < y0 ? `<path class="pt" d="M${x(p.r.cost) - 6} ${H - B - 9}h12l-6 9z"/>` : `<circle class="pt" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="5"/>`;   // an arrow for the ones below the chart
+  g += `<polyline points="${way.map(p => `${x(p.r.cost)},${y(p.r.onTime)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>` + way.map(p => `<circle class="bp" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="${p === best ? 8 : 5.5}"/>`).join('');
+  const lab = (p, t) => { const px = x(p.r.cost), left = px > W - 90; return `<text class="dl" x="${px + (left ? -12 : 12)}" y="${y(p.r.onTime) + (y(p.r.onTime) < T + 14 ? 20 : -10)}" text-anchor="${left ? 'end' : 'start'}">${t}</text>`; };
+  if (now) g += lab(now, 'Now'); if (best && best !== now) g += lab(best, F.on ? 'Best so far' : 'Best');
+  const tip = p => { const c = changes({ ...F.base }, p.job); return `${pc1(p.r.onTime)} on time, ${money0(p.r.cost)} a day. ${c.length ? c.map(([l, a, b]) => `${l}: ${b}`).join('. ') : 'The setup on screen'}.`; };
+  g += P.map(p => `<circle class="hit" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="11" data-tip="${esc(tip(p))}"/>`).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${P.length} setups tried: cost of the day against orders on time">${g}</svg>`;
+}
+function drawFound() {
+  const el = $('#fres'), F = app.find; if (!F) { el.innerHTML = `<p>It works on the busiest of five days, one step at a time: it adds where work queues, trims where people wait, and tests changes that help together.</p><p>The finalists then run all five days, so one lucky day does not win.</p><p>About ${app.mode === 'auto' || pool.size < 3 ? 'two minutes' : 'a minute'}. The floor keeps running meanwhile.</p>`; return; }
+  const b = F.path.at(-1);
+  if (F.on) { const p = F.of ? 0.8 + 0.2 * F.check / F.of : Math.min(0.78, F.n / 90); el.innerHTML = `<p class="big">${fmt(F.n)} setup${F.n === 1 ? '' : 's'} tried</p><div class="bar2"><i style="width:${Math.round(100 * p)}%"></i></div><p>${F.of ? 'Checking the finalists on four more days.' : b ? `Best so far on the busiest day: <b>${pc1(b.r.onTime)} on time</b> for <b>${money0(b.r.cost)}</b>.` : 'Starting with the setup you have now.'}</p>${b && b.path && b.path.length ? `<p>${esc(short(changes(F.base, b.job)))}.</p>` : ''}`; return; }
+  if (!F.R) { el.innerHTML = '<p>The search stopped before it could finish a shift. Try again.</p>'; return; }
+  const a = F.R.first.all, z = F.R.best.all, save = a.cost - z.cost, same = !F.chg.length, stale = findKey() !== F.k0, yr = Math.abs(save) * app.cost.days;
+  el.innerHTML = same ? `<p class="big">You already have it</p><p>None of the ${F.n} setups tried beats this one at ${pc1(F.target)} of orders on time.</p>`
+    : `<p class="big">${pc1(z.onTime)} on time for ${money0(z.cost)} a day</p><p>Now: ${pc1(a.onTime)} for ${money0(a.cost)}. ${Math.abs(save) < 20 ? 'Same cost, better service.' : save > 0 ? `<b>Saves ${money(yr)} a year</b>.` : `Costs ${money0(-save)} more a day to ship on time.`} ${F.R.held ? `Average of ${F.R.days} days, worst day ${pc1(z.worst)}.` : `<b>This is the closest it got to ${pc1(F.target)}</b> with what may change; the worst of ${F.R.days} days is ${pc1(z.worst)}.`}</p>
+      <ul class="chg">${F.chg.map(([l, x, y]) => `<li><span>${esc(l)}</span><b>${esc(x)} → ${esc(y)}</b></li>`).join('')}</ul><div class="btns"><button class="btn pri" id="findUse">Use this setup</button><button class="btn" id="findKeep">Compare it</button></div>${stale ? '<p style="margin-top:9px">You changed the setup or the day since this search.</p>' : ''}`;
 }
 function renderDash(force) {
-  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; }
+  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; } if (tab === 'best') { renderFinder(force); return; } if (tab === 'cmp') { renderCompare(force); return; }
   const s = cur(), m = E.summary(s), ds = E.dockStats(s), ended = (!app.auto || app.auto.ended) && app.man.ended;
   // a detail tab holds still while it is read; only the dock timeline follows the shift
   const fresh = el.dataset.k === tab + app.show && !force; if (fresh && (tab !== 'dock' || Math.abs(+el.dataset.t - s.t) < 120)) return;
   el.dataset.t = s.t; el.dataset.k = tab + app.show;
   let h = '';
   if (tab === 'year') h += seasonCard();
-  if (tab === 'days') h += daysCard();
   // manual vs automated
   if (tab === 'auto' && !(app.mode === 'auto' && app.auto)) h += `<section class="panel"><h4>Manual vs automated</h4><p class="lead">Add robots and both warehouses run the same orders and trucks side by side. This tab then shows the people, service and payback of each.</p><button class="btn pri" id="goAuto">Switch on automation</button></section>`;
   if (tab === 'auto' && app.mode === 'auto' && app.auto) {
@@ -9766,8 +10053,6 @@ function renderDash(force) {
     if (!(app.man.ended && (!app.auto || app.auto.ended))) skipToEnd(() => renderDash(true)); else renderDash(true);
   });
 
-  const nd = $('#nDays'); if (nd) nd.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.nDays = +b.dataset.n; renderDash(true); });
-  const rd = $('#runDays'); if (rd) rd.addEventListener('click', runDays);
   const cr = $('#costReset'); if (cr) cr.addEventListener('click', () => { SCORE.resetLabor(); app.cost = { ...CO.COST0 }; renderLabor(); renderDash(true); });
 }
 
@@ -9856,7 +10141,7 @@ function renderLive() {
 }
 $('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') return openEvents(e.target); if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
 
-const TABS = [['live', 'Live'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['days', 'Repeat days'], ['auto', 'Manual vs automated']];
+const TABS = [['live', 'Live'], ['best', 'Best setup'], ['cmp', 'Compare'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
     ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
@@ -10041,10 +10326,10 @@ function frame(now) {
 }
 function showEnd() {
   app.endShown = true; updateKpis(); setPlay(false); const s = cur(), m = E.summary(s), bar = $('#endbar'); toast.classList.add('off');
-  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
+  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="best">Find a better setup</button><button class="btn" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
   bar.hidden = false;
 }
-$('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto') { $('#endbar').hidden = true; setTab('auto'); } else { restart(k === 'new'); setPlay(true); } });
+$('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto' || k === 'best') { $('#endbar').hidden = true; setTab(k); } else { restart(k === 'new'); setPlay(true); } });
 
 /* ================= start ================= */
 if (EMBED) { document.documentElement.classList.add('embed'); app.speed = 30; }
@@ -10055,7 +10340,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, scoreOf, pool, LAB, findBest, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

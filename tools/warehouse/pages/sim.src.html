@@ -162,6 +162,22 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stfoot .go{font-size:16px;padding:12px 22px;border-radius:10px}
 .need{margin-top:9px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.035);font-size:13px;color:var(--ink2);line-height:1.5}.need .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.need b{color:var(--ink)}
 .dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
+.finder{display:grid;grid-template-columns:270px minmax(0,1fr) 320px;gap:20px;align-items:start}.finder .lead{margin-bottom:12px}
+.frow{margin:0 0 12px}.frow>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}.frow .seg{display:flex}.frow .seg button{flex:1;font-weight:600}
+.tick{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tick input{accent-color:var(--acc);margin:2px 0 0}.tick small{color:var(--muted);font-size:12px;margin-left:6px}
+.srch{position:relative;min-height:250px}.srch svg{display:block;width:100%;height:auto;overflow:visible}.srch .ax{font:500 11.5px var(--body);fill:var(--muted)}.srch .dl{font:600 12.5px var(--body);fill:var(--ink)}
+.srch .pt{fill:#6d7078;stroke:var(--panel);stroke-width:2}.srch .bp{fill:var(--acc);stroke:var(--panel);stroke-width:2}.srch .hit{fill:transparent;cursor:default}.srch .hit:hover{fill:rgba(255,255,255,.14)}
+.srch .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--line2);border-radius:10px;padding:20px}
+.fres .big{font:600 30px/1.05 var(--display);margin:0 0 4px}.fres p{margin:0 0 10px;font-size:13px;color:var(--ink2)}.fres p b{color:var(--ink)}
+.chg{list-style:none;margin:0 0 12px;padding:0;font-size:13px}.chg li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.chg span{color:var(--muted)}.chg b{font-weight:600;text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.bar2{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 8px}.bar2 i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.ctop{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ctop h4{margin:0}.ctop .sp{flex:1}.ideas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.chip{cursor:pointer;border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:4px 11px;font:500 12.5px var(--body);color:var(--ink2)}.chip:hover{border-color:var(--acc);color:var(--ink)}
+.cmp{table-layout:fixed;min-width:640px}.cmp th,.cmp td{vertical-align:top;white-space:normal;padding:8px 12px}.cmp thead th{position:static;letter-spacing:0;text-transform:none;font:600 14px/1.3 var(--body);color:var(--ink);background:transparent}
+.cmp th:first-child,.cmp td:first-child{width:170px;padding-left:0;color:var(--muted);font:500 13px/1.4 var(--body)}.cmp td b{font:600 17px/1.2 var(--display);color:var(--ink)}.cmp td small{display:block;font-size:12px}.cmp .win b{color:#4ade80}
+.cmp input.nm{all:unset;width:100%;box-sizing:border-box;font:600 14px/1.3 var(--body);border-bottom:1px solid transparent;text-overflow:ellipsis}.cmp input.nm:hover{border-color:var(--line2)}.cmp input.nm:focus{border-color:var(--acc)}
+.cmp .what{font:400 12.5px/1.4 var(--body);color:var(--muted);min-height:35px;margin:3px 0 8px}.cmp .btn{padding:4px 9px;font-size:12.5px}.cmp td i.b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.cmp td i.b u{display:block;height:100%;background:var(--acc);border-radius:3px}
+@media(max-width:1100px){.finder{grid-template-columns:240px minmax(0,1fr)}.fres{grid-column:1/-1}}@media(max-width:700px){.finder{grid-template-columns:minmax(0,1fr)}}
 .krow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .tablewrap{overflow:auto;max-height:380px}
 table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -348,12 +364,15 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 </div>
 <div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
 <script>/*@@THREE@@*/</script>
+<script id="core">
+/*@@CORE@@*/
+</script>
 <script>
 /*@@MODULES@@*/
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS;
+const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB;
 const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -1276,11 +1295,12 @@ function roleUtil(s, role) {
 // headcount from a full day: each role at or under 85% busy, plus cover for absence (about 8% of scheduled days),
 // and never fewer than one per role on the shift
 const ABSENCE = 0.08;
-function needed(s) {
+const needed = s => headcount(E.crew(s).filter(c => c.human).map(c => ({ ...c, u: roleUtil(s, c.role) })));
+function headcount(rows) {
   const out = [];
-  for (const c of E.crew(s)) {
-    if (!c.human || c.role === 'clerk' || c.role === 'supervisor' || c.role === 'tech') continue;
-    const u = roleUtil(s, c.role), floor = c.n * (u || 0) / 0.85;
+  for (const { u, ...c } of rows) {
+    if (c.role === 'clerk' || c.role === 'supervisor' || c.role === 'tech') continue;
+    const floor = c.n * (u || 0) / 0.85;
     const need = c.role === 'station' ? c.n : Math.max(1, Math.ceil(floor / (1 - ABSENCE) - 0.05));
     out.push({ ...c, u, need, floorNeed: Math.max(1, Math.ceil(floor - 1e-9)) });
   }
@@ -1380,34 +1400,23 @@ function seasonCard() {
 // One simulated day for every month: the manual floor (crew plan) and, in Automated mode, the automated floor (whole-year payback).
 const autoKey = () => app.mode === 'auto' ? JSON.stringify([app.tech, app.fleet, app.perf, app.asrsN || 0]) : null;
 const yearReady = withAuto => { const Y = app.year; return !!Y && Y.key === crewKey() && (!withAuto || (Y.autoKey && Y.autoKey === autoKey())); };
-function autoSimFor(plan, crew) {   // the automated warehouse of the current settings, on another day's plan
-  const cfg = techCfg();
-  if (cfg.tech.asrs) { const G = SITE.buildAsrs({ ...layoutSet(), cranes: app.asrsN, asrsHeight: app.fleet.height }); cfg.cells = clamp(app.fleet.cells, 1, G.A.nCellMax); return new E.AutoSim(G, plan, cfg); }
-  return new E.Sim(SITE.build(layoutSet()), plan, { ...cfg, receivers: crew.receivers, forklifts: app.tech.af ? app.fleet.autoForks : crew.forklifts, pickers: crew.pickers, shippers: crew.shippers });
-}
 function runYear(withAuto) {
   const Z = seasonNow(); if (!Z || app.yearRun) return;
-  const key = crewKey(), ak = withAuto ? autoKey() : null, rows = [], maxC = { receivers: 4, forklifts: 8, pickers: 12, shippers: 4 };
-  const roleN = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' };
-  app.yearRun = { k: 0, n: Z.months.length, auto: withAuto };
-  const prog = () => { const r = app.yearRun; if (!r) return; const t = `Simulating ${Z.months[Math.min(r.k, r.n - 1)].short} · ${Math.min(r.k + 1, r.n)} of ${r.n}${r.auto ? ', both floors' : ''}`; document.querySelectorAll('[data-yearprog]').forEach(el => el.textContent = t); };
-  const pack = (s, crew) => { const nd = needed(s), sm = E.summary(s); return { need: Object.fromEntries(nd.map(r => [r.role, r.need])), capped: Object.fromEntries(nd.map(r => [r.role, !!crew && roleN[r.role] && crew[roleN[r.role]] >= maxC[roleN[r.role]] && r.u > 0.85])), total: nd.reduce((a, r) => a + r.need, 0), onTime: sm.onTime, lines: sm.lines, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0 }; };
-  let k = 0;
-  const next = () => {
-    if (k >= Z.months.length) { app.yearRun = null; app.year = { key, autoKey: ak, rows }; renderDash(true); if (app.briefWait) { const f = app.briefWait; app.briefWait = null; f(); } return; }
-    app.yearRun.k = k; prog();
-    const m = Z.months[k], f = SD.factors(app.data.monthly, m.key), set = { ...app.set, season: m.key, sf: f };
-    const g = Math.max(f.out, f.in), crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
-    const plan = E.makePlan(app.seed, app.data, set), s = new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf }), sa = withAuto ? autoSimFor(plan, crew) : null;
-    const run = () => {
-      const t0 = performance.now(); while (performance.now() - t0 < 35 && (!s.ended || (sa && !sa.ended))) { if (!s.ended) s.step(0.5); if (sa && !sa.ended) sa.step(0.5); }
-      if (!s.ended || (sa && !sa.ended)) { prog(); setTimeout(run, 0); return; }
-      rows.push({ m, days: m.days || 21, cases: plan.d.day, man: pack(s, crew), auto: sa ? pack(sa, null) : null });
-      k++; setTimeout(next, 0);
-    };
-    run();
-  };
-  next();
+  const key = crewKey(), ak = withAuto ? autoKey() : null, maxC = { receivers: 8, forklifts: 16, pickers: 40, shippers: 10 }, N = Z.months.length;
+  const roleN = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' }, base = jobNow(), jobs = [], crews = [];
+  for (const m of Z.months) {
+    const f = SD.factors(app.data.monthly, m.key), g = Math.max(f.out, f.in);   // enough people for the month, so the count of who is really needed is not cut short
+    const crew = Object.fromEntries(Object.entries(maxC).map(([r, mx]) => [r, Math.min(mx, Math.max(app.set[r], Math.ceil(app.set[r] * 1.4 * (r === 'receivers' ? f.in : r === 'forklifts' ? g : f.out))))]));
+    crews.push(crew); jobs.push({ ...base, auto: null, set: { ...base.set, season: m.key, ...crew }, sf: f }); if (withAuto) jobs.push({ ...base, set: { ...base.set, season: m.key, ...crew }, sf: f });
+  }
+  app.yearRun = { k: 0, n: N, auto: withAuto };
+  const prog = () => { const r = app.yearRun; if (!r) return; document.querySelectorAll('[data-yearprog]').forEach(el => { el.textContent = `Simulating the year · ${Math.floor(r.k / (withAuto ? 2 : 1))} of ${N} months done${withAuto ? ', both floors' : ''}`; }); };
+  const pack = (r, crew) => { const nd = headcount(Object.entries(r.count).filter(([k]) => HUMAN.includes(k)).map(([k, n]) => ({ role: k, name: E.ROLE_NAME[k], n, human: true, u: r.util[k] }))); return { need: Object.fromEntries(nd.map(x => [x.role, x.need])), capped: Object.fromEntries(nd.map(x => [x.role, !!crew && roleN[x.role] && crew[roleN[x.role]] >= maxC[roleN[x.role]] && r.util[x.role] > 0.85])), total: nd.reduce((a, x) => a + x.need, 0), onTime: r.onTime, lines: r.lines, full: r.full }; };
+  prog();
+  pool.run(jobs, () => { app.yearRun.k++; prog(); }).then(R => {
+    const q = withAuto ? 2 : 1, rows = Z.months.map((m, i) => ({ m, days: m.days || 21, cases: R[i * q].dayCases, man: pack(R[i * q], crews[i]), auto: withAuto ? pack(R[i * q + 1], null) : null }));
+    app.yearRun = null; app.year = { key, autoKey: ak, rows }; renderDash(true); if (app.briefWait) { const f = app.briefWait; app.briefWait = null; f(); }
+  }).catch(e => { console.error(e); app.yearRun = null; });
 }
 // Manual vs automated over the whole year: person-days month by month, equipment for the peak crew
 function compareYear() {
@@ -1415,7 +1424,7 @@ function compareYear() {
   const days = rows.reduce((a, r) => a + r.days, 0), pdB = rows.reduce((a, r) => a + r.man.total * r.days, 0), pdA = rows.reduce((a, r) => a + r.auto.total * r.days, 0);
   const roleMax = role => Math.max(1, ...rows.map(r => r.man.need[role] || 0));
   const crewPk = { receivers: roleMax('receiver'), forklifts: roleMax('forklift'), pickers: roleMax('picker'), shippers: roleMax('shipper') };
-  const capB = CO.manualCapex(app.Gm, crewPk, C0), capA = CO.autoCapex(app.Ga, app.auto.cfg, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewPk, C0));
+  const capB = CO.manualCapex(app.Gm, crewPk, C0, app.set), capA = CO.autoCapex(app.Ga, app.auto.cfg, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewPk, C0, app.set));
   const base = { ...R.base, people: pdB / days, pd: pdB, days, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0) };
   const auto = { ...R.auto, people: pdA / days, pd: pdA, days, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (app.auto.auto ? 0 : 1) };
   const hours = app.plan.shift.len / 3600, linesY = w => rows.reduce((a, r) => a + r[w].lines * r.days, 0);
@@ -1542,8 +1551,8 @@ function compare() {
   const nb = needed(b), na = needed(a);
   const peopleB = nb.reduce((x, r) => x + r.need, 0), peopleA = na.reduce((x, r) => x + r.need, 0);
   const crewB = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
-  const capB = CO.manualCapex(app.Gm, crewB, C0);
-  const cfgA = a.cfg, capA = CO.autoCapex(app.Ga, cfgA, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewB, C0));
+  const capB = CO.manualCapex(app.Gm, crewB, C0, app.set);
+  const cfgA = a.cfg, capA = CO.autoCapex(app.Ga, cfgA, C0, CO.manualCapex(app.Ga.auto ? app.Gm : app.Ga, crewB, C0, app.set));
   const countB = CO.countHours(b.G.stats.positions, C0), countA = a.auto ? 0 : CO.countHours(a.G.stats.positions, C0);
   const base = { people: peopleB, techs: 0, hours, capex: capB.total, maintBase: capB.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((x, r) => x + r.total, 0), energy: 0, countH: countB };
   const auto = { people: peopleA, techs: capA.tech, hours, capex: capA.total, maintBase: capA.maintBase + base.maintBase * (a.auto ? 0 : 1), energy: capA.energy, countH: countA };
@@ -1558,53 +1567,186 @@ function insight(R) {
   if (R.peopleB - R.peopleA <= 1) out.push('Automation pays when it removes whole roles; more shifts, higher volume or higher wages all shorten the payback.');
   return out.join(' ');
 }
-/* ---------- many days: the same floor over several days ---------- */
-app.nDays = 5; app.daysRes = null;
-function daysCard() {
-  const lab = app.set.season === 'avg' ? 'the average day' : app.set.season === 'peak' ? 'the peak day' : `${(seasonNow() && seasonNow().sel ? seasonNow().sel.label : 'this month')}'s average day`;
-  let h = `<section class="panel" id="daysCard"><h4>Many days · ${app.mode === 'auto' && app.show === 'auto' ? 'automated floor' : 'manual floor'}</h4>
-    <p class="lead">One day can be lucky. Run several days like ${esc(lab)}, each with its own orders and arrivals and about ±7% volume, and see the average, the worst day and how often the floor meets every benchmark.</p>
-    <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg" role="group" aria-label="Days to run" id="nDays">${[5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} days</button>`).join('')}</div><button class="btn pri" id="runDays">Run the days</button><span class="msg" id="daysProg">${app.nDays === 5 ? 'about 15 seconds' : 'about 30 seconds'}</span></div>`;
-  if (app.daysRes) h += daysTable(app.daysRes);
-  return h + '</section>';
+/* ================= whole days in the background: web workers, or slices of this page's time without them ================= */
+const pool = (() => {
+  const q = [], size = clamp((navigator.hardwareConcurrency || 4) - 1, 1, 6); let W = null, off = false, busy = false;
+  const done = (t, r) => { if (r) t.b.out[t.i] = r; if (r && t.b.each) t.b.each(t.i, r); if (--t.b.left === 0) t.b.res(t.b.out); };
+  function start() {
+    if (W || off) return;
+    try {
+      const url = URL.createObjectURL(new Blob([$('#core').textContent, '\nWHS_LAB.serve(self);'], { type: 'text/javascript' }));
+      W = Array.from({ length: size }, () => {
+        const w = { w: new Worker(url), t: null, data: null };
+        w.w.onmessage = e => { const t = w.t; w.t = null; if (e.data.err) console.error('A simulated day failed: ' + e.data.err); done(t, e.data.r); next(); };
+        w.w.onerror = e => { e.preventDefault(); if (off) return; off = true; const open = W.map(x => x.t).filter(Boolean); W.forEach(x => x.w.terminate()); W = null; q.unshift(...open); next(); };   // no workers here: carry on in this page
+        return w;
+      });
+    } catch (e) { off = true; W = null; }
+  }
+  const skip = () => { while (q.length && q[0].b.o.stop && q[0].b.o.stop()) done(q.shift(), null); };
+  function next() {
+    skip(); if (!q.length) return; start();
+    if (W) { for (const w of W) { skip(); if (w.t || !q.length) continue; const t = w.t = q.shift(); if (w.data !== app.data) { w.data = app.data; w.w.postMessage({ data: app.data }); } w.w.postMessage({ id: 0, job: t.job }); } return; }
+    if (busy) return; busy = true; const t = q.shift(), s = LAB.build(t.job, app.data);
+    const slice = () => { const t0 = performance.now(); while (performance.now() - t0 < 30 && !s.ended) s.step(0.5); if (!s.ended) return setTimeout(slice, 0); busy = false; done(t, LAB.result(s, t.job)); next(); }; slice();
+  }
+  // run(jobs, each(i, result), { stop }) -> results in the order of the jobs; jobs not started when stop() turns true stay empty
+  const run = (jobs, each, o = {}) => new Promise(res => { if (!jobs.length) return res([]); const b = { out: [], left: jobs.length, each, res, o }; jobs.forEach((job, i) => q.push({ job, i, b })); next(); });
+  return { run, get size() { return off ? 1 : size; } };
+})();
+
+/* ================= setups: what a person chooses, apart from the day's orders ================= */
+const SETUP_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
+const setupNow = () => ({ set: Object.fromEntries(SETUP_KEYS.map(k => [k, app.set[k]])), mode: app.mode, tech: { ...app.tech }, fleet: { ...app.fleet, ...(asrsOn() && app.asrsN ? { cranes: app.asrsN } : {}) } });
+function jobFor(st) {   // a setup on today's orders, as plain data for the background runs
+  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = st.set.scenario !== 'single';
+  const auto = st.mode !== 'auto' ? null : { tech: asrs ? { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle } : { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, cranes: F.cranes || app.asrsN || 6, cells: F.cells, afs: F.afs, amrs: F.amrs, autoForks: F.autoForks, height: F.height };
+  return { set: { ...app.set, ...st.set }, seed: app.seed, sf: sfNow(), std: app.std, perf: app.perf, cost: app.cost, rate: SCORE.labor().loaded, auto };
 }
-function daysTable(R) {
-  const res = R.rows, avg = f => { const v = res.map(r => f(r.k)).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, mn = v => v == null ? '—' : Math.round(v);
-  const metAll = res.filter(r => SCORE.headline(E.benchItems(r.k)).st === 'good').length, worst = res.slice().sort((a, b) => (a.k.onTime ?? 1) - (b.k.onTime ?? 1) || (b.k.d2s ?? 0) - (a.k.d2s ?? 0))[0];
-  const late = res.reduce((a, r) => a + r.k.late, 0), lateT = res.reduce((a, r) => a + r.k.lateOut, 0), outs = res.reduce((a, r) => a + r.k.outs, 0);
-  const H = SCORE.headline([{ key: 'onTime', v: 100 * avg(k => k.onTime) }, { key: 'lateOut', v: outs ? 100 * lateT / outs : null }, { key: 'd2s', v: avg(k => k.d2s) }, { key: 'wait', v: avg(k => k.wait) }, { key: 'turn', v: avg(k => k.turn) }, { key: 'held', v: 100 * avg(k => k.heldPct) }, { key: 'crew', v: 100 * avg(k => k.crewU) }]);
-  let h = `<div class="verdict"><div><b>${metAll} of ${res.length}</b><span>days meeting every benchmark</span></div><div><b>${(100 * avg(k => k.onTime)).toFixed(1)}%</b><span>orders on their trailer, average · ${fmt(late)} missed in all</span></div><div><b>${esc(worst.label)}</b><span>worst day · ${(100 * (worst.k.onTime ?? 1)).toFixed(1)}% on time · dock-to-stock ${hm(worst.k.d2s).replace(/<[^>]+>/g, ' ')}</span></div><div><b>$${fmt(avg(k => k.labor))}</b><span>labor, average day</span></div></div>`;
-  h += SCORE.headHtml({ ...H, text: `Across the ${res.length} days: ${H.text}` });
-  h += `<div class="tablewrap"><table><thead><tr><th>Day</th><th class="r">Cases</th><th class="r">On their trailer</th><th class="r">Missed</th><th class="r">Late trailers</th><th class="r">Dock-to-stock</th><th class="r">Wait</th><th class="r">Busiest crew</th><th class="r">Wrapper</th><th class="r">Labor</th><th>Benchmarks</th></tr></thead><tbody>`;
-  for (const r of res) { const k = r.k, hd = SCORE.headline(E.benchItems(k)); h += `<tr${r === worst ? ' class="worst"' : ''}><td>${esc(r.label)}</td><td class="r">${fmt(k.cases)}</td><td class="r">${k.onTime == null ? '—' : (100 * k.onTime).toFixed(1) + '%'}</td><td class="r">${fmt(k.late)}</td><td class="r">${k.lateOut} of ${k.outs}</td><td class="r">${hm(k.d2s).replace(/<[^>]+>/g, ' ')}</td><td class="r">${mn(k.wait)} min</td><td class="r">${Math.round(100 * k.crewU)}%</td><td class="r">${k.wrapU != null ? Math.round(100 * k.wrapU) + '%' : '—'}</td><td class="r">$${fmt(k.labor)}</td><td>${hd.met ?? 0} of ${hd.n ?? 7} ${SCORE.pill(hd.st)}</td></tr>`; }
-  return h + '</tbody></table></div>';
+const jobNow = () => jobFor(setupNow());
+function setupFrom(job, st) { const s = JSON.parse(JSON.stringify(st)); for (const k of SETUP_KEYS) s.set[k] = job.set[k]; if (job.auto) for (const k of ['cranes', 'cells', 'afs', 'amrs', 'autoForks']) s.fleet[k] = job.auto[k]; if (job.auto && job.auto.tech.asrs) s.fleet.amrsSet = true; return s; }
+function useSetup(st, why) {
+  if (why) keepSetup(setupNow(), 'Before: ' + why);
+  for (const k of SETUP_KEYS) { app.set[k] = st.set[k]; touch(k); } app.tech = { ...st.tech }; app.fleet = { ...st.fleet };
+  syncSliders(); renderScen(); setMode(st.mode); setTab('live'); setPlay(true);
 }
-function runDays() {
-  const n = app.nDays, autoFloor = app.mode === 'auto' && app.show === 'auto' && app.auto, rows = []; let k = 0, sim = null, t0 = 0;
-  const btn = $('#runDays'); if (btn) btn.disabled = true;
-  const start = () => {
-    const set = { ...app.set, mult: (app.set.mult || 1) * SD.dayVar(k), sf: sfNow() }, plan = E.makePlan((SD.SAMPLE_SEED + 7919 * k) >>> 0, app.data, set);
-    const crew = { receivers: app.set.receivers, forklifts: app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers };
-    sim = autoFloor ? autoSimFor(plan, crew) : new E.Sim(SITE.build(layoutSet()), plan, { ...crew, std: app.std, perf: app.perf });
-  };
-  const tick = () => {
-    if (!sim) start();
-    t0 = performance.now(); while (performance.now() - t0 < 35 && !sim.ended) sim.step(0.5);
-    const p = $('#daysProg'); if (p) p.textContent = `Day ${k + 1} of ${n} · ${sim.clock(sim.t)}`;
-    if (sim.ended) { rows.push({ label: `Day ${k + 1}`, k: scoreOf(sim) }); k++; sim = null; if (k >= n) { app.daysRes = { rows, auto: !!autoFloor }; renderDash(true); return; } }
-    setTimeout(tick, 0);
-  };
-  tick();
+const KW = {
+  pickers: ['Pickers'], forklifts: ['Reach-truck drivers'], receivers: ['Receivers'], shippers: ['Shippers'], wrappers: ['Stretch wrappers'], palTrip: ['Pallets per trip'], tripMax: ['Orders on one pallet', v => `up to ${v}`], zones: ['Pick zones'], waveMin: ['Time between waves', v => `${v} min`],
+  pickMethod: ['Picking', v => PICKS.pickMethod.find(x => x.k === v).name], route: ['Walking route', v => PICKS.route.find(x => x.k === v).name], placement: ['Product placement', v => PICKS.placement.find(x => x.k === v).name], putRule: ['Putaway starts', v => v === 'pallet' ? 'pallet by pallet' : 'after the truck'],
+  battery: ['Truck batteries', v => v === 'lithium' ? 'Lithium' : 'Lead-acid'], scenario: ['Storage', v => SCEN.find(x => x.k === v).name], width: ['Building width', v => v + ' ft'], depth: ['Building depth', v => v + ' ft'], clear: ['Clear height', v => v + ' ft'], pitch: ['Beam spacing', v => v + ' in'], nIn: ['Inbound doors'], nOut: ['Outbound doors'], stalls: ['Yard stalls'],
+  shiftStart: ['Shift starts', hhmm], shiftEnd: ['Shift ends', hhmm], breaks: ['Breaks', v => v ? 'yes' : 'no'], cranes: ['AS/RS cranes'], cells: ['Pick stations'], afs: ['Dock forklifts'], amrs: ['Pallet robots'], autoForks: ['Driverless reach trucks'], height: ['AS/RS height', v => v + ' ft'],
+};
+const techWords = A => !A ? 'Manual crew' : A.tech.asrs ? (A.tech.arms ? 'Cranes and robot arms' : 'Cranes and pick stations') : Object.keys(TNAME).filter(k => A.tech[k]).map(k => TNAME[k]).join(', ') || 'Automation, nothing chosen';
+// [label, from, to] for each choice that differs
+function changes(a, b) {
+  const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
+  if (a.auto && b.auto && JSON.stringify(a.auto.tech) !== JSON.stringify(b.auto.tech) || !a.auto !== !b.auto) out.unshift(['Work done by', techWords(a.auto), techWords(b.auto)]); return out;
+}
+const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
+
+/* ---------- compare: the same days, setup by setup ---------- */
+app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
+try { const d = JSON.parse(localStorage.getItem('whs.setups') || '[]'); if (Array.isArray(d)) app.setups = d.filter(x => x && x.st && x.st.set && SETUP_KEYS.every(k => x.st.set[k] !== undefined)).slice(0, 4).map(x => ({ id: ++setupId, name: String(x.name).slice(0, 40), st: x.st })); } catch (e) {}
+const saveSetups = () => { try { localStorage.setItem('whs.setups', JSON.stringify(app.setups.map(({ name, st }) => ({ name, st })))); } catch (e) {} };
+function keepSetup(st, name) {
+  const k = JSON.stringify(st.set) + st.mode + JSON.stringify(st.mode === 'auto' ? [st.tech, st.fleet] : 0), has = app.setups.find(x => JSON.stringify(x.st.set) + x.st.mode + JSON.stringify(x.st.mode === 'auto' ? [x.st.tech, x.st.fleet] : 0) === k); if (has) return has;
+  if (app.setups.length >= 4) app.setups.shift(); const x = { id: ++setupId, name: name.slice(0, 40), st }; app.setups.push(x); saveSetups(); return x;
+}
+function addSetup(st, name) { const x = keepSetup(st, name); if (app.tab === 'cmp') renderCompare(true); return x; }
+const IDEAS = [
+  ['Second wrapper', c => c.set.wrappers < 2 && c.mode !== 'auto', s => { s.set.wrappers = 2; }], ['Shortest walking route', c => c.set.route !== 'best' && !(c.mode === 'auto' && (c.tech.asrs || c.tech.arms)), s => { s.set.route = 'best'; }],
+  ['Two pallets a trip', c => c.set.palTrip < 2 && c.set.pickMethod !== 'zone' && c.mode !== 'auto', s => { s.set.palTrip = 2; }], ['Zone picking', c => c.set.pickMethod !== 'zone' && c.mode !== 'auto', s => { s.set.pickMethod = 'zone'; s.set.palTrip = 1; }],
+  ['Two more pickers', c => c.set.pickers <= 38 && c.mode !== 'auto', s => { s.set.pickers += 2; }], ['Double-deep racks', c => c.set.scenario === 'single' && c.mode !== 'auto', s => { s.set.scenario = 'double'; }],
+  ['Add robots', c => c.mode !== 'auto', s => { s.mode = 'auto'; Object.assign(s.tech, { asrs: false, arms: false, af: true, amr: true, ptl: true }); }],
+];
+const dayKey = job => JSON.stringify([job, app.nDays, app.data.name, app.data.skus.length]);
+function runSetup(job) {   // each setup runs the same days; results are kept until something about it changes
+  const key = dayKey(job); let r = app.cmpRes.get(key); if (r) return r;
+  r = { k: 0, n: app.nDays, R: null }; app.cmpRes.set(key, r); if (app.cmpRes.size > 40) app.cmpRes.delete(app.cmpRes.keys().next().value);
+  pool.run(LAB.onDays(job, Array.from({ length: app.nDays }, (_, i) => i)), () => { r.k++; paintCompare(); }).then(R => { r.R = LAB.mean(R.filter(Boolean)); paintCompare(); }); return r;
+}
+const ROLEW = { receiver: 'Receivers', forklift: 'Reach-truck drivers', autofork: 'Driverless trucks', picker: 'Pickers', shipper: 'Shippers', wrapper: 'Stretch wrapper', cranes: 'Cranes', cells: 'Pick stations', station: 'Pick stations', driver: 'Dock forklifts', mover: 'Pallet movers', agv: 'Dock forklifts', amr: 'Pallet robots' };
+const pc1 = v => (100 * v).toFixed(v > 0.995 || v < 0.9 ? 0 : 1) + '%';
+// label, value, how it reads, small print, which way is better, bar
+const CMP = [
+  ['Orders on time', r => r.onTime, r => pc1(r.onTime), r => r.n > 1 ? `worst day ${pc1(r.worst)}` : '', 1, r => r.onTime],
+  ['Cost of the day', r => r.cost, r => '$' + fmt(r.cost), r => `$${fmt(r.labor)} labor, $${fmt(r.equip)} equipment`, -1, (r, mx) => r.cost / mx],
+  ['Cost per case shipped', r => r.perCase, r => '$' + r.perCase.toFixed(2), () => '', -1],
+  ['People on the shift', r => r.people, r => fmt(r.people), r => `${r.lph.toFixed(1)} lines per labor hour`, -1],
+  ['Busiest', r => 0, r => esc(ROLEW[r.busiest] || r.busiest), r => `${pct(r.busiest === 'wrapper' ? r.wrapU : r.util[r.busiest])} busy, 85% is the limit`, 0],
+  ['Miles walked', r => r.miles, r => fmt(r.miles), () => 'by the pickers', -1],
+  ['Truck to rack', r => r.d2s, r => r.d2s < 1 ? `${Math.round(r.d2s * 60)} min` : `${r.d2s.toFixed(1)} h`, () => 'arrival to putaway', -1],
+  ['Racks and equipment', r => r.capex, r => money(r.capex), () => 'to buy', -1],
+];
+let cmpKey = '';
+function renderCompare(force) {
+  const now = setupNow(), key = JSON.stringify([jobFor(now), app.nDays, app.setups.map(s => s.id)]); if (!force && key === cmpKey) return; cmpKey = key;
+  const cols = [{ id: 0, name: 'Now', st: now }, ...app.setups], J = cols.map(c => jobFor(c.st)), ideas = IDEAS.filter(i => i[1](now)).slice(0, 6), full = app.setups.length >= 4;
+  $('#v-dash').innerHTML = `<section class="panel" id="cmpCard"><div class="ctop"><h4>Compare setups</h4><span class="msg">Every setup runs the same orders and trucks.</span><span class="sp"></span><div class="seg" role="group" aria-label="Days to run" id="nDays">${[1, 5, 10].map(n => `<button data-n="${n}" aria-pressed="${app.nDays === n}">${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div><button class="btn" id="keepNow" ${full ? 'disabled title="Up to four saved setups"' : ''}>Save the current setup</button></div>
+    <div class="ideas" id="ideas" style="margin-bottom:8px">${full ? 'Remove a setup to try another idea.' : `Try an idea on today's setup: ${ideas.map(i => `<button class="chip" data-i="${IDEAS.indexOf(i)}">+ ${i[0]}</button>`).join('')}`}</div>
+    <div class="tablewrap" style="max-height:none"><table class="cmp"><thead><tr><th scope="col"><span class="msg">${app.nDays > 1 ? `Average of ${app.nDays} days` : 'The day on screen'}</span></th>${cols.map((c, i) => `<th scope="col">${c.id ? `<input class="nm" data-id="${c.id}" value="${esc(c.name)}" maxlength="40" aria-label="Name of this setup">` : 'Now'}<div class="what">${i ? esc(short(changes(J[0], J[i]))) : 'What runs on the floor above'}</div>${c.id ? `<div class="btns"><button class="btn" data-use="${c.id}">Use it</button><button class="btn" data-del="${c.id}" aria-label="Remove ${esc(c.name)}">Remove</button></div>` : ''}</th>`).join('')}</tr></thead><tbody id="cmpBody"></tbody></table></div></section>`;
+  app.cmpJobs = J; J.forEach(runSetup); paintCompare();
+}
+function paintCompare() {
+  const box = $('#cmpBody'); if (!box || app.tab !== 'cmp' || !app.cmpJobs) return;
+  const X = app.cmpJobs.map(j => app.cmpRes.get(dayKey(j)) || { k: 0, n: app.nDays }), ok = X.filter(x => x.R).map(x => x.R), mx = Math.max(1, ...ok.map(r => r.cost));
+  box.innerHTML = CMP.map(([l, val, show, sub, dir, bar], ri) => {
+    const V = ok.map(val), top = dir && ok.length > 1 && ok.length === X.length ? (dir > 0 ? Math.max(...V) : Math.min(...V)) : null, spread = V.length && Math.max(...V) - Math.min(...V) > 0.004 * Math.max(...V.map(Math.abs));
+    return `<tr><td>${l}</td>${X.map(x => { if (!x.R) return ri ? '<td></td>' : `<td><small>Running day ${Math.min(x.n, x.k + 1)} of ${x.n}</small><i class="b"><u style="width:${Math.round(100 * x.k / x.n)}%"></u></i></td>`; const r = x.R, best = top != null && spread && Math.abs(val(r) - top) <= 1e-9 + 0.002 * Math.abs(top); return `<td${best ? ' class="win"' : ''}><b>${show(r)}</b>${best ? ' <small style="display:inline">best</small>' : ''}${sub(r) ? `<small>${sub(r)}</small>` : ''}${bar ? `<i class="b"><u style="width:${Math.round(100 * clamp(bar(r, mx), 0, 1))}%"></u></i>` : ''}</td>`; }).join('')}</tr>`;
+  }).join('');
+}
+$('#v-dash').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.parentElement.id === 'nDays') { app.nDays = +d.n; renderCompare(true); } else if (b.id === 'keepNow') { addSetup(setupNow(), `Setup ${String.fromCharCode(65 + app.setups.length)}`); renderCompare(true); }
+  else if (d.i != null && b.closest('#ideas')) { const st = JSON.parse(JSON.stringify(setupNow())); IDEAS[+d.i][2](st); addSetup(st, IDEAS[+d.i][0]); }
+  else if (d.use) { const x = app.setups.find(s => s.id === +d.use); app.setups = app.setups.filter(s => s !== x); useSetup(x.st, x.name); } else if (d.del) { app.setups = app.setups.filter(s => s.id !== +d.del); saveSetups(); renderCompare(true); }
+  else if (b.id === 'findGo') findBest(); else if (b.id === 'findStop') { if (app.find && app.find.on) app.find.halt = true; b.disabled = true; } else if (d.goal) { app.goal = +d.goal; renderFinder(true); }
+  else if (b.id === 'findUse') useSetup(app.find.st, 'best setup search'); else if (b.id === 'findKeep') { keepSetup(app.find.st, `Best for ${pc1(app.find.target)} on time`); setTab('cmp'); }
+});
+$('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; const g = $('#findGo'); if (g) g.disabled = !Object.values(app.allow).some(Boolean); } });
+$('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best') chartTip(e); }); $('#v-dash').addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; });
+
+/* ---------- find the best setup ---------- */
+app.goal = 0.99; app.allow = { crew: true, how: true, gear: true }; app.find = null;
+const findKey = () => JSON.stringify([jobNow(), app.data.name]);
+async function findBest() {
+  if (app.find && app.find.on) return; const st = setupNow(), base = jobNow(), F = app.find = { on: true, halt: false, target: app.goal, pts: [], path: [], n: 0, k0: findKey(), base, t0: performance.now(), check: 0, of: 0 }; renderFinder(true);
+  const lim = app.mode === 'auto' && app.Ga && app.Ga.auto ? { cranes: SITE.buildAsrs({ ...layoutSet(), cranes: 99, asrsHeight: app.fleet.height }).stats.maxCranes, cells: app.Ga.A.nCellMax } : {};
+  try {
+    const R = await LAB.search({ base, target: F.target, allow: app.allow, lim, stop: () => F.halt, run: (jobs, each) => pool.run(jobs, each, { stop: () => F.halt }),
+      tell: e => { F.n = e.n; if (e.type === 'tried') F.pts.push(e.c); else if (e.type === 'best') F.path.push(e.c); else if (e.type === 'check') F.of = e.k * 4; else if (e.type === 'checked') F.check++; paintFinder(); } });
+    F.R = R; if (R) { F.st = setupFrom(R.best.job, st); F.chg = changes(base, R.best.job); }
+  } catch (err) { console.error(err); F.err = true; }
+  F.on = false; if (app.find === F && app.tab === 'best') renderFinder(true);
+}
+function renderFinder(force) {
+  if (!force && $('#finder')) return; const F = app.find, on = !!(F && F.on);
+  $('#v-dash').innerHTML = `<section class="panel"><div class="finder" id="finder"><div>
+      <h4>Find the best setup</h4><p class="lead">Runs whole shifts in the background and keeps the cheapest setup that ships on time, with nobody over 90% busy.</p>
+      <div class="frow"><span>Orders on time, at least</span><div class="seg" role="group" aria-label="Orders on time, at least">${[0.95, 0.98, 0.99, 1].map(g => `<button data-goal="${g}" aria-pressed="${app.goal === g}" ${on ? 'disabled' : ''}>${Math.round(100 * g)}%</button>`).join('')}</div></div>
+      <div class="frow"><span>What may change</span>${[['crew', 'Crew size', 'two or more a role'], ['how', 'Way of working', 'picking, routes, placement'], ['gear', 'Equipment', 'wrappers, jacks, robots']].map(([k, l, s]) => `<label class="tick"><input type="checkbox" data-allow="${k}" ${app.allow[k] ? 'checked' : ''} ${on ? 'disabled' : ''}><span>${l}<small>${s}</small></span></label>`).join('')}</div>
+      ${on ? '<button class="btn" id="findStop">Stop and use the best so far</button>' : `<button class="btn pri" id="findGo">${F ? 'Search again' : 'Find the best setup'}</button>`}</div>
+    <div class="srch" id="srch"></div><div class="fres" id="fres" aria-live="polite"></div></div></section>`;
+  paintFinder();
+}
+let finderDue = false;
+function paintFinder() { if (finderDue) return; finderDue = true; requestAnimationFrame(() => { finderDue = false; if (app.tab === 'best' && $('#srch')) { drawSearch(); drawFound(); } }); }
+const money0 = v => '$' + fmt(v);
+function drawSearch() {
+  const box = $('#srch'), F = app.find; if (!F || !F.pts.length) { box.innerHTML = `<div class="empty">${F && F.on ? 'Running the first shift…' : 'Each setup it tries shows up here: cost of the day across, orders on time up. The best ones sit top left.'}</div>`; return; }
+  const W = Math.max(300, box.clientWidth), H = 330, L = 44, R = 30, T = 16, B = 38, P = F.pts, xs = P.map(p => p.r.cost), ys = P.map(p => p.r.onTime), lo = Math.floor(Math.min(...xs) / 500) * 500, hi = Math.max(lo + 1000, Math.ceil(Math.max(...xs) / 500) * 500), y0 = clamp(Math.floor((Math.min(ys[0], F.target - 0.2) - 0.1) * 10) / 10, 0, 0.7);
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - R), y = v => T + (1 - Math.max(v, y0)) / (1 - y0) * (H - T - B), stepY = 1 - y0 > 0.5 ? 0.2 : 0.1, stepX = (hi - lo) > 4000 ? 2000 : (hi - lo) > 2000 ? 1000 : 500; let g = '';
+  for (let v = 1; v >= y0 - 1e-9; v -= stepY) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(100 * v)}%</text>`;
+  for (let v = Math.ceil(lo / stepX) * stepX; v <= hi + 1; v += stepX) g += `<text class="ax" x="${x(v)}" y="${H - B + 18}" text-anchor="middle">${money0(v)}</text>`;
+  g += `<text class="ax" x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">Cost of the busiest day, labor and equipment</text>`;
+  if (F.target < 0.999) g += `<line x1="${L}" x2="${W - R}" y1="${y(F.target)}" y2="${y(F.target)}" stroke="#c4c3bf" stroke-dasharray="4 4"/>`;
+  const now = F.path[0], best = F.R ? P.find(p => p.key === F.R.best.key) || F.path.at(-1) : F.path.at(-1), way = F.path.filter(Boolean); if (F.R && !way.includes(best)) way.push(best);
+  const seen = new Set(way); for (const p of P) if (!seen.has(p)) g += p.r.onTime < y0 ? `<path class="pt" d="M${x(p.r.cost) - 6} ${H - B - 9}h12l-6 9z"/>` : `<circle class="pt" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="5"/>`;   // an arrow for the ones below the chart
+  g += `<polyline points="${way.map(p => `${x(p.r.cost)},${y(p.r.onTime)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>` + way.map(p => `<circle class="bp" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="${p === best ? 8 : 5.5}"/>`).join('');
+  const lab = (p, t) => { const px = x(p.r.cost), left = px > W - 90; return `<text class="dl" x="${px + (left ? -12 : 12)}" y="${y(p.r.onTime) + (y(p.r.onTime) < T + 14 ? 20 : -10)}" text-anchor="${left ? 'end' : 'start'}">${t}</text>`; };
+  if (now) g += lab(now, 'Now'); if (best && best !== now) g += lab(best, F.on ? 'Best so far' : 'Best');
+  const tip = p => { const c = changes({ ...F.base }, p.job); return `${pc1(p.r.onTime)} on time, ${money0(p.r.cost)} a day. ${c.length ? c.map(([l, a, b]) => `${l}: ${b}`).join('. ') : 'The setup on screen'}.`; };
+  g += P.map(p => `<circle class="hit" cx="${x(p.r.cost)}" cy="${y(p.r.onTime)}" r="11" data-tip="${esc(tip(p))}"/>`).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${P.length} setups tried: cost of the day against orders on time">${g}</svg>`;
+}
+function drawFound() {
+  const el = $('#fres'), F = app.find; if (!F) { el.innerHTML = `<p>It works on the busiest of five days, one step at a time: it adds where work queues, trims where people wait, and tests changes that help together.</p><p>The finalists then run all five days, so one lucky day does not win.</p><p>About ${app.mode === 'auto' || pool.size < 3 ? 'two minutes' : 'a minute'}. The floor keeps running meanwhile.</p>`; return; }
+  const b = F.path.at(-1);
+  if (F.on) { const p = F.of ? 0.8 + 0.2 * F.check / F.of : Math.min(0.78, F.n / 90); el.innerHTML = `<p class="big">${fmt(F.n)} setup${F.n === 1 ? '' : 's'} tried</p><div class="bar2"><i style="width:${Math.round(100 * p)}%"></i></div><p>${F.of ? 'Checking the finalists on four more days.' : b ? `Best so far on the busiest day: <b>${pc1(b.r.onTime)} on time</b> for <b>${money0(b.r.cost)}</b>.` : 'Starting with the setup you have now.'}</p>${b && b.path && b.path.length ? `<p>${esc(short(changes(F.base, b.job)))}.</p>` : ''}`; return; }
+  if (!F.R) { el.innerHTML = '<p>The search stopped before it could finish a shift. Try again.</p>'; return; }
+  const a = F.R.first.all, z = F.R.best.all, save = a.cost - z.cost, same = !F.chg.length, stale = findKey() !== F.k0, yr = Math.abs(save) * app.cost.days;
+  el.innerHTML = same ? `<p class="big">You already have it</p><p>None of the ${F.n} setups tried beats this one at ${pc1(F.target)} of orders on time.</p>`
+    : `<p class="big">${pc1(z.onTime)} on time for ${money0(z.cost)} a day</p><p>Now: ${pc1(a.onTime)} for ${money0(a.cost)}. ${Math.abs(save) < 20 ? 'Same cost, better service.' : save > 0 ? `<b>Saves ${money(yr)} a year</b>.` : `Costs ${money0(-save)} more a day to ship on time.`} ${F.R.held ? `Average of ${F.R.days} days, worst day ${pc1(z.worst)}.` : `<b>This is the closest it got to ${pc1(F.target)}</b> with what may change; the worst of ${F.R.days} days is ${pc1(z.worst)}.`}</p>
+      <ul class="chg">${F.chg.map(([l, x, y]) => `<li><span>${esc(l)}</span><b>${esc(x)} → ${esc(y)}</b></li>`).join('')}</ul><div class="btns"><button class="btn pri" id="findUse">Use this setup</button><button class="btn" id="findKeep">Compare it</button></div>${stale ? '<p style="margin-top:9px">You changed the setup or the day since this search.</p>' : ''}`;
 }
 function renderDash(force) {
-  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; }
+  const el = $('#v-dash'), tab = app.tab; if (tab === 'live') { renderLive(); return; } if (tab === 'best') { renderFinder(force); return; } if (tab === 'cmp') { renderCompare(force); return; }
   const s = cur(), m = E.summary(s), ds = E.dockStats(s), ended = (!app.auto || app.auto.ended) && app.man.ended;
   // a detail tab holds still while it is read; only the dock timeline follows the shift
   const fresh = el.dataset.k === tab + app.show && !force; if (fresh && (tab !== 'dock' || Math.abs(+el.dataset.t - s.t) < 120)) return;
   el.dataset.t = s.t; el.dataset.k = tab + app.show;
   let h = '';
   if (tab === 'year') h += seasonCard();
-  if (tab === 'days') h += daysCard();
   // manual vs automated
   if (tab === 'auto' && !(app.mode === 'auto' && app.auto)) h += `<section class="panel"><h4>Manual vs automated</h4><p class="lead">Add robots and both warehouses run the same orders and trucks side by side. This tab then shows the people, service and payback of each.</p><button class="btn pri" id="goAuto">Switch on automation</button></section>`;
   if (tab === 'auto' && app.mode === 'auto' && app.auto) {
@@ -1676,8 +1818,6 @@ function renderDash(force) {
     if (!(app.man.ended && (!app.auto || app.auto.ended))) skipToEnd(() => renderDash(true)); else renderDash(true);
   });
 
-  const nd = $('#nDays'); if (nd) nd.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.nDays = +b.dataset.n; renderDash(true); });
-  const rd = $('#runDays'); if (rd) rd.addEventListener('click', runDays);
   const cr = $('#costReset'); if (cr) cr.addEventListener('click', () => { SCORE.resetLabor(); app.cost = { ...CO.COST0 }; renderLabor(); renderDash(true); });
 }
 
@@ -1766,7 +1906,7 @@ function renderLive() {
 }
 $('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') return openEvents(e.target); if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
 
-const TABS = [['live', 'Live'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['days', 'Repeat days'], ['auto', 'Manual vs automated']];
+const TABS = [['live', 'Live'], ['best', 'Best setup'], ['cmp', 'Compare'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
     ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
@@ -1951,10 +2091,10 @@ function frame(now) {
 }
 function showEnd() {
   app.endShown = true; updateKpis(); setPlay(false); const s = cur(), m = E.summary(s), bar = $('#endbar'); toast.classList.add('off');
-  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
+  bar.innerHTML = `<b>End of shift</b><span>${fmt(m.lines)} lines picked, ${pct(m.onTime)} of orders on time${m.late ? `, ${fmt(m.late)} missed their trailer` : ''}.</span>${app.mode === 'auto' ? '<button class="btn pri" data-e="auto">Compare manual and automated</button>' : '<button class="btn pri" data-e="best">Find a better setup</button><button class="btn" data-e="again">Run it again</button>'}<button class="btn" data-e="new">New day, new orders</button>`;
   bar.hidden = false;
 }
-$('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto') { $('#endbar').hidden = true; setTab('auto'); } else { restart(k === 'new'); setPlay(true); } });
+$('#endbar').addEventListener('click', e => { const k = e.target.dataset.e; if (!k) return; if (k === 'auto' || k === 'best') { $('#endbar').hidden = true; setTab(k); } else { restart(k === 'new'); setPlay(true); } });
 
 /* ================= start ================= */
 if (EMBED) { document.documentElement.classList.add('embed'); app.speed = 30; }
@@ -1965,7 +2105,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, runDays, scoreOf, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, scoreOf, pool, LAB, findBest, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

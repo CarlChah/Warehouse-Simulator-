@@ -44,12 +44,30 @@ const CASES = {
     await p.click('#issues button >> nth=1'); await p.evaluate(() => { WHS.app.playing = false; for (let i = 0; i < 12000; i++) WHS.stepSim(WHS.app.man, 0.5); }); await p.waitForFunction(() => !document.querySelectorAll('#issues button').length);
     await p.click('#evBtn'); await p.click('.pop.ev [data-tr=rough]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.surprises.length), 7); await p.click('#sits [data-k=typical]');
   },
+  async best(p) {
+    await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=best]'); await p.uncheck('[data-allow=crew]'); await p.uncheck('[data-allow=how]'); await p.click('[data-goal="0.95"]');
+    await p.click('#findGo'); await p.waitForSelector('#findStop'); await p.waitForSelector('#findUse', { timeout: 100000 }); assert.match(await p.textContent('#fres'), /on time for \$[\d,]+ a day[\s\S]*Stretch wrappers1 → 2/); assert(await p.locator('#srch .hit').count() >= 3, 'each setup tried is a point');
+    await p.click('#findUse'); assert.strictEqual(await p.evaluate(() => WHS.app.man.wrappers.length), 2, 'the setup it found runs on the floor'); assert(await p.isVisible('#v-live'));
+    await p.click('#tabs [data-t=cmp]'); assert.match(await p.inputValue('.cmp .nm'), /^Before/); await p.click('#nDays [data-n="1"]');   // the setup from before stays, to go back to
+    await p.waitForFunction(() => document.querySelectorAll('#cmpBody tr:first-child b').length === 2, null, { timeout: 60000 }); assert.match(await p.textContent('#cmpBody'), /Orders on time.*%.*Cost of the day\$/);
+    await p.fill('.cmp .nm', 'One wrapper'); await p.press('.cmp .nm', 'Enter'); await p.click('#tabs [data-t=live]'); await p.reload(); await p.waitForFunction(() => window.WHS && WHS.app.man); await p.click('#tabs [data-t=cmp]'); assert.strictEqual(await p.inputValue('.cmp .nm'), 'One wrapper', 'saved setups are still there after a reload');
+    await p.click('.cmp [data-del]'); assert.strictEqual(await p.locator('.cmp .nm').count(), 0);
+  },
+  // the same runs without web workers, in slices of the page's own time
+  async noworkers(p) {
+    await p.addInitScript(() => { window.Worker = class { constructor() { throw new Error('no workers here'); } }; }); await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=cmp]'); await p.click('#nDays [data-n="1"]'); await p.click('#ideas button >> nth=1');
+    await p.waitForFunction(() => document.querySelectorAll('#cmpBody tr:first-child b').length === 2, null, { timeout: 90000 }); assert.strictEqual(await p.evaluate(() => WHS.pool.size), 1);
+  },
+  async year(p) {
+    await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=year]'); await p.click('#crewPlanBtn'); await p.waitForFunction(() => WHS.app.year, null, { timeout: 90000 });
+    const r = await p.evaluate(() => WHS.app.year.rows.map(x => x.man.need.picker)); assert.strictEqual(r.length, 12); assert(Math.max(...r) > Math.min(...r) + 4, 'the busy months need more pickers'); assert.match(await p.textContent('#v-dash'), /Pickers?/);
+  },
   async dashboard(p) {
     await go(p); await p.evaluate(() => { document.querySelector('#play').click(); for (let i = 0; i < 24000; i++) WHS.stepSim(WHS.app.man, 0.5); });
     for (const v of ['dock', 'manager', 'floor']) { await p.click(`#dviews [data-v=${v}]`); assert.strictEqual(await p.locator('#kpis .k').count(), 6); assert.strictEqual(await p.locator('#panels .pn').count(), 3); }
     await p.click('#custBtn'); assert(await p.isDisabled('.pop [data-tile=wait]'), 'the seventh number waits for a free place'); await p.uncheck('.pop [data-tile=cost]'); await p.check('.pop [data-tile=wait]');
     assert.match(await p.textContent('#kpis'), /Truck wait/); assert.doesNotMatch(await p.textContent('#kpis'), /Labor cost/); await p.keyboard.press('Escape');
-    for (const t of ['dock', 'storage', 'year', 'days', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
+    for (const t of ['best', 'cmp', 'dock', 'storage', 'year', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
     const fit = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); assert(fit <= 0, 'everything fits one screen on a desktop');
   },
   async view3d(p) {
@@ -82,7 +100,7 @@ const CASES = {
   async phone(p) {
     await p.setViewportSize({ width: 390, height: 844 }); await go(p, '?view=2d'); await noOverflow(p, 'start'); await p.click('#start [data-a=go]'); await noOverflow(p, 'live');
     await p.click('#setbar [data-p=storage]'); assert(await p.isVisible('#settings')); await p.click('#dClose');
-    for (const t of ['dock', 'storage', 'year', 'days', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
+    for (const t of ['best', 'cmp', 'dock', 'storage', 'year', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
   },
 };
 

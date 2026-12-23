@@ -1,0 +1,134 @@
+/* Whole days run away from the screen: one setup over several days, several setups on the same days,
+   and a search for the setup that ships the orders at the lowest cost. A job is plain data, so the page
+   can hand it to web workers and the live floor keeps moving; without workers the same code runs in slices. */
+const WHS_LAB = (() => {
+  const node = typeof module !== 'undefined';
+  const SITE = typeof WHS_SITE !== 'undefined' ? WHS_SITE : node && require('./site.js'), E = typeof WHS_ENGINE !== 'undefined' ? WHS_ENGINE : node && require('./engine.js');
+  const CO = typeof WHS_COSTS !== 'undefined' ? WHS_COSTS : node && require('./costs.js'), SD = typeof WHS_SIMDATA !== 'undefined' ? WHS_SIMDATA : node && require('./simdata.js');
+  const clamp = E.clamp;
+
+  /* ---------- one day ---------- */
+  // job: { set, seed, vol, sf, std, perf, cost, rate, auto }
+  //   set   the settings of the page (building, crew, picking, shift)      vol   this day's volume against the average day
+  //   auto  null for the crew alone, or { tech, cells, afs, amrs, autoForks, cranes, height }
+  function build(job, data) {
+    const lay = { ...job.set, nLanes: Math.min(6, data.carriers.length) }, A = job.auto, t = A && A.tech;
+    const plan = E.makePlan(job.seed >>> 0, data, { ...job.set, mult: (job.set.mult || 1) * (job.vol || 1), sf: job.sf }), std = { std: job.std, perf: job.perf };
+    if (t && t.asrs) { const G = SITE.buildAsrs({ ...lay, cranes: A.cranes, asrsHeight: A.height }); return new E.AutoSim(G, plan, { ...A, cells: clamp(A.cells, 1, G.A.nCellMax), ...std }); }
+    const crew = { receivers: job.set.receivers, forklifts: t && t.af ? A.autoForks : job.set.forklifts, pickers: job.set.pickers, shippers: job.set.shippers };
+    return new E.Sim(SITE.build(lay), plan, { ...crew, ...(A ? { tech: t, amrs: A.amrs } : {}), ...std });
+  }
+  // what the setup is worth: racks, trucks, wrappers and robots
+  function capex(s, job) {
+    const C = { ...CO.COST0, ...job.cost }, A = job.auto, set = job.set, base = CO.manualCapex(s.G.auto ? SITE.build({ ...set, nLanes: 6 }) : s.G, set, C, set);
+    if (!A) return { total: base.total, maint: base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0), energy: 0 };
+    const c = CO.autoCapex(s.G, { ...A, forklifts: A.tech.asrs ? 0 : A.autoForks }, C, base); return { total: c.total, maint: c.maintBase + (A.tech.asrs ? 0 : base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0)), energy: c.energy };
+  }
+  const HUMANS = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
+  function roleUtil(s, role) { return role === 'station' && s.cells ? (s.t ? s.cells.reduce((a, c) => a + c.busyT, 0) / (s.t * s.cells.length) : 0) : E.util(s, role) || 0; }
+  function result(s, job) {
+    const C = { ...CO.COST0, ...job.cost }, k = E.score(s, { loaded: job.rate }), m = E.summary(s), util = {}, count = {};
+    for (const c of E.crew(s)) { util[c.role] = roleUtil(s, c.role); count[c.role] = c.n; }
+    if (s.cranes) util.cranes = s.cranes.reduce((a, c) => a + c.busyT, 0) / s.cranes.length / s.t;
+    if (s.cells) util.cells = s.cells.reduce((a, c) => a + c.busyT, 0) / s.cells.length / s.t;
+    const who = Object.entries(util).filter(([r]) => HUMANS.has(r) || r === 'cranes' || r === 'cells').concat(k.wrapU != null ? [['wrapper', k.wrapU]] : []).sort((a, b) => b[1] - a[1])[0] || ['', 0];
+    const cap = capex(s, job), equip = (cap.total / C.years + cap.maint * C.maint / 100 + cap.energy) / C.days;
+    const walkers = s.agents.filter(a => HUMANS.has(a.role)), busyH = walkers.reduce((a, x) => a + x.stats.busy, 0) / 3600;
+    return { onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
+      util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
+      lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, k, m };
+  }
+  function run(job, data) { const s = build(job, data); while (!s.ended) s.step(0.5); return result(s, job); }
+
+  // the average of several days, with the worst one kept
+  function mean(R) {
+    const n = R.length, avg = f => R.reduce((a, r) => a + (f(r) || 0), 0) / n, util = {}; for (const r in R[0].util) util[r] = avg(x => x.util[r]);
+    const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
+    const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
+    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
+    o.perCase = o.cost / Math.max(1, o.cases); return o;
+  }
+  // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
+  const day = (k, seed) => ({ seed: (seed + 7919 * k) >>> 0, vol: SD.dayVar(k) });
+  const onDays = (job, ks) => ks.map(k => ({ ...job, ...day(k, job.seed) }));
+
+  /* ---------- the search ---------- */
+  // knobs: what may change. Crew and machines go up or down one step at a time; the way of working switches between its choices.
+  const get = (job, k) => k.at === 'auto' ? job.auto[k.key] : job.set[k.key];
+  const put = (job, ch) => { const j = { ...job, set: { ...job.set }, auto: job.auto && { ...job.auto } }; for (const [k, v] of ch) (k.at === 'auto' ? j.auto : j.set)[k.key] = v; return j; };
+  const PEOPLE = { pickers: 'picker', receivers: 'receiver', forklifts: 'forklift', shippers: 'shipper' };
+  function knobs(job, allow = {}, lim = {}) {
+    const A = job.auto, t = A && A.tech, K = [], on = x => allow[x] !== false;
+    const crew = (key, role, min, max, at) => K.push({ key, role, min, max, at, kind: 'crew' }), pick = (key, opts) => K.push({ key, opts, kind: 'how' });
+    if (t && t.asrs) {
+      if (on('gear')) { crew('cranes', 'cranes', 2, lim.cranes || 12, 'auto'); crew('cells', t.arms ? 'cells' : 'station', 1, lim.cells || 12, 'auto'); }
+      if (on(t.af ? 'gear' : 'crew')) crew('afs', t.af ? 'agv' : 'driver', 1, 6, 'auto'); if (on(t.amr ? 'gear' : 'crew')) crew('amrs', t.amr ? 'amr' : 'mover', 1, 8, 'auto');
+      return K;
+    }
+    if (on('crew')) { crew('pickers', 'picker', 1, 40); if (!(t && t.af)) crew('forklifts', 'forklift', 2, 16); crew('receivers', 'receiver', 2, 8); crew('shippers', 'shipper', 2, 10); }   // nobody works a role alone, so one sick call does not stop it
+    if (on('gear')) { crew('wrappers', 'wrapper', 1, 2); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
+    if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['velocity', 'family']); pick('putRule', ['receipt', 'pallet']); }
+    return K;
+  }
+  // lower is better: first reach the target, then the cost of the day. Spare time counts a little, because it lets the next step remove a person.
+  // The dock keeps to its limits too: pallets put away within 4 h, trucks turned in 2 h, trailers out by their cut-off.
+  const misses = r => (r.d2s > 4) + (r.turn > 120) + (r.heldPct > 0.1) + (r.lateOut > 0);
+  // Nobody can work every minute: above 90% busy, a crew that is too thin costs more than the person it saves.
+  const strain = r => Object.entries(r.util).reduce((a, [k, u]) => a + (HUMANS.has(k) ? 8 * Math.max(0, u - 0.9) * r.count[k] * r.labor / Math.max(1, r.people) : 0), 0);
+  const goal = (r, target) => (r.onTime < target - 1e-9 ? 1e7 + (target - r.onTime) * 1e8 : 0) + 3e5 * misses(r) + r.cost + 0.4 * r.busyCost + strain(r);
+  const same = job => JSON.stringify([job.set, job.auto]);
+  // o: { base, target, allow, lim, run(jobs) -> Promise<results>, tell(event), stop() -> bool, budget, days }
+  // It works on the busiest of the days, so the crew it finds is not sized for a quiet one.
+  async function search(o) {
+    const all = Array.from({ length: Math.max(1, o.days ?? 5) }, (_, i) => i), busy = all.reduce((a, k) => SD.dayVar(k) > SD.dayVar(a) ? k : a, 0), rest = all.filter(k => k !== busy), at0 = o.base;
+    const { target } = o, base = { ...at0, ...day(busy, at0.seed) }, K = knobs(base, o.allow, o.lim), seen = new Map(), dropped = new Set(), log = []; let n = 0;
+    const tell = e => o.tell && o.tell({ n, ...e }), G = x => goal(x.r, target);
+    const tryAll = async (from, sets) => {   // sets: lists of [knob, value]; each new one runs that day
+      const T = []; for (const ch of sets) { const job = put(from.job, ch), key = same(job); if (seen.has(key) || T.some(t => t.key === key)) continue; T.push({ job, key, ch, from }); }
+      if (!T.length) return []; const R = await o.run(T.map(t => t.job), (i, r) => { n++; T[i].r = r; seen.set(T[i].key, T[i]); tell({ type: 'tried', c: T[i] }); });
+      T.forEach((t, i) => { t.r = R[i]; }); return T.filter(t => t.r);
+    };
+    let best = (await tryAll({ job: base }, [[]]))[0]; if (!best) return null; const first = best; best.path = []; tell({ type: 'best', c: best });
+    for (let round = 0; round < 14 && n < (o.budget || 90) && !(o.stop && o.stop()); round++) {
+      const r = best.r, moves = [], hot = K.filter(k => k.kind === 'crew').map(k => ({ k, u: k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0 })).sort((a, b) => b.u - a.u), short = r.onTime < target - 1e-9;
+      hot.forEach(({ k, u }, i) => {
+        const v = get(best.job, k), big = Math.max(1, Math.round(v * 0.15));
+        if (short ? u > 0.6 || i < 2 : u > 0.9) { if (v < k.max) moves.push([[k, v + 1]]); if (short && big > 1 && v + big <= k.max) moves.push([[k, v + big]]); }
+        if ((!short || u < 0.55) && u < 0.9 && v > k.min) { moves.push([[k, v - 1]]); if (big > 1 && u < 0.8 && v - big >= k.min) moves.push([[k, v - big]]); }
+      });
+      for (const k of K) if (k.kind === 'how') for (const v of k.opts) if (v !== get(best.job, k) && !dropped.has(k.key + v)) moves.push([[k, v]]);
+      const T = await tryAll(best, moves), g0 = G(best); for (const t of T) if (t.ch.length === 1 && t.ch[0][0].kind === 'how' && G(t) > g0 + (short ? 2e6 : 0.04 * r.cost)) dropped.add(t.ch[0][0].key + t.ch[0][1]);
+      let good = T.filter(t => G(t) < g0 - 1).sort((a, b) => G(a) - G(b)); if (!good.length) break;
+      // changes that each help are also tried together: the best two, three, and all of them
+      const uniq = []; for (const t of good) if (!uniq.some(u => u.ch[0][0].key === t.ch[0][0].key)) uniq.push(t);
+      if (uniq.length > 1 && !(o.stop && o.stop())) good = good.concat(await tryAll(best, [2, 3, 5, uniq.length].filter((x, i, a) => x <= uniq.length && a.indexOf(x) === i).map(x => uniq.slice(0, x).flatMap(u => u.ch)))).sort((a, b) => G(a) - G(b));
+      const next = good[0]; next.path = [...best.path, { ch: next.ch.map(([k, v]) => ({ key: k.key, at: k.at, from: get(best.job, k), to: v })), before: best.r, after: next.r }]; best = next; tell({ type: 'best', c: best });
+      if (next.ch.some(([k]) => k.kind === 'how' || k.role === 'wrapper')) dropped.clear();   // what did not help before may help now: two pallets a trip only pays with a second wrapper
+    }
+    // one day can be lucky: the best few also run the other days, and the cheapest that holds the target over all of them wins
+    const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol } }, tested: n, held: ok(win), days: all.length });
+    const check = async L => { const jobs = L.flatMap(c => rest.map(k => ({ ...c.job, ...day(k, at0.seed) }))), R = rest.length ? await o.run(jobs, () => tell({ type: 'checked' })) : []; L.forEach((c, i) => { c.all = mean([c.r, ...R.slice(i * rest.length, (i + 1) * rest.length).filter(Boolean)]); }); };
+    tell({ type: 'check', k: pool.length + 1 }); await check([first, ...pool]);
+    const ok = c => c.all.onTime >= target - 1e-9, rank = (a, b) => (ok(b) - ok(a)) || (ok(a) ? a.all.cost - b.all.cost : b.all.onTime - a.all.onTime);
+    let win = pool.slice().sort(rank)[0] || first;
+    // not enough on the other days: one more of whoever is busiest, twice at most
+    for (let i = 0; i < 2 && win !== first && !ok(win) && !(o.stop && o.stop()); i++) {
+      const u = win.all, k = K.filter(k => k.kind === 'crew' && get(win.job, k) < k.max).sort((a, b) => (b.role === 'wrapper' ? u.wrapU : u.util[b.role] || 0) - (a.role === 'wrapper' ? u.wrapU : u.util[a.role] || 0))[0]; if (!k) break;
+      const v = get(win.job, k), add = Math.max(1, Math.round(v * 0.08)), t = seen.get(same(put(win.job, [[k, v + add]]))) || (await tryAll(win, [[[k, Math.min(k.max, v + add)]]]))[0]; if (!t) break; await check([t]); if (rank(t, win) < 0) win = t; else break;
+    }
+    if (win !== first && ok(first) && first.all.cost <= win.all.cost) win = first;   // nothing beats the setup it started from
+    return done(win);
+  }
+  // the difference between two setups as [key, from, to]
+  function diff(a, b, keys) {
+    const out = []; for (const k of keys || Object.keys(b.set)) if (JSON.stringify(a.set[k]) !== JSON.stringify(b.set[k])) out.push([k, a.set[k], b.set[k]]);
+    const x = a.auto, y = b.auto; if (!x !== !y) out.push(['auto', x, y]); else if (x) for (const k of ['cranes', 'height', 'cells', 'afs', 'amrs', 'autoForks']) if (x[k] !== y[k] && !(k === 'autoForks' ? y.tech.asrs || !y.tech.af : k === 'amrs' ? !y.tech.asrs && !y.tech.amr : !y.tech.asrs)) out.push([k, x[k], y[k], 'auto']);
+    return out;
+  }
+
+  /* ---------- running many ---------- */
+  // inside a worker: the data comes once, then one message per job
+  function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
+  return { build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+})();
+if (typeof module !== 'undefined') module.exports = WHS_LAB;

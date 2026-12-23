@@ -184,14 +184,22 @@ const WHS_ENGINE = (() => {
       }
       return -1;
     }
-    los(p, q, tmp) { const d = Math.hypot(q.x - p.x, q.y - p.y), n = Math.ceil(d / (CELL * 0.4)); for (let k = 1; k < n; k++) { if (!this.ok(this.ci(p.x + (q.x - p.x) * k / n, p.y + (q.y - p.y) * k / n), tmp)) return false; } return true; }
+    // straight line between two points with no blocked cell on it
+    los(p, q, tmp) {
+      const px = p.x, py = p.y, vx = q.x - px, vy = q.y - py, n = Math.ceil(Math.sqrt(vx * vx + vy * vy) / (CELL * 0.4)), cols = this.cols, C = cols - 1, R = this.rows - 1, B = this.block, D = this.dyn;
+      for (let k = 1; k < n; k++) {
+        let c = Math.floor((px + vx * k / n) / CELL), r = Math.floor((py + vy * k / n) / CELL); c = c < 0 ? 0 : c > C ? C : c; r = r < 0 ? 0 : r > R ? R : r;
+        const i = r * cols + c; if (B[i] || D[i] || (tmp && tmp.has(i))) return false;
+      }
+      return true;
+    }
     find(sx, sy, tx, ty, tmp) {
       let s = this.ci(sx, sy), t = this.ci(tx, ty);
       if (!this.ok(s, tmp)) s = this.nearest(s, tmp);
       if (!this.ok(t, tmp)) t = this.nearest(t, tmp);
       if (s < 0 || t < 0) return null;
       if (s === t) return [{ x: tx, y: ty }];
-      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done;
+      const gen = ++this.gen, cols = this.cols, rows = this.rows, G = this.g, F = this.from, seen = this.seen, done = this.done, B = this.block, D = this.dyn, off = (i, t) => B[i] || D[i] || (t && t.has(i));
       const tc = t % cols, tr = (t / cols) | 0;
       const h = i => { const dx = Math.abs(i % cols - tc), dy = Math.abs(((i / cols) | 0) - tr); return dx + dy - 0.5858 * Math.min(dx, dy); };
       const hi = [], hf = [];
@@ -205,8 +213,8 @@ const WHS_ENGINE = (() => {
         for (let d = 0; d < 8; d++) {
           const nc = c + DX[d], nr = r + DY[d];
           if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-          const j = nr * cols + nc; if (!this.ok(j, tmp) || done[j] === gen) continue;
-          if (DX[d] && DY[d] && (!this.ok(r * cols + nc, tmp) || !this.ok(nr * cols + c, tmp))) continue;
+          const j = nr * cols + nc; if (done[j] === gen || off(j, tmp)) continue;
+          if (d > 3 && (off(r * cols + nc, tmp) || off(nr * cols + c, tmp))) continue;
           const ng = G[i] + DW[d];
           if (seen[j] !== gen || ng < G[j]) { seen[j] = gen; G[j] = ng; F[j] = i; push(j, ng + h(j)); }
         }
@@ -233,6 +241,7 @@ const WHS_ENGINE = (() => {
       this.stepT = 0; this.blockT = 0; this.rer = false; this.cong = false; this.idleCheck = 0;
       this.inOffice = false; this.exitVia = null; this.onFoot = PEDS.has(role); this.parkAt = null; this.took = new Set(); this.nextWalk = 20 * 60;
       this.stats = { travel: 0, btravel: 0, busy: 0, walk: 0, hands: 0, wait: 0, jobs: 0 };
+      this.bat = null; this.skill = null; this.isNew = false; this.zone = null; this.qAt = null; this.held = null; this.down = 0; this.was = null; this.leaving = false; this.flex = null; this.gone = false; this.since = 0; this.pathVer = 0; this.handWrap = false; this.plan = null;
     }
   }
   const slotPt = (G, s) => ({ x: s.bay.ax, y: G.posY(s.bay, s.pos) });
@@ -724,8 +733,9 @@ const WHS_ENGINE = (() => {
       let dx = p.x - a.x, dy = p.y - a.y; const d = Math.hypot(dx, dy); if (d < 1e-6) return { f: 1 }; dx /= d; dy /= d;
       let f = 1, o = null;
       for (const b of this.agents) {
+        const rx = b.x - a.x, ry = b.y - a.y; if (rx > 6 || rx < -6 || ry > 6 || ry < -6) continue;
         if (b === a || b.mode === 'idle' || b.y > H - 1 || this.inOfficeArea(b)) continue;
-        const rx = b.x - a.x, ry = b.y - a.y; const fw = rx * dx + ry * dy; if (fw < 0.5 || fw > 5.2) continue;
+        const fw = rx * dx + ry * dy; if (fw < 0.5 || fw > 5.2) continue;
         if (Math.abs(rx * dy - ry * dx) > 2.1) continue;
         if (b.mode === 'wait' && b.qAt != null) continue;   // waiting in line, out of the way
         if (b.mode !== 'move') return { f: 0, o: b };

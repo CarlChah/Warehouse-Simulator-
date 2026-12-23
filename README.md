@@ -1,12 +1,12 @@
 # Warehouse Simulator
 
-Simulates one shift on a warehouse floor, in the browser. Live at **[gehirn.cc/warehouse-sim](https://gehirn.cc/warehouse-sim)**.
+Simulates one shift on a warehouse floor, in the browser. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**, also at [gehirn.cc/warehouse-sim](https://gehirn.cc/warehouse-sim).
 
 ![Warehouse Simulator](docs/simulator.jpg)
 
 ## Run it
 
-Download the repo and open `index.html`. It is one self-contained page: no install and no server. The files you load stay in your browser.
+Use the live link above, or download the repo and open `index.html`. It is one self-contained page: no install and no server. The files you load stay in your browser.
 
 ## What it does
 

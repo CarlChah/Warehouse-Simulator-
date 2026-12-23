@@ -88,8 +88,8 @@ const WHS_LAB = (() => {
       if (on(t.af ? 'gear' : 'crew')) crew('afs', t.af ? 'agv' : 'driver', 1, 6, 'auto'); if (on(t.amr ? 'gear' : 'crew')) crew('amrs', t.amr ? 'amr' : 'mover', 1, 8, 'auto');
       return K;
     }
-    if (on('crew')) { crew('pickers', 'picker', 1, 40); if (!(t && t.af)) crew('forklifts', 'forklift', 2, 16); crew('receivers', 'receiver', 2, 8); crew('shippers', 'shipper', 2, 10); }   // nobody works a role alone, so one sick call does not stop it
-    if (on('gear')) { crew('wrappers', 'wrapper', 1, 2); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (on('trip') && job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
+    if (on('crew')) { crew('pickers', 'picker', 1, 80); if (!(t && t.af)) crew('forklifts', 'forklift', 2, 24); crew('receivers', 'receiver', 2, 14); crew('shippers', 'shipper', 2, 16); }   // nobody works a role alone, so one sick call does not stop it
+    if (on('gear')) { crew('wrappers', 'wrapper', 1, 4); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (on('trip') && job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
     if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['smart', 'family']); pick('putRule', ['receipt', 'pallet']); }
     return K;
   }
@@ -198,7 +198,7 @@ const WHS_LAB = (() => {
     const top = s => O.filter(x => x.stage === s && x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target))[0]; R.pick = top('pick'); R.slot = top('slot'); tell({ type: 'ranked', R });
     const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days }); if (s) { x.need = s.best; x.held = s.held; } tell({ type: 'sized', x }); };
     const all = async () => {   // the best of each together, with a crew to match, and from there every other combination
-      const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(2, base.set.wrappers + 1) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
+      const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(4, base.set.wrappers + 1) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
       R.all = await search({ base: s ? s.best.job : from, target, allow: { ...o.allow }, lim: o.lim, ks, volume: o.volume, budget: 45, finalists: 3, run: o.run, stop: o.stop, tell: e => tell({ ...e, type: 'all-' + e.type }) }); tell({ type: 'all', R });
     };
     await Promise.all([all(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);

@@ -110,7 +110,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .card.float{left:12px;bottom:12px;width:272px;padding:12px 14px}.card .x{position:absolute;right:6px;top:6px}
 .legend.float{right:12px;top:52px;max-width:330px;padding:12px 14px;flex-direction:column;gap:7px}
 .toast{position:absolute;left:12px;bottom:12px;z-index:2;max-width:min(420px,70%);padding:8px 12px 8px 10px;border-radius:9px;background:rgba(58,18,18,.93);border:1px solid rgba(240,120,120,.4);font-size:13px;line-height:1.35;transition:opacity .4s}.toast time{font:500 12px var(--mono);color:#f3b6b6;margin-right:7px}.toast.off{opacity:0;pointer-events:none}
-.endbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:rgba(16,17,19,.96)}
+.endbar{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:rgba(16,17,19,.96)}
 .endbar b{font:600 19px var(--display)}.endbar span{color:var(--ink2);font-size:13.5px;margin-right:auto}
 .transport{display:flex;align-items:center;gap:12px;padding:5px 14px;background:var(--panel2);border-block:1px solid var(--line)}
 .playbtn{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#0b1018}.playbtn:hover{background:#6aa6f5}.playbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -190,6 +190,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .sdet{border-top:1px solid var(--line);padding-top:14px}.sdet h5{margin:0 0 7px;font:600 14.5px/1.3 var(--body);color:var(--ink)}.sdet p{margin:0 0 9px;font-size:13px;line-height:1.5;color:var(--ink2)}.sdet p b{color:var(--ink)}.sdet .note{color:var(--muted);font-size:12.5px}.s2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}.s2.w{grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .opt3 td{vertical-align:middle}.opt3 td small,.opt3 td>small{display:block;color:var(--muted);font-size:12px;line-height:1.35;white-space:normal}.opt3 td:not(:first-child) small{display:inline}.opt3 tr.win td{background:rgba(75,146,241,.1)}.opt3 tr.win td[rowspan]{background:none}.opt3.have tr.dif b{color:#9cc3f7}.opt3.have b{font-weight:600}
 .sdet .bar{grid-template-columns:132px 1fr 44px;padding:3px 0}.opt3 td:not(:first-child),.opt3 th:not(:first-child){white-space:nowrap}
+.finds{margin:0;padding:0;list-style:none;display:grid;gap:9px}.finds b{font-size:13.5px}.finds p{margin:1px 0 0}#dataCard .s3 p,#dataCard .note{font-size:12.5px;line-height:1.45;color:var(--ink2)}#dataCard h5{margin:0 0 7px;font:600 14.5px/1.3 var(--body)}#dataCard .note{color:var(--muted);margin:6px 0 0}#dataCard .s3{border-top:1px solid var(--line);padding-top:12px}#dataCard .bar{grid-template-columns:104px 1fr 44px;padding:3.5px 0}.srch2 svg{display:block;width:100%;height:auto}.srch2 .ax{font:500 11px var(--body);fill:var(--muted)}.srch2 .dl{font:600 12px var(--body);fill:var(--ink);paint-order:stroke;stroke:#17202e;stroke-width:4px;stroke-linejoin:round}.srch2 .hit{fill:transparent}.srch2 .hit:hover{fill:rgba(255,255,255,.07)}
 .hb{display:inline-block;vertical-align:middle;width:calc(100% - 44px);max-width:200px;height:7px;border-radius:4px;background:rgba(255,255,255,.07);margin-right:8px;overflow:hidden}.hb i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:14px}.maps figure{margin:0}.maps canvas{display:block;width:100%;border-radius:8px;background:#0e0f11;border:1px solid var(--line)}.maps figcaption{font-size:12.5px;color:var(--ink2);margin-top:5px}.maps figcaption b{color:var(--ink);margin-right:4px}.ramp{display:inline-block;width:64px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px;background:linear-gradient(90deg,rgba(47,92,153,.45),#b1d4ff)}.mv{margin-bottom:10px}
 .tick{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tick input{accent-color:var(--acc);margin:2px 0 0}.tick small{color:var(--muted);font-size:12px;margin-left:6px}
@@ -288,14 +289,14 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="10" step="1"></div>
       <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="10" step="1"></div>
       <div class="f"><label for="stalls">Yard stalls</label><output id="o-stalls"></output><input type="range" id="stalls" min="0" max="20" step="1"></div>
-      <div class="f"><label for="wrappers">Stretch wrappers</label><output id="o-wrappers"></output><input type="range" id="wrappers" min="1" max="2" step="1"></div>
+      <div class="f"><label for="wrappers">Stretch wrappers</label><output id="o-wrappers"></output><input type="range" id="wrappers" min="1" max="4" step="1"></div>
       <p class="hint" id="dockHint"></p>
     </section>
     <section data-p="crew" hidden>
-      <div class="f"><label for="receivers">Receivers</label><output id="o-receivers"></output><input type="range" id="receivers" min="1" max="8" step="1"></div>
-      <div class="f"><label for="forklifts">Reach-truck drivers</label><output id="o-forklifts"></output><input type="range" id="forklifts" min="1" max="16" step="1"></div>
-      <div class="f"><label for="pickers">Pickers</label><output id="o-pickers"></output><input type="range" id="pickers" min="1" max="40" step="1"></div>
-      <div class="f"><label for="shippers">Shippers / loaders</label><output id="o-shippers"></output><input type="range" id="shippers" min="1" max="10" step="1"></div>
+      <div class="f"><label for="receivers">Receivers</label><output id="o-receivers"></output><input type="range" id="receivers" min="1" max="14" step="1"></div>
+      <div class="f"><label for="forklifts">Reach-truck drivers</label><output id="o-forklifts"></output><input type="range" id="forklifts" min="1" max="24" step="1"></div>
+      <div class="f"><label for="pickers">Pickers</label><output id="o-pickers"></output><input type="range" id="pickers" min="1" max="80" step="1"></div>
+      <div class="f"><label for="shippers">Shippers / loaders</label><output id="o-shippers"></output><input type="range" id="shippers" min="1" max="16" step="1"></div>
       <p class="hint" id="crewHint"></p>
       <div class="f"><label for="absentP">Called in sick</label><output id="o-absentP"></output><input type="range" id="absentP" min="0" max="40" step="5"></div>
       <div class="f"><label for="newP">New hires and temps, at 75% of the pace</label><output id="o-newP"></output><input type="range" id="newP" min="0" max="60" step="5"></div>
@@ -356,7 +357,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
           <div class="seg" role="group" aria-label="Color the floor by" id="view"><button data-v="pick" aria-pressed="true">Products</button><button data-v="res" aria-pressed="false" title="How full the reserve storage is">Storage fill</button><button data-v="heat" aria-pressed="false" title="Where people and vehicles have traveled so far this shift">Traffic</button></div>
         </div>
         <div class="mapctl"><button class="z" id="zin" aria-label="Zoom in">+</button><button class="z" id="zout" aria-label="Zoom out">−</button><span id="ctl2"><button id="zfit">Fit</button><button id="zrack">Racks</button><button id="zdock">Dock</button></span>
-          <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false">▶ Tour</button><button id="labels3" aria-pressed="true">Labels</button></span><button id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button></div>
+          <span id="ctl3" hidden><button data-p="overview">Overview</button><button data-p="aisle">Aisle</button><button data-p="cells" id="pCells" hidden>Pick cells</button><button data-p="dock">Dock</button><button data-p="yard">Yard</button><button data-p="top">Top</button><button id="tour" aria-pressed="false" title="A camera flight through the building">▶ Fly through</button><button id="labels3" aria-pressed="true">Labels</button></span><button id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button></div>
         </div>
         <div class="issues" id="issues" aria-live="polite"></div>
         <div class="cap3" id="cap3" hidden></div>
@@ -519,7 +520,7 @@ function renderSeason() {
   const Z = seasonNow(), on = !!Z, D = app.data.orders && app.data.orders.days, real = realDay();
   $('#dbarsWrap').hidden = !real; $('#sbarsWrap').hidden = !on || !!real; $('#seasonSeg').hidden = !on && !D; const RB = $('#seasonSeg [data-s=real]'); RB.hidden = !D; RB.textContent = D && D.length === 1 ? 'Your day' : 'Your days'; $('#seasonSeg [data-s=peak]').hidden = !on;
   $('#lpoRow').hidden = !!real; $('#backRow').hidden = !!real && real.orders.some(o => o.rel != null); $('#newday').textContent = real ? 'Next day' : app.src === 'mine' ? 'Another day' : 'Another sample day'; $('#newday').hidden = !!real && D.length < 2;
-  if (D) $$('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', real ? b.dataset.s === 'real' : b.dataset.s === app.set.season));
+  if (D) $$('#seasonSeg button').forEach(b => { b.setAttribute('aria-pressed', real ? b.dataset.s === 'real' : b.dataset.s === app.set.season); if (on && b.dataset.s === 'peak') b.textContent = `Peak · ${seasonNow().peakOut.short}`; });
   if (real) {
     const mx = Math.max(...D.map(d => d.cases)), avg = D.reduce((a, d) => a + d.cases, 0) / D.length, say = d => `${dayText(d)}: ${fmt(d.orders.length)} orders, ${fmt(d.lines)} lines, ${fmt(d.cases)} cases`, big = busiestDay();
     $('#dbars').innerHTML = D.map(d => `<button type="button" role="radio" aria-checked="${d === real}" tabindex="${d === real ? 0 : -1}" aria-label="${say(d)}" title="${say(d)}" data-d="${d.date}"><i style="height:${Math.max(5, Math.round(100 * d.cases / mx))}%"></i></button>`).join('');
@@ -669,7 +670,7 @@ const PICKS = {
     { k: 'gap', name: 'Largest gap', sub: 'Skips the longest empty stretch.' },
     { k: 'best', name: 'Shortest path', sub: 'The system works out the best order.' }],
   placement: [
-    { k: 'today', name: 'As it is today', sub: 'The pick locations in your data' },
+    { k: 'today', name: 'As it is today', sub: 'Where products sit now' },
     { k: 'velocity', name: 'Fast movers close', sub: 'Best sellers near the wrapper' },
     { k: 'family', name: 'By category', sub: 'Like items side by side' },
     { k: 'smart', name: 'Optimized', sub: 'Picked together, stored together' }],
@@ -890,8 +891,10 @@ function fitView(reset) { resize(); if (reset) { rend.z = 1; const G = W0(); ren
 function zoomTo(z, mx, my) { const s0 = SC(), wx = rend.vx + mx / s0, wy = rend.vy + my / s0; rend.z = clamp(z, 1, 8); const s1 = SC(); rend.vx = wx - mx / s1; rend.vy = wy - my / s1; clampView(); rend.key = ''; }
 function viewArea(x0, y0, x1, y1) { rend.z = clamp(Math.min(rend.cssW / ((x1 - x0) * rend.base), rend.cssH / ((y1 - y0) * rend.base)), 1, 8); const s = SC(); rend.vx = (x0 + x1) / 2 - rend.cssW / s / 2; rend.vy = (y0 + y1) / 2 - rend.cssH / s / 2; clampView(); rend.key = ''; }
 const setT = g => { const s = SC() * rend.dpr; g.setTransform(s, 0, 0, s, -rend.vx * s, -rend.vy * s); };
-function txt(g, s, x, y, size, o = {}) { g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; g.fillStyle = o.c || C.ink; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); }
-function tag(g, s, x, y, size, o = {}) { g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; const w = g.measureText(s).width, hg = size / SC(); const x0 = o.a === 'right' ? x - w : o.a === 'center' ? x - w / 2 : x; g.fillStyle = o.bg || C.floor; g.fillRect(x0 - px(3), y - hg * 0.82, w + px(6), hg * 1.02); txt(g, s, x, y, size, o); }
+// a label that knows its room (max, in feet): a shorter wording, then smaller type, and nothing at all rather than one label over another
+function fitT(g, s, size, o) { if (o.min && SC() < o.min) return null; if (!o.max) return [s, size]; for (const z of [size, size * 0.86]) for (const t of [s, ...(o.alt || [])]) { g.font = `${o.w || 600} ${z / SC()}px ${o.f || FD}`; if (g.measureText(t).width <= o.max) return [t, z]; } return null; }
+function txt(g, s, x, y, size, o = {}) { const F = fitT(g, s, size, o); if (!F) return; [s, size] = F; g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; g.fillStyle = o.c || C.ink; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); }
+function tag(g, s, x, y, size, o = {}) { const F = fitT(g, s, size, o); if (!F) return; [s, size] = F; o = { ...o, max: 0 }; g.font = `${o.w || 600} ${size / SC()}px ${o.f || FD}`; const w = g.measureText(s).width, hg = size / SC(); const x0 = o.a === 'right' ? x - w : o.a === 'center' ? x - w / 2 : x; g.fillStyle = o.bg || C.floor; g.fillRect(x0 - px(3), y - hg * 0.82, w + px(6), hg * 1.02); txt(g, s, x, y, size, o); }
 function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
 const line = (g, x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
 const mix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(',')})`; };
@@ -903,7 +906,7 @@ function drawSite(g, G, sim) {
   for (let y = 14; y < G.H - 18; y += 9) { line(g, G.W + 6, y, G.W + 18, y); line(g, G.W + 28, y, G.W + 40, y); }
   const cc = ['#3a3d44', '#2c2f35', '#4a4d55', '#33363d'];
   for (let r = 0, i = 0; r < Math.floor((G.H - 34) / 9); r++) if ((r * 7) % 3) { const x = r % 2 ? G.W + 29 : G.W + 7; g.fillStyle = cc[i++ % cc.length]; rr(g, x, 15 + r * 9 + 1, 10, 6.4, 1.6); g.fill(); }
-  g.save(); g.translate(G.W + 23.5, 60); g.rotate(Math.PI / 2); txt(g, 'STAFF PARKING', 0, 0, 9, { a: 'center', c: C.dim }); g.restore();
+  g.save(); g.translate(G.W + 23.5, 60); g.rotate(Math.PI / 2); txt(g, 'STAFF PARKING', 0, 0, 9, { min: 1.05, a: 'center', c: C.dim }); g.restore();
   g.fillStyle = C.asphalt; g.fillRect(G.WX0, G.H, G.WX1 - G.WX0, G.WY1 - G.H);
   g.fillStyle = C.road; g.fillRect(G.WX0, G.ROAD_Y - 7.5, G.WX1 - G.WX0, 15);
   g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = px(1.2); line(g, G.WX0, G.ROAD_Y - 7.5, G.WX1, G.ROAD_Y - 7.5); line(g, G.WX0, G.ROAD_Y + 7.5, G.WX1, G.ROAD_Y + 7.5);
@@ -913,8 +916,8 @@ function drawSite(g, G, sim) {
   for (const d of G.DOORS) for (const xx of [d.x - 5.5, d.x + 5.5]) line(g, xx, G.H + 1, xx, G.H + 60);
   g.setLineDash([]);
   G.STALLS.forEach((x, i) => { g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = px(1.1); g.strokeRect(x - 5, G.H + 2, 10, 57); txt(g, `Y${i + 1}`, x, G.H + 61.5, 8.5, { a: 'center', c: C.dim }); });
-  if (G.STALLS.length) tag(g, 'YARD · DROP STALLS', G.STALLS[0] - 5, G.H + 66, 9, { c: C.muted, bg: C.road });
-  tag(g, 'TRUCK COURT', 31, G.H + 6.4, 9, { c: C.dim, bg: C.asphalt });
+  if (G.STALLS.length) tag(g, 'YARD · DROP STALLS', G.STALLS[0] - 5, G.H + 66, 9, { min: 1.05, c: C.muted, bg: C.road, max: G.WX1 - G.STALLS[0], alt: ['DROP YARD'] });
+  tag(g, 'TRUCK COURT', 31, G.H + 6.4, 9, { min: 1.05, c: C.dim, bg: C.asphalt, max: 60 });
   tag(g, '◀ EXIT', 2, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road }); tag(g, 'ENTRY ◀', G.WX1 - 20, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road });
   g.fillStyle = '#2a2c31'; g.fillRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8); g.strokeStyle = C.wall; g.lineWidth = px(1); g.strokeRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8);
   txt(g, 'GATE', G.GATE_X + 5, G.ROAD_Y - 20.6, 8.5, { a: 'center', c: C.muted });
@@ -964,8 +967,8 @@ function drawRacks(g, G, sim) {
   }
   for (const a of G.aisles) { g.fillStyle = C.tape; rr(g, a.cx - 3.1, G.RACK_Y1 + 2.4, 6.2, 4.6, 0.6); g.fill(); txt(g, pad2(a.n), a.cx, G.RACK_Y1 + 4.85, 10.5, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
   if (sim.tech.amr) for (const arr of G.pd) for (const p of arr) { g.strokeStyle = 'rgba(25,158,112,.5)'; g.lineWidth = px(1); g.setLineDash([px(2), px(2)]); g.strokeRect(p.x - 1.9, p.y - 1.9, 3.8, 3.8); g.setLineDash([]); }
-  txt(g, 'REAR CROSS-AISLE', 6, 6.2, 9, { c: C.dim });
-  tag(g, 'FRONT CROSS-AISLE · MAIN TRAVEL', 3, (G.RACK_Y1 + G.DOCK_Y0) / 2 + 3.6, 9, { c: C.dim });
+  txt(g, 'REAR CROSS-AISLE', 6, 6.2, 9, { min: 1.05, c: C.dim, max: 90 });
+  tag(g, 'FRONT CROSS-AISLE · MAIN TRAVEL', 3, (G.RACK_Y1 + G.DOCK_Y0) / 2 + 3.6, 9, { min: 1.05, c: C.dim });
 }
 function convLine(g, pts, w = 2.6) {
   g.strokeStyle = '#2b2e35'; g.lineWidth = w; g.lineCap = 'square'; g.lineJoin = 'miter';
@@ -1028,20 +1031,20 @@ function drawStatic(sim) {
   g.strokeStyle = 'rgba(232,169,12,.55)'; g.lineWidth = px(1.6); line(g, 1, G.RACK_Y1 + 1, G.W - 1, G.RACK_Y1 + 1); line(g, 1, G.DOCK_Y0 + 1, G.W - 1, G.DOCK_Y0 + 1);
   const Z = G.ZONES, zone = (z, fill, stroke) => { g.fillStyle = fill; g.fillRect(z.x, z.y, z.w, z.h); g.strokeStyle = stroke || 'rgba(255,255,255,.14)'; g.lineWidth = px(1); g.setLineDash([px(4), px(3)]); g.strokeRect(z.x, z.y, z.w, z.h); g.setLineDash([]); };
   zone(Z.mhe, 'rgba(201,133,0,.07)', 'rgba(201,133,0,.35)');
-  g.save(); g.translate(Z.mhe.x + Z.mhe.w - 1.6, Z.mhe.y + 2); g.rotate(Math.PI / 2); txt(g, sim.auto ? 'FORKLIFT CHARGING' : sim.tech.af ? 'AUTONOMOUS TRUCK CHARGING' : 'MHE · CHARGING', 0, 0, 9, { c: '#c98500' }); g.restore();
+  g.save(); g.translate(Z.mhe.x + Z.mhe.w - 1.6, Z.mhe.y + 2); g.rotate(Math.PI / 2); txt(g, sim.auto ? 'FORKLIFT CHARGING' : sim.tech.af ? 'AUTONOMOUS TRUCK CHARGING' : 'MHE · CHARGING', 0, 0, 9, { min: 1.05, c: '#c98500', max: Z.mhe.h - 3, alt: ['CHARGING'] }); g.restore();
   drawOffices(g, G);
   if (sim.auto) drawAsrs(g, G, sim);
   else {
     zone(Z.inb, 'rgba(144,133,233,.05)'); zone(Z.wrap, 'rgba(255,255,255,.02)');
     g.strokeStyle = 'rgba(144,133,233,.25)'; g.lineWidth = px(1); for (const s of sim.inSpots) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8);
-    tag(g, 'INBOUND STAGING · QA', Z.inb.x + 1.2, Z.inb.y - 1.2, 10, { c: '#c5bdf7' });
+    tag(g, 'INBOUND STAGING · QA', Z.inb.x + 1.2, Z.inb.y - 1.2, 10, { c: '#c5bdf7', max: Z.inb.w, alt: ['INBOUND'] });
     g.strokeStyle = 'rgba(255,255,255,.14)'; for (const s of sim.wrapSpots) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8);
-    tag(g, 'WRAP', Z.wrap.x + 1.2, Z.wrap.y - 1.2, 10, { c: C.muted });
-    txt(g, 'WRAP QUEUE', Z.wrap.x + 1.2, G.DOCK_Y0 + 21.8, 8, { c: C.dim });
+    tag(g, 'WRAP', Z.wrap.x + 1.2, Z.wrap.y - 1.2, 10, { c: C.muted, max: Z.wrap.w });
+    txt(g, 'WRAP QUEUE', Z.wrap.x + 1.2, G.DOCK_Y0 + 21.8, 8, { min: 1.05, c: C.dim, max: Z.wrap.w - 2, alt: ['QUEUE'] });
     if (sim.tech.amr) { g.strokeStyle = 'rgba(25,158,112,.45)'; for (const s of sim.outBuf) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8); }
     const nL = Math.min(G.LANES.length, sim.carriers.length), laneTag = L => { const cs = sim.carriers.filter(c => c.lane === L); return cs.length > 1 ? `${cs[0].short} +${cs.length - 1}` : cs[0] ? cs[0].short : ''; };
-    sim.carriers.slice(0, nL).forEach((c, ci) => { const lx = G.LANES[ci]; g.fillStyle = c.color + '14'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c.color; g.lineWidth = px(1.1); g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tag(g, laneTag(ci), lx + 4.7, G.DOCK_Y0 + 3.4, 9, { a: 'center', c: C.ink }); });
-    txt(g, 'OUTBOUND STAGING BY CARRIER', Z.outb.x + Z.outb.w, Z.outb.y + Z.outb.h + 3.6, 9.5, { a: 'right', c: '#8fb8f0' });
+    sim.carriers.slice(0, nL).forEach((c, ci) => { const lx = G.LANES[ci]; g.fillStyle = c.color + '14'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c.color; g.lineWidth = px(1.1); g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tag(g, laneTag(ci), lx + 4.7, G.DOCK_Y0 + 3.4, 9, { a: 'center', c: C.ink, max: (G.LANES[1] - G.LANES[0] || 40) - 2, alt: [c.short, c.short.split(' ').pop()] }); });
+    txt(g, 'OUTBOUND STAGING BY CARRIER', Z.outb.x + Z.outb.w, Z.outb.y + Z.outb.h + 3.6, 9.5, { min: 1.05, a: 'right', c: '#8fb8f0', max: Z.outb.w, alt: ['OUTBOUND STAGING', 'OUTBOUND'] });
     drawRacks(g, G, sim);
   }
   g.strokeStyle = C.wall; g.lineWidth = px(2.6); g.lineCap = 'square';
@@ -1051,7 +1054,7 @@ function drawStatic(sim) {
   for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5' }); }
   const sy = G.WY1 - 3.5; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
   g.beginPath(); g.moveTo(2, sy); g.lineTo(42, sy); for (const xx of [2, 22, 42]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
-  for (const [xx, l] of [[2, '0'], [22, '20'], [42, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500 });
+  for (const [xx, l] of [[2, '0'], [22, '20'], [42, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500, max: xx === 22 ? 9 : 26 });
 }
 function drawPallet(g, x, y, p, sz = 3.6, carriers) {
   const h = sz / 2;
@@ -1166,7 +1169,7 @@ function drawDyn(g, sim, now) {
     g.fillStyle = '#2a2c31'; g.beginPath(); g.arc(WR.x, WR.y, WR.r, 0, Math.PI * 2); g.fill(); g.strokeStyle = C.wall; g.lineWidth = px(1); g.stroke();
     if (w.p) { g.save(); g.translate(WR.x, WR.y); g.rotate(w.spin ? sim.t * 2.2 : 0); drawPallet(g, 0, 0, w.p, 3.4, sim.carriers); g.restore(); if (w.spin) { g.strokeStyle = 'rgba(143,184,240,.85)'; g.lineWidth = px(1.6); g.beginPath(); g.arc(WR.x, WR.y, WR.r + 0.5, sim.t * 2.2, sim.t * 2.2 + 1.6); g.stroke(); } }
     }
-    const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { a: 'center', c: C.muted });
+    const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { a: 'center', c: C.muted, max: G.ZONES.wrap.w });
   }
   for (const r of sim.issues) {
     if (r.agent || r.x == null) continue; const z = r.zone;
@@ -1276,7 +1279,7 @@ const view3 = {
     setTimeout(() => {
       try {
         this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
-          onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Tour'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
+          onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Fly through'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
         $('#cv3').addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
         this.size();
       } catch (e) { console.error(e); this.ok = false; this.v = null; this.set(false); }
@@ -1415,6 +1418,44 @@ function scenTable(rows = scenRows()) {
   const cls = f => f > 1 ? 'bad' : f > 0.9 ? 'warnc' : '';
   return `<table><thead><tr><th>Layout</th><th class="r">Aisles</th><th class="r">Pick faces</th><th class="r">Positions</th><th class="r">Reserve full${Z && Z.sel ? ` · ${Z.sel.short}` : ''}</th>${pkH}<th class="r">SKUs without a face</th><th class="r">Racking</th></tr></thead><tbody>${rows.map(r => `<tr class="click${r.sc.k === cur0 ? ' sel' : ''}" data-scen="${r.sc.k}"><td>${r.sc.name}</td><td class="r">${r.st.aisles}</td><td class="r">${fmt(r.st.faces)}</td><td class="r">${fmt(r.st.positions)}</td><td class="r ${cls(r.full)}">${pct(r.full)}</td>${pkH ? `<td class="r ${cls(r.peak)}">${pct(r.peak)}</td>` : ''}<td class="r ${r.short ? 'warnc' : ''}">${fmt(r.short)}</td><td class="r">${money(r.cost)}</td></tr>`).join('')}</tbody></table>`;
 }
+/* ---- your data: what moves, what sits in stock, how orders look, and what that means for the warehouse ---- */
+const PF = WHS_PROFILE; let profOf = null, prof = null;
+function profile() {
+  if (profOf === app.data && prof) return prof; const d = app.data, D = d.orders && d.orders.days, list = D ? D.flatMap(x => x.orders) : app.plan.orders, S = D ? d.skus : app.plan.skus;
+  profOf = d; return prof = { p: PF.products(d.skus), types: PF.types(d.skus), o: PF.orders(list, S), days: D ? D.length : 0, trend: PF.trend(D, d.skus.length) };
+}
+const dayN = v => !isFinite(v) ? 'no sales' : v >= 100 ? fmt(v) : v.toFixed(0);
+function curveSvg(p) {   // share of the picks against share of the products, fastest first
+  const W = 340, H = 176, L = 40, R = 10, T = 10, B = 30, x = v => L + v * (W - L - R), y = v => T + (1 - v) * (H - T - B), n = p.curve.length - 1, at = q => p.curve[Math.round(q * n)], pts = Array.from({ length: 61 }, (_, i) => at((i / 60) ** 1.6)).map(([a, b]) => `${x(a).toFixed(1)} ${y(b).toFixed(1)}`); let g = '';
+  for (const v of [0, 0.5, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${100 * v}%</text>`;
+  let c = 0; const K = p.classes.filter(k => k.k !== 'none'); K.forEach((k, i) => { const x0 = x(c), x1 = x(c += k.share); if (i) g += `<line x1="${x0}" x2="${x0}" y1="${T}" y2="${H - B + 5}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>`; g += `<text class="ax" x="${(x0 + x1) / 2}" y="${H - 10}" text-anchor="middle">${k.k}: ${fmt(k.n)}</text>`; });
+  g += `<path d="M${x(0)} ${y(0)}L${pts.join('L')}V${y(0)}Z" fill="rgba(75,146,241,.16)"/><path d="M${pts.join('L')}" fill="none" stroke="#4b92f1" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(0.1)}" cy="${y(p.top10)}" r="4.500" fill="#4b92f1" stroke="var(--panel)" stroke-width="2"/><text class="dl" x="${x(0.1) + 10}" y="${y(p.top10) + 19}">${pct(p.top10)} of picks from the top 10%</text>`;
+  for (let i = 1; i <= 20; i++) { const q = i / 20, [a, b] = at(q); g += `<rect class="hit" x="${x(q - 0.05)}" y="${T}" width="${x(0.05) - x(0)}" height="${H - T - B}" data-tip="The fastest ${Math.round(100 * a)}% (${fmt(q * n)} products) make ${pct(b)} of the picks"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of the picks made by the fastest products">${g}</svg>`;
+}
+// what the numbers mean, each with the place in the tool that answers it
+function findings({ p, o, trend: t }) {
+  const st = app.Gm.stats, Z = seasonNow(), pk = peakStock(), F = [], see = (k, l) => `<button class="lk" data-see="${k}">${l}</button>`, nm = x => esc(app.data.skus[x.i].id);
+  F.push([`${pct(p.top10)} of the picks come from ${fmt(p.n * 0.1)} products`, `${p.top10 > 0.4 ? 'Where those sit decides how far pickers walk.' : 'Picks are spread out, so slotting helps less than a shorter route.'} ${see('slot', 'See better slotting')}`]);
+  F.push([`An order has ${o.median % 1 ? o.median.toFixed(1) : fmt(o.median)} lines of ${o.cpl.toFixed(1)} cases`, `${o.small > 0.4 ? `${pct(o.small)} have five lines or fewer, so picking several at once pays.` : o.median >= 15 ? 'Orders are large, so the walking route matters more than batching.' : 'A mix of sizes: batching helps the small ones.'} ${see('pick', 'Compare picking styles')}`]);
+  if (p.stock) F.push([`Stock lasts ${dayN(p.cover)} working days`, `${p.slow.pallets > 0.02 * p.stock ? `${fmt(p.slow.pallets)} pallets are more than three months of sales; without them ${pct(p.slow.pallets / st.positions)} of the positions are free again.` : 'Little of it is slow.'}${pk && Z.peakInv ? ` At the ${Z.peakInv.short} peak the racks are ${pct(Math.min(9.99, pk / st.positions))} full.` : ''} ${see('storage', 'Compare layouts')}`]);
+  if (t && (t.up.length || t.down.length)) F.push([`${t.up.length ? `${fmt(t.up.length)} product${t.up.length > 1 ? 's are' : ' is'} on the way up` : ''}${t.up.length && t.down.length ? ', ' : ''}${t.down.length ? `${fmt(t.down.length)} on the way down` : ''}`, `${t.up.length ? `Fastest: ${t.up.slice(0, 3).map(x => `<b>${nm(x)}</b> from ${x.was.toFixed(1)} to ${x.now.toFixed(1)} lines a day`).join(', ')}. ` : ''}Give them better pick faces before they hurt. ${see('slot', 'See the moves')}`]);
+  else if (Z) F.push([`${Z.peakOut.label} ships ${xx(Z.peakOut.iOut)} the average day`, `${t ? 'No product is clearly rising or falling in your orders. ' : ''}See if today\'s crew copes with it. ${see('peak', 'Run the peak day')}`]);
+  return F.map(([a, b]) => `<li><b>${a}</b><p>${b}</p></li>`).join('');
+}
+function dataCard() {
+  const P = profile(), { p, types: Y } = P, Z = seasonNow(), B = Z && seasonBase(), cpp = p.cases / Math.max(0.01, app.data.skus.reduce((a, s) => a + s.d / s.cpp, 0)), mxS = Math.max(1, ...p.buckets.map(b => b.stock)), mxL = Math.max(...Y.map(y => y.lines)), sample = isSample();
+  return `<section class="panel" id="dataCard"><div class="ctop"><h4>What your data says</h4><span class="msg">${sample ? P.days ? 'Four weeks of sample orders' : 'The sample distributor' : esc(app.data.name)}: ${fmt(p.n)} products, ${fmt(p.cases)} cases and ${fmt(p.lines)} lines on an average day${P.days ? `, ${P.days} day${P.days > 1 ? 's' : ''} of orders` : ''}</span><span class="sp"></span><button class="btn${sample ? ' pri' : ''}" data-own>${sample ? 'Use your own data' : 'Change the data'}</button></div>
+    <div class="s3"><div class="srch2"><h5>What moves</h5>${curveSvg(p)}<p class="note">Products from fastest to slowest. A makes the first 80% of the picks, B the next 15%.${p.classes.some(k => k.k === 'none') ? ` ${fmt(p.classes.find(k => k.k === 'none').n)} products did not move.` : ''}</p></div>
+    <div><h5>What sits, by how long it would last</h5>${p.stock ? p.buckets.map((b, i) => `<div class="bar" title="${fmt(b.n)} products"><span>${b.label}</span><span class="t"><i class="${i === 5 ? 'hot' : ''}" style="width:${Math.round(100 * b.stock / mxS)}%"></i></span><span class="n">${fmt(b.stock)}</span></div>`).join('') + `<p class="note">Pallets in stock.${p.slow.list.length ? ` Most in excess: ${p.slow.list.slice(0, 3).map(x => `${esc(x.s.id)} (${fmt(x.extra)})`).join(', ')}.` : ''}</p>` : '<p class="note">The Products sheet has no Pallets in stock column.</p>'}</div>
+    <div><h5>What it means here</h5><ol class="finds">${findings(P)}</ol></div></div>
+    <div class="s2 w sdet" style="margin-top:14px"><div><h5>By product type</h5><div class="tablewrap"><table class="opt3"><thead><tr><th>Type</th><th class="r">Products</th><th>Share of the picks</th><th class="r">Cases a line</th><th class="r">Pallets</th><th class="r">Days of stock</th><th class="r">35 lb or more</th></tr></thead><tbody>${Y.slice(0, 12).map(y => `<tr><td>${esc(y.name)}</td><td class="r">${fmt(y.n)}</td><td><span class="hb"><i style="width:${Math.round(100 * y.lines / mxL)}%"></i></span>${pct(y.lines)}</td><td class="r">${y.cpl.toFixed(1)}</td><td class="r">${fmt(y.stock)}</td><td class="r ${y.cover > PF.SLOW ? 'warnc' : ''}">${dayN(y.cover)}</td><td class="r">${y.heavy ? pct(y.heavy) : '—'}</td></tr>`).join('')}</tbody></table></div>${Y.length > 12 ? `<p class="note">The 12 busiest of ${fmt(Y.length)} types.</p>` : ''}</div>
+      <div>${Z && Z.peakInv && p.stock ? monthChart({ title: 'Days of stock, month by month', sub: 'working days the stock on hand would last', months: Z.months, val: m => B.inv * m.iInv / (B.out * m.iOut / cpp), sel: Z.sel, peak: null, fmtV: v => fmt(v), tip: m => `${m.label}: ${fmt(B.inv * m.iInv)} pallets on hand, ${fmt(B.out * m.iOut)} cases a day, ${fmt(B.inv * m.iInv / (B.out * m.iOut / cpp))} days`, lines: [] }) : '<h5>Stock through the year</h5><p class="note">Add the Monthly sheet, with pallets on hand, to see how stock follows what ships.</p>'}</div></div></section>`;
+}
+$('#v-dash').addEventListener('click', e => {
+  const b = e.target.closest('[data-see]'); if (!b) return; const k = b.dataset.see;
+  if (k === 'storage') setTab('storage'); else if (k === 'peak') { setSit('peak'); setTab('live'); setPlay(true); } else { app.step = k; setTab('best'); }
+});
 /* ---- seasonality card ---- */
 function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), n = v / p; return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10].find(k => n <= k) || 10) * p; }
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -1766,7 +1807,7 @@ $('#v-dash').addEventListener('click', e => {
   else if (d.useStep) { const S = d.useStep === 'same' ? { job: stepOf('today').x.need.job } : stepOf(d.useStep); useSetup(setupOf(S.job), STEPS.find(x => x[0] === d.useStep)?.[1] || 'a bigger crew'); } else if (d.keepStep) { const S = stepOf(d.keepStep); keepSetup(setupOf(S.job), stepName(d.keepStep, S)); setTab('cmp'); }
 });
 $('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; renderFinder(true); } });
-$('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best') chartTip(e); }); $('#v-dash').addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; });
+$('#v-dash').addEventListener('mousemove', e => { if (app.tab === 'best' || app.tab === 'data') chartTip(e); }); $('#v-dash').addEventListener('mouseleave', () => { if (dtip) dtip.hidden = true; });
 
 /* ---------- improve: from today's setup to what the warehouse needs ----------
    Picking styles, slottings and levels of automation all run the same days as today, then the crew is sized for the service level. */
@@ -1855,7 +1896,7 @@ const DETAIL = {
   },
   slot: X => {
     const O = X ? X.opts.filter(x => x.stage === 'slot') : [], sm = O.find(x => x.key === 'smart'), S = X && stepOf('slot'), Z = sm && sm.r && sm.r.slots; if (!Z) return wait(X); const T = X.opts[0].r, known = app.data.skus.some(s => s.loc), L = app.Gm.pickLocs, hrs = Z.moves.length * 0.2, G0 = SITE.build(layoutSet()).pickLocs;
-    return `<div class="s2 w"><div><div class="maps"><figure><canvas data-heat="was" aria-label="Pick faces today, colored by picks a day"></canvas><figcaption><b>Today</b> ${fmt(T.miles)} miles a day</figcaption></figure><figure><canvas data-heat="now" aria-label="Pick faces after slotting, colored by picks a day"></canvas><figcaption><b>Optimized</b> ${fmt(sm.r.miles)} miles a day</figcaption></figure></div><p class="note"><span class="ramp"></span> Picks a day at each pick face, few to many. Shipping is at the bottom.${known ? '' : ' <b>Your file has no pick locations</b>, so today is an estimate: sorted by speed once and drifted since. Add the Pick location column to see your own.'}</p>
+    return `<div class="s2 w"><div><div class="maps"><figure><canvas data-heat="was" aria-label="Pick faces today, colored by picks a day"></canvas><figcaption><b>Today</b> ${fmt(T.miles)} miles a day</figcaption></figure><figure><canvas data-heat="now" aria-label="Pick faces after slotting, colored by picks a day"></canvas><figcaption><b>Optimized</b> ${fmt(sm.r.miles)} miles a day</figcaption></figure></div><p class="note"><span class="ramp"></span> Picks a day at each pick face, few to many. Shipping is at the bottom.${known ? '' : `${isSample() ? ' Today' : ' <b>Your file has no pick locations</b>, so today'} is an estimate: sorted by speed once and drifted since. ${isSample() ? 'With your own data, the Pick location column shows your real layout.' : 'Add the Pick location column to see your own.'}`}</p>
       <div class="tablewrap"><table class="opt3"><thead><tr><th>Where products sit</th><th class="r">On time</th><th class="r">Miles walked</th><th class="r">Pickers busy</th></tr></thead><tbody>${O.map(x => x.r ? rowOf([`${placeName(x.key)}${x === X.slot ? ' <small>best</small>' : ''}<small>${esc(PICKS.placement.find(q => q.k === x.key).sub)}</small>`, pc1(x.r.onTime), fmt(x.r.miles), pct(x.r.util.picker || 0)], x === X.slot) : '').join('')}</tbody></table></div></div>
       <div><h5>Move ${fmt(Z.moves.length)} of ${fmt(Z.faced)} products</h5><p>${gain(T, sm.r)} The moves take about ${fmt(hrs)} hours of work, once.</p><div class="tablewrap mv"><table><thead><tr><th>Move first</th><th class="r">From</th><th class="r">To</th><th class="r">Picks a day</th></tr></thead><tbody>${Z.moves.slice(0, 8).map(m => rowOf([`<span title="${esc(app.data.skus[m.i].desc || '')}">${esc(app.data.skus[m.i].id)}</span>`, G0[m.from].code, G0[m.to].code, m.lines.toFixed(m.lines < 10 ? 1 : 0)])).join('')}</tbody></table></div>
       ${S && S.r ? `<p>${S.held ? `Reaches ${pc1(S.r.onTime)} with ${Math.round(S.r.people)} people` : `Gets to ${pc1(S.r.onTime)} at best`} for ${money0(S.r.cost)} a day.</p>` : wait(X)}<div class="btns">${S ? '<button class="btn pri" data-use-step="slot">See it on the floor</button>' : ''}<button class="btn" id="slotCsv">All moves (.csv)</button></div></div></div>`;
@@ -1906,6 +1947,7 @@ function renderDash(force) {
   const fresh = el.dataset.k === tab + app.show && !force; if (fresh && (tab !== 'dock' || Math.abs(+el.dataset.t - s.t) < 120)) return;
   el.dataset.t = s.t; el.dataset.k = tab + app.show;
   let h = '';
+  if (tab === 'data') h += dataCard();
   if (tab === 'year') h += seasonCard();
   // manual vs automated
   if (tab === 'auto' && !(app.mode === 'auto' && app.auto)) h += `<section class="panel"><h4>Manual vs automated</h4><p class="lead">Add robots and both warehouses run the same orders and trucks side by side. This tab then shows the people, service and payback of each.</p><button class="btn pri" id="goAuto">Switch on automation</button></section>`;
@@ -1998,11 +2040,11 @@ const stOf = (k, key) => { const b = E.benchItems(k).find(x => x.key === key); r
 // each number: label, how to read it, and value({ s, k, m, areas, deps }) -> { v, u, sub, st }
 const TILES = {
   onTime: { l: 'Orders on time', d: 'Orders loaded before their trailer left', f: c => ({ v: c.k.onTime == null ? '—' : (100 * c.k.onTime).toFixed(c.k.onTime > 0.995 || c.k.onTime < 0.9 ? 0 : 1), u: '%', sub: `${fmt(c.m.loadedOrders)}/${fmt(c.s.ordersS.length)} · goal ${pc1(app.goal)}`, st: c.k.onTime == null ? null : c.k.onTime >= app.goal - 1e-9 ? 'good' : c.k.onTime >= app.goal - 0.03 ? 'warn' : 'bad' }) },
-  risk: { l: 'Orders at risk', end: 'Orders missed', d: 'Open orders that miss their trailer at the current pace', f: c => { const r = OPS.atRisk(c.deps), n = c.deps.filter(d => d.risk).length; return { v: c.s.ended ? fmt(c.k.late) : fmt(r), u: '', sub: c.s.ended ? 'missed today' : r ? `on ${n} trailer${n > 1 ? 's' : ''}${c.k.late ? ` · ${c.k.late} already missed` : ''}` : c.k.late ? `${c.k.late} already missed` : 'at the current pace', st: c.s.ended ? (c.k.late ? 'bad' : 'good') : r > 0 ? (r > 8 ? 'bad' : 'warn') : 'good' }; } },
+  risk: { l: 'Orders at risk', end: 'Orders missed', d: 'Open orders that miss their trailer at the current pace', f: c => { const r = OPS.atRisk(c.deps), n = c.deps.filter(d => d.risk).length; return { v: c.s.ended ? fmt(c.k.late) : fmt(r), u: '', sub: c.s.ended ? 'missed today' : r ? `on ${n} trailer${n > 1 ? 's' : ''}${c.k.late ? `, ${c.k.late} missed` : ''}` : c.k.late ? `${c.k.late} already missed` : 'at the current pace', st: c.s.ended ? (c.k.late ? 'bad' : 'good') : r > 0 ? (r > 8 ? 'bad' : 'warn') : 'good' }; } },
   finish: { l: 'Picking done by', d: 'Projected finish at the current pace', f: c => { const a = c.areas.find(x => x.key === 'pick'); return { v: a.left ? clk(c.s, a.eta) : 'Done', u: '', sub: a.left ? `due ${clk(c.s, a.due)}` : `${fmt(a.done)} lines`, st: { ok: 'good', done: 'good', risk: 'warn', late: 'bad' }[a.status] }; } },
   lph: { l: 'Lines per labor hour', d: 'Order lines picked per hour of everyone on the shift', f: c => { const h = c.k.people * c.k.paidH * Math.min(1, c.s.t / c.s.LEN); return { v: h > 0 && c.s.t > 900 ? one(c.m.lines / h) : '—', u: '', sub: `${fmt(c.m.lines)} lines so far` }; } },
   cost: { l: 'Labor cost per case', d: 'Paid labor so far over cases picked', f: c => ({ v: c.m.cases > 200 ? '$' + (c.k.labor / c.m.cases).toFixed(2) : '—', u: '', sub: `$${fmt(c.k.labor)} so far` }) },
-  crew: { l: 'Busiest', d: 'The crew or machine closest to its limit; above 85% work starts to queue', f: c => { const b = resources(c.s)[0]; return { v: Math.round(100 * b.u), u: '%', sub: b.name, st: b.u > 0.95 ? 'bad' : b.u > 0.85 ? 'warn' : 'good' }; } },
+  crew: { l: 'Busiest', d: 'The crew or machine closest to its limit; above 85% work starts to queue', f: c => { const b = resources(c.s)[0]; if (c.s.t < 1800) return { v: '—', u: '', sub: 'shift just started' }; return { v: Math.round(100 * b.u), u: '%', sub: b.name, st: b.u > 0.95 ? 'bad' : b.u > 0.85 ? 'warn' : 'good' }; } },
   space: { l: 'Storage used', d: 'Pallet positions filled; over 90% slows putaway', f: c => { const n = c.s.G.slots ? c.s.G.slots.length : c.m.reserve, u = c.m.occ / Math.max(1, n); return { v: Math.round(100 * u), u: '%', sub: `${fmt(c.m.occ)} pallets`, st: u > 0.95 ? 'bad' : u > 0.9 ? 'warn' : 'good' }; } },
   d2s: { l: 'Dock-to-stock', d: 'From the truck\'s arrival to the pallet put away', f: c => ({ v: c.k.d2s == null ? '—' : c.k.d2s < 1 ? Math.round(c.k.d2s * 60) : c.k.d2s.toFixed(1), u: c.k.d2s == null ? '' : c.k.d2s < 1 ? 'min' : 'h', sub: c.k.d2sOpen ? `${fmt(c.k.d2sOpen)} pallets not away` : 'target 4 h', st: stOf(c.k, 'd2s') }) },
   wait: { l: 'Truck wait', d: 'Average minutes from the gate to a door', f: c => ({ v: c.k.wait == null ? '—' : Math.round(c.k.wait), u: 'min', sub: `longest ${c.k.maxWait == null ? '—' : Math.round(c.k.maxWait)} min`, st: stOf(c.k, 'wait') }) },
@@ -2039,8 +2081,8 @@ function advice(s) {
   const k = scoreOf(s), w = k.wrapU || 0, b = busiestOf(s), late = (k.onTime ?? 1) < 0.99 || k.lateOut > 0, risk = OPS.atRisk(OPS.departures(s));
   if (!late && !risk && w < 0.9 && (!b || b.u < 0.92)) return null;
   const pickN = s.agents.filter(a => a.role === 'picker').length, line = pickN ? s.k.waitWrap / (pickN * s.t) : 0;
-  if (line > 0.05 && s.wrappers.length < 2) return { text: `Pickers spend ${pct(line)} of the shift in line for the one stretch wrapper.`, act: 'Add a wrapper', key: 'wrappers', val: 2 };
-  if (w >= 0.85 && w >= (b ? b.u - 0.12 : 0) && s.wrappers.length < 2) return { text: `The stretch wrapper is the bottleneck, ${pct(w)} busy.`, act: 'Add a wrapper', key: 'wrappers', val: 2 };
+  const nW = s.wrappers.length; if (line > 0.05 && nW < 4) return { text: `Pickers spend ${pct(line)} of the shift in line for the ${nW > 1 ? nW : 'one'} stretch wrapper${nW > 1 ? 's' : ''}.`, act: 'Add a wrapper', key: 'wrappers', val: nW + 1 };
+  if (w >= 0.85 && w >= (b ? b.u - 0.12 : 0) && nW < 4) return { text: `The stretch wrapper${nW > 1 ? 's are' : ' is'} the bottleneck, ${pct(w)} busy.`, act: 'Add a wrapper', key: 'wrappers', val: nW + 1 };
   const ts = b && b.role === 'picker' ? E.timeSplit(s, 'picker') : null;
   if (ts && b.u >= 0.85 && s.ops.route !== 'best' && ts.walk > 0.3) return { text: `Pickers are the bottleneck and spend ${pct(ts.walk)} of the shift walking.`, act: 'Use the shortest path', key: 'route', val: 'best' };
   if (b && b.u >= 0.85) { const key = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' }[b.role], el = key && $('#' + key), add = Math.max(1, Math.ceil(b.n * b.u / 0.8) - b.n);
@@ -2066,7 +2108,7 @@ function renderLive() {
 }
 $('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') return openEvents(e.target); if (e.target.id !== 'advBtn' || !adv) return; app.set[adv.key] = adv.val; touch(adv.key); syncSliders(); restart(false); renderTech(); setPlay(true); });
 
-const TABS = [['live', 'Live'], ['best', 'Improve'], ['cmp', 'Compare'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
+const TABS = [['live', 'Live'], ['best', 'Improve'], ['cmp', 'Compare'], ['data', 'Your data'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
     ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');

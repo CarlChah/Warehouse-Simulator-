@@ -80,12 +80,14 @@ const WHS_ENGINE = (() => {
     return { start, len, wins, shifts: n, paid };
   }
   // data: { skus: [{id, desc, cat, d, l, cpp, stock, ptype}], carriers, inbound }, set: the levers
-  // what past orders tell the slotting: the pallets of up to four other days, real ones when the data has them
+  // a day's pallets to pick, truck by truck in the order they are released: small ones will share a trip, so the slotting can work out which
+  const pools = plan => { const by = new Map(); for (const u of plan.units.slice().sort((a, b) => a.release - b.release || a.i - b.i)) { if (!by.has(u.carrier)) by.set(u.carrier, []); by.get(u.carrier).push({ s: u.lines.map(l => l.sku), c: u.cases }); } return [...by.values()]; };
+  // what past orders tell the slotting: the pallets of other days, real ones when the data has them. Few days would fit the layout to chance, so it takes up to twelve, as long as that stays quick
   const learned = new WeakMap();
   function learnFrom(data, set) {
     let M = learned.get(data); if (!M) learned.set(data, M = new Map());
-    const D = data.orders && data.orders.days, days = D ? (D.length > 1 ? D.filter(d => d.date !== set.orderDay) : D).slice(-4).map(d => d.date) : [null, null, null], key = D ? days.join() : 'made up'; let r = M.get(key);
-    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, days: days.length, trips: days.flatMap((d, k) => makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }).units.map(u => u.lines.map(l => l.sku))) }; M.set(key, r); }
+    const D = data.orders && data.orders.days, past = D && (D.length > 1 ? D.filter(d => d.date !== set.orderDay) : D), days = D ? past.slice(-clamp(Math.floor(24000 / Math.max(1, past.reduce((a, d) => a + d.lines, 0) / past.length)), 2, 12)).map(d => d.date) : [null, null, null], max = set.pickMethod === 'single' || set.tripMax < 2 ? 1 : 4, key = `${D ? days.join() : 'made up'}|${max}`; let r = M.get(key);
+    if (!r) { r = { key: `${data.name}|${data.skus.length}|${key}`, days: days.length, max, pools: days.flatMap((d, k) => pools(makePlan(52001 + 104729 * k, data, { ...set, placement: 'velocity', orderDay: d, sf: null, mult: 1 }))) }; M.set(key, r); }
     return r;
   }
   function makePlan(seed, data, set) {

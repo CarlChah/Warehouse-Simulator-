@@ -1,5 +1,7 @@
 # Warehouse Simulator
 
+[![Tests](https://github.com/CarlChah/Warehouse-Simulator-/actions/workflows/test.yml/badge.svg)](https://github.com/CarlChah/Warehouse-Simulator-/actions/workflows/test.yml)
+
 What does a warehouse need to run efficiently and ship on time? Plug in your orders, describe the warehouse you have, and watch it run the day in 3D: every truck, person, vehicle and pallet. Then see what another picking style, better slotting or automation would change, and the smallest crew that still meets your service level. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
 
 ![Warehouse Simulator](docs/simulator.jpg)
@@ -59,6 +61,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/shared/` | Scorecard, one-page report and file checks |
 | `tests/engine.js` | Runs whole simulated days with many setups and checks that stock, pallets and time add up |
 | `tests/ui.js` | Clicks through the built page in a headless browser |
+| `.github/workflows/test.yml` | Runs both on GitHub for every change |
 | `vendor/three.min.js` | three.js 0.188.0 (MIT), bundled from `vendor/three.entry.js` with esbuild |
 
 After changing a source file, run `node build.js` (Node 18 or newer, no packages to install).

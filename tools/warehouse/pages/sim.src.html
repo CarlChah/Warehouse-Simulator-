@@ -27,7 +27,7 @@ a{color:#8fb8f0}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{cursor:pointer;border:0;background:transparent;padding:6px 10px;font:500 12.5px var(--body);color:var(--muted);transition:background .15s,color .15s}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:rgba(255,255,255,.13);color:var(--ink)}
 .seg.wide{display:flex}.seg.wide button{flex:1;font:600 13px var(--body);padding:8px 10px}
 .seg.mode button[aria-pressed=true],.seg.dim button[aria-pressed=true]{background:var(--acc);color:#0b1018}
-.setbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.setbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:8px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
 .setbar button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;padding:6px 10px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:border-color .15s,background .15s}
 .setbar button:hover{border-color:rgba(255,255,255,.3)}.setbar button[aria-expanded=true]{border-color:var(--acc);background:rgba(75,146,241,.12)}.setbar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .setbar i{grid-row:1/3;width:30px;height:30px;border-radius:8px;background:rgba(75,146,241,.13);color:#8fb8f0;display:grid;place-items:center}
@@ -50,6 +50,10 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .sc svg{width:100%;height:auto;display:block;border-radius:4px;background:#0e0f11}
 .sc b{font:600 13px var(--body);color:var(--ink)}.sc span{font:500 11px/1.25 var(--body)}.sc em{font:500 10.5px var(--mono);font-style:normal;color:var(--ink2)}
 .sc:hover{border-color:var(--line2)}.sc[aria-checked=true]{border-color:var(--acc);background:rgba(75,146,241,.1)}
+.scen+.f,.scen+.hint{margin-top:10px}.db h5{margin:16px 0 7px;font:600 13px var(--body);color:var(--ink)}.db h5:first-child{margin-top:0}.db h5 small{font-weight:500;color:var(--muted);margin-left:6px}
+.scen.three{grid-template-columns:repeat(3,1fr)}.sc.dim{opacity:.5}
+.split{display:flex;height:22px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.07);margin:3px 0 9px}.split i{display:block;height:100%;min-width:0;transition:width .3s}
+.spl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px 12px;font-size:12.5px;color:var(--ink2)}.spl span{display:flex;align-items:center;gap:7px;white-space:nowrap}.spl b{margin-left:auto;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .season{margin:10px 0 6px;padding:10px 10px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
 .season .sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--ink2)}.season .sh output{font:500 12px var(--mono);color:var(--ink)}
 .sbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:56px;margin:8px 0 3px}
@@ -241,8 +245,27 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="pickers">Pickers</label><output id="o-pickers"></output><input type="range" id="pickers" min="1" max="40" step="1"></div>
       <div class="f"><label for="shippers">Shippers / loaders</label><output id="o-shippers"></output><input type="range" id="shippers" min="1" max="10" step="1"></div>
       <p class="hint" id="crewHint"></p>
+      <div class="f"><label for="absentP">Called in sick</label><output id="o-absentP"></output><input type="range" id="absentP" min="0" max="40" step="5"></div>
+      <div class="f"><label for="newP">New hires and temps, at 75% of the pace</label><output id="o-newP"></output><input type="range" id="newP" min="0" max="60" step="5"></div>
+      <h5>Reach-truck batteries</h5>
+      <div class="seg wide" role="group" aria-label="Reach-truck batteries" id="battSeg"><button data-b="lead" title="A 12-minute swap at 20% charge">Lead-acid, swapped</button><button data-b="lithium" title="Tops up during breaks and when parked">Lithium, topped up</button></div>
+      <h5>Cost</h5>
       <div class="f"><label for="wage">Warehouse wage</label><output id="o-wage"></output><input type="range" id="wage" min="15" max="45" step="0.25"></div>
       <p class="hint" id="laborHint"></p>
+    </section>
+    <section data-p="pick" hidden>
+      <h5>How orders are picked</h5>
+      <div class="scen" id="pickSeg" role="radiogroup" aria-label="Picking method"></div>
+      <div class="f" data-for="batch wave zone"><label for="tripMax">Most orders on one pallet</label><output id="o-tripMax"></output><input type="range" id="tripMax" min="1" max="12" step="1"></div>
+      <div class="f" data-for="zone"><label for="zones">Zones</label><output id="o-zones"></output><input type="range" id="zones" min="2" max="8" step="1"></div>
+      <div class="f" data-for="wave"><label for="waveMin">Time between waves</label><output id="o-waveMin"></output><input type="range" id="waveMin" min="15" max="240" step="15"></div>
+      <div data-for="single batch wave"><h5>Pallet jacks</h5>
+      <div class="seg wide" role="group" aria-label="Pallets per trip" id="palSeg"><button data-n="1">One pallet a trip</button><button data-n="2">Two, double-length</button></div></div>
+      <h5>Walking route</h5>
+      <div class="scen" id="routeSeg" role="radiogroup" aria-label="Walking route"></div>
+      <h5>Where products sit</h5>
+      <div class="scen three" id="placeSeg" role="radiogroup" aria-label="Product placement"></div>
+      <p class="hint" id="pickHint"></p>
     </section>
     <section data-p="data" hidden>
       <div class="seg wide" role="group" aria-label="Data" id="src"><button data-s="sample" aria-pressed="true">Sample data</button><button data-s="mine" aria-pressed="false">My data</button></div>
@@ -270,6 +293,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="shiftStart">Shift start</label><input type="time" id="shiftStart" step="900"></div>
       <div class="f"><label for="shiftEnd">Shift end</label><input type="time" id="shiftEnd" step="900"></div>
       <label class="chk"><input type="checkbox" id="breaks"> Breaks and lunch (15 · 30 · 15 min, lunch in two waves)</label>
+      <label class="chk"><input type="checkbox" id="putRule"> Put pallets away as soon as they are labeled, without waiting for the receipt to close</label>
       <div class="f"><label for="arrSd">Truck arrival spread (± min)</label><output id="o-arrSd"></output><input type="range" id="arrSd" min="0" max="45" step="1"></div>
       <div class="f"><label for="lateP">Trucks more than 30 min late</label><output id="o-lateP"></output><input type="range" id="lateP" min="0" max="40" step="1"></div>
       <div class="f"><label for="maxPal">Max pallets per inbound trailer</label><output id="o-maxPal"></output><input type="range" id="maxPal" min="6" max="30" step="1"></div>
@@ -532,10 +556,11 @@ const SL = {
   width: v => `${v} ft`, depth: v => `${v} ft`, clear: v => `${v} ft`, pitch: v => `${v} in`, nIn: v => v, nOut: v => v, stalls: v => v, wrappers: v => v,
   receivers: v => v, forklifts: v => v, pickers: v => v, shippers: v => v,
   mult: v => `${(+v).toFixed(1)}×`, lpo: v => (+v).toFixed(1), backlog: v => `${v}%`, arrSd: v => `±${v} min`, lateP: v => `${v}%`, maxPal: v => v,
+  tripMax: v => +v === 1 ? '1 order' : `${v} orders`, zones: v => v, waveMin: v => +v < 60 ? `${v} min` : `${+(v / 60).toFixed(2)} h`, absentP: v => `${v}%`, newP: v => `${v}%`,
 };
 function syncSliders() {
   for (const [k, f] of Object.entries(SL)) { const el = $('#' + k); if (!el) continue; el.value = app.set[k]; $('#o-' + k).textContent = f(app.set[k]); }
-  $('#shiftStart').value = hhmm(app.set.shiftStart); $('#shiftEnd').value = hhmm(app.set.shiftEnd); $('#breaks').checked = !!app.set.breaks;
+  $('#shiftStart').value = hhmm(app.set.shiftStart); $('#shiftEnd').value = hhmm(app.set.shiftEnd); $('#breaks').checked = !!app.set.breaks; $('#putRule').checked = app.set.putRule === 'pallet'; renderPick();
   renderHints();
 }
 function renderHints() {
@@ -561,6 +586,63 @@ for (const k of Object.keys(SL)) {
   el.addEventListener('input', () => { app.set[k] = +el.value; touch(k); $('#o-' + k).textContent = SL[k](el.value); if (['width', 'depth', 'clear', 'nIn', 'nOut', 'mult'].includes(k)) renderScen(); replay(); setTimeout(renderHints, 200); });
 }
 for (const k of ['shiftStart', 'shiftEnd']) $('#' + k).addEventListener('change', e => { const v = U.time(e.target.value); if (v == null) return; app.set[k] = v; if (app.set.shiftEnd - app.set.shiftStart < 240) { app.set.shiftEnd = app.set.shiftStart + 480; $('#shiftEnd').value = hhmm(app.set.shiftEnd); } replay(); });
+$('#putRule').addEventListener('change', e => { app.set.putRule = e.target.checked ? 'pallet' : 'receipt'; replay(); });
+
+/* ================= how orders are picked ================= */
+const PICKS = {
+  pickMethod: [
+    { k: 'single', name: 'Single order', sub: 'One order per trip. Simple, the most walking.' },
+    { k: 'batch', name: 'Batch', sub: 'Small orders for the same truck share a pallet.' },
+    { k: 'zone', name: 'Zone', sub: 'Pallets pass between zones; pickers stay in theirs.' },
+    { k: 'wave', name: 'Wave', sub: 'Work is released in blocks through the day.' }],
+  route: [
+    { k: 'sshape', name: 'S-shape', sub: 'Down one aisle, up the next. Easy to follow.' },
+    { k: 'return', name: 'Return', sub: 'In and out of each aisle from the front.' },
+    { k: 'gap', name: 'Largest gap', sub: 'Skips the longest empty stretch.' },
+    { k: 'best', name: 'Shortest path', sub: 'The system works out the best order.' }],
+  placement: [
+    { k: 'velocity', name: 'Fast movers close', sub: 'Best sellers near the wrapper' },
+    { k: 'family', name: 'By category', sub: 'Like items side by side' },
+    { k: 'random', name: 'Random', sub: 'Wherever there is room' }],
+};
+const ZC = ['#4b92f1', '#2fb27c', '#e0a21b', '#d9649a', '#9a8ff0', '#ec835a', '#4fb8cc', '#a9b94f'];
+// the diagrams run the simulator's own routing on a small rack, so what they show is what the pickers do
+function pickSvg(set, k) {
+  const W = 150, H = 62, rack = 'rgba(255,255,255,.13)', hot = '#4b92f1';
+  if (set === 'route') {
+    const X = [16, 45, 75, 105, 134], G = { RACK_Y0: 9, RACK_Y1: 47, aisles: X.map((cx, i) => ({ cx, n: i + 1 })) }, f = 52, r = 4, at = [[1, 15], [2, 14], [3, 27], [4, 18], [4, 29], [5, 13]], home = { x: 75, y: 58 };
+    const st = at.map(([a, y]) => ({ aisle: a, pt: { x: X[a - 1], y } })), seq = E.routeStops(st, k, G, home, home); let d = `M75 58V${f}`, p = { x: 75, y: f };
+    const go = q => { if (Math.abs(q.x - p.x) < 0.5) d += `V${q.y}`; else { const y = (f - p.y) + (f - q.y) <= (p.y - r) + (q.y - r) ? f : r; d += `V${y}H${q.x}V${q.y}`; } p = q; };
+    seq.forEach(s => go(s.turn ? { x: s.pt.x, y: s.pt.y > 40 ? f : r } : s.pt)); go({ x: 75, y: f }); d += 'V58';
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${[1, 30.5, 60, 90, 119.5, 149].map((x, i) => `<rect x="${i ? (i === 5 ? 142 : x - 6.5) : 0}" y="9" width="${i && i < 5 ? 13 : 8}" height="38" rx="1.5" fill="${rack}"/>`).join('')}<path d="${d}" fill="none" stroke="${hot}" stroke-width="2" stroke-linejoin="round"/>${at.map(([a, y]) => `<circle cx="${X[a - 1]}" cy="${y}" r="3" fill="#f6b73c"/>`).join('')}</svg>`;
+  }
+  if (set === 'placement') {
+    const R = E.R32(7), cat = ['#4b92f1', '#2fb27c', '#e0a21b', '#d9649a', '#9a8ff0'], cells = [];
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const x = 6 + i * 15.6, y = 5 + j * 11, d = Math.abs(i - 4) / 4 + (4 - j) / 4; cells.push(`<rect x="${x}" y="${y}" width="12" height="8.500" rx="1.500" fill="${k === 'family' ? cat[Math.floor(Math.abs(i - 4 + 0.1) + (i > 4 ? 0 : 0)) % 5] : hot}" opacity="${k === 'family' ? 0.8 : k === 'velocity' ? Math.max(0.1, 1 - d * 0.62).toFixed(2) : (0.1 + 0.9 * R() ** 2).toFixed(2)}"/>`); }
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${cells.join('')}</svg>`;
+  }
+  const box = (x, y, c, w = 9) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="1.500" fill="${c}"/>`, pal = x => `<rect x="${x}" y="47" width="31" height="4" rx="1" fill="#a07a4c"/>`, ar = (x, y, w) => `<path d="M${x} ${y}h${w}m-4-3.500 4 3.500-4 3.500" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.600"/>`;
+  if (k === 'single') return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${[14, 60, 106].map((x, i) => pal(x) + [0, 1, 2].map(c => box(x + 1 + c * 10, 37, ZC[i])).join('') + [0, 1].map(c => box(x + 1 + c * 10, 27, ZC[i])).join('')).join('')}</svg>`;
+  if (k === 'batch') return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${[10, 30, 50].map((x, i) => `<rect x="${x}" y="${20 + i * 3}" width="15" height="20" rx="2" fill="none" stroke="${ZC[i]}" stroke-width="1.800"/><path d="M${x + 4} ${26 + i * 3}h7m-7 4h7m-7 4h4" stroke="${ZC[i]}" stroke-width="1.400"/>`).join('')}${ar(74, 34, 17)}${pal(103)}${[0, 1, 2].map(c => box(104 + c * 10, 37, ZC[c])).join('')}${[0, 1, 2].map(c => box(104 + c * 10, 27, ZC[2 - c])).join('')}${box(104, 17, ZC[1])}</svg>`;
+  if (k === 'zone') return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${[0, 1, 2].map(i => `<rect x="${6 + i * 47}" y="6" width="44" height="33" rx="3" fill="${ZC[i]}" opacity=".2"/><rect x="${11 + i * 47}" y="11" width="7" height="23" rx="1" fill="${ZC[i]}" opacity=".7"/><rect x="${38 + i * 47}" y="11" width="7" height="23" rx="1" fill="${ZC[i]}" opacity=".7"/><circle cx="${28 + i * 47}" cy="24" r="4.500" fill="${ZC[i]}"/>`).join('')}${ar(18, 50, 24)}${ar(64, 50, 24)}${ar(111, 50, 22)}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M8 51h134" stroke="rgba(255,255,255,.3)" stroke-width="1.500"/>${[12, 58, 104].map((x, i) => [0, 1, 2].map(c => [0, 1, 2].slice(0, 3 - (c === 2 && i === 1 ? 1 : 0)).map(r => box(x + c * 10, 39 - r * 10, ZC[i])).join('')).join('')).join('')}${[12, 58, 104].map(x => `<path d="M${x} 47v8" stroke="rgba(255,255,255,.55)" stroke-width="1.600"/>`).join('')}</svg>`;
+}
+function renderPick() {
+  for (const [set, id] of [['pickMethod', 'pickSeg'], ['route', 'routeSeg'], ['placement', 'placeSeg']]) {
+    const el = $('#' + id), cur0 = app.set[set]; if (!el.children.length) el.innerHTML = PICKS[set].map(o => `<button type="button" class="sc" role="radio" data-k="${o.k}">${pickSvg(set, o.k)}<b>${o.name}</b><span>${o.sub}</span></button>`).join('');
+    for (const b of el.children) { b.setAttribute('aria-checked', b.dataset.k === cur0); b.tabIndex = b.dataset.k === cur0 ? 0 : -1; }
+  }
+  $$('#settings [data-for]').forEach(x => { x.hidden = !x.dataset.for.split(' ').includes(app.set.pickMethod); });
+  $$('#palSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === app.set.palTrip)); $$('#battSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === app.set.battery));
+  $('#pickHint').textContent = app.mode === 'auto' && asrsOn() ? 'These run the manual baseline. The crane and robot run picks from its own cells.' : 'Click a picker on the floor to see the rest of the route and the stops left.';
+}
+for (const [set, id] of [['pickMethod', 'pickSeg'], ['route', 'routeSeg'], ['placement', 'placeSeg']]) {
+  const put = k => { if (!k || app.set[set] === k) return; app.set[set] = k; touch(set); renderPick(); replay(); };
+  $('#' + id).addEventListener('click', e => { const b = e.target.closest('.sc'); if (b) put(b.dataset.k); });
+  $('#' + id).addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const L = PICKS[set], i = (L.findIndex(o => o.k === app.set[set]) + d + L.length) % L.length; put(L[i].k); $('#' + id).children[i].focus(); });
+}
+$('#palSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.set.palTrip = +b.dataset.n; renderPick(); replay(); });
+$('#battSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.set.battery = b.dataset.b; renderPick(); replay(); });
 $('#breaks').addEventListener('change', e => { app.set.breaks = e.target.checked; replay(); });
 
 /* ================= labor standards ================= */
@@ -888,6 +970,7 @@ function drawVehicle(g, role, x, y, h, carry, faded) {
     g.fillStyle = '#0c0d0f'; g.fillRect(1.1, -1.75, 0.55, 3.5);
   } else {
     g.fillStyle = '#6b6a66'; g.fillRect(-5.7, -1.15, 3.7, 0.32); g.fillRect(-5.7, 0.83, 3.7, 0.32);
+    if (carry && carry.pair) { g.fillStyle = '#6b6a66'; g.fillRect(-9.6, -1.15, 4, 0.32); g.fillRect(-9.6, 0.83, 4, 0.32); drawPallet(g, -7.75, 0, carry.pair); }
     if (carry) drawPallet(g, -3.85, 0, carry);
     g.fillStyle = col; rr(g, -2.0, -1.45, 3.0, 2.9, 0.55); g.fill(); g.stroke();
     if (!faded) { g.fillStyle = '#0c0d0f'; g.beginPath(); g.arc(0.25, 0, 0.72, 0, Math.PI * 2); g.fill(); }
@@ -896,7 +979,7 @@ function drawVehicle(g, role, x, y, h, carry, faded) {
 }
 function drawAgent(g, a, now, sel) {
   const col = C.role[a.role] || '#999';
-  if (a.parkAt) drawVehicle(g, a.role, a.parkAt.x, a.parkAt.y, a.parkAt.h, null, true);
+  if (a.parkAt) drawVehicle(g, a.role, a.parkAt.x, a.parkAt.y, a.parkAt.h, a.parkAt.carry, true);
   if (a.onFoot) { g.fillStyle = col; g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1); g.beginPath(); g.arc(a.x, a.y, 1.15, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#ecebe8'; g.beginPath(); g.arc(a.x + Math.cos(a.hd) * 0.45, a.y + Math.sin(a.hd) * 0.45, 0.42, 0, Math.PI * 2); g.fill(); }
   else drawVehicle(g, a.role, a.x, a.y, a.hd, a.carry, false);
   const st = a.job && a.job.steps[a.si];
@@ -965,6 +1048,8 @@ function drawDyn(g, sim, now) {
       drawPallet(g, d.x, d.y, { kind: 'res' }); g.strokeStyle = C.alert; g.lineWidth = px(1.6); g.strokeRect(d.x - 1.8, d.y - 1.8, 3.6, 3.6);
     }
     for (const s of sim.inSpots) if (s.p) { drawPallet(g, s.x, s.y, s.p, 3.4); if (s.p.stage === 'qa') { g.fillStyle = C.inb; g.beginPath(); g.arc(s.x + 1.3, s.y - 1.3, 0.6, 0, 7); g.fill(); } }
+    for (const z of sim.zones) { g.fillStyle = ZC[z.k]; g.globalAlpha = 0.1; g.fillRect(z.x0 - 3, G.RACK_Y0 - 7, z.x1 - z.x0 + 6, G.RACK_Y1 - G.RACK_Y0 + 14); g.globalAlpha = 1; g.fillRect(z.x0 - 3, G.RACK_Y0 - 8, z.x1 - z.x0 + 6, 1); txt(g, `ZONE ${z.name}`, z.cx, G.RACK_Y0 - 3.4, 10, { a: 'center', b: 'middle', c: ZC[z.k], w: 700 }); }
+    for (const s of sim.handSpots) if (s.p) drawPallet(g, s.x, s.y, s.p, 3.4, sim.carriers);
     for (const arr of [sim.wrapSpots, sim.laneSpots, sim.outBuf]) for (const s of arr) if (s.p) drawPallet(g, s.x, s.y, s.p, 3.4, sim.carriers);
     for (const arr of sim.pdSpots) for (const s of arr) if (s.p) drawPallet(g, s.x, s.y, s.p, 3.2);
     const E0 = G.EMPTY_STACK; for (let k = 0; k < 3; k++) { const x = E0.x - 1.8 + k * 0.25, y = E0.y - 1.8 - k * 0.25; g.fillStyle = k % 2 ? '#a07a4c' : C.wood; g.fillRect(x, y, 3.6, 3.6); g.strokeStyle = C.woodDark; g.lineWidth = px(1); g.strokeRect(x, y, 3.6, 3.6); }
@@ -979,7 +1064,11 @@ function drawDyn(g, sim, now) {
   for (const T of sim.trucks) if (T.ph !== 'sched' && T.ph !== 'gone') drawTruck(g, T, sim, app.sel && app.sel.truck === T);
   if (app.sel && app.sel.loc) { const b = app.sel.loc.bay; g.strokeStyle = '#ecebe8'; g.lineWidth = px(2); g.strokeRect(b.x0 - .2, b.y0, b.x1 - b.x0 + .4, G.BAY_W); }
   const fa = app.sel && app.sel.agent;
-  if (fa && fa.mode === 'move' && fa.path) {
+  const plan = fa && sim.ahead ? sim.ahead(fa) : null;
+  if (plan) {
+    g.strokeStyle = 'rgba(143,184,240,.9)'; g.lineWidth = px(2); g.lineJoin = 'round'; g.beginPath(); g.moveTo(fa.x, fa.y); for (const q of plan.pts) g.lineTo(q.x, q.y); g.stroke();
+    for (const q of plan.left) { g.fillStyle = '#f6b73c'; g.strokeStyle = '#0c0d0f'; g.lineWidth = px(1); g.beginPath(); g.arc(q.x, q.y, Math.max(1.1, px(4)), 0, 7); g.fill(); g.stroke(); }
+  } else if (fa && fa.mode === 'move' && fa.path) {
     g.strokeStyle = 'rgba(236,235,232,.6)'; g.lineWidth = px(1.4); g.setLineDash([px(5), px(4)]);
     g.beginPath(); g.moveTo(fa.x, fa.y); for (let k = fa.pi; k < fa.path.length; k++) g.lineTo(fa.path[k].x, fa.path[k].y); g.stroke(); g.setLineDash([]);
   }
@@ -1071,7 +1160,7 @@ const view3 = {
     $('#load3').hidden = false;
     setTimeout(() => {
       try {
-        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
+        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
           onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Tour'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
         $('#cv3').addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
         this.size();
@@ -1151,10 +1240,10 @@ function updateCard() {
   const el = $('#card'), sim = cur(), h = app.sel;
   el.hidden = !h; if (!h) return; const X = '<button class="x" data-unsel aria-label="Close">×</button>'; toast.classList.add('off');
   if (h.agent) {
-    const a = h.agent, busy = sim.t ? a.stats.busy / sim.t : 0;
+    const a = h.agent, busy = sim.t ? a.stats.busy / sim.t : 0, pl = sim.ahead ? sim.ahead(a) : null;
     const status = a.mode === 'wait' ? '<span class="bad">waiting</span>' : a.mode === 'move' ? 'moving' : a.mode === 'work' ? 'working' : (a.job && /break|lunch/i.test(a.job.name) ? 'on break' : 'idle');
     el.innerHTML = `${X}<div class="who"><i class="sw" style="background:${C.role[a.role]}"></i>${esc(a.name)} <small>${esc(E.ROLE_NAME[a.role] || a.role)} · ${status}</small></div>
-      <div class="now">${esc(a.label)}</div><div class="job">${esc(a.job ? a.job.name : 'Idle')}</div>
+      <div class="now">${esc(a.label)}</div><div class="job">${esc(a.job ? a.job.name : 'Idle')}${a.isNew ? ' · new hire' : ''}</div>${pl ? `<div class="job">${pl.left.length} stop${pl.left.length === 1 ? '' : 's'} left, ${fmt(pl.ft)} ft to walk</div>` : ''}${a.bat != null ? `<div class="job">Battery ${pct(a.bat)}</div>` : ''}
       <dl><div><dt>Travel</dt><dd>${fmt(a.stats.travel)} ft</dd></div><div><dt>Busy</dt><dd>${pct(busy)}</dd></div><div><dt>Waiting</dt><dd>${(a.stats.wait / 60).toFixed(1)} min</dd></div><div><dt>Tasks</dt><dd>${a.stats.jobs}</dd></div></dl>`;
     return;
   }
@@ -1391,6 +1480,7 @@ function simBrief() {
     ['Building', `${fmt(G.W)} × ${fmt(G.H)} ft, ${app.set.clear} ft clear`],
     ['Doors and yard', `${app.set.nIn} inbound, ${app.set.nOut} outbound, ${app.set.stalls} yard stalls, ${app.set.wrappers || 1} stretch wrapper${(app.set.wrappers || 1) > 1 ? 's' : ''}`],
     ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
+    ['Picking', `${PICKS.pickMethod.find(x => x.k === app.set.pickMethod).name}, ${PICKS.route.find(x => x.k === app.set.route).name.toLowerCase()} walking${app.set.palTrip > 1 && app.set.pickMethod !== 'zone' ? ', two pallets a trip' : ''}; products ${PICKS.placement.find(x => x.k === app.set.placement).name.toLowerCase()}${app.set.absentP || app.set.newP ? `; ${app.set.absentP}% sick, ${app.set.newP}% new hires` : ''}`],
     ['Shift', `${hhmm(app.set.shiftStart)}–${hhmm(app.set.shiftEnd)}${app.set.breaks ? ', breaks and lunch' : ', no breaks'}`],
     ['Volume', `${(+app.set.mult).toFixed(1)}× your data · ${(+app.set.lpo).toFixed(1)} lines per order`],
     ['Day simulated', Z && Z.sel ? Z.sel.label : 'Average day'],
@@ -1581,7 +1671,7 @@ function renderDash(force) {
 const VIEWS = {
   floor: { name: 'Floor', tiles: ['onTime', 'risk', 'finish', 'lph', 'crew', 'cost'], panels: ['work', 'dep', 'crew'] },
   dock: { name: 'Dock', tiles: ['risk', 'lateOut', 'd2s', 'wait', 'turn', 'held'], panels: ['doors', 'dep', 'events'] },
-  manager: { name: 'Manager', tiles: ['onTime', 'cost', 'lph', 'space', 'd2s', 'lateOut'], panels: ['work', 'hours', 'crew'] },
+  manager: { name: 'Manager', tiles: ['onTime', 'cost', 'lph', 'space', 'd2s', 'lateOut'], panels: ['work', 'time', 'hours'] },
 };
 const MAX_TILES = 6, MAX_PANELS = 3;
 app.dash = { view: 'floor', tiles: null, panels: null };
@@ -1610,6 +1700,9 @@ const PANELS = {
   dep: { l: 'Departures', d: 'Each trailer against its cut-off', f: c => { const left = c.deps.filter(d => !d.left), miss = c.deps.filter(d => d.missed), list = c.s.ended ? miss.length ? miss : c.deps : left.length ? left : c.deps;
     return { sub: c.s.ended ? `${miss.length ? `${miss.length} trailers left without orders` : 'all left complete'}` : `${left.length} to go`, h: list.slice(0, 8).map(d => `<div class="dp" title="${esc(d.name)}: ${d.loaded} of ${d.units} pallets loaded, ${d.orders} orders"><time>${c.s.clock(d.cutoff)}</time><span>${esc(d.name)}</span><span class="t"><i style="width:${Math.round(100 * d.loaded / Math.max(1, d.units))}%;background:${d.color}"></i></span><em class="${d.status}">${d.missed ? `${d.missed} missed` : d.risk ? `${d.risk} at risk` : d.status === 'done' ? '✓ loaded' : d.status === 'wait' ? 'starting' : d.status === 'late' ? 'left late' : `ready ${clk(c.s, d.eta)}`}</em></div>`).join('') }; } },
   crew: { l: 'Crew and machines', d: 'How busy each one is', f: c => ({ sub: 'limit 85%', h: resources(c.s).map(r => `<div class="wk"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><span class="t"><i class="${r.u > 0.85 ? 'hot' : ''}" style="width:${Math.round(100 * clamp(r.u || 0, 0, 1))}%"></i></span><em class="${r.u > 0.85 ? 'hot' : ''}">× ${r.n} · ${pct(r.u)}</em></div>`).join('') }) },
+  time: { l: 'Where picker time goes', d: 'Walking is the part you can design away: routes, batching and product placement', f: c => { const r = ['picker', 'station', 'mover', 'driver'].find(x => c.s.agents.some(a => a.role === x)), T = r && E.timeSplit(c.s, r); if (!T) return { sub: '', h: '<p class="msg">Starts with the shift.</p>' };
+    const P = [['Walking', T.walk, '#4b92f1'], [r === 'picker' ? 'Picking' : 'Working', T.hands, '#2fb27c'], ['Waiting', T.wait, '#e0a21b'], ['Breaks', T.brk, '#7d8089'], ['No work', T.idle, '#3f424a']];
+    return { sub: `${T.miles.toFixed(0)} miles, ${(T.miles / T.n).toFixed(1)} each`, h: `<div class="split" role="img" aria-label="${P.map(p => `${p[0]} ${pct(p[1])}`).join(', ')}">${P.map(p => `<i style="width:${(100 * p[1]).toFixed(1)}%;background:${p[2]}"></i>`).join('')}</div><div class="spl">${P.map(p => `<span><i class="sw" style="background:${p[2]}"></i>${p[0]}<b>${pct(p[1])}</b></span>`).join('')}</div>` }; } },
   doors: { l: 'Doors and yard', d: 'What is at each door now', f: c => { const y = c.s.stalls.filter(x => x.truck).length; return { sub: `${y} in the yard`, h: `<div class="doors">${c.s.doors.map(d => { const T = d.truck, col = !T ? '#3a3d44' : T.kind === 'in' ? C.inb : c.s.carriers[T.carrier].color; return `<div class="door" style="border-left-color:${col}" title="${T ? esc(T.partner) : 'free'}"><b>${d.id}</b> ${T ? esc(T.kind === 'in' ? T.id : c.s.carriers[T.carrier].short) : d.kind === 'in' ? 'inbound' : 'outbound'}<br>${!T ? 'free' : T.kind === 'in' ? `${T.total - T.remaining} of ${T.total} off` : `${T.loaded.length} on · ${c.s.clock(T.depart)}`}</div>`; }).join('')}</div>` }; } },
   hours: { l: 'Lines picked by hour', d: 'Output through the shift', f: c => { const H = OPS.hourly(c.s), mx = Math.max(1, ...H.map(x => x.v || 0)), W = 300, n = H.length, bw = W / n; return { sub: `${fmt(c.m.lph)} an hour on average`, h: `<svg viewBox="0 0 ${W} 112" role="img" aria-label="Lines picked by hour">${H.map((x, i) => x.v == null ? `<rect x="${(i * bw + 2).toFixed(1)}" y="96" width="${(bw - 4).toFixed(1)}" height="2" fill="#3a3d44"/>` : `<rect x="${(i * bw + 2).toFixed(1)}" y="${(98 - 82 * x.v / mx).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(82 * x.v / mx).toFixed(1)}" rx="2" fill="${x.live ? '#2f5c99' : '#4b92f1'}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${(94 - 82 * x.v / mx).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c4c3bf">${fmt(x.v)}</text>`).join('')}${H.map((x, i) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="110" text-anchor="middle" font-size="9.5" fill="#8e8d89">${pad2(x.h)}</text>`).join('')}</svg>` }; } },
   events: { l: 'Events', d: 'What just happened, problems in red', f: c => ({ sub: '', h: `<ul class="feed">${c.s.log.slice(0, 30).map(e => `<li class="${e.kind === 'alert' ? 'alert' : ''}"><time>${c.s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('')}</ul>` }) },
@@ -1629,7 +1722,11 @@ function advice(s) {
   if (s.auto || s.t < 5400) return null;
   const k = scoreOf(s), w = k.wrapU || 0, b = busiestOf(s), late = (k.onTime ?? 1) < 0.99 || k.lateOut > 0, risk = OPS.atRisk(OPS.departures(s));
   if (!late && !risk && w < 0.9 && (!b || b.u < 0.92)) return null;
+  const pickN = s.agents.filter(a => a.role === 'picker').length, line = pickN ? s.k.waitWrap / (pickN * s.t) : 0;
+  if (line > 0.05 && s.wrappers.length < 2) return { text: `Pickers spend ${pct(line)} of the shift in line for the one stretch wrapper.`, act: 'Add a wrapper', key: 'wrappers', val: 2 };
   if (w >= 0.85 && w >= (b ? b.u - 0.12 : 0) && s.wrappers.length < 2) return { text: `The stretch wrapper is the bottleneck, ${pct(w)} busy.`, act: 'Add a wrapper', key: 'wrappers', val: 2 };
+  const ts = b && b.role === 'picker' ? E.timeSplit(s, 'picker') : null;
+  if (ts && b.u >= 0.85 && s.ops.route !== 'best' && ts.walk > 0.3) return { text: `Pickers are the bottleneck and spend ${pct(ts.walk)} of the shift walking.`, act: 'Use the shortest path', key: 'route', val: 'best' };
   if (b && b.u >= 0.85) { const key = { receiver: 'receivers', forklift: 'forklifts', picker: 'pickers', shipper: 'shippers' }[b.role], el = key && $('#' + key), add = Math.max(1, Math.ceil(b.n * b.u / 0.8) - b.n);
     if (key && app.set[key] + add <= +el.max && !(app.mode === 'auto' && app.show === 'auto')) return { text: `${b.name}s are the bottleneck, ${pct(b.u)} busy.`, act: `Add ${add} ${b.name.toLowerCase()}${add > 1 ? 's' : ''}`, key, val: app.set[key] + add };
     return { text: `${b.name}s are the bottleneck, ${pct(b.u)} busy.` }; }
@@ -1643,7 +1740,7 @@ function renderLive() {
   $('#kpis').innerHTML = sel.tiles.map(k => { const T = TILES[k], r = T.f(c); return `<div class="k${r.st === 'bad' ? ' bad' : ''}" title="${esc(T.d)}"><div class="l">${s.ended && T.end ? T.end : T.l}</div><div class="v">${r.v}${r.u && r.v !== '—' ? `<small>${r.u}</small>` : ''}</div><div class="l">${r.sub || ''}</div>${r.st ? `<span class="dot ${r.st}" aria-label="${{ good: 'on target', warn: 'close to the limit', bad: 'off target' }[r.st]}">${ICO[r.st]}</span>` : ''}</div>`; }).join('');
   const risk = OPS.atRisk(c.deps), out = c.deps.filter(d => d.left).length, st = c.s.ended ? (c.k.late ? 'bad' : 'good') : risk > 8 ? 'bad' : risk || c.k.late ? 'warn' : s.t < 2700 ? 'idle' : 'good';
   const line = s.ended ? (c.k.late ? `<b>${fmt(c.k.late)} of ${fmt(s.plan.orders.length)} orders missed their trailer</b> today.` : `<b>Every order made its trailer.</b>`)
-    : s.t < 2700 ? `<b>Shift just started.</b> ${fmt(s.plan.orders.length)} orders on ${c.deps.length} trailers today.` : risk ? `<b>${fmt(risk)} orders at risk</b> at the current pace.` : `<b>On track.</b> ${out ? `${out} of ${c.deps.length} trailers gone${c.k.late ? `, ${fmt(c.k.late)} orders missed` : ', nothing missed'}.` : 'Every trailer is ready before its cut-off at this pace.'}`;
+    : s.t < 2700 ? `<b>Shift just started.</b> ${fmt(s.plan.orders.length)} orders on ${c.deps.length} trailers today.` : risk ? `<b>${fmt(risk)} order${risk === 1 ? '' : 's'} at risk</b> at the current pace.` : `<b>On track.</b> ${out ? `${out} of ${c.deps.length} trailers gone${c.k.late ? `, ${fmt(c.k.late)} orders missed` : ', nothing missed'}.` : 'Every trailer is ready before its cut-off at this pace.'}`;
   adv = advice(s);
   const h = `<i class="${st}">${ICO[st] || '•'}</i><span>${app.mode === 'auto' ? (app.show === 'auto' ? 'Automated: ' : 'Manual: ') : ''}${line}${adv ? ` ${esc(adv.text)}` : ''}</span>${adv && adv.act ? `<button class="btn" id="advBtn" title="Applies it and replays the same day">${adv.act}</button>` : ''}`;
   if ($('#kpiHead').dataset.h !== h) { $('#kpiHead').innerHTML = h; $('#kpiHead').dataset.h = h; }
@@ -1705,7 +1802,7 @@ const SITS = [
   { k: 'typical', name: 'Typical day', sub: 'Average volume, trucks mostly on time', patch: () => ({}) },
   { k: 'peak', name: 'Peak day', sub: 'A busy day in the busiest month', patch: () => seasonNow() ? { season: 'peak' } : { mult: Math.min(3, +(app.set.mult * 1.3).toFixed(1)) } },
   { k: 'late', name: 'Trucks running late', sub: 'One in three arrives over 30 min late', patch: () => ({ lateP: 35, arrSd: 30 }) },
-  { k: 'short', name: 'Short crew', sub: 'A quarter of the crew is out', patch: () => Object.fromEntries(['receivers', 'forklifts', 'pickers', 'shippers'].map(k => [k, Math.max(1, Math.floor(app.set[k] * 0.75))])) },
+  { k: 'short', name: 'Short crew', sub: 'One in four calls in sick', patch: () => ({ absentP: 25 }) },
   { k: 'surge', name: '40% more orders', sub: 'A promotion lands on a normal day', patch: () => ({ mult: Math.min(3, +(app.set.mult * 1.4).toFixed(1)) }) },
 ];
 app.sit = 'typical'; app.sitBase = {}; app.panel = null; app.starting = false;
@@ -1724,8 +1821,9 @@ const techOn = () => Object.keys(TNAME).filter(k => app.tech[k] && !techState(k)
 const PANES = [
   { k: 'storage', name: 'Storage', ic: IC('<path d="M2.5 2v14M15.5 2v14M2.5 7h13M2.5 13h13M5 4.5h3V7H5zM10 10h3v3h-3z"/>'), v: () => [SCEN.find(x => x.k === app.set.scenario).name, `${fmt((app.Gm || SITE.build(layoutSet())).stats.positions)} pallet positions`] },
   { k: 'tech', name: 'Automation', ic: IC('<path d="M3 15h7M6.5 15V9.5L11 5M11 5l3.5 2M11 5l.5-3M14.5 7v3"/><circle cx="6.5" cy="9.5" r="1.3"/><circle cx="11" cy="5" r="1.3"/>'), v: () => app.mode === 'auto' ? ['Automated', techOn().map(k => TNAME[k]).join(', ') || 'nothing chosen yet'] : ['Manual crew', 'click to add robots'] },
-  { k: 'building', name: 'Building and dock', ic: IC('<path d="M2 16V6l7-4 7 4v10M5 16V9.5h8V16M5 12.7h8"/>'), v: () => [`${fmt(app.set.width)} × ${fmt(app.set.depth)} ft`, `${app.set.nIn} in, ${app.set.nOut} out doors · ${app.set.clear} ft clear`] },
-  { k: 'crew', name: 'Crew', ic: IC('<circle cx="6.5" cy="5.5" r="2.7"/><path d="M1.5 15.5c0-3 2-5 5-5s5 2 5 5M12 3.2a2.5 2.5 0 0 1 0 4.8M13.5 11c1.9.6 3 2.200 3 4.500"/>'), v: () => [`${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} on the floor`, `${app.set.pickers} pickers, ${app.set.forklifts} drivers, ${app.set.shippers} loaders`] },
+  { k: 'building', name: 'Building and dock', ic: IC('<path d="M2 16V6l7-4 7 4v10M5 16V9.5h8V16M5 12.7h8"/>'), v: () => [`${fmt(app.set.width)} × ${fmt(app.set.depth)} ft`, `${app.set.nIn} in, ${app.set.nOut} out doors`] },
+  { k: 'crew', name: 'Crew', ic: IC('<circle cx="6.5" cy="5.5" r="2.7"/><path d="M1.5 15.5c0-3 2-5 5-5s5 2 5 5M12 3.2a2.5 2.5 0 0 1 0 4.8M13.5 11c1.9.6 3 2.200 3 4.500"/>'), v: () => [`${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} on the floor`, app.set.absentP > 0 ? `${app.set.absentP}% called in sick` : `${app.set.pickers} pickers, ${app.set.forklifts} drivers`] },
+  { k: 'pick', name: 'Picking', ic: IC('<path d="M2 3h2l2.200 8.500h8L16 5.500H5"/><circle cx="7.300" cy="14.700" r="1.200"/><circle cx="13" cy="14.700" r="1.200"/>'), v: () => [`${PICKS.pickMethod.find(x => x.k === app.set.pickMethod).name} picking`, `${PICKS.route.find(x => x.k === app.set.route).name.replace('path', 'route')}${/path/.test(PICKS.route.find(x => x.k === app.set.route).name) ? '' : ' route'}${app.set.pickMethod !== 'zone' && app.set.palTrip > 1 ? ', 2 pallets' : ''}`] },
   { k: 'data', name: 'Orders and data', ic: IC('<path d="M3 4.500c0-1.400 2.700-2.500 6-2.500s6 1.100 6 2.500S12.300 7 9 7 3 5.900 3 4.500zM3 4.500v9C3 14.900 5.700 16 9 16s6-1.100 6-2.500v-9M3 9c0 1.400 2.700 2.500 6 2.500S15 10.400 15 9"/>'), v: () => [app.data.name === 'Sample distributor' ? 'Sample data' : app.data.name, app.plan ? `${fmt(app.plan.orders.length)} orders, ${fmt(app.plan.d.pickLines)} lines` : 'or upload yours'] },
   { k: 'shift', name: 'Shift and standards', ic: IC('<circle cx="9" cy="9" r="7"/><path d="M9 4.800V9l2.800 1.800"/>'), v: () => [`${hhmm(app.set.shiftStart)} to ${hhmm(app.set.shiftEnd)}`, app.set.breaks ? 'breaks and lunch' : 'no breaks'] },
 ];

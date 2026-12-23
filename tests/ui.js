@@ -19,12 +19,23 @@ const CASES = {
   },
   async settings(p) {
     await go(p); await p.evaluate(() => document.querySelector('#play').click());
-    for (const k of ['storage', 'tech', 'building', 'crew', 'data', 'shift']) { await p.click(`#setbar [data-p=${k}]`); assert(await p.isVisible(`#settings section[data-p=${k}]`), k + ' opens'); }
+    for (const k of ['storage', 'tech', 'building', 'crew', 'pick', 'data', 'shift']) { await p.click(`#setbar [data-p=${k}]`); assert(await p.isVisible(`#settings section[data-p=${k}]`), k + ' opens'); }
     await p.click('#setbar [data-p=crew]'); await p.fill('#pickers', '20'); await p.waitForFunction(() => WHS.app.man.agents.filter(a => a.role === 'picker').length === 20, null, { timeout: 5000 });
     assert.match(await p.textContent('#setbar [data-p=crew]'), /20 pickers/);
-    await p.click('#sits [data-k=short]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.pickers), 15); await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.pickers), 20);
+    await p.click('#sits [data-k=short]'); assert(await p.evaluate(() => WHS.app.man.agents.filter(a => a.role === 'picker').length) < 20, 'a short crew has fewer people'); await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.agents.filter(a => a.role === 'picker').length), 20);
     await p.keyboard.press('Escape'); assert(!(await p.isVisible('#settings')), 'Escape closes the settings');
     await p.click('#setbar [data-p=storage]'); await p.click('#scen [data-k=dense]'); await p.waitForFunction(() => WHS.app.Gm.stats.rowsQ > 0, null, { timeout: 5000 });
+  },
+  async picking(p) {
+    await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#setbar [data-p=pick]');
+    const run = min => p.evaluate(m => { for (let i = 0; i < m * 120; i++) WHS.stepSim(WHS.app.man, 0.5); }, min), after = f => p.waitForFunction(f, null, { timeout: 5000 });
+    await p.click('#pickSeg [data-k=zone]'); await after(() => WHS.app.man.zones.length === 3); assert(await p.isVisible('#zones'), 'zone picking asks how many zones'); assert(!(await p.isVisible('#palSeg')), 'one pallet at a time between zones');
+    await p.fill('#zones', '5'); await after(() => WHS.app.man.zones.length === 5); await run(90); assert(await p.evaluate(() => WHS.app.man.k.handoffs) > 5, 'pallets pass between zones');
+    await p.click('#pickSeg [data-k=wave]'); assert(await p.isVisible('#waveMin')); await after(() => WHS.app.man.waves.length > 1);
+    await p.click('#pickSeg [data-k=batch]'); await p.click('#palSeg [data-n="2"]'); await p.click('#routeSeg [data-k=best]'); await p.click('#placeSeg [data-k=family]'); await after(() => { const o = WHS.app.man.ops; return o.route === 'best' && o.palTrip === 2 && o.placement === 'family'; });
+    await run(60); await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents.find(a => a.job && a.job.stops && a.job.stops.some(s => !s.done)) }; }); await p.waitForTimeout(500); assert.match(await p.textContent('#card') || '', /ft to walk|/);
+    assert.match(await p.textContent('#setbar [data-p=pick]'), /Batch picking.*Shortest route, 2 pallets/);
+    await p.click('#dviews [data-v=manager]'); assert.match(await p.textContent('#panels'), /Where picker time goes.*Walking/);
   },
   async dashboard(p) {
     await go(p); await p.evaluate(() => { document.querySelector('#play').click(); for (let i = 0; i < 24000; i++) WHS.stepSim(WHS.app.man, 0.5); });

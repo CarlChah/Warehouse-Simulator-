@@ -40,6 +40,21 @@ const WHS_ENGINE = (() => {
     manualCount: 60,      // locations a cycle counter checks per hour (Gather AI customer estimate)
   };
 
+  /* ---------- how the floor is run: the choices a site makes today ---------- */
+  const OPS0 = {
+    pickMethod: 'batch',   // single: one order a trip; batch: small orders for the same truck share a trip; zone: pick and pass between zones; wave: work is released in blocks
+    tripMax: 4,            // most orders on one picked pallet
+    palTrip: 1,            // pallets on the jack: 1, or 2 with a double-length rider jack
+    zones: 3, waveMin: 90,
+    route: 'sshape',       // sshape, return, gap (largest gap) or best (shortest path found)
+    placement: 'velocity', // velocity: fastest movers closest; family: by category; random
+    battery: 'lead',       // lead: swap at 20%; lithium: tops up at breaks and when parked
+    absentP: 0, newP: 0,   // sick calls and new hires, % of the floor crew
+    putRule: 'receipt',    // receipt: putaway waits until the receipt closes; pallet: each pallet is free once labeled
+  };
+  const NEW_PACE = 0.75;                                   // a new hire's pace against the standard
+  const BATT = { run: 5.5 * 3600, low: 0.2, swap: 12 * 60, fast: 1.25 * 3600 };   // 80% of a charge lasts about 5.5 h of driving and lifting; a lead-acid swap takes about 12 min; lithium refills in about 75 min
+
   /* ---------- the day: orders and trucks ---------- */
   const CAR_COLORS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#9085e9'];
   // pick unit from the data: 'pallet' (ships whole), 'each' (units out of a case) or 'case'
@@ -215,11 +230,58 @@ const WHS_ENGINE = (() => {
       this.job = null; this.si = -1; this.path = null; this.pi = 0; this.exitLen = 0; this.carry = null; this.mode = 'idle'; this.label = 'Starting shift';
       this.stepT = 0; this.blockT = 0; this.rer = false; this.cong = false; this.idleCheck = 0;
       this.inOffice = false; this.exitVia = null; this.onFoot = PEDS.has(role); this.parkAt = null; this.took = new Set(); this.nextWalk = 20 * 60;
-      this.stats = { travel: 0, btravel: 0, busy: 0, wait: 0, jobs: 0 };
+      this.stats = { travel: 0, btravel: 0, busy: 0, walk: 0, hands: 0, wait: 0, jobs: 0 };
     }
   }
   const slotPt = (G, s) => ({ x: s.bay.ax, y: G.posY(s.bay, s.pos) });
   const slotCode = s => `${s.bay.code}-${LV[s.lvl]}${s.lane ? s.pos + (s.k ? `·${s.k + 1}` : '') : s.rear ? s.pos + 2 : s.pos}`;
+
+  /* ---------- walking routes ---------- */
+  // Orders the stops of one trip and adds the turn points that make the picker follow the policy.
+  // f, r: y of the front and rear cross-aisles; from, to: where the trip starts and ends (both in front).
+  function routeStops(stops, policy, G, from, to) {
+    const f = G.RACK_Y1 + 5, r = Math.max(3, G.RACK_Y0 - 5), by = new Map(), out = [];
+    for (const s of stops) { if (!by.has(s.aisle)) by.set(s.aisle, []); by.get(s.aisle).push(s); }
+    const X = n => G.aisles[n - 1].cx; let A = [...by.keys()].sort((a, b) => a - b); if (!A.length) return out;
+    // sweep in the direction that keeps the walk to the first aisle and back from the last one short
+    if (Math.abs(from.x - X(A[0])) + Math.abs(X(A[A.length - 1]) - to.x) > Math.abs(from.x - X(A[A.length - 1])) + Math.abs(X(A[0]) - to.x) + 1) A.reverse();
+    const up = n => by.get(n).slice().sort((p, q) => q.pt.y - p.pt.y || p.pt.x - q.pt.x);   // front to rear
+    const turn = (n, rear) => out.push({ turn: true, aisle: n, pt: { x: X(n), y: rear ? r : f } });
+    const sshape = () => A.forEach((n, i) => { const rear = i % 2 === 0, last = i === A.length - 1; out.push(...(rear ? up(n) : up(n).reverse())); if (rear && !last) turn(n, true); else turn(n, false); });
+    if (policy === 'return') A.forEach(n => { out.push(...up(n)); turn(n, false); });
+    else if (policy === 'gap' && A.length > 2) {
+      const split = n => {   // the stops before and after the widest stretch without a pick
+        const L = up(n), y = [f, ...L.map(s => s.pt.y), r]; let g = 0, k = 0; for (let i = 0; i < y.length - 1; i++) if (y[i] - y[i + 1] > g) { g = y[i] - y[i + 1]; k = i; }
+        return [L.slice(0, k), L.slice(k).reverse()];
+      };
+      const mid = A.slice(1, -1), last = A[A.length - 1]; out.push(...up(A[0])); turn(A[0], true);
+      for (const n of mid) { const b = split(n)[1]; if (b.length) { out.push(...b); turn(n, true); } }
+      out.push(...up(last).reverse()); turn(last, false);
+      for (const n of mid.slice().reverse()) { const a = split(n)[0]; if (a.length) { out.push(...a); turn(n, false); } }
+    } else if (policy === 'best') return ['sshape', 'return', 'gap'].map(p => shortest(routeStops(stops, p, G, from, to).filter(s => !s.turn), f, r, from, to)).sort((a, b) => a.ft - b.ft)[0].seq;
+    else sshape();
+    return out;
+  }
+  // walking distance between two points through the nearer cross-aisle
+  const walk = (p, q, f, r) => p.aisle && p.aisle === q.aisle ? Math.abs(p.y - q.y) : Math.abs(p.x - q.x) + Math.min(Math.max(0, f - p.y) + Math.max(0, f - q.y), p.aisle && q.aisle ? (p.y - r) + (q.y - r) : Infinity);
+  // shortest path found: from each of the other policies, keep reversing and moving stretches while the walk gets shorter
+  function shortest(seq, f, r, from, to) {
+    const n = seq.length;
+    const P = [{ x: from.x, y: from.y }, ...seq.map(s => ({ x: s.pt.x, y: s.pt.y, aisle: s.aisle })), { x: to.x, y: to.y }], N = n + 2, D = Array.from({ length: N }, (_, i) => Float64Array.from({ length: N }, (_, j) => walk(P[i], P[j], f, r)));
+    let T = Array.from({ length: N }, (_, i) => i), better = true, guard = 0;
+    while (better && guard++ < 40) {
+      better = false;
+      for (let i = 1; i < N - 2; i++) for (let j = i + 1; j < N - 1; j++) if (D[T[i - 1]][T[j]] + D[T[i]][T[j + 1]] < D[T[i - 1]][T[i]] + D[T[j]][T[j + 1]] - 0.01) { let a = i, b = j; while (a < b) { const t = T[a]; T[a++] = T[b]; T[b--] = t; } better = true; }
+      for (let L = 1; L <= 3; L++) for (let i = 1; i + L < N; i++) {
+        const a = T[i - 1], b = T[i], c = T[i + L - 1], d = T[i + L], gain = D[a][b] + D[c][d] - D[a][d]; if (gain < 0.01) continue;
+        let bk = -1, bg = 0.01;
+        for (let k = 0; k < N - 1; k++) { if (k >= i - 1 && k < i + L) continue; const u = T[k], v = T[k + 1], g = gain - (D[u][b] + D[c][v] - D[u][v]); if (g > bg) { bg = g; bk = k; } }
+        if (bk >= 0) { const seg = T.splice(i, L); T.splice(bk < i ? bk + 1 : bk + 1 - L, 0, ...seg); better = true; }
+      }
+    }
+    let ft = 0; for (let i = 1; i < N; i++) ft += D[T[i - 1]][T[i]];
+    return { ft, seq: T.slice(1, -1).map(i => seq[i - 1]) };
+  }
 
   /* ================= manual warehouse ================= */
   class Sim {
@@ -229,18 +291,19 @@ const WHS_ENGINE = (() => {
       this.std = { ...STD0, ...(cfg.std || {}) }; if (G.pitch && !G.auto) this.std.pitch = G.pitch;   // lift heights follow the layout's level height
       if (this.tech.ptl) this.std.pickLine *= 1 - this.T.ptlCut / 100;
       this.LEN = plan.shift.len; this.carriers = plan.carriers;
+      this.ops = Object.fromEntries(Object.keys(OPS0).map(k => [k, (cfg.ops && cfg.ops[k]) ?? plan.set[k] ?? OPS0[k]]));
       this.speed = { receiver: this.std.vRecv, forklift: this.std.vFork, autofork: this.std.vFork / this.T.afRatio, picker: this.std.vPick, shipper: this.std.vShip, clerk: this.std.vWalk, supervisor: this.std.vWalk, amr: this.T.amrSpeed, agv: 5.0, driver: this.std.vFork, mover: 4.6, tech: this.std.vWalk, station: this.std.vWalk };
       this.grid = new Grid(G); this.gridVer = 0;
       this.R = R32(plan.seed ^ 0x51ed27);
       this.t = 0; this.ended = false; this.log = []; this.logSeq = 0; this.tasks = []; this.drops = []; this.wrapQ = []; this.clerkQ = []; this.amrQ = [];
       this.seq = { lpn: 4100200, batch: 0 };
       this.k = { lines: 0, cases: 0, loadedOrders: 0, late: 0, short: 0, drops: 0, putbacks: 0, honey: 0, replen: 0, putaway: 0, received: 0, fullPal: 0,
-        waitDrop: 0, waitRep: 0, aisleBlk: 0, cong: 0, pickTime: 0, pickLines: 0, wrapped: 0, loaded: 0, d2s: 0, d2sN: 0, brk: {}, lateDep: 0, scanned: 0, shuttle: 0, xfer: 0 };
+        waitDrop: 0, waitRep: 0, aisleBlk: 0, cong: 0, pickTime: 0, pickLines: 0, wrapped: 0, loaded: 0, d2s: 0, d2sN: 0, brk: {}, lateDep: 0, scanned: 0, shuttle: 0, xfer: 0, trips: 0, handoffs: 0, swaps: 0, waitWrap: 0 };
       this.wrappers = (G.WRAPPERS || [{ ...G.WRAPPER, pt: G.WRAP_PT }]).map(w => ({ x: w.x, y: w.y, r: w.r, pt: w.pt, res: false, p: null, spin: false })); this.wrapper = this.wrappers[0];
       this.seats = G.SEATS.map(s => ({ ...s, taken: false }));
       this.breakWins = plan.shift.wins;
       this.dirtyRes = true;
-      this.slotting(); this.initSpots(); this.initDemand(); this.initAgents();
+      this.slotting(); this.initSpots(); this.initDemand(); this.initAgents(); this.callOuts(); if (!G.auto) this.initZones();
     }
     ev(text, kind = 'info') { this.log.unshift({ t: this.t, text, kind, id: ++this.logSeq }); if (this.log.length > 80) this.log.length = 80; }
     role(a) { return a.role; }
@@ -250,9 +313,13 @@ const WHS_ENGINE = (() => {
       const P = this.plan, G = this.G, S = P.skus;
       this.ss = S.map(() => ({ locs: [], resOnly: false, slots: [], replen: null, drop: null, dropTask: null, need: 0, home: null }));
       const ox = G.EMPTY_STACK.x, cost = l => Math.abs(l.x - ox) * 0.55 + (G.RACK_Y1 - l.y) * 1.0;
+      const pol = this.ops.placement, R2 = R32(P.seed ^ 0x2f6b1d);
       const locs = G.pickLocs.slice().sort((a, b) => cost(a) - cost(b) || a.i - b.i);
+      if (pol === 'random') shuffle(locs, R2);
+      if (pol === 'family') { const near = l => Math.abs(G.aisles[l.aisle - 1].cx - ox); locs.sort((a, b) => near(a) - near(b) || a.aisle - b.aisle || b.y - a.y || a.i - b.i); }   // fill aisle by aisle so each category sits together
       const deep = locs.filter(l => l.deep > 1), flat = locs.filter(l => l.deep === 1);
       const want = S.filter(s => s.l > 0 && s.v > 0).sort((a, b) => b.l - a.l || a.i - b.i);
+      if (pol === 'family') { const w = {}; for (const s of want) w[s.cat] = (w[s.cat] || 0) + s.l; want.sort((a, b) => w[b.cat] - w[a.cat] || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0) || b.l - a.l || a.i - b.i); }
       const pv = s => s.v / s.cpp;
       const fastPal = new Set(want.slice().sort((a, b) => pv(b) - pv(a)).slice(0, deep.length).filter(s => pv(s) >= 0.35).map(s => s.i));
       let di = 0, fi = 0;
@@ -338,6 +405,14 @@ const WHS_ENGINE = (() => {
       const P = this.plan, G = this.G;
       this.ordersS = P.orders.map(o => ({ ...o, loaded: 0, nUnits: o.units.length, done: false, late: false }));
       this.units = P.units.map(u => ({ ...u, status: 'wait' }));
+      // waves: orders wait for the next release; one that would then be too late for its truck goes straight to the floor
+      this.waves = [];
+      if (this.ops.pickMethod === 'wave' && !G.auto) {
+        const W = clamp(this.ops.waveMin, 15, 240) * 60;
+        for (const u of this.units) { const w = Math.ceil(u.release / W) * W; if (w <= this.carriers[u.carrier].depart - 80 * 60) u.release = w; }
+        this.units.sort((a, b) => a.release - b.release || a.i - b.i);
+        this.waves = [...new Set(this.units.map(u => u.release))].filter(t => t % W === 0).map((t, i) => ({ n: i + 1, t, units: this.units.filter(u => u.release === t).length }));
+      }
       this.relIdx = 0; this.carDeparted = this.carriers.map(() => false); this.rcv = [];
       this.doors = G.DOORS.map(d => ({ ...d, truck: null, log: [] }));
       this.stalls = G.STALLS.map((x, i) => ({ id: 'Y' + (i + 1), x, truck: null, log: [] }));
@@ -357,6 +432,39 @@ const WHS_ENGINE = (() => {
       for (const [role, name, room] of [['clerk', 'C1', 'ship'], ['supervisor', 'SV', 'mgr']]) {
         const a = new Agent(role, name, { ...G.ROOMS[room].seat }); a.inOffice = true; a.exitVia = this.officeExit(room); this.agents.push(a);
       }
+    }
+
+    // sick calls and new hires, drawn once per day; every role keeps at least one person
+    callOuts() {
+      const R = R32(this.plan.seed ^ 0x77aa31), o = this.ops, people = () => this.agents.filter(a => FLOOR_ROLES.has(a.role) && a.role !== 'station');
+      let n = Math.round(people().length * o.absentP / 100); const out = {};
+      for (const a of shuffle(people(), R)) { if (n <= 0) break; if (this.agents.filter(b => b.role === a.role).length < 2) continue; this.agents.splice(this.agents.indexOf(a), 1); out[a.role] = (out[a.role] || 0) + 1; n--; }
+      this.absent = out; const w = { receiver: 'receiver', forklift: 'driver', driver: 'driver', picker: 'picker', shipper: 'shipper', mover: 'mover' };
+      const txt = Object.entries(out).map(([r, c]) => `${c} ${w[r] || r}${c > 1 ? 's' : ''}`).join(', '); if (txt) this.ev(`Called in sick today: ${txt}`, 'alert');
+      const crew = shuffle(people(), R), k = Math.round(crew.length * o.newP / 100); crew.slice(0, k).forEach(a => { a.skill = NEW_PACE; a.isNew = true; });
+      if (!this.G.auto) for (const a of this.agents) if (a.role === 'forklift' || a.role === 'autofork') a.bat = 0.9 + 0.1 * R();
+    }
+    /* --- pick zones: aisles split so each zone holds an even share of the day's lines; pallets pass at the rack ends --- */
+    initZones() {
+      this.zones = []; this.handSpots = []; if (this.ops.pickMethod !== 'zone') return;
+      const G = this.G, S = this.plan.skus, pk = this.agents.filter(a => a.role === 'picker'), nA = G.aisles.length, w = new Float64Array(nA + 1);
+      for (const s of S) { if (!(s.l > 0)) continue; const st = this.ss[s.i], at = st.locs.length ? st.locs[0].aisle : st.home ? st.home.aisle : 0; if (at) w[at] += s.l; }
+      const n = clamp(Math.round(this.ops.zones), 1, Math.min(8, nA, pk.length)), tot = w.reduce((a, b) => a + b, 0) || 1; let acc = 0, z = 0;
+      this.zoneAt = new Int8Array(nA + 1); const Z = Array.from({ length: n }, (_, k) => ({ k, name: 'ABCDEFGH'[k], aisles: [], spots: [], w: 0 }));
+      for (let a = 1; a <= nA; a++) {   // move to the next zone at an even share, and always leave one aisle for each zone to come
+        if (Z[z].aisles.length && z < n - 1 && (acc + w[a] / 2 >= tot * (z + 1) / n || nA - a + 1 <= n - 1 - z)) z++;
+        Z[z].aisles.push(a); Z[z].w += w[a]; this.zoneAt[a] = z; acc += w[a];
+      }
+      for (const q of Z) {
+        const y = G.RACK_Y1 + 3.4;
+        for (const n0 of q.aisles) { const a = G.aisles[n0 - 1], b = G.aisles[n0], mid = b ? (a.x1 + b.x0) / 2 : a.x1 + 4; q.spots.push({ x: mid - 2.2, y, p: null, res: false, zone: q.k }, { x: mid + 2.2, y, p: null, res: false, zone: q.k }); }
+        q.x0 = G.aisles[q.aisles[0] - 1].x0; q.x1 = G.aisles[q.aisles[q.aisles.length - 1] - 1].x1; q.cx = (q.x0 + q.x1) / 2;
+        this.handSpots.push(...q.spots);
+      }
+      // pallets start at the end of the building farther from the wrapper and finish nearest to it
+      const wx = G.WRAP_Q.x; this.zoneDir = Math.abs(Z[0].cx - wx) >= Math.abs(Z[n - 1].cx - wx) ? 1 : -1;
+      pk.forEach((a, i) => { a.zone = i % n; const q = Z[a.zone], f = (Math.floor(i / n) + 0.5) / Math.ceil(pk.length / n); a.home = { x: q.x0 + (q.x1 - q.x0) * f, y: G.RACK_Y1 + 8 }; a.x = a.home.x; a.y = a.home.y; });
+      this.zones = Z;
     }
 
     /* --- office routes --- */
@@ -408,12 +516,12 @@ const WHS_ENGINE = (() => {
         if (free < Math.max(3, this.inSpots.length * 0.12)) { const T = this.trucks.filter(x => x.held && x.held.length).sort((x, y) => (x.tl.gate ?? 0) - (y.tl.gate ?? 0))[0]; if (T) this.releaseHeld(T, 'Inbound staging nearly full · receiving by pallet'); }
       }
     }
+    toPutaway(spot, pal) {
+      if (this.tech.amr) this.amrQ.push({ type: 'xfer', spot, pal, created: this.t, assigned: null });
+      else this.tasks.push({ type: 'putaway', spot, pal, created: this.t, assigned: null, pt: { x: spot.x, y: spot.y } });
+    }
     releaseHeld(T, why) {
-      for (const { spot, pal } of T.held) {
-        pal.stage = 'ready';
-        if (this.tech.amr) this.amrQ.push({ type: 'xfer', spot, pal, created: this.t, assigned: null });
-        else this.tasks.push({ type: 'putaway', spot, pal, created: this.t, assigned: null, pt: { x: spot.x, y: spot.y } });
-      }
+      for (const { spot, pal } of T.held) { pal.stage = 'ready'; this.toPutaway(spot, pal); }
       this.ev(`${why} · ${T.id}: ${T.held.length} pallet${T.held.length > 1 ? 's' : ''} released for putaway`, 'in'); T.held = [];
     }
     step(dt) {
@@ -434,6 +542,7 @@ const WHS_ENGINE = (() => {
         const u = U[this.relIdx++]; u.status = this.carDeparted[u.carrier] ? 'late' : 'ready';
         if (u.full && u.status === 'ready') this.reqFull(u);
       }
+      if (this.waves.length && !this.waves[0].done) { const w = this.waves[0]; if (this.t >= w.t) { this.waves.shift(); this.ev(`Wave ${w.n} released · ${w.units} pallet${w.units === 1 ? '' : 's'} to pick`, 'pick'); } }
     }
     reqFull(u) {
       const st = this.ss[u.lines[0].sku];
@@ -526,21 +635,30 @@ const WHS_ENGINE = (() => {
 
 
     /* --- agents --- */
+    breakStart(a, w) { return w.start + (w.wave ? a.wave * w.wave : a.role === 'station' ? a.wave * w.len : 0); }   // lunch runs in two waves; pick stations relieve each other so half keep running
     dueBreak(a) {
-      for (const w of this.breakWins) { const s = w.start + (w.wave ? a.wave * w.wave : a.role === 'station' ? a.wave * w.len : 0);   /* pick stations relieve each other so half keep running */ if (this.t >= s && this.t < s + 3600 && !a.took.has(w.id)) return w; }
+      for (const w of this.breakWins) { const s = this.breakStart(a, w); if (this.t >= s && this.t < s + 3600 && !a.took.has(w.id)) return w; }
       return null;
     }
     tick(a, dt) {
       if (FLOOR_ROLES.has(a.role) && this.breakWins.length && (!a.job || (!a.job.busy && !a.job.lock))) {
         const w = this.dueBreak(a); if (w) { a.took.add(w.id); a.job = this.breakJob(a, w); a.si = -1; this.advance(a); }
       }
+      // a pick trip runs 20 to 40 min, so a picker parks the jack and takes the break on time, then carries on with the same trip
+      else if (a.role === 'picker' && this.breakWins.length && a.job && a.job.busy && !a.held && !a.job.steps[a.si]?.direct && a.mode !== 'work') {
+        const w = this.dueBreak(a), s0 = w && this.breakStart(a, w);
+        if (w && (this.t > s0 + 240 || (a.mode === 'wait' && a.stepT > 5))) { a.took.add(w.id); a.held = { job: a.job, si: a.si, carry: a.carry, t: this.t }; a.job = this.breakJob(a, w, true); a.si = -1; this.advance(a); }
+      }
+      if (!a.job && a.held) { const h = a.held; a.held = null; a.job = h.job; a.si = h.si - 1; if (h.job.start != null) h.job.start += this.t - h.t; this.advance(a); if (!a.job) return; }
+      if (!a.job && a.bat != null && a.bat < BATT.low + (this.ops.battery === 'lithium' ? 0.05 : 0)) { a.job = this.chargeJob(a); a.si = -1; this.advance(a); }
       if (!a.job) { a.job = this.nextJob(a); a.si = -1; this.advance(a); if (!a.job) return; }
+      if (a.bat != null) { if (a.job.busy) a.bat = Math.max(0.02, a.bat - dt * 0.8 / BATT.run); else if (this.ops.battery === 'lithium' && (a.parkAt || (a.mode === 'idle' && dist(a, a.home) < 1.5))) a.bat = Math.min(1, a.bat + dt / BATT.fast); }
       if (!a.job.busy && !a.job.lock) {
         a.idleCheck += dt;
         if (a.idleCheck > 3) { a.idleCheck = 0; const j = this.realJob(a); if (j) { a.job = j; a.si = -1; this.advance(a); if (!a.job) return; } }
       }
       const st = a.job.steps[a.si]; if (!st) { a.job = null; return; }
-      if (a.job.busy) a.stats.busy += dt;
+      if (a.job.busy) { a.stats.busy += dt; if (st.t === 'go') a.stats.walk += dt; else if (st.t === 'work') a.stats.hands += dt; }
       a.cong = false;
       if (st.t === 'go') this.move(a, st, dt);
       else if (st.t === 'work') { a.stepT += dt; if (a.stepT >= st.d) { if (st.done) st.done(); this.advance(a); } }
@@ -548,7 +666,7 @@ const WHS_ENGINE = (() => {
         if (st.until()) this.advance(a);
         else {
           a.stepT += dt; a.stats.wait += dt;
-          if (st.kind === 'drop') this.k.waitDrop += dt; else if (st.kind === 'replen') this.k.waitRep += dt;
+          if (st.kind === 'drop') this.k.waitDrop += dt; else if (st.kind === 'replen') this.k.waitRep += dt; else if (st.kind === 'queue' && a.role === 'picker') this.k.waitWrap += dt;
           if (st.timeout && a.stepT > st.timeout) { this.ev(`${a.name} stopped waiting at ${st.code || 'the pick location'} · short pick`, 'alert'); if (st.onTimeout) st.onTimeout(); this.advance(a); }
         }
       }
@@ -574,7 +692,7 @@ const WHS_ENGINE = (() => {
           }
           a.pi = 0; a.pathVer = this.gridVer; a.mode = 'move'; a.blockT = 0; a.rer = false; return;
         }
-        if (st.t === 'work') { st.d = typeof st.dur === 'function' ? st.dur() : st.dur; if (st.onStart) st.onStart(); a.mode = (st.kind === 'idle' || st.kind === 'break') ? 'idle' : 'work'; a.path = null; return; }
+        if (st.t === 'work') { st.d = typeof st.dur === 'function' ? st.dur() : st.dur; if (a.skill && a.job.busy) st.d /= a.skill; if (st.onStart) st.onStart(); a.mode = (st.kind === 'idle' || st.kind === 'break') ? 'idle' : 'work'; a.path = null; return; }
         if (st.t === 'wait') { if (st.onStart) st.onStart(); if (st.until()) continue; a.mode = 'wait'; a.path = null; return; }
       }
     }
@@ -587,6 +705,7 @@ const WHS_ENGINE = (() => {
         if (b === a || b.mode === 'idle' || b.y > H - 1 || this.inOfficeArea(b)) continue;
         const rx = b.x - a.x, ry = b.y - a.y; const fw = rx * dx + ry * dy; if (fw < 0.5 || fw > 5.2) continue;
         if (Math.abs(rx * dy - ry * dx) > 2.1) continue;
+        if (b.mode === 'wait' && b.qAt != null) continue;   // waiting in line, out of the way
         if (b.mode !== 'move') return { f: 0, o: b };
         f = Math.min(f, 0.45); o = b;
       }
@@ -610,7 +729,7 @@ const WHS_ENGINE = (() => {
           if (a.blockT > 18) f = 0.5;
         } else if (f === 1) { a.blockT = 0; a.rer = false; }
       }
-      const v = a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2;
+      const v = (a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2) * (a.skill ? 0.92 : 1);
       let rem = v * dt * f * (a.carry && a.role !== 'forklift' && a.role !== 'autofork' ? 0.9 : 1);
       while (rem > 0 && a.pi < a.path.length) {
         const p = a.path[a.pi]; const dx = p.x - a.x, dy = p.y - a.y; const d = Math.hypot(dx, dy);
@@ -642,21 +761,29 @@ const WHS_ENGINE = (() => {
       }
       return null;
     }
-    breakJob(a, w) {
+    // lead-acid: swap the battery at the charger; lithium: a quick top-up
+    chargeJob(a) {
+      const li = this.ops.battery === 'lithium' || a.role === 'autofork', d = li ? BATT.fast * 0.45 : BATT.swap;
+      return { name: li ? 'Charging' : 'Battery swap', busy: false, lock: true, steps: [
+        { t: 'go', to: a.home, label: `To the charger · battery at ${Math.round(a.bat * 100)}%` },
+        { t: 'work', dur: d, label: li ? 'Topping up the battery' : 'Swapping the battery', done: () => { a.bat = li ? Math.min(1, a.bat + 0.45) : 1; this.k.swaps++; this.ev(`${a.name} ${li ? 'topped up' : 'swapped batteries'} and is back on the floor`, 'fork'); } },
+      ] };
+    }
+    breakJob(a, w, here = false) {
       const G = this.G, seat = this.seats.find(s => !s.taken) || this.seats[Math.floor(this.R() * this.seats.length)]; seat.taken = true;
       const D = dist(a.home, G.ODW.out) <= dist(a.home, G.ODE.out) ? G.ODW : G.ODE;
       const bx = G.ROOMS.brk.door.x;
       const via = [D.in, { x: bx, y: G.OFF.corrY }, { x: bx, y: G.BRK.door }, { x: bx, y: G.BRK.seat }, { x: seat.x, y: seat.y }];
       const exit = [{ x: bx, y: G.BRK.seat }, { x: bx, y: G.BRK.door }, { x: bx, y: G.OFF.corrY }, { ...D.in }, { ...D.out }];
-      const park = { x: a.home.x, y: a.home.y }, veh = a.role === 'forklift' || a.role === 'driver' ? 'forklift' : 'pallet jack', walk = PEDS.has(a.role);
+      const park = here ? { x: a.x, y: a.y } : { x: a.home.x, y: a.home.y }, veh = a.role === 'forklift' || a.role === 'driver' ? 'forklift' : 'pallet jack', walk = PEDS.has(a.role);
       return { name: w.name, busy: false, lock: true, steps: [
-        ...(walk ? [] : [{ t: 'go', to: park, label: `Parking the ${veh} for ${w.name.toLowerCase()}` }, { t: 'call', fn: () => { a.onFoot = true; a.parkAt = { x: a.x, y: a.y, h: a.hd }; } }]),
+        ...(walk ? [] : [{ t: 'go', to: park, label: `Parking the ${veh} for ${w.name.toLowerCase()}` }, { t: 'call', fn: () => { a.onFoot = true; a.parkAt = { x: a.x, y: a.y, h: a.hd, carry: a.carry }; a.carry = null; } }]),
         { t: 'go', to: D.out, label: `Walking to ${w.name.toLowerCase()}` },
         { t: 'go', direct: true, pts: via, to: seat, label: 'Into the break room' },
         { t: 'call', fn: () => { a.inOffice = true; a.exitVia = exit; } },
         { t: 'work', dur: w.len, kind: 'break', label: `${w.name} · ${w.len / 60} min`, done: () => { seat.taken = false; this.k.brk[a.role] = (this.k.brk[a.role] || 0) + w.len; } },
         { t: 'go', to: walk ? a.home : park, label: walk ? 'Back to the station' : `Back to the ${veh}` },
-        ...(walk ? [] : [{ t: 'call', fn: () => { a.onFoot = false; a.parkAt = null; } }]),
+        ...(walk ? [] : [{ t: 'call', fn: () => { a.onFoot = false; a.carry = a.parkAt ? a.parkAt.carry : null; a.parkAt = null; } }]),
       ] };
     }
     jobClerk(a) {
@@ -708,10 +835,11 @@ const WHS_ENGINE = (() => {
         { t: 'work', dur: std.set, label: 'Set pallet down', done: () => { spot.p = pal; spot.res = false; a.carry = null; T.active--; pal.stage = 'qa'; } },
         { t: 'work', dur: () => this.R() < std.qaShare ? std.qaDet : std.qa, label: 'QA check · count and damage' },
         { t: 'work', dur: std.lpn, label: 'Print and apply LPN label', done: () => {
-          pal.lpn = ++this.seq.lpn; pal.stage = 'held'; this.k.received++;
-          (T.held = T.held || []).push({ spot, pal }); T.lpnN = (T.lpnN || 0) + 1;
+          const now = this.ops.putRule === 'pallet';
+          pal.lpn = ++this.seq.lpn; pal.stage = now ? 'ready' : 'held'; this.k.received++;
+          if (now) this.toPutaway(spot, pal); else (T.held = T.held || []).push({ spot, pal }); T.lpnN = (T.lpnN || 0) + 1;
           if (T.lpnN >= T.total && !T.rcptReq) { T.rcptReq = true; this.clerkQ.push({ type: 'receipt', T }); this.ev(`${T.id} fully counted · receipt goes to the dock office to close against the PO`, 'in'); }
-          this.ev(`LPN ${pal.lpn} received · ${S[pal.sku].id} · ${pal.cases} cs · held until the receipt closes`, 'in');
+          this.ev(`LPN ${pal.lpn} received · ${S[pal.sku].id} · ${pal.cases} cs · ${now ? 'free for putaway' : 'held until the receipt closes'}`, 'in');
         } },
       ] };
     }
@@ -776,8 +904,8 @@ const WHS_ENGINE = (() => {
         return { name: `Full pallet · ${S[t.sku].id} for ${this.carriers[u.carrier].name}`, busy: true, steps: [
           ...this.retrieveSteps(a, src),
           { t: 'call', fn: () => { a.carry = pal; } },
-          { t: 'go', to: this.G.WRAP_Q, label: 'To the wrap queue' },
-          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; return true; } return false; } },
+          { t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' },
+          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
           { t: 'work', dur: this.std.set, label: 'Set the full pallet down for wrapping', done: () => { spot.p = pal; spot.res = false; a.carry = null; u.status = 'wrapq'; this.wrapQ.push(spot); this.rmTask(t); this.k.fullPal++; this.k.lines++; this.k.cases += pal.cases; } },
         ] };
@@ -809,23 +937,40 @@ const WHS_ENGINE = (() => {
       }
       return null;
     }
-    makeBatch() {
-      const pool = this.units.filter(u => u.status === 'ready' && !u.full); if (!pool.length) return null;
-      const C = this.carriers;
-      pool.sort((x, y) => C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i);
-      const f = pool[0], batch = [f];
-      if (f.cases <= 24) { let cs = f.cases; for (const u of pool) { if (batch.length >= 4) break; if (u === f || u.carrier !== f.carrier || u.cases > 24 || cs + u.cases > 40) continue; batch.push(u); cs += u.cases; } }
-      batch.forEach(u => u.status = 'picking');
-      return batch;
+    /* --- picking: what goes on a trip, in which order, and who carries it --- */
+    unitAisles(u) {   // the aisles a pallet needs, from today's pick faces
+      if (!u.ais) u.ais = new Set(u.lines.map(ln => { const st = this.ss[ln.sku]; return st.locs.length ? st.locs[0].aisle : st.home ? st.home.aisle : 0; }));
+      return u.ais;
     }
-    jobPicker(a) {
-      const units = this.makeBatch(); if (!units) return null;
-      const S = this.plan.skus, bn = ++this.seq.batch, std = this.std;
-      const pal = { kind: 'out', carrier: units[0].carrier, units, cases: 0, batch: bn };
+    // pick up to `pals` pallets for the most urgent truck; small orders share a pallet, choosing those that add the fewest aisles
+    makeTrip(pool, pals = 1) {
+      if (!pool.length) return null;
+      const C = this.carriers, o = this.ops, single = o.pickMethod === 'single', max = single ? 1 : clamp(o.tripMax, 1, 12), trip = [];
+      pool.sort((x, y) => C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i);
+      const near = pool.filter(u => u.carrier === pool[0].carrier), seen = new Set();
+      const extra = (u, as) => { let n = 0; for (const x of this.unitAisles(u)) if (!as.has(x)) n++; return n; };
+      while (trip.length < pals && near.length) {
+        let k = 0; if (trip.length) { const same = near.findIndex(u => u.order === trip[0][0].order); if (same >= 0) k = same; else if (single) break; else { let b = 1e9; near.forEach((u, i) => { const e = extra(u, seen) / Math.max(1, u.ais.size); if (e < b - 1e-9) { b = e; k = i; } }); } }
+        const f = near.splice(k, 1)[0], pal = [f]; let cs = f.cases; this.unitAisles(f).forEach(x => seen.add(x));
+        while (f.cases <= 24 && pal.length < max) {
+          let bi = -1, b = 1e9; near.forEach((u, i) => { if (u.cases > 24 || cs + u.cases > 40) return; const e = extra(u, seen); if (e < b) { b = e; bi = i; } });
+          if (bi < 0) break; const u = near.splice(bi, 1)[0]; pal.push(u); cs += u.cases; u.ais.forEach(x => seen.add(x));
+        }
+        trip.push(pal);
+      }
+      trip.flat().forEach(u => { u.status = 'picking'; });
+      return trip;
+    }
+    // one stop per item: how many cases go on each pallet of the trip
+    items(pals) {
       const map = new Map();
-      for (const u of units) for (const ln of u.lines) { if (!map.has(ln.sku)) map.set(ln.sku, { sku: ln.sku, cases: 0, units: 0, lines: 0 }); const s = map.get(ln.sku); s.cases += ln.cases; s.units += ln.units || 0; s.lines++; }
-      const stops = [];
-      for (const s of map.values()) {
+      pals.forEach((pal, k) => { for (const u of pal.units) for (const ln of u.lines) { if (!map.has(ln.sku)) map.set(ln.sku, { sku: ln.sku, cases: 0, units: 0, lines: 0, by: pals.map(() => 0) }); const s = map.get(ln.sku); s.cases += ln.cases; s.units += ln.units || 0; s.lines++; s.by[k] += ln.cases; } });
+      return [...map.values()];
+    }
+    // where each item is picked today: its face, or a reserve pallet dropped to the floor
+    locate(list) {
+      const S = this.plan.skus, stops = [];
+      for (const s of list) {
         const st = this.ss[s.sku];
         if (!st.resOnly) {
           const loc = st.locs.length > 1 && st.locs[0].qty < s.cases && st.locs[1].qty >= s.cases ? st.locs[1] : st.locs[0];
@@ -840,49 +985,130 @@ const WHS_ENGINE = (() => {
         }
         stops.push(s);
       }
-      const aisles = [...new Set(stops.map(s => s.aisle))].sort((x, y) => x - y), rank = new Map(aisles.map((n, k) => [n, k]));
-      stops.sort((p, q) => { const rp = rank.get(p.aisle), rq = rank.get(q.aisle); if (rp !== rq) return rp - rq; return (rp % 2 === 0 ? 1 : -1) * (p.b - q.b) || p.pt.x - q.pt.x; });
-      const nLines = stops.reduce((x, s) => x + s.lines, 0), G = this.G;
-      const job = { name: `Batch #${bn} · ${units.length} order${units.length > 1 ? 's' : ''} · ${stops.length} stops`, busy: true, start: this.t, steps: [] };
-      job.steps.push({ t: 'go', to: G.EMPTY_STACK, label: 'To the empty pallet stack' });
-      job.steps.push({ t: 'work', dur: std.emptyPal, label: 'Take an empty pallet · print case labels', done: () => { a.carry = pal; } });
-      for (const s of stops) {
+      return stops;
+    }
+    pickSteps(a, stops, pals, from, to) {
+      const S = this.plan.skus, std = this.std, steps = [];
+      for (const s of routeStops(stops, this.ops.route, this.G, from, to)) {
+        if (s.turn) { steps.push({ t: 'go', to: s.pt, label: `Through aisle ${pad2(s.aisle)}` }); continue; }
         const st = this.ss[s.sku], sk = S[s.sku];
-        job.steps.push({ t: 'go', to: s.pt, label: `To ${s.code}` });
-        if (s.drop) job.steps.push({ t: 'wait', kind: 'drop', code: s.code, timeout: 1500, label: `Waiting for a reserve drop · ${sk.id}`, until: () => !!(st.drop && !st.drop.leaving), onTimeout: () => { st.need = Math.max(0, st.need - 1); } });
-        else job.steps.push({ t: 'wait', kind: 'replen', code: s.code, timeout: 1500, label: `Waiting for replenishment at ${s.code}`,
+        steps.push({ t: 'go', to: s.pt, label: `To ${s.code}` });
+        if (s.drop) steps.push({ t: 'wait', kind: 'drop', code: s.code, timeout: 1500, label: `Waiting for a reserve drop · ${sk.id}`, until: () => !!(st.drop && !st.drop.leaving), onTimeout: () => { st.need = Math.max(0, st.need - 1); } });
+        else steps.push({ t: 'wait', kind: 'replen', code: s.code, timeout: 1500, label: `Waiting for replenishment at ${s.code}`,
           onStart: () => { if (s.loc.qty < s.cases) this.reqReplen(s.sku, s.loc, true); },
           until: () => s.loc.qty >= s.cases || (!st.slots.length && !(st.replen && st.replen.assigned)) });
-        job.steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (s.drop ? std.pickCase + 1 : std.pickCase)), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pal) });
+        steps.push({ t: 'work', kind: 'pick', dur: () => std.pickLine + (sk.each ? s.units * std.pickEach : s.cases * (s.drop ? std.pickCase + 1 : std.pickCase)), label: `Pick ${sk.each ? `${s.units} ea` : `${s.cases} cs`} ${sk.id} · ${s.code}${this.tech.ptl ? ' · light' : ''}`, done: () => this.doPick(s, pals) });
       }
-      job.steps.push({ t: 'go', to: G.WRAP_Q, label: 'To the wrap queue' });
-      job.steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (job.spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; job.spot = sp; return true; } return false; } });
-      job.steps.push({ t: 'go', to: () => job.spot, label: 'To the wrap queue' });
-      job.steps.push({ t: 'work', dur: std.set, label: 'Drop the pallet for wrapping', done: () => { job.spot.p = pal; job.spot.res = false; pal.qt = this.t; a.carry = null; units.forEach(u => u.status = 'wrapq'); this.wrapQ.push(job.spot); } });
+      return steps;
+    }
+    // with no room to set down, jacks line up along the front cross-aisle, each in its own place, so they do not block the shippers
+    // the rest of a pick trip for the map: the walk still to come and the picks left on it
+    ahead(a) {
+      const J = a.job; if (!J || !J.stops || a.onFoot) return null;
+      const c = a.plan; if (c && c.job === J && c.si === a.si && c.ver === this.gridVer) return c;
+      const pts = []; let p = a, len = 0;
+      for (let k = a.si; k < J.steps.length; k++) {
+        const s = J.steps[k]; if (s.t !== 'go' || s.direct) continue; if (typeof s.to === 'function') break;
+        const leg = this.grid.find(p.x, p.y, s.to.x, s.to.y) || [s.to]; len += plen(p, leg); pts.push(...leg); p = s.to;
+      }
+      return a.plan = { job: J, si: a.si, ver: this.gridVer, pts, ft: len, left: J.stops.filter(s => !s.done).map(s => s.pt) };
+    }
+    lineUp(a) {
+      if (this.wrapSpots.some(s => !s.p && !s.res)) return this.G.WRAP_Q;
+      const O = this.G.OFF, used = new Set(this.agents.map(b => b.qAt).filter(k => k != null)); let k = 0; while (used.has(k) && k < 27) k++;
+      a.qAt = k; return { x: O.x1 - 2 - (k % 9) * 6.4, y: this.G.DOCK_Y0 + 5 - Math.floor(k / 9) * 5 };
+    }
+    toWrap(a, pals) {   // set each picked pallet down in the wrap queue
+      const steps = [{ t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' }];
+      for (const [k, pal] of pals.entries()) {
+        let spot = null;
+        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+          { t: 'go', to: () => spot, label: 'To the wrap queue' },
+          { t: 'work', dur: this.std.set, label: 'Drop the pallet for wrapping', done: () => { spot.p = pal; spot.res = false; pal.qt = this.t; pal.pair = null; a.carry = pals[k + 1] || null; pal.units.forEach(u => { u.status = 'wrapq'; }); this.wrapQ.push(spot); this.k.lastPick = this.t; } });
+      }
+      return steps;
+    }
+    ready() { return this.units.filter(u => u.status === 'ready' && !u.full); }
+    newPallets(trip) { const pals = trip.map(units => ({ kind: 'out', carrier: units[0].carrier, units, cases: 0, batch: ++this.seq.batch })); if (pals[1]) pals[0].pair = pals[1]; this.k.trips++; return pals; }
+    jobPicker(a) {
+      if (this.zones.length) return this.jobZone(a);
+      const trip = this.makeTrip(this.ready(), clamp(this.ops.palTrip, 1, 2)); if (!trip) return null;
+      const G = this.G, pals = this.newPallets(trip), stops = this.locate(this.items(pals)), units = trip.flat(), nLines = stops.reduce((x, s) => x + s.lines, 0), nO = new Set(units.map(u => u.order)).size;
+      const what = `${nO} order${nO > 1 ? 's' : ''}${pals.length > 1 ? `, ${pals.length} pallets` : ''}`;
+      const job = { name: `Trip #${pals[0].batch} · ${what} · ${stops.length} stops`, busy: true, start: this.t, stops, steps: [
+        { t: 'go', to: G.EMPTY_STACK, label: 'To the empty pallet stack' },
+        { t: 'work', dur: this.std.emptyPal * (pals.length > 1 ? 1.5 : 1), label: `Take ${pals.length > 1 ? 'two empty pallets' : 'an empty pallet'} · print case labels`, done: () => { a.carry = pals[0]; } },
+        ...this.pickSteps(a, stops, pals, G.EMPTY_STACK, G.WRAP_Q), ...this.toWrap(a, pals)] };
       job.onEnd = () => { this.k.pickTime += this.t - job.start; this.k.pickLines += nLines; };
-      this.ev(`${a.name} started batch #${bn} · ${units.length} order${units.length > 1 ? 's' : ''}, ${stops.length} stops · ${this.carriers[pal.carrier].name}`, 'pick');
+      this.ev(`${a.name} started trip #${pals[0].batch} · ${what}, ${stops.length} stops · ${this.carriers[units[0].carrier].name}`, 'pick');
       return job;
     }
-    doPick(s, pal) {
+    /* --- zone picking: a pallet passes from zone to zone, each picker works in their own aisles --- */
+    zoneOfSku(sku) { const st = this.ss[sku], n = st.locs.length ? st.locs[0].aisle : st.home ? st.home.aisle : 1; return this.zoneAt[n] || 0; }
+    legs(u) { if (!u.legs) u.legs = [...new Set(u.lines.map(ln => this.zoneOfSku(ln.sku)))].sort((x, y) => (x - y) * this.zoneDir); return u.legs; }
+    jobZone(a) {
+      const C = this.carriers, Z = this.zones, ready = this.ready(), wait = z => z.spots.filter(s => s.p && !s.res);
+      // own zone first; with nothing to do there, help the zone with the most pallets waiting
+      const order = [Z[a.zone], ...Z.filter(z => z.k !== a.zone && wait(z).length >= 2).sort((x, y) => wait(y).length - wait(x).length)];
+      for (const z of order) {
+        const sp = wait(z).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || x.p.qz - y.p.qz)[0]; if (sp) return this.zoneLeg(a, z, sp.p, sp);
+        if (z.k !== a.zone) continue;
+        const fresh = ready.filter(u => this.legs(u)[0] === z.k); if (!fresh.length) continue;
+        const nx = this.legs(fresh[0])[1]; if (nx != null && !Z[nx].spots.some(s => !s.p && !s.res)) continue;   // the next zone is full: do not add to the pile
+        const trip = this.makeTrip(fresh, 1), pal = this.newPallets(trip)[0];
+        pal.todo = this.items([pal]); pal.zs = [...new Set(pal.units.flatMap(u => this.legs(u)))].sort((x, y) => (x - y) * this.zoneDir); pal.start = this.t;
+        return this.zoneLeg(a, z, pal, null);
+      }
+      // no pallet waits anywhere and the own zone has nothing to start: start work for the zone with the most orders left
+      const left = Z.map(z => ready.filter(u => this.legs(u)[0] === z.k)).sort((x, y) => y.length - x.length)[0];
+      if (left && left.length > 3) { const z = Z[this.legs(left[0])[0]], pal = this.newPallets(this.makeTrip(left, 1))[0]; pal.todo = this.items([pal]); pal.zs = [...new Set(pal.units.flatMap(u => this.legs(u)))].sort((x, y) => (x - y) * this.zoneDir); pal.start = this.t; return this.zoneLeg(a, z, pal, null); }
+      return null;
+    }
+    zoneLeg(a, z, pal, spot) {
+      const std = this.std, G = this.G, mine = pal.todo.filter(s => this.zoneOfSku(s.sku) === z.k); pal.todo = pal.todo.filter(s => !mine.includes(s));
+      pal.zs = pal.zs.filter(k => k !== z.k && pal.todo.some(s => this.zoneOfSku(s.sku) === k)); const next = pal.zs.length ? this.zones[pal.zs[0]] : null;
+      const stops = this.locate(mine), nLines = stops.reduce((x, s) => x + s.lines, 0), from = spot || { x: clamp(a.x, z.x0, z.x1), y: G.RACK_Y1 + 6 }, to = next ? { x: next.cx, y: G.RACK_Y1 + 5 } : G.WRAP_Q;
+      if (spot) spot.res = true;
+      const job = { name: `Zone ${z.name} · pallet #${pal.batch} · ${stops.length} stops`, busy: true, start: this.t, stops, zone: z.k, steps: [
+        { t: 'go', to: { x: from.x, y: from.y }, label: spot ? `To the pallet waiting in zone ${z.name}` : `To the front of zone ${z.name}` },
+        spot ? { t: 'work', dur: std.handle, label: 'Take over the pallet', done: () => { spot.p = null; spot.res = false; a.carry = pal; } }
+          : { t: 'work', dur: std.emptyPal, label: 'Take an empty pallet · print case labels', done: () => { a.carry = pal; } },
+        ...this.pickSteps(a, stops, [pal], from, to)] };
+      if (next) {
+        let sp = null;
+        job.steps.push({ t: 'go', to: () => { const f = next.spots.find(s => !s.p && !s.res); if (f) { f.res = true; sp = f; } return f || { x: next.cx, y: G.RACK_Y1 + 8 }; }, label: `Pass the pallet to zone ${next.name}` },
+          { t: 'wait', kind: 'queue', label: `Waiting for space in zone ${next.name}`, until: () => { if (sp) return true; const f = next.spots.find(s => !s.p && !s.res); if (f) { f.res = true; sp = f; return true; } return false; } },
+          { t: 'go', to: () => sp, label: `Pass the pallet to zone ${next.name}` },
+          { t: 'work', dur: std.set, label: `Set it down for zone ${next.name}`, done: () => { sp.p = pal; sp.res = false; pal.qz = this.t; a.carry = null; this.k.handoffs++; } });
+      } else job.steps.push(...this.toWrap(a, [pal]));
+      job.onEnd = () => { this.k.pickTime += this.t - job.start; this.k.pickLines += nLines; };
+      if (!spot) this.ev(`${a.name} started pallet #${pal.batch} in zone ${z.name} · ${this.carriers[pal.carrier].name}`, 'pick');
+      return job;
+    }
+    doPick(s, pals) {
       const st = this.ss[s.sku]; let got = 0;
       if (s.drop) { const d = st.drop; if (d && !d.leaving) { got = Math.min(s.cases, d.cases); d.cases -= got; } st.need = Math.max(0, st.need - 1); if (st.need === 0) this.maybePutback(s.sku); }
       else { got = Math.min(s.cases, s.loc.qty); s.loc.qty -= got; this.checkReplen(s.sku, s.loc); }
       if (got < s.cases) this.k.short++;
-      pal.cases += got; this.k.lines += s.lines; this.k.cases += got;
+      this.k.lines += s.lines; this.k.cases += got; s.done = true;
+      let left = got; pals.forEach((p, k) => { const q = Math.min(left, s.by[k]); p.cases += q; left -= q; });
     }
     freeLaneSpot(c) { const L = this.carriers[c].lane; return this.laneSpots.find(s => s.lane === L && !s.p && !s.res) || this.laneSpots.find(s => !s.p && !s.res); }
     dockFor(c) { return this.trucks.find(T => T.kind === 'out' && T.carrier === c && T.ph === 'docked' && !T.closing); }
     jobShipper(a) {
       const T = this.trucks.find(T => T.kind === 'out' && T.ph === 'docked' && !T.closing && this.laneSpots.some(s => s.p && !s.lres && s.p.carrier === T.carrier));
-      const head = this.wrapQ[0] && this.wrapQ[0].p, room = head && (this.carDeparted[head.carrier] || (this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : !!this.freeLaneSpot(head.carrier) || !!this.dockFor(head.carrier)));
-      const wrapReady = this.wrapQ.length && this.wrappers.some(w => !w.res) && room;
+      // wrap the pallet with the earliest cut-off that has somewhere to go: its trailer, its lane or the next-day hold
+      const free = this.wrapQ.length && this.wrappers.some(w => !w.res), buf = this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : this.laneSpots.some(s => !s.p && !s.res), C = this.carriers;
+      const next = free ? this.wrapQ.filter(s => buf || this.carDeparted[s.p.carrier] || (!this.tech.amr && this.dockFor(s.p.carrier))).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || (x.p.qt || 0) - (y.p.qt || 0))[0] : null;
+      const wrapReady = !!next;
       if (T && (T.depart - this.t < 25 * 60 || !wrapReady)) return this.jobLoad(a, T);
-      if (wrapReady) return this.jobWrap(a);
+      if (wrapReady) return this.jobWrap(a, next);
       if (T) return this.jobLoad(a, T);
       return null;
     }
-    jobWrap(a) {
-      const spot = this.wrapQ.shift(), pal = spot.p, G = this.G, std = this.std, W = this.wrappers.find(w => !w.res) || this.wrappers[0]; W.res = true;
+    jobWrap(a, spot) {
+      this.wrapQ.splice(this.wrapQ.indexOf(spot), 1);
+      const pal = spot.p, G = this.G, std = this.std, W = this.wrappers.find(w => !w.res) || this.wrappers[0]; W.res = true;
       const cn = this.carriers[pal.carrier].name;
       const job = { name: `Wrap and stage · ${cn}`, busy: true, steps: [
         { t: 'go', to: { x: spot.x, y: spot.y }, label: 'To the wrap queue' },
@@ -1381,6 +1607,12 @@ const WHS_ENGINE = (() => {
     const busy = ag.reduce((a, x) => a + x.stats.busy, 0), brk = s.k.brk[role] || 0;
     return busy / Math.max(1, s.t * ag.length - brk);
   }
+  // where a role's paid time went so far, as shares: walking or driving, hands on, waiting, breaks, no work
+  function timeSplit(s, role) {
+    const ag = s.agents.filter(a => a.role === role), tot = ag.length * s.t; if (!tot) return null;
+    const f = k => ag.reduce((a, x) => a + x.stats[k], 0) / tot, walk = f('walk'), hands = f('hands'), busy = f('busy'), brk = (s.k.brk[role] || 0) / tot;
+    return { walk, hands, wait: Math.max(0, busy - walk - hands), brk, idle: Math.max(0, 1 - busy - brk), miles: ag.reduce((a, x) => a + x.stats.travel, 0) / 5280, n: ag.length };
+  }
   // dock-to-stock, the industry definition: from the truck's arrival to the putaway scan; pallets not yet put away count up to now
   function d2sAll(s) {
     const P = s.rcv || []; if (!P.length) return { avg: null, max: null, open: 0 };
@@ -1395,6 +1627,6 @@ const WHS_ENGINE = (() => {
       lph: s.t > 600 ? k.lines / (s.t / 3600) : 0, cph: s.t > 600 ? k.cases / (s.t / 3600) : 0, unplaced: s.unplaced, positions: s.G.stats.positions, reserve: s.G.stats.reserve, occ, resNeed: s.resNeed,
       faces: s.G.stats.faces, faced: s.nFaced, resOnly: s.nResOnly, scanned: k.scanned, aisleBlk: k.aisleBlk, cong: k.cong, waitDrop: k.waitDrop, waitRep: k.waitRep, cycles: k.craneCycles || 0, robotLines: k.robotLines || 0, lateDep: k.lateDep, held: k.held || 0 };
   }
-  return { STD0, STD_META, TECH0, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
+  return { STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_ENGINE;

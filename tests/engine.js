@@ -1,0 +1,81 @@
+/* Checks the simulation itself, without a browser: node tests/engine.js [group...]
+   routes   every walking policy visits each stop once, and the shortest path is never longer than the others
+   days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
+   odd      extreme and random settings must still finish the day
+   Days run in parallel, one worker per CPU. */
+const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
+const SRC = path.join(__dirname, '../tools/warehouse/src/');
+global.WHS_SITE = require(SRC + 'site.js');
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, OPS = require(SRC + 'ops.js');
+const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
+
+function day(over, auto) {
+  const data = SD.sampleData(), set = { ...D, nLanes: Math.min(6, data.carriers.length), ...over }, plan = E.makePlan(over.seed || 20260214, data, { ...set, sf: SD.dayFactors(data.monthly, set.season, set.peakDay) });
+  const crew = { receivers: set.receivers, forklifts: set.forklifts, pickers: set.pickers, shippers: set.shippers };
+  const s = auto === 'asrs' ? new E.AutoSim(SITE.buildAsrs({ ...set, cranes: 0, asrsHeight: 60 }), plan, { tech: { asrs: true, arms: true, af: true, amr: true }, cells: 4, afs: 2, amrs: 2 })
+    : new E.Sim(SITE.build(set), plan, auto ? { ...crew, tech: { af: true, amr: true, ptl: true }, amrs: 3 } : crew);
+  let n = 0; while (!s.ended) { s.step(0.5); if (++n % 60 === 0) OPS.tick(s); if (n % 3600 === 0) for (const a of s.agents) bad(isFinite(a.x) && isFinite(a.y) && isFinite(a.stats.travel), `${a.name} left the map at ${s.clock(s.t)}`); bad(n < 2e6, 'the day never ended'); }
+  return s;
+}
+// everything that must hold at the end of any day
+function audit(s) {
+  const m = E.summary(s), plan = s.plan, out = [];
+  bad(m.lines <= plan.d.pickLines + 1e-6, `picked ${m.lines} of ${plan.d.pickLines} lines`);
+  bad(m.cases <= plan.cases + 0.5, `picked ${m.cases} of ${plan.cases} cases`);
+  const st = {}; for (const u of s.units) st[u.status] = (st[u.status] || 0) + 1;
+  bad(Object.keys(st).every(k => ['wait', 'ready', 'picking', 'wrapq', 'loaded', 'late', 'held'].includes(k)), 'unknown pallet status ' + Object.keys(st));
+  for (const o of s.ordersS) bad(o.loaded <= o.nUnits && !(o.done && o.loaded < o.nUnits), `order ${o.no} loaded ${o.loaded} of ${o.nUnits}`);
+  const onTrucks = s.trucks.filter(T => T.kind === 'out').reduce((n, T) => n + (T.loaded ? T.loaded.length : 0), 0); bad(onTrucks <= s.units.length, 'more pallets on trailers than were built');
+  if (!s.auto) {
+    const by = new Map(); for (const x of s.G.slots) if (x.sku >= 0) by.set(x.sku, (by.get(x.sku) || 0) + 1);
+    s.ss.forEach((q, i) => bad(q.slots.length === (by.get(i) || 0), `${plan.skus[i].id}: ${q.slots.length} reserve pallets on the list, ${by.get(i) || 0} in the racks`));
+    s.G.pickLocs.forEach(l => bad(!(l.qty < 0), `pick face ${l.code} went to ${l.qty}`));
+    const T = E.timeSplit(s, 'picker'), sum = T.walk + T.hands + T.wait + T.brk + T.idle; bad(Math.abs(sum - 1) < 0.03, `picker time adds up to ${(100 * sum).toFixed(1)}%`);
+  }
+  for (const a of OPS.areas(s)) bad(a.done <= a.total + 1e-6 && a.done >= 0, `${a.name}: ${a.done} of ${a.total}`);
+  return { ...m, picked: m.lines / plan.d.pickLines, miles: s.agents.filter(a => a.role === 'picker').reduce((n, a) => n + a.stats.travel, 0) / 5280, st, k: s.k };
+}
+
+const DAYS = {
+  'typical day': [{}, r => bad(r.picked > 0.97 && r.onTime > 0.7, `${(100 * r.picked).toFixed(0)}% picked, ${(100 * r.onTime).toFixed(0)}% on time`)],
+  'single order': [{ pickMethod: 'single' }], 'wave': [{ pickMethod: 'wave' }], 'zone, 3': [{ pickMethod: 'zone' }, r => bad(r.k.handoffs > 50, `${r.k.handoffs} pallets passed between zones`)], 'zone, 8': [{ pickMethod: 'zone', zones: 8, lpo: 8 }],
+  'return route': [{ route: 'return' }], 'largest gap': [{ route: 'gap' }], 'two pallets a trip': [{ palTrip: 2, route: 'best', wrappers: 2 }, r => bad(r.picked > 0.97, 'did not finish picking')],
+  'second wrapper and shortest path': [{ wrappers: 2, route: 'best' }, r => bad(r.onTime > 0.98, `${(100 * r.onTime).toFixed(0)}% on time`)],
+  'random placement': [{ placement: 'random', route: 'best' }], 'by category': [{ placement: 'family', route: 'best' }],
+  'sick calls and new hires': [{ absentP: 30, newP: 40 }], 'lithium, long shift': [{ battery: 'lithium', shiftEnd: 1320, forklifts: 2, mult: 1.5 }], 'lead-acid, long shift': [{ shiftEnd: 1320, forklifts: 2, mult: 1.5 }, r => bad(r.k.swaps > 0, 'no battery was swapped')],
+  'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'mixed': [{ scenario: 'mixed' }], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
+  'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
+};
+// extremes, then random settings inside the allowed ranges (the same ones every time)
+const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
+{ const R = E.R32(4711); for (let i = 1; i <= 14; i++) { const o = { seed: 1000 + i }; for (const [k, , , lo, hi, , kind, ch] of SD.SETTINGS) { if (R() < 0.45) continue; if (kind === 'choice') o[k] = ch[Math.floor(R() * ch.length)]; else if (kind === 'bool') o[k] = R() < 0.5; else if (kind === 'time') continue; else { const v = lo + (hi - lo) * R(); o[k] = k === 'mult' ? +Math.min(v, 1.6).toFixed(1) : Math.round(v); } } ODD['random ' + i] = [o]; } }
+
+if (!isMainThread) {
+  const [set, name] = workerData, [o, check, auto] = (set === 'days' ? DAYS : ODD)[name], t0 = Date.now();
+  try { const r = audit(day(o, auto)); if (check) check(r); parentPort.postMessage({ ok: true, name, ms: Date.now() - t0, r: { picked: r.picked, onTime: r.onTime, miles: r.miles } }); }
+  catch (e) { parentPort.postMessage({ ok: false, name, ms: Date.now() - t0, err: e.stack.split('\n').slice(0, 4).join('\n   '), o }); }
+} else (async () => {
+  const want = process.argv.slice(2), on = g => !want.length || want.includes(g); let fail = 0;
+  if (on('routes')) {
+    const G = SITE.build(D), R = E.R32(99), H = { x: G.EMPTY_STACK.x, y: G.RACK_Y1 + 20 }, f = G.RACK_Y1 + 5, r = Math.max(3, G.RACK_Y0 - 5), sum = {};
+    const leg = (p, q) => p.a && p.a === q.a ? Math.abs(p.y - q.y) : Math.abs(p.x - q.x) + Math.min(Math.max(0, f - p.y) + Math.max(0, f - q.y), p.a && q.a ? p.y - r + q.y - r : Infinity);
+    for (let i = 0; i < 400; i++) {
+      const n = 1 + Math.floor(R() * 24), stops = Array.from({ length: n }, (_, id) => { const l = G.pickLocs[Math.floor(R() * G.pickLocs.length)]; return { id, aisle: l.aisle, pt: { x: l.x, y: l.y } }; }), len = {};
+      for (const pol of ['sshape', 'return', 'gap', 'best']) {
+        const seq = E.routeStops(stops, pol, G, H, H), ids = seq.filter(s => !s.turn).map(s => s.id); bad(ids.length === n && new Set(ids).size === n, `${pol} lost a stop of ${n}`);
+        let p = H, d = 0; for (const s of [...seq.map(s => ({ x: s.pt.x, y: s.pt.y, a: s.aisle })), H]) { d += leg(p, s); p = s; } len[pol] = d; sum[pol] = (sum[pol] || 0) + d;
+      }
+      bad(len.best <= Math.min(len.sshape, len.return, len.gap) * 1.02 + 1, `trip ${i}: the shortest path is ${Math.round(len.best)} ft, another policy ${Math.round(Math.min(len.sshape, len.return, len.gap))} ft`);
+    }
+    console.log(`ok   routes: 400 trips, 4 policies; S-shape ${(100 * sum.sshape / sum.best - 100).toFixed(0)}% longer than the shortest path, return ${(100 * sum.return / sum.best - 100).toFixed(0)}%, largest gap ${(100 * sum.gap / sum.best - 100).toFixed(0)}%`);
+  }
+  if (on('days')) { const a = audit(day({})), b = audit(day({})); bad(a.lines === b.lines && a.late === b.late && a.miles === b.miles, 'the same day twice gave two results'); console.log('ok   the same day twice gives the same result'); }
+  const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : [])]; let i = 0;
+  await Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, async () => {
+    while (i < jobs.length) {
+      const j = jobs[i++]; const m = await new Promise((res, rej) => { const w = new Worker(__filename, { workerData: j }); w.once('message', res); w.once('error', rej); });
+      if (!m.ok) fail++; console.log(m.ok ? `ok   ${m.name}: ${(100 * m.r.picked).toFixed(0)}% picked, ${m.r.onTime == null ? 'no trailer left yet' : (100 * m.r.onTime).toFixed(0) + '% on time'}${m.r.miles ? `, ${m.r.miles.toFixed(0)} miles walked` : ''} (${(m.ms / 1000).toFixed(1)} s)` : `FAIL ${m.name}: ${m.err}\n   ${JSON.stringify(m.o)}`);
+    }
+  }));
+  if (jobs.length) console.log(`${jobs.length - fail} of ${jobs.length} days passed`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('FAIL', e.stack); process.exit(1); });

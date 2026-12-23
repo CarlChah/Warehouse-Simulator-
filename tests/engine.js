@@ -114,6 +114,8 @@ if (!isMainThread && workerData[0] === 'find') {
     const G = site(), L = G.pickLocs, mine = SD.sampleData(); mine.skus = mine.skus.slice(0, 200).map((s, i) => ({ ...s, loc: L[(i * 7) % L.length].code })); let m = SLOT.today(G, mine.skus.map((s, i) => ({ ...s, i }))); bad(m.length === 200 && m.every(([i, l]) => l.code === mine.skus[i].loc), 'the pick locations in the data were not used');
     m = SLOT.today(G, mine.skus.map((s, i) => ({ i, loc: `Z${String(i).padStart(3, '0')}` }))); const seq = m.sort((a, b) => a[0] - b[0]).map(([, l]) => l.code); bad(seq.every((c, i) => !i || SLOT.byCode(seq[i - 1], c) < 0), 'unknown codes should keep their order');
     for (const placement of ['today', 'velocity', 'family', 'smart', 'random']) { const s = at({ set: { placement } }), used = s.ss.flatMap(q => q.locs.map(l => l.i)); bad(used.length > 500 && new Set(used).size === used.length, `${placement}: a pick face holds two products`); }
+    // and on the floor, on a day the slotting has not seen: a good deal less walking, and moving nearly everything is not the way there
+    const [now, then] = ['today', 'smart'].map(placement => LAB.run({ ...base({ placement }), k: 0, slots: placement === 'smart' }, DATA)), n = then.slots.moves.length; bad(then.miles < 0.8 * now.miles && n > 100 && n < 700, `slotting: ${now.miles.toFixed(0)} to ${then.miles.toFixed(0)} miles with ${n} moves`); feet['walking on a new day'] = 1 - then.miles / now.miles;
     console.log(`ok   slot: trips ${Object.entries(feet).map(([k, v]) => `${Math.round(100 * v)}% shorter (${k})`).join(', ')}`);
   }
   if (on('profile')) {

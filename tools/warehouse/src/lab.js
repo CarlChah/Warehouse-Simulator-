@@ -182,20 +182,23 @@ const WHS_LAB = (() => {
     for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) { const k = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a))[0]; if (!k) break; const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); if (!q) break; best = await days({ job: j, r: q }); }
     return { first, best: { ...best, job: { ...best.job, seed: base.seed, vol: base.vol, k: 0 } }, held: best.all.onTime >= target - 1e-9 };
   }
+  const MOVE_H = 0.2;   // hours to move one product to another pick face
   const STYLES = ['single', 'batch', 'zone', 'wave'], PLACES = ['today', 'velocity', 'family', 'smart'];
   // o: { base, target, ks, volume, autos: { name: { auto config } }, lim, run, tell, stop }
   async function road(o) {
     const { base, target } = o, at = s => ({ ...base, auto: null, set: { ...base.set, ...s } }), ks = o.ks || [0, 1, 3], route = base.set.route, O = [], halt = () => o.stop && o.stop();
     const add = (stage, key, job, about) => { const x = { stage, key, job, about, days: [], r: null }; O.push(x); return x; }, today = add('today', 'today', at({}));
     for (const m of STYLES) for (const w of [...new Set([route, 'best'])]) add('pick', `${m}|${w}`, at({ pickMethod: m, route: w }), { method: m, route: w });
-    for (const p of PLACES) add('slot', p, { ...at({ placement: p }), ...(p === 'smart' ? { slots: true } : {}) }, { place: p });
+    for (const p of PLACES) add('slot', p, { ...at({ placement: p }), ...(p === 'today' ? {} : { slots: true }) }, { place: p });
     for (const [k, auto] of Object.entries(o.autos || {})) add('auto', k, { ...at({}), auto }, { kind: k });
     const tell = e => o.tell && o.tell(e), key = j => same(j) + (j.slots ? 's' : ''), uniq = new Map(); for (const x of O) { const k = key(x.job); if (!uniq.has(k)) uniq.set(k, []); uniq.get(k).push(x); }
     const U = [...uniq.values()], jobs = ks.flatMap((k, d) => U.map(L => ({ L, d, job: { ...L[0].job, ...day(k, base.seed) } })));   // day by day, so every option shows a first result early
     tell({ type: 'plan', options: O, runs: jobs.length });
     await o.run(jobs.map(j => j.job), (i, r) => { for (const x of jobs[i].L) { x.days[jobs[i].d] = r; x.r = mean(x.days.filter(Boolean)); } tell({ type: 'ran' }); });
     const R = { options: O, today, target, ks }; if (halt() || O.some(x => !x.r)) return { ...R, stopped: true };
-    const top = s => O.filter(x => x.stage === s && x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target))[0]; R.pick = top('pick'); R.slot = top('slot'); tell({ type: 'ranked', R });
+    const top = s => O.filter(x => x.stage === s && x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target))[0];
+    // slotting is about walking: the hours pickers walk a day, and the work of moving the products spread over the quarter a layout stays good. Orders on time only count when the difference is clear
+    const slots = O.filter(x => x.stage === 'slot'), on = Math.max(...slots.map(x => x.r.onTime)), effort = x => x.r.miles / 3 + (x.r.slots ? x.r.slots.moves.length * MOVE_H / 63 : 0) + (x.r.onTime < on - 0.03 ? 1e6 : 0); R.slot = slots.sort((a, b) => effort(a) - effort(b))[0]; R.pick = top('pick'); tell({ type: 'ranked', R });
     const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days }); if (s) { x.need = s.best; x.held = s.held; } tell({ type: 'sized', x }); };
     const all = async () => {   // the best of each together, with a crew to match, and from there every other combination
       const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(4, base.set.wrappers + 1) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
@@ -206,6 +209,6 @@ const WHS_LAB = (() => {
   }
   // inside a worker: the data comes once, then one message per job
   function serve(self) { let data = null; self.onmessage = e => { const m = e.data; if (m.data) { data = m.data; return; } try { self.postMessage({ id: m.id, r: run(m.job, data) }); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.message || err) }); } }; }
-  return { road, crewFor, misses, STYLES, PLACES, history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
+  return { road, crewFor, misses, MOVE_H, STYLES, PLACES, history, build, run, result, mean, onDays, day, knobs, get, put, goal, search, diff, serve, capex, roleUtil };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_LAB;

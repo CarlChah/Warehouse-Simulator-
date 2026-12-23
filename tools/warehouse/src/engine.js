@@ -467,9 +467,7 @@ const WHS_ENGINE = (() => {
       add('picker', c.pickers, 'P', H.picker);
       add('shipper', c.shippers, 'S', H.shipper);
       if (this.tech.amr) add('amr', clamp(c.amrs || 2, 1, 8), 'M', H.amr);
-      for (const [role, name, room] of [['clerk', 'C1', 'ship'], ['supervisor', 'SV', 'mgr']]) {
-        const a = new Agent(role, name, { ...G.ROOMS[room].seat }); a.inOffice = true; a.exitVia = this.officeExit(room); this.agents.push(a);
-      }
+      this.officeCrew();
     }
 
     // sick calls and new hires, drawn once per day; every role keeps at least one person
@@ -507,13 +505,20 @@ const WHS_ENGINE = (() => {
 
     /* --- office routes --- */
     officeVia(room, D) { const R = this.G.ROOMS[room], O = this.G.OFF; return [D.in, { x: R.door.x, y: O.corrY }, { x: R.door.x, y: R.door.y }, { x: R.door.x, y: R.door.y - 3.5 }, { x: R.seat.x, y: R.seat.y }]; }
+    // one dock clerk checks trucks in and seals them out; past about 50 trucks a day a second or third one shares the desk work
+    officeCrew() {
+      const G = this.G, P = this.plan, trucks = P.inT.length + P.outT.filter(t => t.pallets).length, n = clamp(Math.round(trucks / 36), 1, 3);
+      for (const [role, name, room, k] of [...Array.from({ length: n }, (_, i) => ['clerk', `C${i + 1}`, 'ship', i]), ['supervisor', 'SV', 'mgr', 0]]) {
+        const s = G.ROOMS[room].seat, a = new Agent(role, name, { x: s.x + [0, 8, -4][k], y: s.y }); a.seat = { x: a.x, y: a.y }; a.inOffice = true; a.exitVia = this.officeExit(room); this.agents.push(a);
+      }
+    }
     officeExit(room) { const G = this.G, R = G.ROOMS[room], D = room === 'mgr' ? G.ODE : G.ODW; return [{ x: R.door.x, y: R.door.y - 3.5 }, { x: R.door.x, y: R.door.y }, { x: R.door.x, y: G.OFF.corrY }, { ...D.in }, { ...D.out }]; }
     toSeat(a, room) {
       if (a.inOffice) return [];
       const D = room === 'mgr' ? this.G.ODE : this.G.ODW;
       return [
         { t: 'go', to: D.out, label: 'Back to the office' },
-        { t: 'go', direct: true, pts: this.officeVia(room, D), to: this.G.ROOMS[room].seat, label: 'Back to the office' },
+        { t: 'go', direct: true, pts: this.officeVia(room, D), to: a.seat || this.G.ROOMS[room].seat, label: 'Back to the office' },
         { t: 'call', fn: () => { a.inOffice = true; a.exitVia = this.officeExit(room); } },
       ];
     }
@@ -1307,9 +1312,7 @@ const WHS_ENGINE = (() => {
       for (let i = 0; i < this.ac.amrs; i++) this.agents.push(new Agent(t.amr ? 'amr' : 'mover', `${t.amr ? 'M' : 'J'}${i + 1}`, { x: this.A.CELL_X.acc + 6 + (i % 3) * 5.5, y: G.DOCK_Y0 - 3.4 - Math.floor(i / 3) * 4.2 }, i % 2));
       if (!t.arms) this.cells.forEach((c, k) => { const a = new Agent('station', `G${k + 1}`, { x: this.A.CELL_X.robot, y: c.y }, k % 2); a.cell = c; c.op = a; this.agents.push(a); });
       this.agents.push(new Agent('tech', 'T1', { x: G.WRAPPER.x + 10, y: G.DOCK_Y0 - 6 }));
-      for (const [role, name, room] of [['clerk', 'C1', 'ship'], ['supervisor', 'SV', 'mgr']]) {
-        const a = new Agent(role, name, { ...G.ROOMS[room].seat }); a.inOffice = true; a.exitVia = this.officeExit(room); this.agents.push(a);
-      }
+      this.officeCrew();
     }
     step(dt) {
       if (this.ended) return;

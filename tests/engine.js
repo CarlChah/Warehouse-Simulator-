@@ -5,12 +5,13 @@
    find     the search for a better setup only changes what it may, and never ends on something worse
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
    profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
+   fit      a file that does not describe the warehouse gets a building, doors and a crew that hold its stock and ship on time
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -56,7 +57,7 @@ const DAYS = {
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
 };
 // extremes, then random settings inside the allowed ranges (the same ones every time)
-const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'everyone and everything': [{ mult: 2, pickers: 80, forklifts: 24, receivers: 14, shippers: 16, wrappers: 4, nIn: 6, nOut: 8, width: 520 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
+const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, shippers: 1, absentP: 40 }], 'smallest building': [{ width: 220, depth: 180, clear: 20, nIn: 1, nOut: 1, stalls: 0 }], 'one line per order': [{ lpo: 1, tripMax: 12 }], 'more zones than pickers': [{ pickMethod: 'zone', zones: 8, pickers: 3 }], 'triple volume': [{ mult: 3 }], 'everyone and everything': [{ mult: 2, pickers: 80, forklifts: 24, receivers: 14, shippers: 16, wrappers: 4, nIn: 14, nOut: 20, width: 800 }], 'no breaks, all late': [{ breaks: false, lateP: 40, arrSd: 45 }] };
 { const R = E.R32(4711); for (let i = 1; i <= 14; i++) { const o = { seed: 1000 + i }; for (const [k, , , lo, hi, , kind, ch] of SD.SETTINGS) { if (R() < 0.45) continue; if (kind === 'choice') o[k] = ch[Math.floor(R() * ch.length)]; else if (kind === 'bool') o[k] = R() < 0.5; else if (kind === 'time') continue; else { const v = lo + (hi - lo) * R(); o[k] = k === 'mult' ? +Math.min(v, 1.6).toFixed(1) : Math.round(v); } } ODD['random ' + i] = [o]; } }
 
 // the search for a better setup, small ones: the job it starts from, what may change, and what must come out
@@ -125,6 +126,18 @@ if (!isMainThread && workerData[0] === 'find') {
     const moved = days.map((d, i) => ({ ...d, orders: d.orders.map((o, j) => ({ ...o, lines: [...o.lines.filter(l => (l.sku ?? l[0]) !== 0 || i < 10), ...(i >= 10 && j < 20 ? [[700, 3]] : [])] })) })), t = PROFILE.trend(moved, DATA.skus.length); bad(t.up[0] && t.up[0].i === 700 && t.down[0] && t.down[0].i === 0, 'the trends that were put in were not found');
     const o = PROFILE.orders([{ lines: [{ sku: 0, cases: 100 }] }, { lines: [{ sku: 0, cases: 1 }, { sku: 1, cases: 1 }] }], DATA.skus); bad(o.single === 0.5 && o.lines === 3 && Math.abs(o.cpl - 34) < 1e-9 && Math.abs(o.full - 1 / 3) < 1e-9, 'order shape: ' + JSON.stringify(o));
     console.log(`ok   profile: top 10% of the products make ${(100 * p.top10).toFixed(0)}% of the picks, stock lasts ${p.cover.toFixed(0)} days, ${p.slow.pallets} slow pallets`);
+  }
+  if (on('fit')) {
+    // files that do not describe the warehouse, from a stock room to a large distribution center: each gets a building, doors and a crew that ship on time
+    const R = E.R32(5), made = (nS, nL) => { const rows = ['Order,Item,Qty,Ship Date,Carrier']; for (let d = 2; d < 5; d++) for (let i = 0, o = 0, left = 0; i < nL; i++) { if (left-- <= 0) { o++; left = Math.floor(-Math.log(R() + 1e-9) * 4); } rows.push(`${d}-${o},SKU${Math.floor(nS * R() ** 2.5)},${1 + Math.floor(R() * R() * 12)},2026-11-0${d},C${o % 6}`); } return SD.parseCsvText(rows.join('\n'), 'made.csv', { data: DATA }).data; }, said = [];
+    for (const [what, data] of [['stock room', made(40, 60)], ['the sample', DATA], ['mid size', made(900, 1800)], ['large', made(2500, 4200)]]) {
+      const real = data.orders ? { orderDay: data.orders.days[0].date } : {}, job = { ...base(real), k: 0, sf: data.orders ? 1 : SD.dayFactors(data.monthly, 'avg', 1.15), target: 0.99 }; let n = 0;
+      const x = await FIT.fit({ base: job, data, target: 0.99, run: async jobs => jobs.map(j => { n++; return LAB.run(j, data); }) }), G = SITE.build({ ...D, ...x.set }), people = x.set.pickers + x.set.forklifts + x.set.receivers + x.set.shippers;
+      bad(x.held && x.room, `${what}: no warehouse found, ${(100 * x.r.onTime).toFixed(0)}% on time`); bad(n <= 6, `${what}: ${n} days to size it`); bad(G.stats.faces >= x.need.products && G.stats.positions * 0.9 > x.need.stock, `${what}: the stock does not fit`); for (const [k, v] of Object.entries(x.set)) { const S = SD.SETTINGS.find(s => s[0] === k); if (S[3] != null) bad(v >= S[3] && v <= S[4], `${what}: ${k} is ${v}`); }
+      said.push(`${what} ${x.set.width} × ${x.set.depth} ft and ${people} people`);
+    }
+    const huge = { ...DATA, skus: DATA.skus.map(s => ({ ...s, stock: s.stock * 40 })) }; bad(!FIT.building(FIT.need(E.makePlan(5, huge, { ...D, sf: 1 }), huge), D).held, 'stock for several buildings was put in one');
+    console.log(`ok   fit: ${said.join(', ')}`);
   }
   if (on('data')) {
     const X = require(SRC + 'xlsx.js'), plan = E.makePlan(SD.SAMPLE_SEED, DATA, { ...D }), rows = SD.orderRows(DATA, plan), say = (what, r) => bad(r.report.ok, `${what}: ${r.report.errors.map(e => e.text).join(' ')}`);

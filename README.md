@@ -14,7 +14,7 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 
 ### 1. Start with your data, your warehouse and your goal
 
-Drop in an Excel or CSV export of your orders or products, or use the sample. Say how pallets are stored, how many people you have today, and how many orders must leave on time. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow, and what that means for the floor.
+Drop in an Excel or CSV export of your orders or products, or use the sample. Say how pallets are stored, how many people you have today, and how many orders must leave on time. If your file does not describe the warehouse, one click sizes a building, doors and crew for your volumes. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow, and what that means for the floor.
 
 New to it? **Show me around** is a six-stop walkthrough on the real screen that teaches how to use the tool.
 
@@ -66,6 +66,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |
 | `tools/warehouse/src/slot.js` | Slotting: where products are today, and better pick locations worked out from past orders |
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |
+| `tools/warehouse/src/fit.js` | Sizes a building, doors and crew from the data when the file does not describe the warehouse |
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
 | `tools/warehouse/src/costs.js` | Capital, labor and payback |
 | `tools/warehouse/src/view3d.js` | The 3D floor, drawn with three.js |

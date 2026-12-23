@@ -176,6 +176,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .opt b{font:600 14px/1.3 var(--body)}.opt span{font-size:12.5px;line-height:1.35;color:var(--muted)}.opt svg{height:34px;width:100%;margin-bottom:5px}
 .sthead{display:flex;gap:20px;align-items:flex-start;justify-content:space-between}.sthead .sub{margin-bottom:16px}.tourbtn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.tourbtn svg{flex:none;color:var(--acc)}.stk{display:grid;gap:8px}
 .opts.srcs{grid-auto-flow:row;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.opt.drop.side{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;text-align:left;align-items:center;padding:12px 16px;border-radius:11px}.opt.drop.side svg{grid-row:span 2;margin:0;width:28px;height:28px}.opt.drop.side b{align-self:end}.opt.drop.side span{align-self:start}.opt.drop.side.has{grid-template-columns:1fr;border-style:solid;border-color:var(--acc);background:rgba(75,146,241,.14);box-shadow:inset 0 0 0 1px var(--acc)}
+.fitrow{display:flex;align-items:center;gap:14px;border:1px solid rgba(75,146,241,.45);background:rgba(75,146,241,.09);border-radius:11px;padding:9px 10px 9px 14px;font-size:13px;line-height:1.45;color:var(--ink2)}.fitrow p{margin:0;flex:1}.fitrow b{color:var(--ink)}.fitrow .btn{flex:none}.fitrow.done{border-color:var(--line2);background:rgba(255,255,255,.03)}[data-fit]:empty{display:none}
 .crewrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cstep{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line2);border-radius:11px;padding:6px 6px 6px 12px;background:rgba(255,255,255,.02);font-size:13px;line-height:1.25;color:var(--ink2)}.cstep>div{display:flex;align-items:center}.cstep b{min-width:26px;text-align:center;font:600 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}.cstep button{all:unset;cursor:pointer;width:26px;height:30px;border-radius:7px;text-align:center;font:500 18px/30px var(--body);color:var(--ink2)}.cstep button:hover{background:rgba(255,255,255,.1);color:var(--ink)}.cstep button:focus-visible{outline:2px solid var(--acc)}.cstep button:disabled{opacity:.3;pointer-events:none}
 .goalrow{display:flex;gap:10px 28px;flex-wrap:wrap}.goalrow .lb{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}.goalrow .seg button{padding:8px 12px;font-weight:600}.goalrow .seg button[aria-pressed=true]{background:var(--acc);color:#0b1018}
 .stfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}.stfoot p{margin:0 auto 0 0;color:var(--ink2);font-size:13.5px;line-height:1.5}.stfoot p b{color:var(--ink)}
@@ -281,13 +282,13 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       </div>
     </section>
     <section data-p="building" hidden>
-      <div class="f"><label for="width">Building width</label><output id="o-width"></output><input type="range" id="width" min="220" max="600" step="10"></div>
+      <div class="f"><label for="width">Building width</label><output id="o-width"></output><input type="range" id="width" min="220" max="800" step="10"></div>
       <div class="f"><label for="depth">Building depth</label><output id="o-depth"></output><input type="range" id="depth" min="180" max="480" step="10"></div>
       <div class="f"><label for="clear">Clear height</label><output id="o-clear"></output><input type="range" id="clear" min="20" max="40" step="1"></div>
       <div class="f"><label for="pitch">Level height (beam to beam)</label><output id="o-pitch"></output><input type="range" id="pitch" min="48" max="84" step="2"></div>
       <p class="hint" id="bldHint"></p>
-      <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="10" step="1"></div>
-      <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="10" step="1"></div>
+      <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="14" step="1"></div>
+      <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="20" step="1"></div>
       <div class="f"><label for="stalls">Yard stalls</label><output id="o-stalls"></output><input type="range" id="stalls" min="0" max="20" step="1"></div>
       <div class="f"><label for="wrappers">Stretch wrappers</label><output id="o-wrappers"></output><input type="range" id="wrappers" min="1" max="4" step="1"></div>
       <p class="hint" id="dockHint"></p>
@@ -779,7 +780,7 @@ function renderData() {
   $('#dbox').innerHTML = `<h1 id="dbTitle">Run it on your own data</h1><p class="sub">Use an export from your warehouse system. The file is read in this browser and is not sent anywhere.</p>
     <div class="dgrid"><div class="dleft">
       <button type="button" class="opt drop" data-a="pick">${`<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19V5M9.500 10.500 15 5l5.500 5.500M4 19v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4"/></svg>`}<b>Drop your file here</b><span>or click to choose one, .xlsx or .csv</span></button>
-      <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}
+      <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}<div data-fit>${fitHtml()}</div>
       <div class="two"><div><button class="btn" data-a="tpl">Download the template</button></div><span>One workbook with every sheet, filled with ${mine ? 'your data' : 'the sample'} and explained. Or single files: <button class="lk" data-csv="products">products.csv</button>, <button class="lk" data-csv="orders">orders.csv</button>, <button class="lk" data-csv="monthly">monthly.csv</button>.</span>
       ${mine ? '' : `<span>No file at hand? <button class="lk" data-a="hist">Load four weeks of sample orders</button> to see how replaying real days works.</span>`}</div>${U.helpHtml()}</div>
     <div class="dneed"><h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names from most systems are recognized.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}</details>`).join('')}</div></div>
@@ -833,6 +834,30 @@ function applyData(res, name) {
   msg.innerHTML = U.html(res.report, `${name} is loaded and the warehouse now runs it.`);
   return true;
 }
+/* ---- a warehouse sized for a file that does not describe one: building, doors and crew ---- */
+const fitNow = () => app.fit && app.fit.key === dataKey() ? app.fit : null;
+async function fitToData() {
+  if (app.fit && app.fit.on) return; const D = app.data.orders && app.data.orders.days, L = D && byCases(), busy = L && L[Math.min(L.length - 1, Math.floor(L.length * 0.9))], job = jobFor({ ...setupNow(), mode: 'manual' });
+  // people are planned for a busy day: with order history a real one, otherwise a made-up day 8% above the average
+  const base = { ...job, set: { ...job.set, orderDay: busy ? busy.date : null, absentP: 0, newP: 0, trouble: 'none' }, sf: busy ? { out: 1, lines: 1, in: 1, inv: 1 } : SD.dayFactors(app.data.monthly, 'avg', app.set.peakDay ?? 1.15), k: 0, vol: busy ? 1 : 1.08 };
+  const X = app.fit = { on: true, halt: false, key: dataKey(), n: 0, day: busy ? dayText(busy) : 'a busy day' }; paintFit(); await new Promise(r => setTimeout(r, 60));
+  const tell = e => { if (e.type === 'building') { X.set = e.set; X.need = e.need; } else X.n = e.n; paintFit(); };
+  try { X.R = await FIT.fit({ base, data: app.data, target: app.goal, run: jobs => pool.run(jobs, null, { stop: () => X.halt }), stop: () => X.halt, tell }); } catch (err) { console.error(err); X.err = true; }
+  X.on = false; if (app.fit !== X || X.key !== dataKey()) return; if (X.halt) app.fit = null;
+  if (X.R && !X.halt) { for (const k in X.R.set) { app.set[k] = X.R.set[k]; touch(k); } app.set.mult = 1; saveLayout(); syncSliders(); renderScen(); restart(false); renderTech(); if (app.starting) renderStart(); }
+  paintFit();
+}
+function fitHtml() {
+  const X = fitNow(), box = q => `${fmt(q.width)} × ${fmt(q.depth)} ft`;
+  if (!X && (isSample() || (app.data.own && app.data.own.settings))) return '';
+  if (!X) return '<div class="fitrow"><p><b>Your file does not describe the warehouse.</b> Set it by hand, or let your volumes size a building, doors and crew.</p><button type="button" class="btn pri" data-a="fit">Size one for my data</button></div>';
+  if (X.on) return `<div class="fitrow" role="status"><p><b>${X.set ? `${box(X.set)} for ${fmt(X.need.products)} products and ${fmt(X.need.stock)} pallets.` : 'Reading your volumes.'}</b> ${X.set ? `Now sizing the crew on ${X.day}, try ${X.n + 1}.` : ''}</p><button type="button" class="btn" data-a="fitstop">Stop</button></div>`;
+  if (X.err || !X.R) return '<div class="fitrow" role="status"><p><b>That did not work.</b> Set the warehouse by hand, or try again.</p><button type="button" class="btn" data-a="fit">Try again</button></div>';
+  const R = X.R, n = R.set.pickers + R.set.forklifts + R.set.receivers + R.set.shippers, w = R.need;
+  return `<div class="fitrow done" role="status"><p><b>${R.room && R.held ? 'Sized for your data.' : R.room ? 'One shift cannot ship it all; this is the closest.' : 'Your data needs more than the largest building here; this is the closest.'}</b> ${box(R.set)} for ${fmt(w.products)} products and ${fmt(w.stock)} pallets${w.peak ? ` at the peak in ${w.peak}` : ''}, ${R.set.nIn} inbound and ${R.set.nOut} outbound doors, ${n} people. On ${X.day}, ${pc1(R.r.onTime)} of orders leave on time.</p><button type="button" class="btn" data-a="fit">Size it again</button></div>`;
+}
+function paintFit() { $$('[data-fit]').forEach(e => { e.innerHTML = fitHtml(); }); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-a=fit],[data-a=fitstop]'); if (!b) return; if (b.dataset.a === 'fit') { app.fit = null; fitToData(); } else if (app.fit) app.fit.halt = true; });
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
 
 /* ================= mode, transport, tabs ================= */
@@ -1051,7 +1076,8 @@ function drawStatic(sim) {
   g.beginPath(); g.moveTo(0, G.H); g.lineTo(0, 0); g.lineTo(G.W, 0); g.lineTo(G.W, G.H); g.stroke();
   const gaps = [[G.GARAGE.x0, G.GARAGE.x1], [G.STAFF_DOOR.x0, G.STAFF_DOOR.x1], ...G.DOORS.map(d => [d.x - 4.5, d.x + 4.5])].sort((a, b) => a[0] - b[0]);
   g.beginPath(); let x0 = 0; for (const [a, b] of gaps) { g.moveTo(x0, G.H); g.lineTo(a, G.H); x0 = b; } g.moveTo(x0, G.H); g.lineTo(G.W, G.H); g.stroke(); g.lineCap = 'butt';
-  for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5' }); }
+  const apart = kind => { const D = G.DOORS.filter(d => d.kind === kind); return D.length > 1 ? D[1].x - D[0].x : 40; }, gapIn = apart('in'), gapOut = apart('out');
+  for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5', max: (d.kind === 'in' ? gapIn : gapOut) - px(5), alt: [d.id] }); }
   const sy = G.WY1 - 3.5; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
   g.beginPath(); g.moveTo(2, sy); g.lineTo(42, sy); for (const xx of [2, 22, 42]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
   for (const [xx, l] of [[2, '0'], [22, '20'], [42, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500, max: xx === 22 ? 9 : 26 });
@@ -1419,7 +1445,7 @@ function scenTable(rows = scenRows()) {
   return `<table><thead><tr><th>Layout</th><th class="r">Aisles</th><th class="r">Pick faces</th><th class="r">Positions</th><th class="r">Reserve full${Z && Z.sel ? ` · ${Z.sel.short}` : ''}</th>${pkH}<th class="r">SKUs without a face</th><th class="r">Racking</th></tr></thead><tbody>${rows.map(r => `<tr class="click${r.sc.k === cur0 ? ' sel' : ''}" data-scen="${r.sc.k}"><td>${r.sc.name}</td><td class="r">${r.st.aisles}</td><td class="r">${fmt(r.st.faces)}</td><td class="r">${fmt(r.st.positions)}</td><td class="r ${cls(r.full)}">${pct(r.full)}</td>${pkH ? `<td class="r ${cls(r.peak)}">${pct(r.peak)}</td>` : ''}<td class="r ${r.short ? 'warnc' : ''}">${fmt(r.short)}</td><td class="r">${money(r.cost)}</td></tr>`).join('')}</tbody></table>`;
 }
 /* ---- your data: what moves, what sits in stock, how orders look, and what that means for the warehouse ---- */
-const PF = WHS_PROFILE; let profOf = null, prof = null;
+const PF = WHS_PROFILE, FIT = WHS_FIT; let profOf = null, prof = null;
 function profile() {
   if (profOf === app.data && prof) return prof; const d = app.data, D = d.orders && d.orders.days, list = D ? D.flatMap(x => x.orders) : app.plan.orders, S = D ? d.skus : app.plan.skus;
   profOf = d; return prof = { p: PF.products(d.skus), types: PF.types(d.skus), o: PF.orders(list, S), days: D ? D.length : 0, trend: PF.trend(D, d.skus.length) };
@@ -2259,7 +2285,7 @@ function renderStart() {
     <div class="stq" data-st="data"><div><b>1. Your data</b><span>What you ship, and when</span></div><div class="opts srcs">
       <button type="button" class="opt drop side${mine ? ' has' : ''}" data-g="src" data-k="mine" aria-pressed="${mine}">${mine ? '' : up}<b>${mine ? got : 'Drop your Excel or CSV export here'}</b><span>${mine ? `${fmt(d.skus.length)} products${D ? `, ${D.length} day${D.length > 1 ? 's' : ''} of real orders` : ''}. Click to change it` : 'Products or orders are enough. Click to see what the file needs; it stays in this browser'}</span></button>
       ${opt('src', 'sample', !mine, SAMPLE, `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day. A good way to try it first`)}</div></div>
-    <div class="stq" data-st="setup"><div><b>2. Your warehouse today</b><span>As it is now. You try changes later</span></div><div class="stk">
+    <div class="stq" data-st="setup"><div><b>2. Your warehouse today</b><span>As it is now. You try changes later</span></div><div class="stk"><div data-fit>${fitHtml()}</div>
       <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
       ${auto ? '' : `<div class="crewrow">${CREW.map(([k, l]) => { const el = $('#' + k), v = app.set[k]; return `<div class="cstep"><span id="cs-${k}">${l}</span><div role="group" aria-labelledby="cs-${k}"><button type="button" data-g="crew" data-k="${k}" data-d="-1" aria-label="One less" ${v <= +el.min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button type="button" data-g="crew" data-k="${k}" data-d="1" aria-label="One more" ${v >= +el.max ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>`}</div></div>
     <div class="stq" data-st="goal"><div><b>3. Your goal</b><span>And the kind of day to run</span></div><div class="goalrow"><div><span class="lb">Orders that must leave on time</span>${goalSeg()}</div><div><span class="lb">Kind of day. ${SITS.find(s => s.k === app.sit).sub}</span><div class="seg" role="group" aria-label="Kind of day">${SITS.map(s => `<button type="button" data-g="sit" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join('')}</div></div></div></div>

@@ -95,10 +95,9 @@ const CASES = {
   async view3d(p) {
     await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 });
     for (const k of ['aisle', 'dock', 'yard', 'top', 'overview']) { await p.click(`#ctl3 [data-p=${k}]`); await p.waitForTimeout(80); }
-    await p.click('#tour'); await p.waitForTimeout(300); assert((await p.textContent('#cap3')).length > 3, 'the tour names what it shows'); await p.click('#tour');
-    await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForTimeout(600); assert.match(await p.textContent('#cap3'), /Following/); await p.click('#unfollow');
-    await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForTimeout(300);
-    const s = await p.evaluate(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return [c.clientWidth - b.clientWidth, c.clientHeight - b.clientHeight]; }); assert.deepStrictEqual(s, [0, 0]);
+    await p.click('#tour'); await p.waitForFunction(() => document.querySelector('#cap3').textContent.length > 3); await p.click('#tour');   // the flight names what it shows
+    await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForFunction(() => /Following/.test(document.querySelector('#cap3').textContent)); await p.click('#unfollow');
+    await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
   },
   async upload(p) {
     const said = re => p.waitForFunction(r => new RegExp(r).test(document.querySelector('#dbox [data-filemsg]').textContent), re, { timeout: 15000 }), file = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });

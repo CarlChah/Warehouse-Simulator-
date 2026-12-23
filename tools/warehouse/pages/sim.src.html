@@ -1600,7 +1600,7 @@ function simBrief() {
     { l: 'Dock', v: `${app.set.nIn} + ${app.set.nOut}`, u: 'doors in + out', s: `${app.plan.inT.length + app.plan.outT.length} trucks a day · ${ds.turn ? Math.round(ds.turn / 60) + ' min turn' : 'turn —'}${ds.yarded ? ` · ${ds.yarded} waited in the yard` : ''}` },
   ];
   let h = BRIEF.head({ tool: 'Warehouse Simulator', title: 'Warehouse design brief', sub: `${BRIEF.esc(app.data.name === 'Sample distributor' ? 'Sample consumer-goods distributor' : app.data.name)} · ${BRIEF.esc(sc.name)} racking in a ${fmt(G.W)} × ${fmt(G.H)} ft building${Z ? ` · sized on ${Z.months.length} months of history` : ''}`, meta: [BRIEF.today(), isAuto ? 'Manual and automated' : 'Manual floor'] });
-  h += BRIEF.tiles(t);
+  h += BRIEF.tiles(t) + '<!--first-->';
   // the scorecard of the simulated day, the same KPIs and benchmarks everywhere
   { const k = scoreOf(man), H = SCORE.headline(E.benchItems(k)), cl = st => st === 'good' ? 'good' : st ? 'bad' : '', mn = v => v == null ? '—' : Math.round(v) + ' min', S = key => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b.v); };
     h += BRIEF.sec(`Scorecard · ${dayLabel} · ${H.text}`, BRIEF.tiles([
@@ -1641,7 +1641,13 @@ function simBrief() {
   if (Y && mxB > mnB) tk.push(`<b>Staff a core of ${mnB} and flex ${mxB - mnB} more.</b> The busiest month ships ${xx(Z.peakOut.iOut / Math.min(...Z.months.map(x => x.iOut)))} the slowest; temps or overtime cover the swing more cheaply than a peak crew all year.`);
   if (R) tk.push(`<b>Automation:</b> ${plain(insight(R))}`);
   else if (m.late) tk.push(`<b>${fmt(m.late)} orders missed their truck</b> on the ${dayLabel}: add pickers or shippers, or release orders earlier.`);
-  h += BRIEF.sec('Takeaways', BRIEF.takeaways(tk.slice(0, 6)));
+  // the what-ifs from the Improve tab, when they were run on this setup and these days
+  const X = app.road && !app.road.on && app.road.all && app.road.key === roadKey() ? app.road : null;
+  if (X) {
+    const T = stepOf('today').r, r = stepOf('need').r, d = T.cost - r.cost;
+    tk.unshift(`<b>${pc1(r.onTime)} of orders on time with ${Math.round(r.people)} people.</b> Today ${Math.round(T.people)} people ship ${pc1(T.onTime)} on time. ${d > 25 ? `The day costs ${money0(d)} less, ${money(perYear(d))} a year.` : d < -25 ? `The day costs ${money0(-d)} more.` : 'The day costs about the same.'}`);
+  }
+  const first = BRIEF.sec('Takeaways', BRIEF.takeaways(tk.slice(0, 6))) + (X ? BRIEF.sec(`What it takes to ship ${pc1(X.target)} on time`, whatItTakes(X)) : '');   // what to do comes before the numbers behind it
   const pkH = Z && Z.peakInv ? `Reserve at ${Z.peakInv.short} peak` : 'Reserve full', cl = f => f > 1 ? 'bad' : f > 0.9 ? 'bad' : '';
   h += BRIEF.sec('Storage layouts in this building', BRIEF.table([['Layout'], ['Aisles', 'r'], ['Pick faces', 'r'], ['Positions', 'r'], [pkH, 'r'], ['SKUs without a face', 'r'], ['Racking', 'r']],
     rows.map(r => [r.sc.name + (r.sc.k === app.set.scenario ? ' (chosen)' : ''), r.st.aisles, fmt(r.st.faces), fmt(r.st.positions), { v: pct(r.peak ?? r.full), cls: cl(r.peak ?? r.full) || 'good' }, fmt(r.short), money(r.cost)]), rows.findIndex(r => r.sc.k === app.set.scenario)));
@@ -1663,13 +1669,26 @@ function simBrief() {
     ['Benchmarks', 'orders on their trailer ≥ 99%, no late trailers, dock-to-stock ≤ 4 h (WERC), wait ≤ 30 min, turn ≤ 120 min, ≤ 10% of trucks past 2 h free, busiest crew ≤ 85%'],
   ]));
   h += BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.', `Warehouse Simulator · ${BRIEF.today()}`);
-  return h;
+  return h.replace('<!--first-->', () => first);
+}
+// the what-ifs on paper: every step with the smallest crew that reaches the goal, and what changes to get to the last one
+function whatItTakes(X) {
+  const a = X.base.set, b = stepOf('need').job.set, T = stepOf('today').r;
+  const ch = [['pickers', 'pickers'], ['forklifts', 'reach-truck drivers'], ['receivers', 'receivers'], ['shippers', 'shippers'], ['wrappers', 'stretch wrappers']].filter(([k]) => a[k] !== b[k]).map(([k, l]) => `${l} from ${a[k]} to ${b[k]}`);
+  if (a.pickMethod !== b.pickMethod || a.route !== b.route) ch.push(`picking from ${styleName(a.pickMethod, a.route).toLowerCase().replace('s-shape', 'S-shape')} to ${styleName(b.pickMethod, b.route).toLowerCase().replace('s-shape', 'S-shape')}`);
+  if (a.palTrip !== b.palTrip && b.pickMethod !== 'zone') ch.push(`${b.palTrip} pallet${b.palTrip > 1 ? 's' : ''} a trip`);
+  if (a.placement !== b.placement) ch.push(b.placement === 'smart' ? 'products moved to better pick faces' : `products placed ${placeName(b.placement).toLowerCase()}`);
+  const rows = STEPS.map(([k, name], i) => {
+    const S = stepOf(k), r = S && S.r; if (!r) return null; const d = r.cost - T.cost;
+    return [i && k !== 'need' ? `What if: ${name.toLowerCase()}` : name, esc(stepName(k, S)), { v: pc1(r.onTime), cls: r.onTime >= X.target - 1e-9 ? 'good' : 'bad' }, Math.round(r.people), money0(r.cost), i ? `${d < 0 ? '−' : '+'}$${fmt(Math.abs(d))}` : ''];
+  }).filter(Boolean);
+  return BRIEF.table([['Setup'], ['How'], ['On time', 'r'], ['People', 'r'], ['Cost a day', 'r'], ['Against today', 'r']], rows, rows.length - 1) + `<p>${ch.length ? `What changes: ${ch.join('; ')}. ` : ''}Every setup ran the same ${X.ks.length} days with the smallest crew that reaches the goal; today's is shown as it is.</p>`;
 }
 function openBrief() {
   const btn = $('#briefBtn'); if (btn.disabled) return;
   const withAuto = app.mode === 'auto' && !!app.auto, needYear = () => !!seasonNow() && !yearReady(withAuto);
   const name = app.data.name === 'Sample distributor' ? 'sample' : app.data.name.replace(/\.(xlsx|csv)$/i, '');
-  const done = () => { btn.disabled = false; btn.textContent = 'Design brief'; };
+  const done = () => { btn.disabled = false; btn.textContent = 'Report'; };
   const go = () => {
     if (needYear()) { app.briefWait = go; btn.innerHTML = '<span data-yearprog>Simulating the months…</span>'; if (!app.yearRun) runYear(withAuto); return; }
     done(); BRIEF.open(simBrief(), { file: `Warehouse design brief - ${name} - ${BRIEF.stamp()}` });
@@ -2321,7 +2340,7 @@ const STOPS = [
   { at: '#v-floor', clear: '.transport', go: () => onFloor('live'), t: 'Watch the day run', p: 'Every truck, person and pallet moves through a whole shift. Drag to turn, scroll to zoom, and click anyone to follow them. The bar below sets the speed.', y: 'Press What if to break a reach truck or call in help, and see if the shift copes.' },
   { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers.' },
   { at: () => app.panel ? '#settings' : '#setbar', go: () => onFloor('live'), t: 'Change anything', p: 'Racks, automation, building, crew, picking, orders and shift each open from here. The same orders run again with your change, so any difference comes from the change.', y: 'Open Picking and choose the shortest walking route.' },
-  { at: '#dashp', go: () => onFloor('best'), t: 'See what you really need', p: 'Run the what-ifs. Your days run again with four picking styles, better slotting and three levels of automation, each with the smallest crew that meets your goal. The last card is the answer.', y: 'Put it on the floor, or use Compare to see it next to today. Report prints one page to share.' },
+  { at: '#dashp', go: () => onFloor('best'), t: 'See what you really need', p: 'Run the what-ifs. Your days run again with four picking styles, better slotting and three levels of automation, each with the smallest crew that meets your goal. The last card is the answer.', y: 'Put it on the floor, or use Compare to see it next to today. Report puts it all on paper to share.' },
 ];
 let tour = null; const stopEl = S => $(typeof S.at === 'function' ? S.at() : S.at);
 function showAround(i = 0) {
@@ -2383,7 +2402,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, scoreOf, pool, LAB, todayJob, findBest, addSetup, useSetup, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, scoreOf, pool, LAB, todayJob, findBest, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

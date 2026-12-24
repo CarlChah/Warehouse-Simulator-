@@ -55,6 +55,7 @@ function audit(s) {
 
 const DAYS = {
   'typical day': [{}, r => bad(r.picked > 0.97 && r.onTime > 0.7, `${(100 * r.picked).toFixed(0)}% picked, ${(100 * r.onTime).toFixed(0)}% on time`)],
+  'two pickers go home after their break': [{ seed: 1007, rowsS: 79, deepShare: 14, width: 243, depth: 469, pitch: 50, nIn: 7, receivers: 7, pickers: 4, shippers: 6, palTrip: 2, putRule: 'pallet', battery: 'lithium', paceP: 144, trouble: 'some', arrSd: 19, lateP: 34, maxOut: 11 }, r => bad(r.happened > 0, 'nothing happened')],
   'single order': [{ pickMethod: 'single' }], 'wave': [{ pickMethod: 'wave' }], 'zone, 3': [{ pickMethod: 'zone' }, r => bad(r.k.handoffs > 50, `${r.k.handoffs} pallets passed between zones`)], 'zone, 8': [{ pickMethod: 'zone', zones: 8, lpo: 8 }],
   'return route': [{ route: 'return' }], 'largest gap': [{ route: 'gap' }], 'two pallets a trip': [{ palTrip: 2, route: 'best', wrappers: 2 }, r => bad(r.picked > 0.97, 'did not finish picking')],
   'crowded wrap area': [{ palTrip: 2, route: 'best', pickMethod: 'batch', placement: 'smart', receivers: 2, forklifts: 2, shippers: 4, pickers: 13, wrappers: 1 }],

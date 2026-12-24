@@ -64,6 +64,15 @@ const CASES = {
     await p.click('#issues button >> nth=1'); await p.evaluate(() => { WHS.app.playing = false; for (let i = 0; i < 12000; i++) WHS.stepSim(WHS.app.man, 0.5); }); await p.waitForFunction(() => !document.querySelectorAll('#issues button').length);
     await p.click('#evBtn'); await p.click('.pop.ev [data-tr=rough]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.surprises.length), 7); await p.click('#sits [data-k=typical]');
   },
+  // the sample's days that were run beforehand: its case is there at once, a day run live says the same, and nothing of it is used for other data
+  async known(p) {
+    await p.goto(URL_ + '?view=2d'); assert(await p.evaluate(() => document.querySelector('#known').textContent.trim().length > 1000), 'the simulation has changed: run node tools/warehouse/known.js');
+    await p.click('#start [data-a=case]'); await p.waitForSelector('#casePrint', { timeout: 30000 }); assert.match(await p.innerText('#caseTab'), /simulated before you opened this page/);
+    const X = await p.evaluate(() => { const X = WHS.app.road; return { done: X.done, had: X.had, on: X.opts[0].r.onTime, best: X.all.best.all.onTime }; }); assert(X.had >= X.done - 3, 'nearly every day was there: ' + JSON.stringify(X)); assert(X.best >= 0.99 && X.on < 0.9, JSON.stringify(X));
+    const same = await p.evaluate(async () => { const X = WHS.app.road, J = [X.opts[0].job, X.all.best.job, X.opts.find(o => o.key === 'robots').need.job].map(j => WHS.LAB.onDays(j, [X.ks[1]])[0]), a = await WHS.pool.run(J), b = await WHS.pool.run(J, null, { known: true }), k = J.map(j => !!WHS.known.find(j)); return { k, live: a.map(r => [r.onTime, r.people, Math.round(r.cost)]), had: b.map(r => [r.onTime, r.people, Math.round(r.cost)]) }; });
+    assert(same.k.filter(Boolean).length >= 2, JSON.stringify(same)); same.live.forEach((r, i) => { assert(Math.abs(r[0] - same.had[i][0]) < 0.04 && r[1] === same.had[i][1], 'the same day, live and beforehand: run node tools/warehouse/known.js. ' + JSON.stringify(same)); });
+    await p.evaluate(() => { const d = { ...WHS.app.data, skus: WHS.app.data.skus.slice(5) }; WHS.app.data = d; }); assert(!(await p.evaluate(() => WHS.known.ready())), 'other data runs live');
+  },
   // the Improve tab: every what-if runs the same days, each step explains itself, and an answer can go on the floor
   // the business case, from the button to the printed page; the numbers behind it can be changed and are still there after a reload
   async case(p) {

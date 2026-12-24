@@ -204,7 +204,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .fitrow{display:flex;align-items:center;gap:14px;border:1px solid rgba(75,146,241,.45);background:rgba(75,146,241,.09);border-radius:11px;padding:9px 10px 9px 14px;font-size:13px;line-height:1.45;color:var(--ink2)}.fitrow p{margin:0;flex:1}.fitrow b{color:var(--ink)}.fitrow .btn{flex:none}.fitrow.done{border-color:var(--line2);background:rgba(255,255,255,.03)}[data-fit]:empty{display:none}
 .crewrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cstep{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line2);border-radius:11px;padding:6px 6px 6px 12px;background:rgba(255,255,255,.02);font-size:13px;line-height:1.25;color:var(--ink2)}.cstep>div{display:flex;align-items:center}.cstep b{min-width:26px;text-align:center;font:600 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}.cstep button{all:unset;cursor:pointer;width:26px;height:30px;border-radius:7px;text-align:center;font:500 18px/30px var(--body);color:var(--ink2)}.cstep button:hover{background:rgba(255,255,255,.1);color:var(--ink)}.cstep button:focus-visible{outline:2px solid var(--acc)}.cstep button:disabled{opacity:.3;pointer-events:none}
 .goalrow{display:flex;gap:10px 28px;flex-wrap:wrap}.goalrow .lb{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}.goalrow .seg button{padding:8px 12px;font-weight:600}.goalrow .seg button[aria-pressed=true]{background:var(--acc);color:#0b1018}
-.stfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}.stfoot p{margin:0 auto 0 0;color:var(--ink2);font-size:13.5px;line-height:1.5}.stfoot p b{color:var(--ink)}
+.stfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}.stfoot p{margin:0 auto 0 0;color:var(--ink2);font-size:13.5px;line-height:1.5}.stfoot p b{color:var(--ink)}.stnow{display:block}
 .stfoot .go{font-size:16px;padding:12px 22px;border-radius:10px}
 .need{margin-top:9px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.035);font-size:13px;color:var(--ink2);line-height:1.5}.need .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.need b{color:var(--ink)}
 .dash .lead{margin:0 0 10px;font-size:13px;color:var(--ink2)}.dash .lead b{color:var(--ink)}
@@ -278,7 +278,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
   .transport{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}.transport .track{order:9;flex:1 0 100%;margin:0}.transport .seg{margin-left:auto}.transport .btn,.transport .seg button{padding:9px 10px}
   .tabs .tools{margin-left:8px}.live{padding:10px 12px 20px}.dash{padding:12px}
   .stbox.duo{height:auto;padding:16px 14px}.duh{flex-wrap:wrap;gap:10px}.duh>div{flex:1 1 100%}.duh .sp{display:none}.duh label{flex:1}.dug{grid-template-columns:minmax(0,1fr)}.duc{flex:none;height:260px}.dun b{font-size:26px}.dun{grid-template-columns:repeat(3,auto)}.dud{max-height:none}.dub{flex-wrap:wrap;position:sticky;bottom:0;background:#131417;padding:10px 0}.dub .track{flex:1 1 90px}
-  .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.dgrid{grid-template-columns:minmax(0,1fr);gap:20px}.dneed summary{grid-template-columns:minmax(0,1fr) auto 12px}.dneed summary span{grid-column:1/-1;grid-row:2}.stfoot p{display:none}.stfoot .btn{flex:1;justify-content:center;padding:12px}
+  .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.dgrid{grid-template-columns:minmax(0,1fr);gap:20px}.dneed summary{grid-template-columns:minmax(0,1fr) auto 12px}.dneed summary span{grid-column:1/-1;grid-row:2}.stfoot p{display:none}.stfoot p:has(.stnow){display:block;flex:1 1 100%;font-size:0}.stnow{font-size:13.5px}.stfoot .btn{flex:1;justify-content:center;padding:12px}
   .btn{padding:9px 12px}
   input[type=number],input[type=time],input[type=text],input[type=search],select{font-size:16px!important}}
 </style>
@@ -438,6 +438,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 <script id="core">
 /*@@CORE@@*/
 </script>
+<script type="text/plain" id="known" data-core="@@CORE-ID@@">/*@@KNOWN@@*/</script>
 <script>
 /*@@MODULES@@*/
 (() => {
@@ -2006,9 +2007,20 @@ function insight(R) {
   return out.join(' ');
 }
 /* ================= whole days in the background: web workers, or slices of this page's time without them ================= */
+/* The days behind the sample's business case were run beforehand (tools/warehouse/known.js) and come with the page, so the first answer on the sample is there at once.
+   A day is looked up by everything that goes into it; whatever is not there runs live, and so does everything on a person's own data. */
+const known = (() => {
+  const text = $('#known').textContent.trim(), sigs = new WeakMap(); let days = null, wait = null;
+  const id = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+  const plain = o => JSON.stringify(o, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(9) : v), key = job => id(plain(job));
+  const sig = () => { const d = app.data; if (!sigs.has(d)) sigs.set(d, id(plain({ ...d, uid: 0 }))); return sigs.get(d); };
+  const load = () => wait = wait || (async () => { if (!text || /[?&]live\b/.test(location.search)) return; try { const b = Uint8Array.from(atob(text), c => c.charCodeAt(0)), K = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); days = K; } catch (e) { /* an older browser: it all runs live */ } })();
+  const find = job => { const r = days && isSample() && days.data === sig() && days.runs[key(job)]; return r ? structuredClone(r) : null; };
+  return { key, sig, load, find, ready: () => !!find(LAB.onDays(todayJob(), [roadDays().ks[0]])[0]) };
+})();
 const pool = (() => {
   const q = [], size = clamp((navigator.hardwareConcurrency || 4) - 1, 1, 6); let W = null, off = false, busy = false;
-  const done = (t, r) => { if (r) t.b.out[t.i] = r; if (r && t.b.each) t.b.each(t.i, r); if (--t.b.left === 0) t.b.res(t.b.out); };
+  const done = (t, r, had) => { if (r) t.b.out[t.i] = r; if (r && t.b.each) t.b.each(t.i, r, had); if (--t.b.left === 0) t.b.res(t.b.out); };
   function start() {
     if (W || off) return;
     try {
@@ -2028,8 +2040,8 @@ const pool = (() => {
     if (busy) return; busy = true; const t = q.shift(), s = LAB.build(t.job, app.data);
     const slice = () => { const t0 = performance.now(); while (performance.now() - t0 < 30 && !s.ended) s.step(0.5); if (!s.ended) return setTimeout(slice, 0); busy = false; done(t, LAB.result(s, t.job)); next(); }; slice();
   }
-  // run(jobs, each(i, result), { stop }) -> results in the order of the jobs; jobs not started when stop() turns true stay empty
-  const run = (jobs, each, o = {}) => new Promise(res => { if (!jobs.length) return res([]); const b = { out: [], left: jobs.length, each, res, o }; jobs.forEach((job, i) => q.push({ job, i, b })); next(); });
+  // run(jobs, each(i, result, had), { stop, known }) -> results in the order of the jobs; jobs not started when stop() turns true stay empty. known: days that were run beforehand may be used
+  const run = (jobs, each, o = {}) => new Promise(res => { if (!jobs.length) return res([]); const b = { out: [], left: jobs.length, each, res, o }; const H = o.known ? jobs.map(known.find) : []; jobs.forEach((job, i) => { if (!H[i]) q.push({ job, i, b }); }); next(); H.forEach((r, i) => { if (r) queueMicrotask(() => done({ i, b }, o.stop && o.stop() ? null : r, true)); }); });
   return { run, get size() { return off ? 1 : size; } };
 })();
 
@@ -2157,10 +2169,11 @@ function roadAutos() {
 // with a real order history: the busiest day, the one on screen, and days in between
 function findDays() { const r = realDay(); if (!r) return {}; const D = app.data.orders.days, at = D.indexOf(r), L = byCases(), n = L.length, pick = [r, L[n - 1], L[Math.floor(n * 0.75)], L[n >> 1], L[Math.floor(n * 0.25)]]; return { ks: [...new Set(pick)].map(d => (D.indexOf(d) - at + n) % n), volume: k => D[(at + k) % n].cases }; }
 function roadDays() { const f = findDays(); return f.ks ? { ks: f.ks.slice(0, 3), volume: f.volume } : { ks: [0, 1, 3] }; }
+// asked for a second time (again), everything runs live
 async function findBest() {
-  if (app.road && app.road.on) return; const base = todayJob(), days = roadDays(), F = app.find = { on: true, target: app.goal, base, pts: [], path: [], n: 0 };
-  const X = app.road = { on: true, halt: false, key: roadKey(), base, target: app.goal, ks: days.ks, done: 0, of: 200, R: null, opts: [] }; renderFinder(true);
-  const run = (jobs, each) => pool.run(jobs, (i, r) => { X.done++; if (each) each(i, r); paintFinder(); }, { stop: () => X.halt });
+  if (app.road && app.road.on) return; const again = !!(app.road && app.road.R && app.road.key === roadKey()), base = todayJob(), days = roadDays(), F = app.find = { on: true, target: app.goal, base, pts: [], path: [], n: 0 };
+  const X = app.road = { on: true, halt: false, key: roadKey(), base, target: app.goal, ks: days.ks, done: 0, had: 0, known: !again, of: 200, R: null, opts: [] }; renderFinder(true); if (X.known) await known.load();
+  const run = (jobs, each) => pool.run(jobs, (i, r, had) => { X.done++; if (had) X.had++; if (each) each(i, r); paintFinder(); }, { stop: () => X.halt, known: X.known });
   try {
     X.R = await LAB.road({ base, target: app.goal, ...days, ...roadAutos(), allow: app.allow, run, stop: () => X.halt, tell: e => {
       if (e.type === 'plan') { X.opts = e.options; X.of = e.runs + 120; } else if (e.type === 'ranked') Object.assign(X, { pick: e.R.pick, slot: e.R.slot });
@@ -2182,7 +2195,7 @@ const perYear = d => d * app.cost.days;
 function renderFinder(force) {
   const X = app.road; if (!force && $('#road')) return; if (!X && !force) return; const on = !!(X && X.on), stale = X && X.key !== roadKey();
   $('#v-dash').innerHTML = `<section class="panel" id="road"><div class="ctop"><h4>What would it take?</h4><span class="sp"></span><span class="msg">Orders that must leave on time</span>${goalSeg(on)}${on ? '<button class="btn" id="findStop">Stop</button>' : `<button class="btn${!X || stale ? ' pri' : ''}" id="findGo">${X ? 'Run again' : 'Run the what-ifs'}</button>`}</div>
-    <p class="lead" id="roadSay" aria-live="polite"></p><div class="bar2" id="roadBar" ${on ? '' : 'hidden'}><i></i></div><div class="steps" role="tablist" aria-label="Steps" id="steps"></div><div class="sdet" id="sdet"></div></section>`;
+    <p class="lead" id="roadSay" aria-live="polite"></p><div class="bar2" id="roadBar" ${on ? '' : 'hidden'}><i></i></div><div class="steps" role="tablist" aria-label="Steps" id="steps"></div><div class="sdet" id="sdet"></div>${stale || !hadWords(X) ? '' : `<p class="note">${hadWords(X)}</p>`}</section>`;
   sdetKey = ''; paintNow();
 }
 let finderDue = false, sdetKey = '';
@@ -2296,7 +2309,7 @@ const copyJob = j => ({ ...j, slots: undefined, set: { ...j.set }, auto: j.auto 
 const busyDay = X => { const vol = X.volume || (k => SD.dayVar(k)); return X.ks.reduce((a, k) => vol(k) > vol(a) ? k : a, X.ks[0]); };
 function runHard() {
   const X = app.road, L = caseList(); if (!L || X.hard) return; const HARD = hardDays(), H = X.hard = { on: true, r: {}, days: HARD, peak: peakMonth() }, busy = busyDay(X), jobs = L.flatMap(o => HARD.map(([, , f]) => { const j = copyJob(o.job); f(j, o.r); return LAB.onDays(j, [busy])[0]; }));
-  pool.run(jobs).then(R => { L.forEach((o, i) => { H.r[o.key] = Object.fromEntries(HARD.map(([k], q) => [k, R[i * HARD.length + q] ? R[i * HARD.length + q].onTime : null])); }); H.on = false; if (app.road === X && app.tab === 'case') renderCase(true); }).catch(e => { console.error(e); H.on = false; });
+  pool.run(jobs, null, { known: X.known }).then(R => { L.forEach((o, i) => { H.r[o.key] = Object.fromEntries(HARD.map(([k], q) => [k, R[i * HARD.length + q] ? R[i * HARD.length + q].onTime : null])); }); H.on = false; if (app.road === X && app.tab === 'case') renderCase(true); }).catch(e => { console.error(e); H.on = false; });
 }
 // the crew the chosen option needs once there are 20% more orders, and in the busiest month
 function runGrowth(K) {
@@ -2304,7 +2317,7 @@ function runGrowth(K) {
 }
 function crewAt(X, S, B, change) {
   const k = B.key; if (S[k]) return; S[k] = { on: true }; const j = copyJob(B.job); change(j);
-  LAB.crewFor({ base: j, target: X.target, ks: X.ks, volume: X.volume, lim: roadAutos().lim, run: J => pool.run(J) }).then(s => { S[k] = s ? { people: s.best.all.people, labor: s.best.all.labor, cost: s.best.all.cost, on: s.best.all.onTime, held: s.held, job: s.best.job } : { none: true }; if (app.road === X && app.tab === 'case') renderCase(true); }).catch(e => { console.error(e); S[k] = { none: true }; });
+  LAB.crewFor({ base: j, target: X.target, ks: X.ks, volume: X.volume, lim: roadAutos().lim, run: J => pool.run(J, null, { known: X.known }) }).then(s => { S[k] = s ? { people: s.best.all.people, labor: s.best.all.labor, cost: s.best.all.cost, on: s.best.all.onTime, held: s.held, job: s.best.job } : { none: true }; if (app.road === X && app.tab === 'case') renderCase(true); }).catch(e => { console.error(e); S[k] = { none: true }; });
 }
 // people as "13 to 16 pickers"
 const crewWords = (a, b) => [['pickers', 'pickers'], ['forklifts', 'reach-truck drivers'], ['receivers', 'receivers'], ['shippers', 'shippers'], ['wrappers', 'stretch wrappers']].filter(([k]) => a[k] !== b[k]).map(([k, l]) => `${l} from ${a[k]} to ${b[k]}`).join(', '), shopping = o => andList(o.buy.rows.filter(r => !/^(Integration|Contingency|Engineering|Controls)/.test(r.label)).map(r => `${r.qty > 1 ? fmt(r.qty) + ' ' : r.qty === 1 ? 'one ' : ''}${/^AS|AMR/.test(r.label) ? r.label : r.label[0].toLowerCase() + r.label.slice(1)}`));
@@ -2320,6 +2333,7 @@ function paceWords() {
   if (M) return `The crew works at your own pace (${andList(M.rows.filter(x => x.ok).map(x => `${r1(x.want)} ${{ cases: 'cases a picker', moves: 'pallets a reach truck', dock: 'pallets a dock worker' }[x.k]}`)) || 'as near as the sim gets'} an hour)${c ? ` and the sim ships ${pc1(M.onTime)} on time against your ${pc1(M.real / 100)}${c.st === 'close' ? '' : c.st === 'fair' ? ', so check the crew and truck times before you sign' : ', which is too far apart: find out why before you sign'}` : ''}.`;
   return paceSet() ? 'The pace of the crew was set by hand or on other data: match it to your own reports before you sign.' : isSample() ? '' : 'The crew works at published rates: match them to your own reports before you sign, under Is this realistic?';
 }
+const hadWords = X => X && !X.on && X.had > 0.9 * X.done ? 'The days of the sample were simulated before you opened this page, so its answer comes at once. Run again to watch them run live, as your own data does.' : '';
 const officeWords = () => { const n = app.man.agents.filter(a => a.role === 'clerk').length; return `People count the office too: ${n > 1 ? `${n} dock clerks` : 'a dock clerk'} and the supervisor.`; };
 function caseSteps(K) {   // [when, what]
   const o = K.B, a = K.T.job.set, b = o.job.set, Z = seasonNow(), pk = Z ? monthOf(Z.peakOut) : '', goal = `${pc1(o.r.onTime)} on time at ${money0(o.r.cost)} a day`, crew = crewWords(a, b), n = o.moves ? Math.round(o.moves / LAB.MOVE_H) : 0;
@@ -2403,7 +2417,7 @@ function renderCase(force) {
       <div><small>${B.held ? 'Recommended' : 'Closest to the goal'}</small><b>${esc(B.name)}</b><span>${S.none ? esc(B.how) : `${esc(B.how)}. ${money(B.m.spent)} to start: ${startWords(B)}.`}</span>${S.none || K.stale ? '' : '<button class="btn duob" data-duo><svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 .8 13 7 3 13.200z"/></svg>Watch it next to today</button>'}</div>
       <div><small>Pays back in</small><b>${S.none ? '—' : B.m.pay == null ? 'It does not' : monthsWord(B.m.pay)}</b><span>${S.none ? '' : `Worth ${money(B.m.npv)} over ${A.years} years in today's money, at ${A.disc}% a year.`}</span></div></div>
     <div class="tablewrap tall"><table class="opt3 caset"><thead><tr><th>Option</th><th class="r">On time</th><th class="r">People</th><th class="r">To start</th><th class="r">Running cost a year</th><th class="r">Late charges a year</th><th class="r">Better than today, a year</th><th class="r">Pays back in</th></tr></thead><tbody>${L.map(o => rowOf([`<b>${esc(o.name)}</b><small>${esc(o.how)}</small>`, `<span class="${o.held ? 'good' : 'bad'}">${pc1(o.r.onTime)}</span>`, Math.round(o.r.people), o === T ? '$0' : money(o.m.spent), money(o.m.run), money(o.m.late), o === T ? '' : signed(o.m.gain), o === T ? '' : monthsWord(o.m.pay)], o === B)).join('')}</tbody></table></div>
-    <p class="note">${officeWords()}</p>${[askWords(K), bridgeWords(K)].filter(Boolean).map(w => `<p class="note">${esc(w)}</p>`).join('')}${K.up ? `<p class="note">${esc(upWords(K))}</p>` : ''}
+    <p class="note">${officeWords()} ${hadWords(K.stale ? null : app.road)}</p>${[askWords(K), bridgeWords(K)].filter(Boolean).map(w => `<p class="note">${esc(w)}</p>`).join('')}${K.up ? `<p class="note">${esc(upWords(K))}</p>` : ''}
     <div class="sdet case2"><div><h5>Money ahead of doing nothing</h5>${caseChart(K)}<p class="note">Everything is paid at the start, and nothing comes back until the option runs.${L.some(o => o !== T && o !== B && o.m.pay == null) ? ` Not shown, because ${L.filter(o => o !== T && o !== B && o.m.pay == null).length > 1 ? 'they never catch' : 'it never catches'} up within ${A.years} years: ${esc(andList(L.filter(o => o !== T && o !== B && o.m.pay == null).map(o => plainName(o))))}.` : ''}</p></div>
       <div><h5>What if the numbers are off?</h5><div class="tablewrap"><table class="opt3"><thead><tr><th></th><th>Best choice then</th><th class="r">${esc(S.none ? 'Pays back in' : 'This one pays back in')}</th></tr></thead><tbody>${K.test.map(t => `<tr><td>${t.name}</td><td class="${t.same ? 'good' : 'warnc'}">${t.same ? 'Still this one' : esc(t.best.name)}</td><td class="r">${S.none ? '' : monthsWord(t.pay)}</td></tr>`).join('')}</tbody></table></div>
       ${turnRows(K).length ? `<h5 style="margin-top:18px">When would automation win?</h5><div class="tablewrap"><table class="opt3"><thead><tr><th>One of these is enough</th><th class="r">Now</th><th class="r">It wins at</th></tr></thead><tbody>${turnRows(K).map(r => rowOf([r[0], r[1], `<b>${r[2]}</b>`])).join('')}</tbody></table></div><p class="note">For ${esc(plainName(K.turn.b))}, against ${esc(K.turn.a.name.toLowerCase())}. The first line is the price to ask vendors for.</p>` : turnRoom(K) ? `<p class="note">${esc(turnRoom(K))}</p>` : ''}
@@ -2413,7 +2427,7 @@ function renderCase(force) {
     <details class="sdet" id="caseNums" ${open ? 'open' : ''}><summary>The numbers behind it, ${CASE.META.filter(([k]) => app.kase[k] != null).length} of ${CASE.META.length} changed by you</summary><p class="note">Labor, racks and equipment prices are under Manual vs automated. Not counted: lost customers and used equipment you could sell.</p><div class="casen">${CASE.META.map(([k, l, u, , lo, hi, st, src, why, see]) => `<label><span>${esc(l)}<small>${app.kase[k] != null ? '<em class="own">yours</em>' : k === 'value' && valueOfCases() != null ? '<em class="own">from your products</em>' : src ? `<a href="${CASE.SOURCES[src][1]}" target="_blank" rel="noopener" title="${esc(CASE.SOURCES[src][0])}">published</a>` : 'assumption'}${why ? ` · ${see ? `<a href="${CASE.SOURCES[see][1]}" target="_blank" rel="noopener" title="${esc(CASE.SOURCES[see][0])}">${esc(why)}</a>` : esc(why)}` : ''}</small></span><i><input type="number" data-kase="${k}" value="${A[k]}" min="${lo}" max="${hi}" step="${st}"> ${esc(u)}</i></label>`).join('')}</div>${Object.keys(app.kase).length ? '<button class="btn" id="caseReset">Back to the starting numbers</button>' : ''}</details></section>`;
   $('#v-dash').scrollTop = oldTop;
 }
-function paintCaseRun() { const X = app.road, el = $('#caseRun'); if (!el) return; if (!X) el.textContent = 'Runs your days as they are and with every option, then puts the results in money. About a minute.'; else if (X.err) el.textContent = 'Something went wrong while running the days. Try again.'; else if (X.on) { el.textContent = `Simulated ${fmt(X.done)} days so far. The floor keeps running meanwhile.`; $('#caseBar i').style.width = Math.round(100 * Math.min(0.97, X.done / Math.max(X.of, X.done + 12))) + '%'; } else el.textContent = 'Stopped before every option had run.'; }
+function paintCaseRun() { const X = app.road, el = $('#caseRun'); if (!el) return; if (!X) el.textContent = 'Runs your days as they are and with every option, then puts the results in money. ' + (known.ready() ? 'The sample is ready at once; your own data takes a minute or two.' : 'It takes a minute or two.'); else if (X.err) el.textContent = 'Something went wrong while running the days. Try again.'; else if (X.on) { el.textContent = `Simulated ${fmt(X.done)} days so far. The floor keeps running meanwhile.`; $('#caseBar i').style.width = Math.round(100 * Math.min(0.97, X.done / Math.max(X.of, X.done + 12))) + '%'; } else el.textContent = 'Stopped before every option had run.'; }
 $('#v-dash').addEventListener('change', e => { const k = e.target.dataset.kase; if (!k) return; const M = CASE.META.find(m => m[0] === k), v = +e.target.value; if (e.target.value === '' || !isFinite(v)) delete app.kase[k]; else app.kase[k] = clamp(v, M[4], M[5]); if (app.kase[k] === caseBase()[k]) delete app.kase[k]; saveCase(); renderCase(true); const f = $(`[data-kase="${k}"]`); if (f) f.focus({ preventScroll: true }); });
 function saveCase() { try { localStorage.setItem('whs.case', JSON.stringify(app.kase)); } catch (e) {} }
 $('#v-dash').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.goCase != null) setTab('case'); else if (b.id === 'caseMatch') openReal('match'); else if (b.id === 'caseOwn') openData(); else if (b.id === 'casePrint') openCase(); else if (b.id === 'caseXlsx') caseBook(); else if (b.id === 'caseReset') { app.kase = {}; saveCase(); renderCase(true); } else if (b.dataset.caseUse) { const K = caseNow(), o = K && K.L.find(o => o.key === b.dataset.caseUse); if (o) useSetup(setupOf(o.job), o.name.toLowerCase()); } });
@@ -2854,7 +2868,7 @@ function renderStart() {
       ${app.set.scenario === 'rows' && !auto ? `<div>${mixHtml('ms')}</div>` : ''}
       ${auto ? '' : `<div class="crewrow">${CREW.map(([k, l]) => { const el = $('#' + k), v = app.set[k]; return `<div class="cstep"><span id="cs-${k}">${l}</span><div role="group" aria-labelledby="cs-${k}"><button type="button" data-g="crew" data-k="${k}" data-d="-1" aria-label="One less" ${v <= +el.min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button type="button" data-g="crew" data-k="${k}" data-d="1" aria-label="One more" ${v >= +el.max ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>`}</div></div>
     <div class="stq" data-st="goal"><div><b>3. Your goal</b><span>And the kind of day to run</span></div><div class="goalrow"><div><span class="lb">Orders that must leave on time</span>${goalSeg()}</div><div><span class="lb">Kind of day. ${SITS.find(s => s.k === app.sit).sub}</span><div class="seg" role="group" aria-label="Kind of day">${SITS.map(s => `<button type="button" data-g="sit" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join('')}</div></div></div></div>
-    <div class="stfoot"><p><b>${fmt((realDay() ? realDay().cases : d.skus.reduce((a, s) => a + s.d, 0) * sf.out) * app.set.mult)}</b> cases to ship, <b>${n}</b> people on the floor, <b>${fmt(G.stats.positions)}</b> pallet positions, <b>${app.set.nIn + app.set.nOut}</b> dock doors</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Run the day</button></div>`;
+    <div class="stfoot"><p><b>${fmt((realDay() ? realDay().cases : d.skus.reduce((a, s) => a + s.d, 0) * sf.out) * app.set.mult)}</b> cases to ship, <b>${n}</b> people on the floor, <b>${fmt(G.stats.positions)}</b> pallet positions, <b>${app.set.nIn + app.set.nOut}</b> dock doors${known.ready() ? '<span class="stnow">Short on time? <button type="button" class="lk" data-a="case">Go straight to the finished business case for the sample</button></span>' : ''}</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Run the day</button></div>`;
   $('#stbox').scrollTop = keep;
 }
 function openStart() { app.starting = true; app.bg = 0; setPlay(false); openPanel(null); closePop(); renderStart(); $('#start').hidden = false; $('#stbox [data-a=go]').focus({ preventScroll: true }); }
@@ -2863,7 +2877,7 @@ $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('change', e => { const k = e.target.dataset.rows; if (!k) return; setRows(k, +e.target.value || 0); renderScen(); renderStart(); $(`#stbox [data-rows="${k}"]`).focus({ preventScroll: true }); });
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
-  if (a === 'cad') return; if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
+  if (a === 'cad') return; if (a === 'tour') return showAround(); if (a === 'case') { closeStart(); setTab('case'); findBest(); return renderCase(true); } if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
   if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { pickScen(k); renderScen(); } else if (g === 'rows') { setRows(k, SITE.fitRows(layoutSet())[k] + +d); renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
@@ -3000,8 +3014,9 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 // 3D unless the browser cannot draw it or the person chose 2D before. ?go opens straight on the running floor, ?view=2d or 3d picks the view.
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
+if (!EMBED) known.load().then(() => { if (app.tab === 'case') paintCaseRun(); if (!app.starting) return; const a = document.activeElement && document.activeElement.dataset.a; renderStart(); if (a) $(`#stbox [data-a="${a}"]`).focus({ preventScroll: true }); });
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, duo, openDuo, scoreOf, pool, LAB, todayJob, findBest, caseNow, caseNums, caseBrief, addSetup, useSetup, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, known, duo, openDuo, scoreOf, pool, LAB, todayJob, findBest, caseNow, caseNums, caseBrief, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

@@ -17,9 +17,15 @@ const WHS_VIEW3D = (() => {
   const angTo = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
   const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
+  // soft: the browser draws 3D without help from a graphics card, which is many times slower
+  let soft = false;
   function supported() {
     if (!T) return false;
-    try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; }
+    try {
+      const ask = o => document.createElement('canvas').getContext('webgl2', o); let g = ask({ failIfMajorPerformanceCaveat: true }); if (!g) { soft = true; g = ask(); } if (!g) return false;
+      const d = g.getExtension('WEBGL_debug_renderer_info'); if (d && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(g.getParameter(d.UNMASKED_RENDERER_WEBGL) || '')) soft = true;
+      const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true;
+    } catch (e) { return false; }
   }
 
   /* ---------- one mesh out of many simple shapes, with a color per shape ---------- */
@@ -158,11 +164,12 @@ const WHS_VIEW3D = (() => {
   }
 
   /* ================= the view ================= */
-  function create(canvas, api) {
-    unit();
-    const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // o.mode: 'auto', 'smooth' or 'best'; o.level: the detail that worked here last time (see detail.js)
+  function create(canvas, api, o = {}) {
+    unit(); const D = WHS_DETAIL, mode = o.mode || 'auto', from = o.level != null ? o.level : soft ? 3 : mode === 'smooth' ? 2 : 0, edges = mode === 'best' || !(soft || from >= D.LOW);
+    const renderer = new T.WebGLRenderer({ canvas, antialias: edges, powerPreference: 'high-performance' });
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
     const scene = new T.Scene(); scene.fog = new T.Fog('#c2d1dc', 700, 2200);
     const cam = new T.PerspectiveCamera(42, 1.6, 2, 4000);
     const ctl = new T.OrbitControls(cam, canvas);
@@ -177,21 +184,24 @@ const WHS_VIEW3D = (() => {
       caster: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
       lamp: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lampOff: new T.MeshLambertMaterial({ vertexColors: true }),
     };
-    const SC = WHS_SCENERY.create(T, YARD, Builder, unit), LOOK = SC.LOOK; scene.add(SC.dome);
+    const SC = WHS_SCENERY.create(T, YARD, Builder, unit), LOOK = SC.LOOK;
     const paint = c => M.paint[c] || (M.paint[c] = new T.MeshLambertMaterial({ color: c, vertexColors: true }));
     const VG = vehicleGeos(), TG = truckGeos(), roleGeo = {};
     const geoFor = (role, col) => roleGeo[role] || (roleGeo[role] = {
       veh: role === 'amr' ? VG.amr : ['forklift', 'autofork', 'agv', 'driver'].includes(role) ? VG.reach(col, role === 'autofork' || role === 'agv') : VG.jack(col), rider: VG.rider(col) });
-    const fx = new T.Group(); scene.add(fx);
+    const base = new T.Group(), mov = new T.Group(), fx = new T.Group(); mov.add(fx); scene.add(base, mov);   // what stands still, and what moves
 
     const TEX = Math.min(renderer.capabilities.maxTextureSize, Math.min(screen.width, screen.height) < 700 ? 2048 : 4096);   // phones get smaller floor pictures
-    const S = { sim: null, key: '', stat: null, w: 0, h: 0, stock: null, agents: new Map(), trucks: new Map(), doors: [], walls: [], dyn: null, tags: null, last: 0, slow: 0, good: 0, ups: 0, pr: 1, fly: null, follow: null, tour: null, user: false, cells: [], cranes: [], wrap: [], lift: new Map() };
+    const S = { sim: null, key: '', stat: null, w: 0, h: 0, stock: null, agents: new Map(), trucks: new Map(), doors: [], walls: [], dyn: null, tags: null, last: 0, n: 0, mk: 0, wake: 0, seen: {}, cast: true, fly: null, follow: null, tour: null, user: false, cells: [], cranes: [], wrap: [], lift: new Map() };
     const m4 = new T.Matrix4(), q4 = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(), col = new T.Color(), UP = new T.Vector3(0, 1, 0), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 
+    // only the part of a list that changed goes to the graphics card
+    const send = (a, from, n) => { if (!a || n <= 0) return; a.clearUpdateRanges(); a.addUpdateRange(from * a.itemSize, n * a.itemSize); a.needsUpdate = true; };
+    base.add(SC.dome);
     /* pallets that move: staged, carried, on conveyors and in trailers */
-    const DYN = 1400, dynM = SC.loads(DYN); dynM.instanceMatrix.setUsage(T.DynamicDrawUsage); dynM.userData.kind.setUsage(T.DynamicDrawUsage); dynM.castShadow = true;
+    const DYN = 1400, dynM = SC.loads(DYN); dynM.instanceMatrix.setUsage(T.DynamicDrawUsage); dynM.userData.kind.setUsage(T.DynamicDrawUsage); dynM.castShadow = dynM.userData.casts = true;
     const tagGeo = new T.BoxGeometry(3.5, 0.5, 3.72); const tagM = new T.InstancedMesh(tagGeo, new T.MeshLambertMaterial(), DYN); tagM.instanceMatrix.setUsage(T.DynamicDrawUsage); tagM.frustumCulled = false; tagM.setColorAt(0, col);
-    scene.add(dynM, tagM); let nDyn = 0, nTag = 0;
+    mov.add(dynM, tagM); let nDyn = 0, nTag = 0;
     const TINT = ['#ffffff', '#f4ead8', '#fbf5ea', '#e9dcc4', '#f1efe9', '#ded2bd'].map(c => new T.Color(c)), C_WRAP = new T.Color('#eef6fb');
     // how each product is packed, once per product list
     const lookFor = sku => { const SK = S.sim.plan.skus; if (S.lookOf !== SK) { S.lookOf = SK; S.looks = SK.map((k, i) => SC.lookOf({ i, cat: k.cat, desc: k.desc })); } return S.looks[sku] ?? LOOK.big; };
@@ -216,7 +226,7 @@ const WHS_VIEW3D = (() => {
     const dropMat = new T.MeshBasicMaterial({ color: '#ff4d42', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }), dropM = [], stopMat = new T.MeshBasicMaterial({ color: '#f6b73c', toneMapped: false }), stopM = [], issueL = [];
 
     function sprite(size) { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, sizeAttenuation: false, toneMapped: false, fog: false })); s.userData.size = size; s.renderOrder = 10; s.center.set(0.5, 0); return s; }
-    function setLabel(s, text, o = {}) { const k = text + (o.sub || '') + (o.bg || '') + (o.bar || ''); if (s.userData.k === k) return; s.userData.k = k; const e = labelTex(text, o), h = s.userData.size * e.h / 60; s.material.map = e.t; s.material.needsUpdate = true; s.userData.dim = [h * e.r, h]; sizeLabel(s); }
+    function setLabel(s, text, o = {}) { const k = text + (o.sub || '') + (o.bg || '') + (o.bar || ''); if (s.userData.k === k) return; s.userData.k = k; const e = labelTex(text, o), h = s.userData.size * e.h / 60; if (!s.material.map) s.material.needsUpdate = true; s.material.map = e.t; s.userData.dim = [h * e.r, h]; sizeLabel(s); }
     // label size in screen pixels, whatever the window height
     function sizeLabel(s) { const d = s.userData.dim; if (!d) return; const k = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(200, S.h || 600); s.scale.set(d[0] * k, d[1] * k, 1); }
 
@@ -231,7 +241,7 @@ const WHS_VIEW3D = (() => {
       for (const s of P0) { const p = s.userData.at, d = s.userData.dim; if (!p || !d) continue; const r = [p[0] - d[0] / 2, p[1] - d[1], p[0] + d[0] / 2, p[1]]; if (!s.userData.keep && hits(...r)) s.visible = false; else taken.push(r); }
     }
 
-    function dispose(g) { g.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); if (o.userData.own && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); scene.remove(g); }
+    function dispose(g) { g.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); if (o.userData.own && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g.removeFromParent(); }
     const own = m => { m.userData.own = true; return m; };
 
     /* ---------- the floor, painted once per layout ---------- */
@@ -268,19 +278,19 @@ const WHS_VIEW3D = (() => {
 
     /* ---------- everything that stands still ---------- */
     function buildStatic(sim) {
-      if (S.stat) dispose(S.stat);
-      for (const a of S.agents.values()) scene.remove(a.g); S.agents.clear(); for (const t of S.trucks.values()) scene.remove(t.g); S.trucks.clear(); S.lift.clear();
-      const G = sim.G, W = G.W, H = G.H, R = S.stat = new T.Group(), b = new Builder(), cast = new Builder(); scene.add(R);
+      if (S.stat) { dispose(S.stat); dispose(S.live); }
+      for (const a of S.agents.values()) mov.remove(a.g); S.agents.clear(); for (const t of S.trucks.values()) mov.remove(t.g); S.trucks.clear(); S.lift.clear();
+      const G = sim.G, W = G.W, H = G.H, R = S.stat = new T.Group(), b = new Builder(), cast = new Builder(), mv = S.live = new T.Group(); base.add(R); mov.add(mv);
       S.doors = []; S.walls = []; S.cells = []; S.cranes = []; S.wrap = [];
       const levels = G.auto ? G.A.AS.levels : G.levels, pitch = G.auto ? G.A.AS.pitch : G.pitch;
       const top = G.auto ? levels * pitch + 6 : (G.levels - 1) * G.pitch + 5, clear = Math.max(G.auto ? G.stats.height : (G.set.clear || 32), top) + 2; S.top = top; S.clear = clear;
 
       /* the site and what is around it */
       const siteKey = JSON.stringify([W, H, clear, G.ROAD_Y, G.GATE_X, G.STALLS, G.DOORS.map(d => [d.x, d.id]), G.aisles.map(a => a.cx), !!G.auto]);   // the same building again keeps its surroundings
-      if (S.siteKey !== siteKey) { if (S.site) dispose(S.site.g); S.siteKey = siteKey; S.site = SC.build(sim, clear, TEX); scene.add(S.site.g); }
+      if (S.siteKey !== siteKey) { if (S.site) dispose(S.site.g); S.siteKey = siteKey; S.site = SC.build(sim, clear, TEX); base.add(S.site.g); }
       /* gate */
       const gx = G.GATE_X, gz = G.ROAD_Y; b.box(gx + 1, YARD, gz - 20, gx + 10, YARD + 9, gz - 11, '#d5d9dd'); b.box(gx + 0.8, YARD + 3.6, gz - 19, gx + 10.2, YARD + 7, gz - 12, PAL.glass); b.box(gx, YARD + 9, gz - 21, gx + 11, YARD + 9.7, gz - 10, PAL.wallBand); b.box(gx - 0.5, YARD, gz - 9.6, gx + 0.5, YARD + 4, gz - 8.6, '#e8a90c'); b.box(gx - 1, YARD, gz - 22, gx + 12, YARD + 0.5, gz - 9.8, PAL.curb);
-      const arm = new T.Group(), ab = new Builder(); for (let k = 0; k < 8; k++) ab.box(-0.2, -0.25, k * 2.1, 0.2, 0.25, k * 2.1 + 2.1, k % 2 ? '#f3f3f3' : '#d03b3b'); arm.add(new T.Mesh(ab.geo(), M.vc)); arm.position.set(gx, YARD + 3.6, gz - 9); R.add(arm); S.arm = arm;
+      const arm = new T.Group(), ab = new Builder(); for (let k = 0; k < 8; k++) ab.box(-0.2, -0.25, k * 2.1, 0.2, 0.25, k * 2.1 + 2.1, k % 2 ? '#f3f3f3' : '#d03b3b'); arm.add(new T.Mesh(ab.geo(), M.vc)); arm.position.set(gx, YARD + 3.6, gz - 9); mv.add(arm); S.arm = arm;
       /* slab and walls */
       b.box(-1, YARD, -1, W + 1, 0, H, PAL.slab);
       const fl = own(new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshLambertMaterial({ map: floorTex(G, sim) }))); fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2, DECK, H / 2); fl.receiveShadow = true; R.add(fl);
@@ -298,9 +308,9 @@ const WHS_VIEW3D = (() => {
       /* dock doors: seal, sign, light, panel */
       for (const d of G.DOORS) {
         b.box(d.x - 5.4, -0.6, H, d.x - 4.4, 10.8, H + 1, PAL.dark); b.box(d.x + 4.4, -0.6, H, d.x + 5.4, 10.8, H + 1, PAL.dark); b.box(d.x - 5.4, 9.8, H, d.x + 5.4, 11, H + 1, PAL.dark); b.box(d.x - 3, -2.2, H, d.x - 1.8, -0.4, H + 0.8, PAL.dark); b.box(d.x + 1.8, -2.2, H, d.x + 3, -0.4, H + 0.8, PAL.dark);
-        const pb = new Builder(); for (let k = 0; k < 5; k++) pb.box(d.x - 4.4, k * 2, H - 0.6, d.x + 4.4, k * 2 + 1.92, H - 0.35, d.kind === 'in' ? '#c9c5ee' : '#c3d6ee'); const panel = new T.Mesh(pb.geo(), M.vc); R.add(panel);
+        const pb = new Builder(); for (let k = 0; k < 5; k++) pb.box(d.x - 4.4, k * 2, H - 0.6, d.x + 4.4, k * 2 + 1.92, H - 0.35, d.kind === 'in' ? '#c9c5ee' : '#c3d6ee'); const panel = new T.Mesh(pb.geo(), M.vc); mv.add(panel);
         const c0 = d.kind === 'in' ? '#6f63d6' : '#2a6fc4'; for (const s of [0, 1]) { const sg = own(board(`${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, 7, 2.2, c0, '#ffffff')); sg.position.set(d.x, 12.2, s ? H + 0.12 : H - 0.95); if (!s) sg.rotation.y = Math.PI; R.add(sg); }
-        const lm = own(new T.Mesh(new T.BoxGeometry(0.9, 0.9, 0.5), new T.MeshBasicMaterial({ color: '#2fd07a', toneMapped: false }))); lm.position.set(d.x + 5.9, 8, H + 0.4); const l2 = new T.Mesh(lm.geometry, lm.material); l2.position.set(d.x + 5.4, 8, H - 1); R.add(lm, l2);
+        const lm = own(new T.Mesh(new T.BoxGeometry(0.9, 0.9, 0.5), new T.MeshBasicMaterial({ color: '#2fd07a', toneMapped: false }))); lm.position.set(d.x + 5.9, 8, H + 0.4); const l2 = new T.Mesh(lm.geometry, lm.material); l2.position.set(d.x + 5.4, 8, H - 1); mv.add(lm, l2);
         S.doors.push({ d, panel, lm, open: 0 });
       }
       /* offices */
@@ -332,9 +342,9 @@ const WHS_VIEW3D = (() => {
 
       const sm = S.stockMesh = SC.loads(spots.length, spots.length <= 16000); sm.instanceMatrix.setUsage(T.DynamicDrawUsage);
       // a colored strip on the beam over each pick face shows how fast the product moves (class A to D)
-      const nf = spots.filter(s => s.face); if (nf.length) { const st = S.strip = own(new T.InstancedMesh(new T.BoxGeometry(0.14, 0.62, 3.5), new T.MeshLambertMaterial(), nf.length)); st.frustumCulled = false; nf.forEach((s, i) => { s.strip = i; const L = s.loc.bay.line; st.setMatrixAt(i, m4.makeTranslation(L.side === 'W' ? L.x1 + 0.12 : L.x0 - 0.12, G.pitch - 0.3, s.z)); st.setColorAt(i, col.set(PAL.dark)); }); R.add(st); } else S.strip = null;
+      const nf = spots.filter(s => s.face); if (nf.length) { const st = S.strip = own(new T.InstancedMesh(new T.BoxGeometry(0.14, 0.62, 3.5), new T.MeshLambertMaterial(), nf.length)); st.frustumCulled = false; nf.forEach((s, i) => { s.strip = i; const L = s.loc.bay.line; st.setMatrixAt(i, m4.makeTranslation(L.side === 'W' ? L.x1 + 0.12 : L.x0 - 0.12, G.pitch - 0.3, s.z)); st.setColorAt(i, col.set(PAL.dark)); }); R.add(st); } else S.strip = null; sm.renderOrder = -2;
       S.stock = { spots, st: new Float32Array(spots.length).fill(-1), at: 0 }; R.add(sm);
-      const mesh = new T.Mesh(b.geo(), M.vc); mesh.receiveShadow = true; R.add(mesh);
+      const mesh = new T.Mesh(b.geo(), M.vc); mesh.receiveShadow = true; mesh.renderOrder = -1; R.add(mesh);
       if (cast.v) { const cm = new T.Mesh(cast.geo(), M.caster); cm.castShadow = true; R.add(cm); }
       /* the traffic map lies on the floor */
       const hp = own(new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }))); hp.rotation.x = -Math.PI / 2; hp.position.set(W / 2, 0.09, H / 2); hp.visible = false; R.add(hp); S.heat = hp; S.heatAt = 0;
@@ -347,7 +357,7 @@ const WHS_VIEW3D = (() => {
 
     function wrapper(R, b, x, z, r, w) {
       b.cyl(x, 0, 0.35, z, r + 0.5, '#3a3d44'); b.box(x + r + 0.3, 0, z - 0.9, x + r + 1.8, 9, z + 0.9, '#d5d9dd'); b.box(x + r - 0.2, 0.4, z - 0.25, x + r + 0.3, 8.8, z + 0.25, PAL.steel);
-      const roll = new Builder(); roll.cyl(0, 0, 2, 0, 0.45, '#cfe6f5'); const m = new T.Mesh(roll.geo(), M.vc); m.position.set(x + r - 0.4, 1, z); R.add(m); S.wrap.push({ m, x, z, w });
+      const roll = new Builder(); roll.cyl(0, 0, 2, 0, 0.45, '#cfe6f5'); const m = new T.Mesh(roll.geo(), M.vc); m.position.set(x + r - 0.4, 1, z); S.live.add(m); S.wrap.push({ m, x, z, w });
     }
 
     /* ---------- AS/RS: crane aisles, conveyors, pick cells ---------- */
@@ -377,13 +387,13 @@ const WHS_VIEW3D = (() => {
         for (const s of c.b) b.box(A.CELL_X.build - 2.3, 0, s.y - 2.3, A.CELL_X.build + 2.3, 0.5, s.y + 2.3, '#4b5160');
         const sg = own(board(`${sim.tech.arms ? 'ROBOT CELL' : 'STATION'} ${c.k + 1}`, 9, 2, '#d55181', '#ffffff')); sg.position.set(A.CELL_X.src + 8, 11, c.y - 13); R.add(sg); b.box(A.CELL_X.src + 7.8, 0, c.y - 13.3, A.CELL_X.src + 8.2, 10, c.y - 13.05, PAL.steel);
         if (sim.tech.arms) {
-          b.cyl(A.CELL_X.robot, 0, 2.2, c.y, 1.7, '#3a3d44'); const seg = r => { const g = new Builder(); g.box(-r, -r, 0, r, r, 1, PAL.crane); const m = new T.Mesh(g.geo(), M.vc); m.castShadow = true; R.add(m); return m; };
-          const grip = new T.Mesh(new Builder().box(-1.2, -0.5, -1.2, 1.2, 0, 1.2, '#3a3d44').geo(), M.vc); R.add(grip); S.cells.push({ c, a: seg(0.75), b: seg(0.55), w: seg(0.35), grip });
+          b.cyl(A.CELL_X.robot, 0, 2.2, c.y, 1.7, '#3a3d44'); const seg = r => { const g = new Builder(); g.box(-r, -r, 0, r, r, 1, PAL.crane); const m = new T.Mesh(g.geo(), M.vc); casts(m); S.live.add(m); return m; };
+          const grip = new T.Mesh(new Builder().box(-1.2, -0.5, -1.2, 1.2, 0, 1.2, '#3a3d44').geo(), M.vc); S.live.add(grip); S.cells.push({ c, a: seg(0.75), b: seg(0.55), w: seg(0.35), grip });
         }
       }
       for (const c of sim.cranes) {
         const g = new T.Group(), k = new Builder(); k.box(-2, 0.3, -2.8, 2, 1.4, 2.8, PAL.crane); for (const z of [-2.3, 2.3]) k.box(-0.5, 1.4, z - 0.4, 0.5, hTop + 0.6, z + 0.4, PAL.crane); k.box(-0.5, hTop, -2.3, 0.5, hTop + 0.7, 2.3, PAL.crane);
-        const mast = new T.Mesh(k.geo(), M.vc); mast.castShadow = true; const cb = new Builder(); cb.box(-2.3, -0.5, -1.9, 2.3, 0, 1.9, '#3a3d44'); cb.box(-0.4, 0, -2, 0.4, 3, -1.7, PAL.tape); const car = new T.Mesh(cb.geo(), M.vc); g.add(mast, car); g.position.x = c.a.cx; R.add(g); S.cranes.push({ c, g, car });
+        const mast = new T.Mesh(k.geo(), M.vc); casts(mast); const cb = new Builder(); cb.box(-2.3, -0.5, -1.9, 2.3, 0, 1.9, '#3a3d44'); cb.box(-0.4, 0, -2, 0.4, 3, -1.7, PAL.tape); const car = new T.Mesh(cb.geo(), M.vc); g.add(mast, car); g.position.x = c.a.cx; S.live.add(g); S.cranes.push({ c, g, car });
       }
       for (const s of G.slots) { const a = G.aisles[s.a], w = AS.rack / 2, off = (s.rear ? 1.5 : 0.5) * w, x = s.side === 'W' ? a.x0 - off : a.x1 + off; spots.push({ as: s, x, y: base + s.lvl * AS.pitch, z: s.y, h: Math.min(AS.pitch - 0.9, 3.2 + 1.1 * hash(s.i)) }); }
     }
@@ -391,7 +401,7 @@ const WHS_VIEW3D = (() => {
     /* ---------- stock: only the positions that changed are written ---------- */
     const cA = new T.Color('#5a6474'), cB = new T.Color('#f08a24'), cT = new T.Color(), cE = new T.Color(PAL.beam);
     function syncStock(sim, force) {
-      const K = S.stock, sm = S.stockMesh, view = api.view(), SK = sim.plan.skus, kd = sm.userData.kind, n = K.spots.length; let dirty = false;
+      const K = S.stock, sm = S.stockMesh, view = api.view(), SK = sim.plan.skus, kd = sm.userData.kind, n = K.spots.length; let lo = n, hi = -1;
       if (K.view !== view) { K.view = view; force = true; }
       let fill = null;
       if (view === 'res') { fill = new Map(); for (const s of K.spots) { const o = s.slot || s.as; if (!o) continue; const key = s.slot ? s.slot.bay.i * 2 + s.slot.pos : (s.as.a * 2 + (s.as.side === 'E' ? 1 : 0)) * 1000 + s.as.j; const e = fill.get(key) || [0, 0]; e[1]++; if (s.slot ? o.sku >= 0 : o.pal) e[0]++; fill.set(key, e); s.fk = key; } }
@@ -400,7 +410,7 @@ const WHS_VIEW3D = (() => {
         if (s.slot) sku = s.slot.sku; else if (s.as) sku = s.as.pal ? (s.as.pal.sku ?? 9999) : -1;
         else { const l = s.loc; if (l.sku >= 0) { const per = l.cap / l.deep; f = clamp((l.qty - s.k * per) / per, 0, 1); if (f > 0.02) sku = l.sku; f = Math.ceil(f * 5) / 5; } }
         let fr = 0; if (fill && s.fk != null) { const e = fill.get(s.fk); fr = Math.round(10 * e[0] / e[1]) / 10; }
-        const code = sku < 0 ? -2 : sku * 6 + Math.round(f * 5) + fr / 100; if (!force && K.st[i] === Math.fround(code)) continue; K.st[i] = code; dirty = true;
+        const code = sku < 0 ? -2 : sku * 6 + Math.round(f * 5) + fr / 100; if (!force && K.st[i] === Math.fround(code)) continue; K.st[i] = code; layer.stale = true; if (i < lo) lo = i; hi = i;
         if (sku < 0) { sm.setMatrixAt(i, ZERO); if (s.strip != null) S.strip.setColorAt(s.strip, cE); continue; }
         const j = 0.93 + 0.07 * hash(i * 2.3); sm.setMatrixAt(i, m4.makeScale(j, Math.max(0.9, s.h * (s.loc ? 0.2 + 0.8 * f : 1)), 0.93 + 0.07 * hash(i * 3.1)).setPosition(s.x, s.y, s.z));
         const cls = SK[sku] ? SK[sku].cls : 'D', res = view === 'res', wrapped = !s.loc && hash(i * 1.7) > 0.6;
@@ -408,28 +418,34 @@ const WHS_VIEW3D = (() => {
         if (res) s.loc ? col.copy(cA) : col.copy(cA).lerp(cB, fr); else { col.copy(TINT[(sku * 7 + i % 3) % 6]); if (view === 'pick' && s.loc) { cT.set(PAL[cls] || PAL.D); col.lerp(cT, 0.16); if (s.strip != null) S.strip.setColorAt(s.strip, cT); } }
         sm.setColorAt(i, col);
       }
-      if (dirty) { sm.instanceMatrix.needsUpdate = true; if (sm.instanceColor) sm.instanceColor.needsUpdate = true; kd.needsUpdate = true; if (S.strip) { S.strip.instanceColor.needsUpdate = true; S.strip.visible = view === 'pick'; } }
+      if (hi >= 0) { S.wake = performance.now(); for (const a of [sm.instanceMatrix, sm.instanceColor, kd]) send(a, lo, hi - lo + 1); if (S.strip) { S.strip.instanceColor.needsUpdate = true; S.strip.visible = view === 'pick'; } }
     }
 
     /* ---------- crew and vehicles ---------- */
+    const casts = m => { m.userData.casts = true; m.castShadow = S.cast; return m; };
     const FORK = new Set(['forklift', 'autofork', 'agv', 'driver']);
     function agentObj(a) {
-      let o = S.agents.get(a); if (o && o.role === a.role) return o; if (o) scene.remove(o.g);   // someone who changes jobs changes vehicle
-      const cl = api.roleColor(a.role), ge = geoFor(a.role, cl), g = new T.Group(), veh = new T.Group(), body = new T.Mesh(ge.veh, M.vc); body.castShadow = true; veh.add(body);
+      let o = S.agents.get(a); if (o && o.role === a.role) return o; if (o) mov.remove(o.g);   // someone who changes jobs changes vehicle
+      const cl = api.roleColor(a.role), ge = geoFor(a.role, cl), g = new T.Group(), veh = new T.Group(), body = new T.Mesh(ge.veh, M.vc); casts(body); veh.add(body);
       o = { g, veh, h: a.hd, fy: 0, walk: 0, role: a.role };
-      if (FORK.has(a.role)) { o.fork = new T.Mesh(VG.fork, M.vc); o.fork.castShadow = true; o.mast = new T.Mesh(VG.mast, M.vc); veh.add(o.fork, o.mast); }
-      if (!['amr', 'autofork', 'agv'].includes(a.role)) { o.rider = new T.Mesh(ge.rider, M.vc); o.rider.castShadow = true; }
-      o.lab = sprite(15); g.add(veh); if (o.rider) g.add(o.rider); g.add(o.lab); scene.add(g); S.agents.set(a, o); return o;
+      if (FORK.has(a.role)) { o.fork = new T.Mesh(VG.fork, M.vc); casts(o.fork); o.mast = new T.Mesh(VG.mast, M.vc); veh.add(o.fork, o.mast); }
+      if (!['amr', 'autofork', 'agv'].includes(a.role)) { o.rider = new T.Mesh(ge.rider, M.vc); casts(o.rider); }
+      o.lab = sprite(15); g.add(veh); if (o.rider) g.add(o.rider); g.add(o.lab); mov.add(g); S.agents.set(a, o); return o;
     }
     // the load on a vehicle; a double-length jack carries a second pallet behind the first
     function loadOn(role, p, x, y, h, fy, carriers) {
       const c = Math.cos(h), s = Math.sin(h), fk = FORK.has(role), d = role === 'amr' ? 0 : fk ? 3.5 : -3.85, up = role === 'amr' ? 1.1 : fk ? fy + 0.26 : 0.42;
       pallet(p, x + d * c, up, y + d * s, -h, carriers); if (p.pair) pallet(p.pair, x + (d - 3.9) * c, up, y + (d - 3.9) * s, -h, carriers);
     }
-    function between(o, t, x, y) { if (o.st !== t) { o.lx = o.st == null || Math.hypot(x - o.cx, y - o.cy) > 24 ? x : o.cx; o.ly = o.lx === x ? y : o.cy; o.cx = x; o.cy = y; o.st = t; } o.mx = S.mix < 1 ? lerp(o.lx, o.cx, S.mix) : x; o.my = S.mix < 1 ? lerp(o.ly, o.cy, S.mix) : y; }
+    // the page calls mark() just before the last step it takes for a picture; the picture then lies between that spot and the new one, at any speed
+    function mark(sim) {
+      if (S.sim !== sim) return; S.mk++;
+      for (const [a, o] of S.agents) { o.lx = a.x; o.ly = a.y; o.mk = S.mk; } for (const [t, o] of S.trucks) { o.lx = t.rx; o.ly = t.ry; o.lp = t.phi; o.mk = S.mk; } for (const k of S.cranes) { k.ly = k.c.y; k.mk = S.mk; }
+    }
+    function between(o, x, y) { const f = S.mix < 1 && o.mk === S.mk && Math.hypot(x - o.lx, y - o.ly) < 24; o.mx = f ? lerp(o.lx, x, S.mix) : x; o.my = f ? lerp(o.ly, y, S.mix) : y; return f; }
     function drawAgents(sim, dt, now, sel) {
       const G = sim.G, far = cam.position.distanceTo(ctl.target); let nA = 0;
-      if (S.agents.size !== sim.agents.length) for (const [a, o] of S.agents) if (!sim.agents.includes(a)) { scene.remove(o.g); S.agents.delete(a); }
+      if (S.agents.size !== sim.agents.length) for (const [a, o] of S.agents) if (!sim.agents.includes(a)) { mov.remove(o.g); S.agents.delete(a); }
       for (const a of sim.agents) {
         const o = agentObj(a), st = a.job && a.job.steps[a.si], work = a.mode === 'work' && st, fr = work && st.d > 0 ? clamp(a.stepT / st.d, 0, 1) : 0; let hd = a.hd, fy = 0;
         const lifting = work && st.kind === 'lift' && !sim.auto && FORK.has(a.role) && a.y < G.RACK_Y1 && a.y > G.RACK_Y0;
@@ -438,7 +454,7 @@ const WHS_VIEW3D = (() => {
           const H1 = (st.lvl || 0) * G.pitch, lb = st.label || ''; fy = /^Raise/.test(lb) ? H1 * fr : /^Lower/.test(lb) ? H1 * (1 - fr) : H1;
         }
         o.h += angTo(o.h, hd) * Math.min(1, dt * 9); o.fy = lifting ? lerp(o.fy, fy, Math.min(1, dt * 14)) : lerp(o.fy, 0, Math.min(1, dt * 8));
-        between(o, sim.t, a.x, a.y); const X = o.mx, Y = o.my; o.g.position.set(X, 0, Y);
+        between(o, a.x, a.y); const X = o.mx, Y = o.my; o.g.position.set(X, 0, Y);
         const moved = o.px != null ? Math.hypot(a.x - o.px, a.y - o.py) : 0; o.px = a.x; o.py = a.y; o.walk += Math.min(moved, 1.2);
         if (a.onFoot) {
           const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - X, 0, pk.y - Y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } if (pk.carry) loadOn(a.role, pk.carry, pk.x, pk.y, pk.h, 0, sim.carriers); }
@@ -465,15 +481,15 @@ const WHS_VIEW3D = (() => {
     /* ---------- trucks ---------- */
     function truckObj(t, sim) {
       let o = S.trucks.get(t); if (o) return o;
-      const g = new T.Group(), n = [...t.id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7), cl = t.kind === 'in' ? PAL.inb : sim.carriers[t.carrier].color, mk = (geo, mat, cast) => { const m = new T.Mesh(geo, mat); m.castShadow = !!cast; g.add(m); return m; };
+      const g = new T.Group(), n = [...t.id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7), cl = t.kind === 'in' ? PAL.inb : sim.carriers[t.carrier].color, mk = (geo, mat, cast) => { const m = new T.Mesh(geo, mat); if (cast) casts(m); g.add(m); return m; };
       o = { g, t }; mk(TG.under, M.vc, true); mk(TG.frame, M.vc, true); mk(TG.cab, paint(TRACTOR[Math.abs(n) % 6]), true); mk(TG.tail, M.lamp); o.band = mk(TG.band, paint(cl)); o.shell = mk(TG.shell, M.shell, true); o.roof = mk(TG.roof, M.vc, true); o.doors = mk(TG.doors, M.vc); o.lights = mk(TG.lights, M.lampOff);
-      o.lab = sprite(16); o.lab.position.set(26, 12, 0); g.add(o.lab); scene.add(g); S.trucks.set(t, o); return o;
+      o.lab = sprite(16); o.lab.position.set(26, 12, 0); g.add(o.lab); mov.add(g); S.trucks.set(t, o); return o;
     }
     function drawTrucks(sim, sel, night) {
       for (const t of sim.trucks) {
-        const on = t.ph !== 'sched' && t.ph !== 'gone'; if (!on) { const e = S.trucks.get(t); if (e) { scene.remove(e.g); S.trucks.delete(t); } continue; }
-        const o = truckObj(t, sim), dock = t.ph === 'docked', moving = !dock && t.ph !== 'yard'; between(o, sim.t, t.rx, t.ry); o.g.position.set(o.mx, 0, o.my); if (o.pt !== sim.t) { o.lp = o.pt == null || S.mix >= 1 ? t.phi : o.cp; o.cp = t.phi; o.pt = sim.t; } o.g.rotation.y = -(S.mix < 1 ? lerp(o.lp, o.cp, S.mix) : t.phi);
-        o.shell.material = dock ? M.ghost : M.shell; o.shell.castShadow = !dock; o.roof.visible = !dock; o.doors.visible = !dock; o.band.visible = !dock; o.lights.material = night > 0.35 && moving ? M.lamp : M.lampOff;
+        const on = t.ph !== 'sched' && t.ph !== 'gone'; if (!on) { const e = S.trucks.get(t); if (e) { mov.remove(e.g); S.trucks.delete(t); } continue; }
+        const o = truckObj(t, sim), dock = t.ph === 'docked', moving = !dock && t.ph !== 'yard'; const part = between(o, t.rx, t.ry); o.g.position.set(o.mx, 0, o.my); o.g.rotation.y = -(part ? o.lp + angTo(o.lp, t.phi) * S.mix : t.phi);
+        o.shell.material = dock ? M.ghost : M.shell; o.shell.castShadow = !dock && S.cast; o.roof.visible = !dock; o.doors.visible = !dock; o.band.visible = !dock; o.lights.material = night > 0.35 && moving ? M.lamp : M.lampOff;
         const list = t.kind === 'in' ? t.pallets : t.loaded, c = Math.cos(t.phi), s = Math.sin(t.phi);
         if (dock) for (let k = 0; k < Math.min(list.length, 26); k++) { const lx = 42.4 - Math.floor(k / 2) * 3.45, lz = k % 2 ? 1.95 : -1.95, it = list[k]; pallet(typeof it === 'object' && it ? it : { kind: t.kind === 'in' ? 'in' : 'out', sku: it, carrier: t.carrier, cases: 36, wrapped: t.kind === 'out' }, t.rx + lx * c - lz * s, 0.05, t.ry + lx * s + lz * c, -t.phi, sim.carriers); }
         o.lab.visible = api.labels();
@@ -488,7 +504,7 @@ const WHS_VIEW3D = (() => {
     function drawAuto(sim, dt) {
       const G = sim.G, A = G.A, by = 1.9;
       for (const it of sim.items) { const p = sim.itemPos(it); pallet(it.pal, p.x, by, p.y, 0, sim.carriers); }
-      for (const k of S.cranes) { const c = k.c, y = S.base + c.lvl * A.AS.pitch; k.g.position.z = c.y; k.car.position.y = y; if (c.carry) pallet(c.carry, c.a.cx, y + 0.05, c.y, 0, sim.carriers); c.inQ.forEach((p, i) => pallet(p, c.a.cx - 1.5, by, A.CV.pd - 0.4 + i * 3.7, 0, sim.carriers)); }
+      for (const k of S.cranes) { const c = k.c, y = S.base + c.lvl * A.AS.pitch, z = S.mix < 1 && k.mk === S.mk ? lerp(k.ly, c.y, S.mix) : c.y; k.g.position.z = z; k.car.position.y = y; if (c.carry) pallet(c.carry, c.a.cx, y + 0.05, z, 0, sim.carriers); c.inQ.forEach((p, i) => pallet(p, c.a.cx - 1.5, by, A.CV.pd - 0.4 + i * 3.7, 0, sim.carriers)); }
       if (sim.qa.pal) pallet(sim.qa.pal, A.QA3.x, by, A.QA3.y, 0, sim.carriers);
       for (const c of sim.cells) { c.src.forEach((p, i) => pallet(p, A.CELL_X.src - i * 4.4, by, c.y, 0, sim.carriers)); for (const b of c.b) if (b.pal) pallet(b.pal, A.CELL_X.build, 0.5, b.y, 0, sim.carriers, b.done ? 0.4 : 0); }
       for (const k of S.cells) {
@@ -599,41 +615,81 @@ const WHS_VIEW3D = (() => {
       return best;
     }
 
-    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.intro) { S.intro.end = shot('overview'); S.intro.P[3] = S.intro.end.p; } else if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
-    function quality(pr) {
-      S.pr = clamp(pr, 0.5, 1); S.slow = S.good = 0; const n = S.pr <= 0.75 ? 1024 : 2048; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr);
+    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; S.wake = performance.now(); renderer.setPixelRatio(D.ratio(pace.level, dpr)); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.intro) { S.intro.end = shot('overview'); S.intro.P[3] = S.intro.end.p; } else if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
+    /* on a slow computer the picture is made in two parts: what stands still is drawn once and kept, with its depth, for as long as the camera
+       rests; what moves is drawn over it every time. While the camera moves the kept part is drawn each time, with fewer pixels. */
+    const layer = {
+      rt: null, stale: true, eye: new T.Matrix4(), lens: new T.Matrix4(), k: 1, move: 0.8, at: -1e9, wait: 1500, drawn: false, moving: false,
+      drop() { if (this.rt) { this.rt.depthTexture.dispose(); this.rt.dispose(); this.rt = null; } this.stale = true; this.at = -1e9; },
+      make() {
+        renderer.getDrawingBufferSize(this.size || (this.size = new T.Vector2())); const w = this.size.x, h = this.size.y; if (this.rt && this.rt.width === w && this.rt.height === h) return; this.drop();
+        const d = new T.DepthTexture(w, h); d.minFilter = d.magFilter = T.NearestFilter; this.rt = new T.WebGLRenderTarget(w, h, { depthTexture: d, samples: D.LEVELS[pace.level].edges ? 4 : 0, generateMipmaps: false });
+        this.rt.texture.colorSpace = T.SRGBColorSpace; this.rt.texture.internalFormat = 'RGBA8'; this.rt.isXRRenderTarget = true;   // three.js then writes finished screen colors into it, with the same shaders as on the screen
+        if (!this.pane) {
+          this.mat = new T.ShaderMaterial({ uniforms: { c: { value: null }, d: { value: null }, k: { value: 1 } }, depthFunc: T.AlwaysDepth, toneMapped: false, vertexShader: 'varying vec2 q; uniform float k; void main() { q = uv * k; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }', fragmentShader: 'varying vec2 q; uniform sampler2D c, d; void main() { gl_FragColor = vec4(texture2D(c, q).rgb, 1.0); gl_FragDepth = texture2D(d, q).r; }' });
+          const m = new T.Mesh(new T.PlaneGeometry(1, 1), this.mat); m.frustumCulled = false; this.pane = new T.Scene(); this.pane.add(m);
+        }
+        this.mat.uniforms.c.value = this.rt.texture; this.mat.uniforms.d.value = d;
+      },
+      draw(now, gap) {
+        this.make(); const same = cam.matrixWorld.equals(this.eye) && cam.projectionMatrix.equals(this.lens);
+        if (this.drawn && gap > 0 && gap < 4000) { if (this.moving) this.move = clamp(this.move * (gap > 45 ? 0.88 : gap < 24 ? 1.08 : 1), 0.4, 1); else this.wait = clamp(gap * 12, 1500, 4000); }   // redrawing it costs at most a twelfth of the time
+        const go = !same || this.k < 1 || (this.stale && now - this.at > this.wait) || now - this.at > 6000; this.drawn = go; this.moving = go && !same;
+        if (go) {
+          const k = this.k = same || this.at < 0 ? 1 : this.move, w = Math.round(this.rt.width * k), h = Math.round(this.rt.height * k); this.eye.copy(cam.matrixWorld); this.lens.copy(cam.projectionMatrix); this.stale = false; this.at = now;
+          if (now - S.shAt > 2000 || S.sh <= 0) { S.sh = 1; S.shAt = now; renderer.shadowMap.needsUpdate = true; }
+          mov.visible = false; this.rt.viewport.set(0, 0, w, h); this.rt.scissor.set(0, 0, w, h); this.rt.scissorTest = true; renderer.setRenderTarget(this.rt); renderer.render(scene, cam); renderer.setRenderTarget(null); mov.visible = true;
+          this.mat.uniforms.k.value = w / this.rt.width;
+        }
+        renderer.render(this.pane, cam); renderer.autoClear = base.visible = false; renderer.render(scene, cam); renderer.autoClear = base.visible = true;
+      },
+    };
+    /* the level of detail, set by the measured time per picture */
+    const pace = D.create(from, mode, l => { detail(); api.onDetail && api.onDetail(l); });
+    function detail() {
+      const q = D.LEVELS[pace.level], n = q.sh; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+      S.cast = !q.still; mov.traverse(k => { if (k.userData.casts) k.castShadow = S.cast; }); layer.drop();
+      boards(); S.sh = 0; if (S.w) resize(S.w, S.h, S.dpr);
     }
+    // the first 36 corners are the load, the other 36 the pallet's boards
+    function boards() { const n = D.LEVELS[pace.level].wood ? Infinity : 36; dynM.geometry.setDrawRange(0, n); if (S.stockMesh) S.stockMesh.geometry.setDrawRange(0, n); }
+    detail();
     // mix: how far the picture is between the last two steps of the day (1 = at the last one), so slow speeds stay smooth
     function draw(sim, now, mix = 1) {
-      const dt = Math.min(0.1, Math.max(0.001, (now - S.last) / 1000 || 0.016)), first = !S.sim; S.last = now;
-      if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; endIntro(true); buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
+      const gap = now - S.last, dt = Math.min(0.1, Math.max(0.001, gap / 1000 || 0.016)), first = !S.sim; if (S.last && !document.hidden && !(layer.rt && layer.drawn)) pace.tick(gap); else pace.rest(); S.last = now;
+      if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; endIntro(true); buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); if (o.eye && first) { cam.position.copy(o.eye.p); ctl.target.copy(o.eye.t); S.user = true; } boards(); S.sh = 0; layer.drop(); pace.rest(); }
       S.mix = mix; if (S.wantIntro) startIntro();
-      // slower machines get fewer pixels instead of fewer frames; when it runs well again for a while the pixels come back, three times at most
-      if (dt > 0.045 && !document.hidden) { S.slow++; S.good = 0; } else { S.slow = Math.max(0, S.slow - 0.5); if (dt < 0.024) S.good++; }
-      if (S.slow > 40 && S.pr > 0.5) quality(S.pr - 0.25); else if (S.good > 300 && S.pr < 1 && S.ups < 3) { S.ups++; quality(S.pr + 0.25); }
       nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim, now);
       if (now - S.stock.at > 280 || S.stock.view !== api.view()) { S.stock.at = now; syncStock(sim); }
       if (sim.auto) drawAuto(sim, dt); else drawManual(sim);
       if (sim.auto) for (const m of dropM) m.visible = false;
       drawAgents(sim, dt, now, sel && sel.agent); drawTrucks(sim, sel && sel.truck, night);
-      dynM.count = nDyn; tagM.count = nTag; dynM.userData.kind.needsUpdate = dynM.instanceMatrix.needsUpdate = tagM.instanceMatrix.needsUpdate = true; if (dynM.instanceColor) dynM.instanceColor.needsUpdate = true; if (tagM.instanceColor) tagM.instanceColor.needsUpdate = true;
+      dynM.count = nDyn; tagM.count = nTag; for (const a of [dynM.instanceMatrix, dynM.instanceColor, dynM.userData.kind]) send(a, 0, nDyn); for (const a of [tagM.instanceMatrix, tagM.instanceColor]) send(a, 0, nTag);
       for (const k of S.doors) { const t = sim.trucks.find(q => q.door === k.d || (q.door && q.door.id === k.d.id && q.ph === 'docked')), dock = t && t.ph === 'docked'; k.open = lerp(k.open, dock ? 1 : 0, Math.min(1, dt * 4)); k.panel.position.y = k.open * 9.4; k.panel.visible = k.open < 0.97; k.lm.material.color.set(k.d.down || (sim.doors.find(q => q.id === k.d.id) || {}).down ? '#ff5247' : dock ? '#ff5247' : t && t.ph === 'back' ? '#ffb02e' : '#2fd07a'); }
       const passing = sim.trucks.some(t => (t.ph === 'drive' || t.ph === 'in') && t.rx - sim.G.RIG < sim.G.GATE_X + 4 && t.rx > sim.G.GATE_X - 2); S.arm.rotation.x = lerp(S.arm.rotation.x, passing ? -1.35 : 0, Math.min(1, dt * 5));
-      S.heat.visible = api.view() === 'heat'; if (S.heat.visible && now - S.heatAt > 600) { S.heatAt = now; const c = api.heat(sim); if (c) { if (!S.heat.material.map || S.heat.material.map.image !== c) { if (S.heat.material.map) S.heat.material.map.dispose(); S.heat.material.map = new T.CanvasTexture(c); S.heat.material.map.colorSpace = T.SRGBColorSpace; S.heat.material.needsUpdate = true; } S.heat.material.map.needsUpdate = true; } }
+      S.heat.visible = api.view() === 'heat'; if (S.heat.visible && now - S.heatAt > 600) { S.heatAt = now; const c = api.heat(sim); if (c) { if (!S.heat.material.map || S.heat.material.map.image !== c) { if (S.heat.material.map) S.heat.material.map.dispose(); S.heat.material.map = new T.CanvasTexture(c); S.heat.material.map.colorSpace = T.SRGBColorSpace; S.heat.material.needsUpdate = true; } S.heat.material.map.needsUpdate = true; layer.stale = true; } }
       /* selection */
       ring.visible = !!(sel && (sel.agent || sel.truck)); pathL.visible = false; selBox.visible = false;
-      if (ring.visible) { const p = sel.agent || pos(sel.truck); ring.position.set(p.x, sel.agent ? 0.2 : YARD + 0.3, p.y); ring.scale.setScalar(sel.agent ? (sel.agent.onFoot ? 0.7 : 1.35) : 6.2); }
+      if (ring.visible) { const p = pos(sel.agent || sel.truck); ring.position.set(p.x, sel.agent ? 0.2 : YARD + 0.3, p.y); ring.scale.setScalar(sel.agent ? (sel.agent.onFoot ? 0.7 : 1.35) : 6.2); }
       const plan = sel && sel.agent && sim.ahead ? sim.ahead(sel.agent) : null; let nd = 0;
       if (plan) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (const q of plan.pts) { if (n >= 600) break; P.setXYZ(n++, q.x, 0.4, q.y); } P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; for (const q of plan.left) { let m = stopM[nd]; if (!m) { m = new T.Mesh(UNIT.cyl, stopMat); stopM.push(m); fx.add(m); } m.visible = true; m.position.set(q.x, 0.35, q.y); m.scale.set(1.1, 0.3, 1.1); nd++; } }
       for (let i = nd; i < stopM.length; i++) stopM[i].visible = false;
       if (!plan && sel && sel.agent && sel.agent.mode === 'move' && sel.agent.path) { const a = sel.agent, P = pathGeo.attributes.position; let n = 0; P.setXYZ(n++, a.x, 0.4, a.y); for (let k = a.pi; k < a.path.length && n < 300; k++) P.setXYZ(n++, a.path[k].x, 0.4, a.path[k].y); P.needsUpdate = true; pathGeo.setDrawRange(0, n); pathL.visible = n > 1; }
       if (sel && sel.loc) { const b = sel.loc.bay, G = sim.G, l = sel.lvl || 0; selBox.visible = true; selBox.position.set((b.x0 + b.x1) / 2, (l + 0.45) * G.pitch, sel.loc.y); selBox.scale.set(b.x1 - b.x0 + 0.5, G.pitch * 0.95, G.BAY_W / 2); }
-      camera(now, dt); cam.updateMatrixWorld(); spreadLabels(); renderer.render(scene, cam);
+      camera(now, dt); cam.updateMatrixWorld(); spreadLabels(); const q = D.LEVELS[pace.level]; if (q.still) return layer.draw(now, gap); if (S.sh-- <= 0 || now - S.shAt > 2000) { S.sh = q.every - 1; S.shAt = now; renderer.shadowMap.needsUpdate = true; } renderer.render(scene, cam);
     }
+    // the picture can stay as it is: the day is paused, the camera rests and nothing was picked or changed for a second
+    function still(sim, now) {
+      const k = S.seen, a = api.selected(), n = { sim, t: sim.t, sel: a, view: api.view(), labels: api.labels(), n: (sim.issues || []).length };
+      let same = S.sim === sim && !(layer.rt && (layer.stale || layer.k < 1)) && !S.fly && !S.tour && !S.intro && !S.wantIntro && !ctl.update(); for (const q in n) if (k[q] !== n[q]) same = false;
+      S.seen = n; if (!same) S.wake = now; return now - S.wake > 1000;
+    }
+    const rest = () => { S.last = 0; };   // pictures are skipped on purpose from here: the gap says nothing about speed
+    function close() { layer.drop(); ctl.dispose(); renderer.dispose(); renderer.forceContextLoss(); }
     const dolly = k => { S.fly = null; S.user = true; const o = cam.position.clone().sub(ctl.target); o.setLength(clamp(o.length() * k, ctl.minDistance, ctl.maxDistance)); cam.position.copy(ctl.target).add(o); };
     const look = (x, y, down) => { stopAuto(); S.follow = null; S.user = true; flyTo({ p: down ? new T.Vector3(x, 50, y + 48) : new T.Vector3(x + 34, 62, y + 74),   // down: along an aisle, between the racks
        t: new T.Vector3(x, 0, y) }); };
-    return { draw, resize, pick, dolly, follow, look, tour, intro, endIntro, opening: () => !!(S.intro || S.wantIntro), preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
+    return { draw, still, rest, layer, mark, close, resize, pick, pace, edges, soft, dolly, follow, look, tour, intro, endIntro, opening: () => !!(S.intro || S.wantIntro), preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
   }
   return { create, supported };
 })();

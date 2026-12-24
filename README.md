@@ -20,7 +20,7 @@ New to it? **Show me around** is a six-stop walkthrough on the real screen that 
 
 ### 2. Watch the day run
 
-- **In 3D or as a floor plan:** follow a picker or a truck, or color the floor by storage fill or traffic.
+- **In 3D or as a floor plan:** follow a picker or a truck, or color the floor by storage fill or traffic. On a slow computer the 3D picture lowers its own detail to stay smooth; the Key has the setting.
 - **A dashboard with only what matters:** progress and projected finish by area, every departure against its cut-off, orders at risk, crew load, and one recommendation you can apply with a click.
 - **Break something:** a reach truck fails, the wrapper jams, a rush order lands, a carrier comes early. Then call temps, move people or ask a trailer to wait, and see if the shift copes.
 - **Change anything:** racks, doors, crew, picking method, walking route, pallet jacks, robots, labor standards. The same orders run again, so any difference comes from the change.
@@ -86,6 +86,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
 | `tools/warehouse/src/costs.js` | Capital, labor and payback |
 | `tools/warehouse/src/view3d.js` | The 3D floor, drawn with three.js |
+| `tools/warehouse/src/detail.js` | How much detail the 3D floor draws, from the measured time per picture |
 | `tools/warehouse/src/scenery3d.js` | What surrounds the 3D floor (sky, streets, truck court, trees, lamps) and the look of the pallet loads, all drawn from code |
 | `tools/warehouse/src/xlsx.js` | Small Excel reader and writer |
 | `tools/shared/` | Scorecard, one-page report and file checks |

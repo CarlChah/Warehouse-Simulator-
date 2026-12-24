@@ -7,6 +7,7 @@
    profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
    fit      a file that does not describe the warehouse gets a building, doors and a crew that hold its stock and ship on time
    real     people and machines work at the pace published warehouse figures describe
+   detail   the 3D floor gives up detail on slow computers only, and takes it back when it can
    small    a small site never gets an answer that is worse than what it does today
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
@@ -94,6 +95,19 @@ if (!isMainThread && workerData[0] === 'find') {
   catch (e) { parentPort.postMessage({ ok: false, name, ms: Date.now() - t0, err: e.stack.split('\n').slice(0, 4).join('\n   '), o }); }
 } else (async () => {
   const want = process.argv.slice(2), on = g => !want.length || want.includes(g); let fail = 0;
+  if (on('detail')) {
+    const DT = require(SRC + 'detail.js'), px = l => (DT.ratio(l, 2) / 2) ** 2, v = x => Math.max(16.7, x);   // a screen shows at most 60 pictures a second
+    // ms(level, seconds) is what one picture takes on a made-up computer; returns every level it went through
+    const run = (ms, o = {}) => { const c = DT.create(o.level || 0, o.mode || 'auto', l => { seen.push(l); }), seen = [c.level]; for (let t = 0; t < (o.s || 90) * 1000;) { const m = ms(c.level, t / 1000); t += m; c.tick(m); } return { seen, end: c.level, ms: c.ms }; };
+    const is = (what, r, ok) => bad(ok(r), `${what}: ${r.seen.join(' ')} at ${r.ms.toFixed(1)} ms`);
+    is('quick computer', run(() => 16.7), r => r.seen.join() === '0'); is('fast screen', run(() => 8.3), r => r.seen.join() === '0'); is('50 a second is fine', run(() => 20), r => r.seen.join() === '0');
+    let n = 0; is('a hitch now and then', run(() => ++n % 20 ? 16.7 : 90), r => r.seen.join() === '0');
+    is('slow graphics', run(l => v(8 + 32 * px(l))), r => r.end > 0 && r.ms < 24); is('very slow graphics', run(l => v(12 + 100 * px(l))), r => r.end > 1 && r.ms < 45 && r.seen.length < 8);
+    is('no graphics card', run(l => v(l > 1 ? 30 : 1200)), r => r.end > 1); is('something else is slow', run(() => 45), r => r.end === 0 && r.seen.length < 5); is('a screen of 30 a second', run(() => 33.3), r => r.end === 0 && r.seen.length < 5);
+    is('busy for a while', run((l, t) => t > 10 && t < 16 ? v(6 + 50 * px(l)) : 16.7), r => r.end === 0); is('slow last time, quick now', run(() => 16.7, { level: 3 }), r => r.end === 0);
+    is('sharpest', run(() => 400, { mode: 'best' }), r => r.seen.join() === '0'); is('smoother', run(() => 16.7, { mode: 'smooth', level: 0 }), r => r.end >= 2);
+    console.log('ok   detail: 13 made-up computers');
+  }
   if (on('routes')) {
     const G = SITE.build(D), R = E.R32(99), H = { x: G.EMPTY_STACK.x, y: G.RACK_Y1 + 20 }, f = G.RACK_Y1 + 5, r = Math.max(3, G.RACK_Y0 - 5), sum = {};
     const leg = (p, q) => p.a && p.a === q.a ? Math.abs(p.y - q.y) : Math.abs(p.x - q.x) + Math.min(Math.max(0, f - p.y) + Math.max(0, f - q.y), p.a && q.a ? p.y - r + q.y - r : Infinity);

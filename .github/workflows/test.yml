@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cases: [best, case, view3d opening quality dashboard events hostile, start around settings picking phone realistic, shift upload year automated noworkers drawing]
+        cases: [best, case, view3d opening quality dashboard events hostile, start around settings picking phone realistic, shift upload trucks year automated noworkers drawing]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

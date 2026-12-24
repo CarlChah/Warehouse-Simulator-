@@ -73,7 +73,7 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
 .colp>p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink2)}.colv{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.dneed .colv table{border-collapse:collapse;font-size:12.5px;white-space:nowrap;width:100%;margin:0}.dneed .colv th,.dneed .colv td{text-align:left;padding:5px 11px;width:auto;border-left:1px solid var(--line);color:var(--muted);font-weight:400}.colv th:first-child,.colv td:first-child{border-left:0}.dneed .colv th{color:var(--ink2);font:600 12.5px/1.35 var(--body);letter-spacing:0;text-transform:none;border-bottom:1px solid var(--line);vertical-align:bottom}.colv th em{display:block;font:600 11.5px var(--body);color:#8fb8f0}.dneed .colv .on{background:rgba(75,146,241,.1);color:var(--ink)}
 .colg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.colg label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2px 10px;align-content:center;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}.colg label small{grid-column:1/-1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.colg label.miss select{border-color:#e08a8a}.colg label small.bad{color:#f29a9a;white-space:normal}.colg i{margin-left:6px;font-style:normal;color:var(--muted);font-size:12px}.colg select{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;width:100%;min-width:0}.colg details{grid-column:1/-1;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.colg details>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.dneed .colg summary{display:list-item;cursor:pointer;padding:9px 0}.dneed .colg summary::after{content:none}.colg .wide{grid-column:1/-1;grid-template-columns:auto minmax(0,300px);justify-content:start;gap:2px 14px}.colp .btns{margin-top:12px}.dleft .msg p{margin:0 0 4px;font-size:12.5px;line-height:1.5}
-.pkl{margin:6px 0 0;font-size:12.5px}
+.trk h2{margin-top:4px}.trk .btns{margin-top:10px}.trk .note{margin:10px 0 0}.trk .tablewrap{max-height:374px}.dneed .trk table{margin:0;font-size:13px}.dneed .trk td,.dneed .trk th{width:auto;padding:5px 10px 5px 0;vertical-align:middle}.dneed .trk th{text-align:left}.trk input{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;color-scheme:dark}.trk input[type=number]{width:74px}.trk input[type=text]{width:100%;min-width:120px}.trk .btns+h2{margin-top:20px}.trki{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:var(--ink2)}.trki label{display:flex;align-items:center;gap:8px}.fitrow.warn{border-color:rgba(250,178,25,.5);background:rgba(250,178,25,.08)}.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px}.ptop h4{margin:0}.dneed details .btn{margin:0 0 12px}.pkl{margin:6px 0 0;font-size:12.5px}
 .got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
 .stbox.real{width:min(940px,100%)}.real .sub{margin-bottom:12px}.rfig{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .rfig li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 92px;gap:3px 24px;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
@@ -373,6 +373,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="shiftStart">Shift start</label><input type="time" id="shiftStart" step="900"></div>
       <div class="f"><label for="shiftEnd">Shift end</label><input type="time" id="shiftEnd" step="900"></div>
       <div class="f"><label for="early">Overtime before the shift</label><output id="o-early"></output><input type="range" id="early" min="0" max="120" step="15"></div>
+      <div class="f"><button type="button" class="btn" data-a="trucks">Change when trucks leave and come in</button></div>
       <label class="chk"><input type="checkbox" id="breaks"> Breaks and lunch (15 · 30 · 15 min, lunch in two waves)</label>
       <label class="chk"><input type="checkbox" id="putRule"> Put pallets away as soon as they are labeled, without waiting for the receipt to close</label>
       <div class="f"><label for="arrSd">Truck arrival spread (± min)</label><output id="o-arrSd"></output><input type="range" id="arrSd" min="0" max="45" step="1"></div>
@@ -5417,7 +5418,7 @@ const WHS_SIMDATA = (() => {
     if (skus.length > 6000) { R.warn('too-many', `${sheetName} has ${skus.length.toLocaleString('en-US')} SKUs; the simulator keeps the 6,000 with the most order lines.`, 'Remove inactive SKUs to model them all.', sheetName); skus.sort((a, b) => b.l - a.l); skus.length = 6000; }
     const est = skus.filter(s => s.stock === null);
     for (const s of est) s.stock = Math.max(1, Math.round(s.d * 10 / s.cpp));
-    if (est.length && hasStock) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
+    if (est.length && hasStock && est.length < skus.length) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
     else if (est.length) R.note(`${sheetName}: no "Pallets in stock" column, so stock is about 10 days of supply per SKU.`);
     return skus;
   }
@@ -5465,7 +5466,7 @@ const WHS_SIMDATA = (() => {
     let list = [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1), total = list.reduce((a, d) => a + d.lines, 0); const had = list.length;
     while (list.length > 1 && (list.length > KEEP_DAYS || total > KEEP_LINES)) total -= list.shift().lines;
     if (list.length < had) R.warn('o-days', `${name} covers ${had} days; the latest ${list.length} were kept.`, 'Two to eight weeks is plenty.', name);
-    if (added.length) R.warn('o-sku', `${name}: ${added.length.toLocaleString('en-US')} SKU${added.length > 1 ? 's' : ''} not in Products ${added.length > 1 ? 'were' : 'was'} added at ${typical} cases per pallet (${added.slice(0, 4).join(', ')}${added.length > 4 ? '…' : ''}).`, 'Add them to Products with their own cases per pallet.', name);
+    if (added.length && added.length < skus.length) R.warn('o-sku', `${name}: ${added.length.toLocaleString('en-US')} SKU${added.length > 1 ? 's' : ''} not in Products ${added.length > 1 ? 'were' : 'was'} added at ${typical} cases per pallet (${added.slice(0, 4).join(', ')}${added.length > 4 ? '…' : ''}).`, 'Add them to Products with their own cases per pallet.', name);
     if (lostCar.size) R.warn('o-car', `${name}: ${lostCar.size} carrier name${lostCar.size > 1 ? 's' : ''} not in Carriers (${[...lostCar.keys()].slice(0, 4).join(', ')}${lostCar.size > 4 ? '…' : ''}); those orders were shared out over the departures.`, 'Spell them as in the Carriers sheet.', name);
     // products with no demand of their own get it from the days kept
     const D = new Float64Array(skus.length), L = new Float64Array(skus.length); for (const d of list) for (const o of d.m.values()) for (const [i, c] of o.l) { D[i] += c; L[i]++; }
@@ -5473,12 +5474,18 @@ const WHS_SIMDATA = (() => {
     if (filled) R.note(`Cases and lines per day of ${filled.toLocaleString('en-US')} product${filled > 1 ? 's' : ''} were worked out from ${n} day${n > 1 ? 's' : ''} of orders.`);
     return { skus: skus.slice(), days: list.map(d => ({ date: d.date, cases: Math.round(d.cases), lines: d.lines, orders: [...d.m.values()].map(o => ({ id: o.id, rel: o.rel, car: o.car, lines: [...o.l] })) })) };
   }
+  // trucks in, when the file has no appointments: as many pallets come in as go out, on trucks of up to 22 pallets, evenly over the first five hours
+  function trucksIn(skus, set = {}) {
+    const pallets = skus.reduce((a, s) => a + (s.d || 0) / Math.max(1, s.cpp), 0), n = Math.max(1, Math.min(40, Math.ceil(pallets / 22))), t0 = (set.shiftStart ?? DEFAULTS.shiftStart) + 15;
+    return Array.from({ length: n }, (_, i) => ({ time: Math.round((t0 + (n > 1 ? 285 * i / (n - 1) : 45)) / 5) * 5, vendor: `Supplier ${i + 1}`, pallets: null, mode: 'live' }));
+  }
+  const inNote = L => `No Inbound sheet: ${L.length} truck${L.length > 1 ? 's' : ''} a day bring in as many pallets as go out.`;
   // departures from the carrier names on the orders, when there is no Carriers sheet: the cut-offs are spread over the shift
   function carriersFrom(R, rows, set, name) {
     const n = new Map(); for (const r of rows) if (r.car) n.set(r.car, (n.get(r.car) || 0) + r.q); if (!n.size) return null;
     const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 40), sum = top.reduce((a, x) => a + x[1], 0), t0 = (set.shiftStart ?? DEFAULTS.shiftStart) + 150, t1 = (set.shiftEnd ?? DEFAULTS.shiftEnd) - 15;
-    R.warn('o-cutoff', `No Carriers sheet: ${top.length} departure${top.length > 1 ? 's were' : ' was'} made from the carrier names on the orders, with cut-offs spread from ${hhmm(t0)} to ${hhmm(t1)}.`, 'Add a Carriers sheet with your real cut-off times.', name);
-    return top.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([c, q], i) => ({ name: c, type: '', cutoff: Math.round(t0 + (t1 - t0) * (top.length > 1 ? i / (top.length - 1) : 1)), share: q / sum, arrive: 75 }));
+    R.warn('o-cutoff', `No Carriers sheet: ${top.length} departure${top.length > 1 ? 's were' : ' was'} made from the carrier names on the orders, with cut-offs spread from ${hhmm(t0)} to ${hhmm(t1)}.`, 'Set your real cut-off times here, or add a Carriers sheet.', name);
+    return top.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([c, q], i) => ({ name: c, type: '', cutoff: Math.round((t0 + (t1 - t0) * (top.length > 1 ? i / (top.length - 1) : 1)) / 5) * 5, share: q / sum, arrive: 75 }));
   }
   function readCarriers(R, sh) {
     const { col } = U.columns(R, 'Carriers', sh.headers, CARRIER_COLS);
@@ -5650,10 +5657,10 @@ const WHS_SIMDATA = (() => {
     const kept = raw && { rows: raw, name: ordName }; let orders = null; if (raw) { if (!carriers) carriers = carriersFrom(R, raw, settings, ordName); orders = addOrders(R, raw, skus, carriers || S.carriers, ordName); if (!finishProducts(R, skus, shName, skus.some(s => s.stock !== null))) return { report: R }; orders = trim(orders, skus); }
     const used = [sh, carSh, inSh, setSh, monSh, ordSh], other = names.filter(n => !KNOWN.has(U.norm(n)) && !used.includes(sheets[n]));
     if (other.length && !slotting) R.note(`Other sheets ignored: ${other.join(', ')}.`);
-    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || S.inbound, monthly, orders, settings, own: { products: !!sh, orders: orders ? orders.days.length : 0, carriers: !!carSh && !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
+    const data = { name, skus, carriers: carriers || S.carriers, inbound: inbound || trucksIn(skus, settings), monthly, orders, settings, own: { products: !!sh, orders: orders ? orders.days.length : 0, carriers: !!carSh && !!carriers, routes: !carSh && !!carriers, inbound: !!inbound, monthly: !!monthly, settings: Object.keys(settings).length } };
     if (!monSh) R.note('No Monthly sheet: every month runs the average day and storage is sized for the average stock. Add your last 12 months to see the peak.');
     if (!carriers) R.note('No Carriers sheet: the sample\'s departures and cut-off times were used.');
-    if (!inbound) R.note('No Inbound sheet: the sample\'s inbound appointment times were used.');
+    if (!inbound) R.note(inNote(data.inbound));
     return { report: R, data, raw: kept };
   }
   function parseCsvText(text, name, opts) {
@@ -5667,10 +5674,10 @@ const WHS_SIMDATA = (() => {
     if (kind === 'orders') {   // real days for the products already loaded, or a data set of its own
       const rows = readOrders(R, t, sheet, pick), cur = opts && opts.data; if (!R.ok || !rows) return { report: R };
       const known = new Set(cur ? cur.skus.map(s => s.id.toLowerCase()) : []), S0 = sampleData(), fit = cur && cur.name !== S0.name && rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length / 2;
-      const skus = fit || rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length * 0.9 ? cur.skus.map(s => ({ ...s })) : [], mine = skus.length > 0; let carriers = mine ? cur.carriers : carriersFrom(R, rows, {}, sheet) || S0.carriers;
+      const skus = fit || rows.filter(r => known.has(r.sku.toLowerCase())).length > rows.length * 0.9 ? cur.skus.map(s => ({ ...s })) : [], mine = skus.length > 0; const own = mine ? null : carriersFrom(R, rows, {}, sheet), carriers = mine ? cur.carriers : own || S0.carriers;
       if (!mine) R.warn('no-products', 'The products were taken from the orders, at 60 cases per pallet and about 10 days of stock.', 'Upload your item list next, with the cases per pallet, and it is put together with these orders.');
-      let orders = addOrders(R, rows, skus, carriers, sheet); if (!finishProducts(R, skus, sheet, true)) return { report: R }; orders = trim(orders, skus);
-      return { report: R, data: { ...(mine ? cur : { inbound: S0.inbound, monthly: null }), name: mine && cur.name !== S0.name ? cur.name : name, skus, carriers, orders, settings: {}, own: { ...(mine ? cur.own || {} : {}), orders: orders.days.length } }, raw: { rows, name: sheet } };
+      let orders = addOrders(R, rows, skus, carriers, sheet); if (!finishProducts(R, skus, sheet, true)) return { report: R }; orders = trim(orders, skus); const inbound = mine ? cur.inbound : trucksIn(skus); if (!mine) R.note(inNote(inbound));
+      return { report: R, data: { ...(mine ? cur : { monthly: null }), inbound, name: mine && cur.name !== S0.name ? cur.name : name, skus, carriers, orders, settings: {}, own: { ...(mine ? cur.own || {} : { routes: !!own }), orders: orders.days.length } }, raw: { rows, name: sheet } };
     }
     if (kind === 'monthly') {   // seasonality for the data already loaded
       const monthly = readMonthly(R, t, sheet, opts && opts.skus, pick);
@@ -5685,10 +5692,11 @@ const WHS_SIMDATA = (() => {
       return { report: R, data: { ...cur, skus, orders, settings: {}, own: { ...(cur.own || {}), products: true, orders: orders.days.length } }, raw };
     }
     const S = sampleData();
-    R.note(`${sheet === 'CSV' ? 'A CSV holds' : 'This file holds'} Products only: the sample carriers, inbound times and settings were kept, and every month runs the average day. Upload a Monthly CSV (or the .xlsx template) to add the last 12 months.`);
-    return { report: R, data: { name, skus, carriers: S.carriers, inbound: S.inbound, monthly: null, settings: {}, own: {} } };
+    R.note(`${sheet === 'CSV' ? 'A CSV holds' : 'This file holds'} Products only: the sample's departures and settings were kept, and every month runs the average day. Upload a Monthly CSV (or the .xlsx template) to add the last 12 months.`);
+    const inbound = trucksIn(skus); R.note(inNote(inbound));
+    return { report: R, data: { name, skus, carriers: S.carriers, inbound, monthly: null, settings: {}, own: {} } };
   }
-  return { cell, SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, COLS, tableOf, colsFor, nearest, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
+  return { cell, SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, trucksIn, COLS, tableOf, colsFor, nearest, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
 })();
 
 /* Warehouse Simulator geometry (feet). One building with the dock on the south wall:
@@ -10494,7 +10502,7 @@ function renderDataHint() {
   $('#ownBtn').textContent = isSample() ? 'Use your own data' : 'Change the data'; $('#sampleBtn').hidden = isSample() && !D;
 }
 $('#newday').addEventListener('click', () => { restart(true); });
-$('#tplS').addEventListener('click', downloadTemplate); $('#ownBtn').addEventListener('click', () => openData()); $('#sampleBtn').addEventListener('click', () => setSrc('sample'));
+$('#tplS').addEventListener('click', downloadTemplate); $('#ownBtn').addEventListener('click', () => openData()); document.addEventListener('click', e => { if (e.target.closest('[data-a=trucks]')) openData('trucks'); }); $('#sampleBtn').addEventListener('click', () => setSrc('sample'));
 
 /* ---- the "your data" window: drop a file, see what it needs, see what was understood ---- */
 const NEEDS = [
@@ -10509,23 +10517,72 @@ let dataBack = null;
 // what a file can hold, sheet by sheet, and what was given
 function needHtml() {
   const d = app.data, own = d.own || {}, mine = !isSample(), D = d.orders && d.orders.days, open = new Set($$('#dbox details[data-n][open]').map(x => x.dataset.n));
-  const state = ([k, , , , say]) => mine && own[k] ? `<em class="ok">✓ ${say(own[k])}</em>` : k === 'orders' && D ? `<em class="ok">✓ ${say(D.length)}</em>` : k === 'products' && D && !mine ? '<em>sample</em>' : k === 'products' || k === 'orders' ? (mine ? `<em>${k === 'orders' ? 'not given' : own.orders ? 'from your orders' : 'sample used'}</em>` : `<em class="req">${k === 'products' ? 'needed' : 'or this'}</em>`) : `<em>${mine && (k === 'carriers' || k === 'inbound') ? 'sample used' : 'optional'}</em>`;
+  const state = ([k, , , , say]) => mine && own[k] ? `<em class="ok">✓ ${say(own[k])}</em>` : k === 'orders' && D ? `<em class="ok">✓ ${say(D.length)}</em>` : k === 'products' && D && !mine ? '<em>sample</em>' : k === 'products' || k === 'orders' ? (mine ? `<em>${k === 'orders' ? 'not given' : own.orders ? 'from your orders' : 'sample used'}</em>` : `<em class="req">${k === 'products' ? 'needed' : 'or this'}</em>`) : mine && k === 'carriers' ? `<em class="req">${own.routes ? 'check the times' : 'sample used'}</em>` : `<em>${mine && k === 'inbound' ? 'worked out' : 'optional'}</em>`;
   const cols = ([k, , C]) => C ? `<table><tbody>${C.map(c => { const soft = k === 'products' && (c.key === 'd' || c.key === 'l'); return `<tr><td>${esc(c.label)}${c.required ? `<i>${soft ? ' needed without Orders' : ' needed'}</i>` : ''}</td><td>${esc(c.what || '')}</td></tr>`; }).join('')}</tbody></table>` : '<table><tbody><tr><td>Setting, Value</td><td>The template lists every setting with its unit and allowed range. Leave out the ones you do not want to change.</td></tr></tbody></table>';
-  return `<h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names of common systems are recognized, and you can point at the columns yourself.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}</details>`).join('')}`;
+  return `<h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names of common systems are recognized, and you can point at the columns yourself.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}${n[0] === 'carriers' || n[0] === 'inbound' ? '<button type="button" class="btn" data-a="trk">Set the times here</button>' : ''}</details>`).join('')}`;
 }
+/* ---- when the trucks leave and come: what "on time" is measured against, set by hand ---- */
+app.trk = null;
+const sideHtml = () => app.file && app.file.tables ? pickHtml(app.file) : app.trk ? trkHtml() : needHtml();
+const span = L => L.length ? `${hhmm(Math.min(...L.map(c => c.cutoff)))} to ${hhmm(Math.max(...L.map(c => c.cutoff)))}` : '';
+// departures the shift cannot serve: the day ends before they leave, or they leave before anything can be picked
+const outside = (L = app.data.carriers) => ({ late: L.filter(c => c.cutoff > app.set.shiftEnd - 5), early: L.filter(c => c.cutoff < app.set.shiftStart + 75) });
+function truckCard() {
+  const d = app.data, own = d.own || {}, mine = !isSample(), n = d.carriers.length, { late } = outside(), most = Math.max(...d.carriers.map(c => c.cutoff)), some = late.length === 1 ? 'One departure leaves' : `${late.length} departures leave`;
+  if (late.length && (mine || own.carriers)) return `<div class="fitrow warn"><p><b>${some} after the shift ends at ${hhmm(app.set.shiftEnd)}.</b> The day stops there, so ${late.length === 1 ? 'it counts' : 'they count'} as leaving then.</p><button type="button" class="btn pri" data-a="trkend">End the shift at ${hhmm(endFor(most))}</button></div>`;
+  if (!mine || own.carriers) return '';
+  return `<div class="fitrow"><p><b>Your file does not say when your trucks leave.</b> ${own.routes ? `The ${n} departures come from your orders, their times (${span(d.carriers)}) are made up.` : `The ${n} departures of the sample are used.`} On time is measured against them.</p><button type="button" class="btn pri" data-a="trk">Set the times</button></div>`;
+}
+const endFor = t => Math.min(1439, Math.ceil((t + 15) / 15) * 15);
+// the departures as they are now, ready to change; those named on the orders keep their name, or the orders would lose their truck
+function openTrk() {
+  const d = app.data, D = d.orders && d.orders.days, on = new Set(D ? D.flatMap(x => x.orders.map(o => o.car)) : []), I = d.inbound.map(x => x.time), T = d.carriers.reduce((a, c) => a + c.share, 0) || 1;
+  app.trk = { car: d.carriers.map(c => ({ ...c, share: 100 * c.share / T, fixed: on.has(c.name) })), inb: { n: I.length, first: Math.min(...I), last: Math.max(...I) }, was: '' }; app.trk.was = JSON.stringify(app.trk.inb); if (app.file) app.file.tables = null; paintTrk(); const e = $('#dbox .trk input[type=time]'); if (e) e.focus({ preventScroll: true });
+}
+function paintTrk() { const b = $('#dbox .dneed'), t = b && b.querySelector('.tablewrap'), y = t ? t.scrollTop : 0; if (!b) return; b.innerHTML = sideHtml(); const u = b.querySelector('.tablewrap'); if (u) u.scrollTop = y; if (!t && app.trk && innerWidth <= 760) b.scrollIntoView({ block: 'start' }); }
+function trkHtml() {
+  const { car, inb } = app.trk, d = app.data, pal = d.skus.reduce((a, s) => a + s.d / Math.max(1, s.cpp), 0), day = d.orders ? 'Share' : 'Share of orders (%)', { late, early } = outside(car);
+  return `<div class="colp trk"><h2>When do your trucks leave?</h2><p>An order is on time when it is on its trailer at the cut-off, so these times decide the result.</p>
+    <div class="tablewrap"><table><thead><tr><th>Departure</th><th>Cut-off</th><th>Trailer at the door (min before)</th><th>${day}</th><th></th></tr></thead><tbody>${car.map((c, i) => `<tr><td>${c.fixed ? esc(c.name) : `<input type="text" maxlength="40" data-tk="name" data-i="${i}" value="${esc(c.name)}" aria-label="Name of departure ${i + 1}">`}</td><td><input type="time" data-tk="cutoff" data-i="${i}" value="${hhmm(c.cutoff)}" aria-label="Cut-off of ${esc(c.name)}"></td><td><input type="number" min="20" max="240" step="5" data-tk="arrive" data-i="${i}" value="${c.arrive || 75}" aria-label="Minutes the trailer of ${esc(c.name)} is at the door before the cut-off"></td><td>${c.fixed ? `${Math.round(c.share)}%` : `<input type="number" min="0" max="100" step="1" data-tk="share" data-i="${i}" value="${Math.round(c.share * 10) / 10}" aria-label="Share of orders of ${esc(c.name)}">`}</td><td>${c.fixed || car.length < 2 ? '' : `<button type="button" class="lk" data-a="trkdel" data-i="${i}" aria-label="Remove ${esc(c.name)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+    <div class="btns"><button type="button" class="btn" data-a="trkadd">Add a departure</button><button type="button" class="btn" data-a="trkall" data-by="-15">All 15 min earlier</button><button type="button" class="btn" data-a="trkall" data-by="15">All 15 min later</button></div>
+    ${late.length || early.length ? `<p class="note">${late.length ? `The shift ends at ${hhmm(app.set.shiftEnd)}: ${late.length === 1 ? 'one departure is' : `${late.length} departures are`} later and will count as leaving then, unless you move the end of the shift. ` : ''}${early.length ? `${early.length === 1 ? 'One departure leaves' : `${early.length} departures leave`} within 75 minutes of the start of the shift and will count as leaving at ${hhmm(app.set.shiftStart + 75)}.` : ''}</p>` : ''}
+    <h2>And when do trucks come in?</h2><p>On an average day about ${fmt(Math.max(1, Math.round(pal)))} pallets come in.</p><div class="trki">${[['n', 'Trucks a day', 'number', inb.n], ['first', 'First one at', 'time', hhmm(inb.first)], ['last', 'Last one at', 'time', hhmm(inb.last)]].map(([k, l, t, v]) => `<label>${l}<input type="${t}" ${t === 'number' ? 'min="1" max="60"' : ''} data-tk="in-${k}" value="${v}"></label>`).join('')}</div>
+    <div class="btns"><button type="button" class="btn pri" data-a="trkgo">Use these times</button><button type="button" class="btn" data-a="trkx">Leave them as they were</button>${isSample() && d.own && d.own.carriers ? '<button type="button" class="btn" data-a="trk0">Back to the sample\'s times</button>' : ''}</div></div>`;
+}
+function useTrk() {
+  const { car, inb, was } = app.trk, seen = new Set(), L = car.map((c, i) => { let n = String(c.name).trim() || `Departure ${i + 1}`; while (seen.has(n)) n += ' 2'; seen.add(n); const { fixed, ...x } = c; return { ...x, name: n }; }).sort((a, b) => a.cutoff - b.cutoff), T = L.reduce((a, c) => a + c.share, 0);
+  for (const c of L) c.share = T > 0 ? c.share / T : 1 / L.length; const keep = JSON.stringify(inb) === was, n = inb.n, a = Math.min(inb.first, inb.last), b = Math.max(inb.first, inb.last);
+  setTrucks(L, keep ? app.data.inbound : Array.from({ length: n }, (_, i) => ({ time: Math.round(n > 1 ? a + (b - a) * i / (n - 1) : a), vendor: app.data.inbound[i] && !isSample() ? app.data.inbound[i].vendor : `Supplier ${i + 1}`, pallets: null, mode: 'live' })), { carriers: true, ...(keep ? {} : { inbound: true }) });
+}
+function setTrucks(carriers, inbound, own) {
+  const fit = fitNow(); app.data = { ...app.data, uid: 0, carriers, inbound, own: own && { ...(app.data.own || {}), ...own } }; if (!own) delete app.data.own; if (fit && fit.R) { fit.key = dataKey(); fit.old = true; }
+  app.trk = null; fileMsg.innerHTML = `<p class="vr-head ok">${own ? `Set: ${carriers.length} departure${carriers.length > 1 ? 's' : ''} from ${span(carriers)}, ${inbound.length} truck${inbound.length > 1 ? 's' : ''} in.` : 'Back to the times of the sample.'} The warehouse now runs to these times.</p>`; syncSliders(); renderScen(); renderSeason(); renderDataHint(); replay(); renderData();
+}
+$('#dataBox').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a^=trk]'), a = b && b.dataset.a, K = app.trk; if (!b) return;
+  if (a === 'trk') openTrk(); else if (a === 'trkend') { app.set.shiftEnd = endFor(Math.max(...app.data.carriers.map(c => c.cutoff))); syncSliders(); replay(); renderData(); } else if (a === 'trk0') { const S = SD.sampleData(); setTrucks(S.carriers, S.inbound, null); } else if (!K) return;
+  else if (a === 'trkx') { app.trk = null; paintTrk(); } else if (a === 'trkgo') useTrk(); else if (a === 'trkdel') { K.car.splice(+b.dataset.i, 1); paintTrk(); }
+  else if (a === 'trkall') { const by = +b.dataset.by; for (const c of K.car) c.cutoff = clamp(c.cutoff + by, 0, 1439); paintTrk(); $(`#dbox [data-a=trkall][data-by="${by}"]`).focus({ preventScroll: true }); }
+  else if (a === 'trkadd') { if (K.car.length >= 40) return; const last = K.car.reduce((m, c) => Math.max(m, c.cutoff), 0); K.car.push({ name: `Departure ${K.car.length + 1}`, type: '', cutoff: Math.min(1439, last + 30), share: 100 / (K.car.length + 1), arrive: 75 }); paintTrk(); const L = $$('#dbox [data-tk=name]'); if (L.length) { L[L.length - 1].focus(); L[L.length - 1].select(); } }
+});
+$('#dataBox').addEventListener('change', e => {
+  const i = e.target, k = i.dataset.tk, K = app.trk; if (!k || !K) return; const c = K.car[+i.dataset.i], t = () => { const v = U.time(i.value); return v == null ? null : v; }, n = (lo, hi) => i.value === '' || !Number.isFinite(+i.value) ? null : clamp(+i.value, lo, hi);
+  const v = k === 'name' ? i.value.trim().slice(0, 40) : k === 'cutoff' || k === 'in-first' || k === 'in-last' ? t() : k === 'arrive' ? n(20, 240) : k === 'share' ? n(0, 100) : n(1, 60);
+  if (k.startsWith('in-')) { if (v != null) K.inb[k.slice(3)] = k === 'in-n' ? Math.round(v) : v; i.value = k === 'in-n' ? K.inb.n : hhmm(K.inb[k.slice(3)]); } else { if (v != null && v !== '') c[k] = v; i.value = k === 'cutoff' ? hhmm(c.cutoff) : k === 'share' ? Math.round(c.share * 10) / 10 : c[k]; if (k === 'cutoff') { const at = i.dataset.i; setTimeout(() => { const on = document.activeElement === i; paintTrk(); if (on) $(`#dbox [data-tk=cutoff][data-i="${at}"]`).focus({ preventScroll: true }); }); } }
+});
 function renderData() {
   const d = app.data, own = d.own || {}, mine = !isSample(), D = d.orders && d.orders.days, keep = $('#dbox [data-filemsg]'), said = keep ? keep.innerHTML : '';
   const sum = d.skus.reduce((a, s) => a + s.d, 0), got = mine || D ? `<div class="got">${[[fmt(d.skus.length), 'products'], [fmt(sum), 'cases a day'], [fmt(d.skus.reduce((a, s) => a + s.l, 0)), 'lines a day'], [D ? D.length : '0', D && D.length === 1 ? 'day of orders' : 'days of orders'], [d.carriers.length, 'departures'], [d.monthly ? d.monthly.length : 0, 'months']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
   $('#dbox').innerHTML = `<h1 id="dbTitle">Run it on your own data</h1><p class="sub">Use an export from your warehouse system. The file is read in this browser and is not sent anywhere.</p>
     <div class="dgrid"><div class="dleft">
       <button type="button" class="opt drop" data-a="pick">${`<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19V5M9.500 10.500 15 5l5.500 5.500M4 19v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4"/></svg>`}<b>Drop your file here</b><span>or click to choose one, Excel or .csv</span></button>
-      <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}<div data-fit>${fitHtml()}</div>
+      <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}${truckCard()}<div data-fit>${fitHtml()}</div>
       <div class="two"><div><button class="btn" data-a="tpl">Download the template</button></div><span>One workbook with every sheet, filled with ${mine ? 'your data' : 'the sample'} and explained. Or single files: <button class="lk" data-csv="products">products.csv</button>, <button class="lk" data-csv="orders">orders.csv</button>, <button class="lk" data-csv="monthly">monthly.csv</button>.</span>
       ${mine ? '' : `<span>No file at hand? <button class="lk" data-a="hist">Load four weeks of sample orders</button> to see how replaying real days works.</span>`}</div>${U.helpHtml()}</div>
-    <div class="dneed">${app.file && app.file.tables ? pickHtml(app.file) : needHtml()}</div></div>
+    <div class="dneed">${sideHtml()}</div></div>
     <div class="stfoot"><p>${mine || D ? `Running on <b>${mine ? esc(d.name) : 'four weeks of sample orders'}</b>` : 'Running on the <b>sample distributor</b>'}</p>${mine || D ? '<button class="btn go" data-a="sample">Back to the sample</button>' : ''}<button class="btn pri go" data-a="done">${mine || D ? 'Use this data' : 'Close'}</button></div>`;
 }
-function openData() { dataBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderData(); $('#dataBox').hidden = false; $('#dbox .drop').focus({ preventScroll: true }); }
+function openData(side) { app.trk = null; dataBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderData(); $('#dataBox').hidden = false; $('#dataBox').scrollTop = 0; $('#dbox .drop').focus({ preventScroll: true }); if (side === 'trucks') openTrk(); }
 function closeData() { $('#dataBox').hidden = true; if (app.starting) renderStart(); else if (app.dataPlay) setPlay(true); if (dataBack && dataBack.isConnected) dataBack.focus({ preventScroll: true }); else if (app.starting) $('#stbox [data-k=mine]').focus({ preventScroll: true }); }
 function sampleHistory() {
   const d = SD.sampleData(); d.orders = LAB.history(d, { ...SD.DEFAULTS }, 20, SD.SAMPLE_SEED); app.data = d; app.src = 'sample'; startReal(); fileMsg.innerHTML = '<p class="vr-head ok">Four weeks of sample orders are loaded. Close this and pick any day under Orders and data.</p>';
@@ -10583,7 +10640,7 @@ function pickHtml(F) {
 }
 function paintPick(back) {
   const F = app.file, box = $('#dbox .dneed'), v = $('#dbox .colv'), x = v ? v.scrollLeft : 0, open = $('#dbox .colp details'), was = open && open.open; if (!box) return; if (F.failed) fileMsg.innerHTML = `<p class="vr-head bad">${esc(F.f.name)} is not loaded yet.</p><p>Its column names are new to me. Say which column is which and it loads.</p>`;
-  box.innerHTML = F.tables ? pickHtml(F) : needHtml(); const d = $('#dbox .colp details'), w = $('#dbox .colv'); if (d && was) d.open = true; if (w) w.scrollLeft = x; if (!back && F.tables && innerWidth <= 760) box.scrollIntoView({ block: 'start' }); if (back) { const e = $(`#dbox [data-pk="${back}"]`); if (e) e.focus({ preventScroll: true }); } }
+  box.innerHTML = sideHtml(); const d = $('#dbox .colp details'), w = $('#dbox .colv'); if (d && was) d.open = true; if (w) w.scrollLeft = x; if (!back && F.tables && innerWidth <= 760) box.scrollIntoView({ block: 'start' }); if (back) { const e = $(`#dbox [data-pk="${back}"]`); if (e) e.focus({ preventScroll: true }); } }
 async function openPick() {   // after a load: the columns as they were read, to change
   const F = app.file; if (!F) return; try { F.tables = tablesIn(await openFile(F.f)); } catch (e) { return; }
   const N = widest(F); if (!N.length) { F.tables = null; return; } F.failed = false; F.pick = F.used && F.tables[F.used.sheet] ? F.used : pickOf(F, N.find(n => kindIn(F, n) === 'orders') || N[0]); paintPick(); const e = $('#dbox [data-pk=kind]'); if (e) e.focus({ preventScroll: true });
@@ -10642,7 +10699,7 @@ function fitHtml() {
   if (X.on) return `<div class="fitrow" role="status"><p><b>${X.set ? `${box(X.set)} for ${fmt(X.need.products)} products and ${fmt(X.need.stock)} pallets.` : 'Reading your volumes.'}</b> ${X.set ? `Now sizing the crew on ${X.day}, try ${X.n + 1}.` : ''}</p><button type="button" class="btn" data-a="fitstop">Stop</button></div>`;
   if (X.err || !X.R) return '<div class="fitrow" role="status"><p><b>That did not work.</b> Set the warehouse by hand, or try again.</p><button type="button" class="btn" data-a="fit">Try again</button></div>';
   const R = X.R, n = R.set.pickers + R.set.forklifts + R.set.receivers + R.set.shippers, w = R.need;
-  return `<div class="fitrow done" role="status"><p><b>${R.room && R.held ? 'Sized for your data.' : R.room ? 'One shift cannot ship it all; this is the closest.' : 'Your data needs more than the largest building here; this is the closest.'}</b> ${box(R.set)} for ${fmt(w.products)} products and ${fmt(w.stock)} pallets${w.peak ? ` at the peak in ${w.peak}` : ''}, ${R.set.nIn} inbound and ${R.set.nOut} outbound doors, ${n} people on the floor. On ${X.day}, ${pc1(R.r.onTime)} of orders leave on time.</p><button type="button" class="btn" data-a="fit">Size it again</button></div>`;
+  return `<div class="fitrow done" role="status"><p><b>${X.old ? 'Sized before the truck times changed.' : R.room && R.held ? 'Sized for your data.' : R.room ? 'One shift cannot ship it all; this is the closest.' : 'Your data needs more than the largest building here; this is the closest.'}</b> ${box(R.set)} for ${fmt(w.products)} products and ${fmt(w.stock)} pallets${w.peak ? ` at the peak in ${w.peak}` : ''}, ${R.set.nIn} inbound and ${R.set.nOut} outbound doors, ${n} people on the floor. On ${X.day}, ${pc1(R.r.onTime)} of orders leave on time.</p><button type="button" class="btn" data-a="fit">Size it again</button></div>`;
 }
 function paintFit() { $$('[data-fit]').forEach(e => { e.innerHTML = fitHtml(); }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a=fit],[data-a=fitstop]'); if (!b) return; if (b.dataset.a === 'fit') { app.fit = null; fitToData(); } else if (app.fit) app.fit.halt = true; });
@@ -12126,7 +12183,7 @@ function renderDash(force) {
   if (tab === 'storage') h += `<section class="panel"><h4>Storage layouts · your products in this building</h4><p class="lead">Click a row to switch the layout. Denser racking fits more pallets but leaves fewer pick faces, so slow SKUs need reserve drops, and rear pallets need honeycomb moves.</p><div class="tablewrap">${scenTable()}</div>
     <p class="note">This shift on ${esc(scenWords(app.set))}: ${fmt(app.man.k.drops)} reserve drops, ${fmt(app.man.k.honey)} honeycomb moves, picker waits ${((app.man.k.waitDrop + app.man.k.waitRep) / 60).toFixed(0)} min, aisles blocked ${(app.man.k.aisleBlk / 60).toFixed(0)} pallet-minutes.</p></section>`;
   // dock and yard
-  if (tab === 'dock') h += `<section class="panel"><h4>Dock and yard</h4><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
+  if (tab === 'dock') h += `<section class="panel"><div class="ptop"><h4>Dock and yard</h4><button type="button" class="btn" data-a="trucks">Change the truck times</button></div><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
     <canvas id="gantt" aria-label="Door and yard schedule"></canvas>
     <div class="legend" style="padding:8px 0 0"><span><i class="sw" style="background:#9085e9"></i>Inbound at a door</span>${s.carriers.map(c => `<span><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')}<span><i class="sw" style="background:rgba(250,178,25,.5)"></i>Waiting in the yard</span></div>
     <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Truck</th><th>Partner</th><th class="r">Appt</th><th class="r">Gate</th><th class="r">Door</th><th class="r">Left</th><th class="r">Turn</th></tr></thead><tbody>${s.trucks.slice().sort((x, y) => x.appt - y.appt).map(T => `<tr><td>${esc(T.id)}</td><td>${esc(T.partner)}</td><td class="r">${s.clock(T.appt)}</td><td class="r">${T.tl.gate != null ? s.clock(T.tl.gate) : '—'}</td><td class="r">${T.door ? T.door.id : T.tl.dock != null ? '✓' : '—'}</td><td class="r">${T.tl.out != null ? s.clock(T.tl.out) : '—'}</td><td class="r">${T.tl.out != null ? ((T.tl.out - T.tl.gate) / 60).toFixed(0) + ' min' : ''}</td></tr>`).join('')}</tbody></table></div></section>`;

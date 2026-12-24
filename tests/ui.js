@@ -9,6 +9,8 @@ const noOverflow = async (p, what) => { const o = await p.evaluate(() => documen
 
 const CASES = {
   async start(p) {
+    // on a small laptop the button to start and the way to the finished case are in view without scrolling
+    await p.setViewportSize({ width: 1366, height: 680 }); await go(p, '?view=2d'); const low = await p.$$eval('#stbox [data-a=go], #stbox [data-a=case]', E => E.map(e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.bottom <= innerHeight && e === x; })); assert(low.length === 2 && low.every(Boolean), 'the start buttons are below the fold on a small laptop'); await p.setViewportSize({ width: 1440, height: 900 });
     await go(p, '?view=2d'); assert(await p.isVisible('#start'), 'the start screen shows first');
     await p.click('#start [data-g=sc][data-k=double]'); await p.click('#start [data-g=sit][data-k=late]'); await p.click('#start [data-g=op][data-k=assist]');
     await p.click('#start [data-g=crew][data-k=pickers][data-d="1"]'); await p.click('#start [data-goal="0.98"]'); assert.match(await p.textContent('#start .cstep >> nth=0'), /14/);

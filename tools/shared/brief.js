@@ -35,12 +35,14 @@ const BRIEF = (() => {
 .brief-sheet .b-tab{width:100%;border-collapse:collapse;font-size:9px;font-variant-numeric:tabular-nums}.brief-sheet .b-tab th{font:600 8px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#6a6d72;text-align:left;padding:3px 6px;border-bottom:1px solid #d5d8db;background:none;position:static;white-space:nowrap}.brief-sheet .b-tab td{padding:3px 6px;border-bottom:1px solid #f0f1f2;color:#16181b;white-space:nowrap}.b-tab .r{text-align:right}.b-tab tr.hl td{background:#f4f8fe;font-weight:600}.b-tab td.bad{color:#c2410c}.b-tab td.good{color:#15803d}
 .b-foot{margin-top:10px;padding-top:6px;border-top:1px solid #e3e5e7;display:flex;justify-content:space-between;gap:16px;font-size:8.2px;color:#6a6d72}
 @media print{
-  @page{size:letter portrait;margin:0}
+  @page{size:letter portrait;margin:.42in .45in}
+  :root{color-scheme:light!important}
   html,body{background:#fff!important;height:auto!important;overflow:visible!important}
   body.brief-open>*:not(.brief-ov){display:none!important}
   .brief-ov{position:static!important;inset:auto!important;background:none!important;padding:0!important;overflow:visible!important}
   .brief-bar{display:none!important}
-  .brief-sheet{box-shadow:none!important;margin:0!important;width:8.5in!important;min-height:0!important;height:11in!important;overflow:hidden}
+  .brief-sheet{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
+  .b-sec{break-inside:avoid}.b-sec h2{break-after:avoid}
 }
 @media (max-width:860px){.brief-ov{padding:96px 8px 40px}}`;
   let ov = null, sheet = null, oldTitle = '', lastFocus = null;
@@ -48,7 +50,7 @@ const BRIEF = (() => {
     if (ov) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     ov = document.createElement('div'); ov.className = 'brief-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Design brief');
-    ov.innerHTML = `<div class="brief-bar"><span>One page, Letter size. In the print dialog choose <b>Save as PDF</b> to keep a file.</span><button type="button" class="btn pri" data-b="print">Print or save as PDF</button><button type="button" class="btn" data-b="close">Close</button></div><div class="brief-sheet"></div>`;
+    ov.innerHTML = `<div class="brief-bar"><span><span data-b-pages></span>, Letter size. In the print dialog choose <b>Save as PDF</b> to keep a file.</span><button type="button" class="btn pri" data-b="print">Print or save as PDF</button><button type="button" class="btn" data-b="close">Close</button></div><div class="brief-sheet"></div>`;
     document.body.appendChild(ov); sheet = ov.querySelector('.brief-sheet');
     ov.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && b.dataset.b === 'print') window.print(); else if (b && b.dataset.b === 'close') close(); else if (e.target === ov) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
@@ -56,6 +58,7 @@ const BRIEF = (() => {
   function open(html, opts = {}) {
     ensure(); lastFocus = document.activeElement; sheet.innerHTML = html; ov.hidden = false; ov.scrollTop = 0;
     document.body.classList.add('brief-open'); oldTitle = document.title; if (opts.file) document.title = opts.file;   // the browser uses the title as the PDF file name
+    ov.querySelector('[data-b-pages]').textContent = sheet.scrollHeight > 11.1 * 96 ? 'Two pages' : 'One page';
     ov.querySelector('[data-b="print"]').focus();
   }
   function close() { if (!ov) return; ov.hidden = true; document.body.classList.remove('brief-open'); if (oldTitle) document.title = oldTitle; if (lastFocus && lastFocus.focus) lastFocus.focus(); }

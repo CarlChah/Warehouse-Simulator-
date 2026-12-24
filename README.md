@@ -31,7 +31,7 @@ The **Improve** tab runs your days as they are, then the same days with four pic
 
 ![The Improve tab: today, then picking style, slotting, automation and what the warehouse needs](docs/improve.jpg)
 
-On the sample data, 29 people ship 81% of the orders on time today. With wave picking, two pallets a trip, the shortest walking route, 543 products moved to better places and a second stretch wrapper, 22 people ship 99.4% of them, for 23% less a day.
+On the sample data, 29 people ship 81% of the orders on time today. With wave picking, two pallets a trip, the shortest walking route, 311 products moved to better places and a second stretch wrapper, 22 people ship 99.4% of them, for 23% less a day.
 
 The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a one-page report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
 

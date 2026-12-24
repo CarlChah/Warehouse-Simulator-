@@ -275,7 +275,7 @@ if (!isMainThread && workerData[0] === 'find') {
     const R = E.R32(8), rows = ['Order,Item,Qty,Ship Date,Carrier']; for (let d = 2; d < 7; d++) for (let i = 0; i < 60; i++) rows.push(`${d}-${i >> 2},SKU${Math.floor(50 * R() ** 2)},${1 + Math.floor(R() * 8)},2026-11-0${d},C${(i >> 2) % 4}`);
     const data = SD.parseCsvText(rows.join('\n'), 'small.csv', { data: DATA }).data, job = { ...base({ orderDay: '2026-11-04', width: 250, depth: 180, nIn: 2, nOut: 2, pickers: 2, forklifts: 1, receivers: 1, shippers: 1 }), sf: 1 };
     const x = await LAB.road({ base: job, target: 0.99, ks: [0, 1], volume: () => 1, autos: {}, run: async (jobs, each) => jobs.map((j, i) => { const r = LAB.run(j, data); if (each) each(i, r); return r; }) }), t = x.today.r, a = x.all.best.all;
-    bad(t.onTime >= 0.99 && x.all.held && a.people <= t.people && a.cost <= t.cost + 1, `small: ${t.people} people for $${Math.round(t.cost)} became ${a.people} for $${Math.round(a.cost)}`); bad(x.slot.r.miles <= t.miles, 'small: the slotting it picked walks further');
+    bad(t.onTime >= 0.99 && x.all.held && a.people <= t.people && a.cost <= t.cost + 1, `small: ${t.people} people for $${Math.round(t.cost)} became ${a.people} for $${Math.round(a.cost)}`); bad(x.slot.r.miles <= t.miles, 'small: the slotting it picked walks further'); bad(x.all.best.job.set.pickers >= 2, 'small: one picker left alone, so one sick call stops the shop');
     console.log(`ok   small: ${t.people} people for $${Math.round(t.cost)} a day, ${a.people} for $${Math.round(a.cost)} after the what-ifs`);
   }
   if (on('data')) {

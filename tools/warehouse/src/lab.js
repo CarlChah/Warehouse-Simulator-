@@ -89,7 +89,7 @@ const WHS_LAB = (() => {
       return K;
     }
     const two = k => Math.min(2, job.set[k]);   // nobody ends up alone in a role, so one sick call does not stop it, unless that is how a small site already runs
-    if (on('crew')) { crew('pickers', 'picker', 1, 80); if (!(t && t.af)) crew('forklifts', 'forklift', two('forklifts'), 24); crew('receivers', 'receiver', two('receivers'), 14); crew('shippers', 'shipper', two('shippers'), 16); }
+    if (on('crew')) { crew('pickers', 'picker', two('pickers'), 80); if (!(t && t.af)) crew('forklifts', 'forklift', two('forklifts'), 24); crew('receivers', 'receiver', two('receivers'), 14); crew('shippers', 'shipper', two('shippers'), 16); }
     if (on('gear')) { crew('wrappers', 'wrapper', 1, 4); if (t && t.af) crew('autoForks', 'autofork', 1, 12, 'auto'); if (t && t.amr) crew('amrs', 'amr', 1, 10, 'auto'); if (on('trip') && job.set.pickMethod !== 'zone') pick('palTrip', [1, 2]); }
     if (on('how')) { pick('route', ['sshape', 'gap', 'best']); pick('pickMethod', ['batch', 'zone', 'wave']); pick('tripMax', [2, 4, 6, 8]); pick('placement', ['smart', 'family']); pick('putRule', ['receipt', 'pallet']); }
     return K;

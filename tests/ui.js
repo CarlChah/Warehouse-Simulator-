@@ -65,6 +65,23 @@ const CASES = {
     await p.click('#evBtn'); await p.click('.pop.ev [data-tr=rough]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.surprises.length), 7); await p.click('#sits [data-k=typical]');
   },
   // the Improve tab: every what-if runs the same days, each step explains itself, and an answer can go on the floor
+  // the business case, from the button to the printed page; the numbers behind it can be changed and are still there after a reload
+  async case(p) {
+    await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=case]'); assert.match(await p.textContent('#caseTab'), /distribution center or 3PL/); await p.click('[data-goal="0.98"]');
+    await p.click('#findGo'); await p.waitForSelector('#caseTab #findStop'); await p.waitForFunction(() => /Simulated \d+ days/.test(document.querySelector('#caseRun').textContent)); await p.waitForSelector('#casePrint', { timeout: 240000 });
+    const txt = () => p.innerText('#caseTab'), K = () => p.evaluate(() => { const K = WHS.caseNow(); return { best: K.B.key, rows: K.L.map(o => ({ key: o.key, on: o.r.onTime, held: o.held, spent: o.m.spent, gain: o.m.gain, pay: o.m.pay, late: o.m.late })) }; });
+    let s = await K(); assert.strictEqual(s.rows[0].key, 'today'); assert(s.rows.length >= 5, 'every option is on the table: ' + s.rows.map(r => r.key)); assert.strictEqual(await p.locator('.caset tbody tr').count(), s.rows.length); assert(s.rows.find(r => r.key === s.best).held, 'the one it picks reaches the goal');
+    assert.match(await txt(), /You ship \d+(\.\d)?% of orders on time and need 98%[\s\S]*Doing nothing costs\s*\$[\d.]+[KM] a year[\s\S]*Recommended[\s\S]*Pays back in/i); assert.doesNotMatch(await txt(), /NaN|undefined|Infinity/);
+    await p.waitForFunction(() => WHS.app.road.hard && !WHS.app.road.hard.on, null, { timeout: 120000 }); await p.waitForFunction(() => { const g = WHS.app.road.grow; return g && Object.values(g).every(x => x.on !== true); }, null, { timeout: 120000 }); await p.waitForTimeout(200);
+    assert.strictEqual(await p.locator('#caseTab td small', { hasText: 'running' }).count(), 0, 'every harder day has run'); assert.match(await txt(), /What if the day is harder[\s\S]*Growth[\s\S]*First steps/);
+    // a number of the person's own: worth more, so being late costs more
+    await p.click('#caseNums summary'); const late = s.rows[0].late; await p.fill('[data-kase=value]', '50'); await p.press('[data-kase=value]', 'Enter'); s = await K(); assert(Math.abs(s.rows[0].late - 2 * late) < 1, 'twice the value, twice the charges'); assert.match(await p.textContent('#caseNums'), /1 of \d+ changed by you[\s\S]*yours/);
+    await p.fill('[data-kase=share]', '999'); await p.press('[data-kase=share]', 'Enter'); assert.strictEqual(await p.inputValue('[data-kase=share]'), '100', 'within its limits'); assert(await p.isVisible('[data-kase=share]'), 'the numbers stay open');
+    await p.click('#casePrint'); const page = await p.innerText('.brief-sheet'); assert.match(page, /Business case[\s\S]*The options[\s\S]*First steps[\s\S]*Risks[\s\S]*What if the numbers are off[\s\S]*Where the numbers come from[\s\S]*set by you/i); assert.doesNotMatch(page, /NaN|undefined|Infinity/); await p.keyboard.press('Escape');
+    await p.click('[data-case-use]'); assert(await p.isVisible('#v-live'), 'the chosen option runs on the floor'); await p.click('#tabs [data-t=case]'); assert.match(await txt(), /has changed since this was worked out/);
+    await go(p); assert.strictEqual(await p.evaluate(() => WHS.app.kase.value), 50, 'kept for next time'); await p.click('#tabs [data-t=case]'); assert.match(await txt(), /Work out the case/);
+    for (const w of [1440, 760, 390]) { await p.setViewportSize({ width: w, height: 844 }); await noOverflow(p, 'business case at ' + w); }
+  },
   async best(p) {
     await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=best]'); assert.strictEqual(await p.locator('#steps .step').count(), 5); await p.click('[data-goal="0.95"]');
     await p.click('#findGo'); await p.waitForSelector('#findStop'); await p.waitForSelector('#findGo', { timeout: 200000 }); assert(await p.evaluate(() => WHS.app.road.R && !WHS.app.road.err), 'every what-if finished');
@@ -95,7 +112,7 @@ const CASES = {
     for (const v of ['dock', 'manager', 'floor']) { await p.click(`#dviews [data-v=${v}]`); assert.strictEqual(await p.locator('#kpis .k').count(), 6); assert.strictEqual(await p.locator('#panels .pn').count(), 3); }
     await p.click('#custBtn'); assert(await p.isDisabled('.pop [data-tile=wait]'), 'the seventh number waits for a free place'); await p.uncheck('.pop [data-tile=cost]'); await p.check('.pop [data-tile=wait]');
     assert.match(await p.textContent('#kpis'), /Truck wait/); assert.doesNotMatch(await p.textContent('#kpis'), /Labor cost/); await p.keyboard.press('Escape');
-    for (const t of ['best', 'cmp', 'data', 'dock', 'storage', 'year', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
+    for (const t of ['best', 'case', 'cmp', 'data', 'dock', 'storage', 'year', 'auto', 'live']) { await p.click(`#tabs [data-t=${t}]`); const n = (await p.textContent(t === 'live' ? '#v-live' : '#v-dash')).length; assert(n > 80, t + ' has content'); }
     const fit = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); assert(fit <= 0, 'everything fits one screen on a desktop');
   },
   async view3d(p) {
@@ -211,9 +228,10 @@ const CASES = {
     for (const i of [0, 1, 5]) { await p.evaluate(i => { const T = WHS.app.man.trucks[i]; if (T) WHS.app.sel = { truck: T }; }, i); await p.waitForTimeout(300); } await clean('the details card');
     for (const k of ['storage', 'tech', 'building', 'crew', 'pick', 'data', 'shift']) { await p.click(`#setbar [data-p=${k}]`); await clean(`the ${k} settings`); } await p.keyboard.press('Escape');
     for (const v of ['floor', 'dock', 'manager']) { await p.click(`#dviews [data-v=${v}]`); await clean(`the ${v} dashboard`); } await p.click('#evBtn'); await clean('the what-if list'); await p.click('.pop.ev [data-ev=late]'); await p.click('#evBtn'); await p.click('.pop.ev [data-ev=cutoff]'); await clean('an event');
-    for (const t of ['cmp', 'data', 'dock', 'storage', 'year', 'auto', 'best']) { await p.click(`#tabs [data-t=${t}]`); await p.waitForTimeout(400); await clean(`the ${t} tab`); }
+    for (const t of ['cmp', 'data', 'dock', 'storage', 'year', 'auto', 'case', 'best']) { await p.click(`#tabs [data-t=${t}]`); await p.waitForTimeout(400); await clean(`the ${t} tab`); }
     await p.click('#findGo'); await p.waitForSelector('#findStop'); await clean('the progress line'); await p.waitForSelector('#findGo', { timeout: 200000 }); assert(await p.evaluate(() => !!WHS.app.road.R && !WHS.app.road.err)); await clean('the answer');
     for (const k of ['today', 'pick', 'slot', 'auto', 'need']) { await p.click(`#steps [data-step=${k}]`); await p.waitForTimeout(150); await clean(`the ${k} step`); }
+    await p.click('#tabs [data-t=case]'); await p.waitForSelector('#casePrint'); await clean('the business case'); await p.click('#casePrint'); await p.waitForSelector('.brief-bar'); await clean('the printed case'); await p.click('.brief-bar [data-b=close]');
     await p.click('#tabs [data-t=cmp]'); await p.click('#ideas button >> nth=1'); await p.fill('.cmp .nm', evil('Mine', 'setup')); await p.press('.cmp .nm', 'Enter'); await p.waitForTimeout(300); await clean('a named setup'); await p.click('#nDays [data-n="1"]'); await clean('the comparison');
     // what the browser kept from last time is checked the same way: snippets where names, choices and numbers belong
     const keep = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('whs.setups')); return s[0]; }), spoil = (o, at) => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, spoil(v, at + k)])) : evil(o, at);
@@ -242,7 +260,7 @@ const CASES = {
   async phone(p) {
     await p.setViewportSize({ width: 390, height: 844 }); await go(p, '?view=2d'); await noOverflow(p, 'start'); await p.click('#start [data-a=go]'); await noOverflow(p, 'live');
     await p.click('#setbar [data-p=storage]'); assert(await p.isVisible('#settings')); await p.click('#dClose');
-    for (const t of ['best', 'cmp', 'data', 'dock', 'storage', 'year', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
+    for (const t of ['best', 'case', 'cmp', 'data', 'dock', 'storage', 'year', 'auto']) { await p.click(`#tabs [data-t=${t}]`); await noOverflow(p, t); }
   },
 };
 

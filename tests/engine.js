@@ -3,6 +3,7 @@
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
    racks    the person's own number of rack rows: as asked when they fit, never wider than the building
    cad      buildings read from drawings: walls, racks, doors and units as drawn, and files that are no drawing are refused with a way out
+   case     the business case: money adds up by hand, only what is missing is bought, and the choice follows the payback the company accepts
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
@@ -16,7 +17,7 @@
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), CASE = require(SRC + 'case.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -123,6 +124,34 @@ if (!isMainThread && workerData[0] === 'find') {
     const read = rows => SD.parse({ Products: { headers: ['SKU', 'Cases per day', 'Order lines per day', 'Cases per pallet'], rows: [{ SKU: 'a', 'Cases per day': 5, 'Order lines per day': 2, 'Cases per pallet': 40 }] }, Settings: { headers: ['Setting', 'Value'], rows: rows.map(([a, b]) => ({ Setting: a, Value: b })) } }, 'x.xlsx');
     const S1 = read([['Single-deep rack rows (your own mix)', 6], ['Double-deep rack rows (your own mix)', 12]]), S2 = read([['Storage layout', 'Mixed'], ['Double-deep share (mixed layout)', 60]]); bad(S1.data.settings.scenario === 'rows' && S1.data.settings.rowsD === 12 && S2.data.settings.scenario === 'rows' && !JSON.stringify(S2.report).includes('not recognized'), 'the rows in a file: ' + JSON.stringify([S1.data.settings, S2.data.settings]));
     console.log(`ok   racks: 300 mixes; half and half is ${h.rowsS} single-deep and ${h.rowsD} double-deep rows in ${D.width} ft`);
+  }
+  if (on('case')) {
+    const near = (a, b, what, by = 1) => bad(Math.abs(a - b) <= by, `${what}: ${a} instead of ${b}`), A = { ...CASE.A0, wageG: 0, disc: 0, years: 4, limit: 3 };
+    const day = (onTime, people, labor) => ({ onTime, people, labor, orders: 100, dayCases: 1000 }), opt = (key, r, o = {}) => ({ key, name: key, r, keep: 0, buy: { total: 0, rows: [] }, area: 0, months: 0, newWay: false, moves: 0, held: r.onTime >= 0.99, ...o });
+    // by hand: 20 of 100 orders late, 200 cases of $25, 3% for the half that charges, is $75 a day and $18,750 a year
+    const today = opt('today', day(0.8, 10, 2000)), more = opt('more', day(1, 12, 2400)), way = opt('way', day(1, 9, 1800), { newWay: true, moves: 50 }), gear = opt('robots', day(1, 5, 1000), { buy: { total: 400000, rows: [] }, months: 6, keep: 10000 });
+    let W = CASE.work([today, more, way, gear], A, 40), m = k => W.L.find(o => o.key === k).m;
+    near(m('today').late, 18750, 'late charges a year'); near(m('today').total, 518750, 'doing nothing'); near(m('more').once.hire, 2 * 5475, 'hiring two people'); near(m('more').gain, 18750 - 100000, 'more people cost more than they save');
+    near(m('way').spent, 9 * 8 * 40 + 50 * 40, 'training and moves'); near(m('way').gain, 18750 + 50000, 'a better way of working'); near(m('way').pay, m('way').spent / 68750, 'its payback', 0.01); near(m('way').line.at(-1), 4 * 68750 - m('way').spent, 'its four years');
+    near(m('robots').gain, 18750 + 250000 - 10000, 'robots'); near(m('robots').pay, 0.5 + 400000 / 258750, 'robots pay back after they run', 0.01); near(m('robots').npv, 3.5 * 258750 - 400000, 'their worth without interest'); bad(m('more').pay === null, 'more people never pay back here');
+    // the step from the better way to robots costs $395K more and gives $190K a year more: about 2.4 years, counted from when they run
+    bad(W.best.key === 'robots', 'robots come back within three years, so they win'); bad(CASE.work([today, more, way, gear], { ...A, limit: 1.5 }, 40).best.key === 'way', 'a company that wants its money back in a year and a half stops at the better way');
+    bad(CASE.work([today, more, gear], { ...A, limit: 0.5 }, 40).best.key === 'more', 'when only people are quick enough, people it is'); bad(CASE.work([opt('today', day(1, 10, 2000)), more], A, 40).best.key === 'today', 'nothing to fix, nothing to buy');
+    const none = CASE.work([today, opt('a', day(0.9, 12, 2400)), opt('b', day(0.95, 14, 2800))], A, 40); bad(none.best.key === 'b', 'when nothing reaches the goal, the one that comes closest');
+    const T = CASE.test([today, more, way, gear], A, 40, 'robots'); bad(T.length === CASE.WHAT_IFS.length && T.every(t => t.best && (t.pay === null || t.pay >= 0)), 'every what-if has an answer'); bad(T[3].pay > m('robots').pay + 0.4 && T[2].pay > m('robots').pay, 'later and dearer both take longer');
+    // only what is missing is bought; a dearer kind counts for the difference, and what is no longer needed is not money back
+    const B = CASE.buy({ rows: [{ label: 'Trucks', qty: 4, unit: 100 }, { label: 'Racks', qty: 50, unit: 10 }] }, { rows: [{ label: 'Trucks', qty: 6, unit: 100 }, { label: 'Racks', qty: 40, unit: 12 }, { label: 'Robots', qty: 2, unit: 500 }], extra: [['Integration', 80], ['Contingency', 0]] });
+    near(B.total, 200 + 80 + 1000 + 80, 'the shopping list', 0.01); bad(B.rows.map(r => r.label).join() === 'Trucks,Racks,Robots,Integration', 'what is on it');
+    bad(CASE.catches([-10, -5, 0, 5], null) === 2 / 12 && CASE.catches([-10, 5, -5, 1], null) > 2 / 12 && CASE.catches([-10, -9], null) === null && CASE.catches([0, 0], null) === null && CASE.catches([0, 1], null) === 0, 'when money is back for good');
+    // numbers the browser kept: only numbers, and only within their limits
+    const N = CASE.read({ value: '9', share: 900, fine: -1, hire: NaN, days: Infinity, years: 5, __proto__: { limit: 9 }, extra: 1 }, { ...CASE.A0, value: 30 }); bad(N.value === 30 && N.share === 100 && N.fine === 0 && N.hire === CASE.A0.hire && N.days === 250 && N.years === 5 && !('extra' in N), 'saved numbers: ' + JSON.stringify(N));
+    for (const [k, l, , d, lo, hi, st, src] of CASE.META) bad(l && d >= lo && d <= hi && st > 0 && (src === null || /^https:\/\//.test(CASE.SOURCES[src][1])), k + ' has a start value, limits and a source or none');
+    // extremes add up to numbers too
+    for (const [k, , , , lo, hi] of CASE.META) for (const v of [lo, hi]) for (const o of CASE.work([today, more, way, gear], { ...A, [k]: v }, 40).L) bad([o.m.spent, o.m.gain, o.m.npv, o.m.total, ...o.m.line].every(isFinite) && (o.m.pay === null || o.m.pay >= 0), `${k} at ${v}`);
+    // sizing the crew never ends on something worse than the setup it started from
+    const run = async jobs => jobs.map(j => LAB.run(j, DATA)), from = base({ clear: 32 }, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 14, cells: 6, afs: 2, amrs: 3, height: 32 }), ks = [0, 3], seen = await run(LAB.onDays(from, ks)), S = await LAB.crewFor({ base: from, target: 0.99, ks, seen, run, lim: { cranes: 14, cells: 8 } }), was = LAB.mean(seen);
+    bad(LAB.goal(S.best.all, 0.99) <= LAB.goal(was, 0.99) + 1 && (S.held || was.onTime < 0.99), `cranes: ${was.onTime.toFixed(3)} on time became ${S.best.all.onTime.toFixed(3)}`); bad(S.best.all.dayCases > 1000, 'a day says how many cases were ordered');
+    console.log(`ok   case: worked out by hand, ${CASE.META.length * 2} extremes, and crane storage sized from ${(100 * was.onTime).toFixed(1)}% to ${(100 * S.best.all.onTime).toFixed(1)}% on time`);
   }
   if (on('cad')) {
     const R = E.R32(8), any = L => L[Math.floor(R() * L.length)], N = 160, seen = {}; let n = 0;

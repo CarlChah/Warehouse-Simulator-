@@ -23,8 +23,8 @@ const WHS_LAB = (() => {
   // what the setup is worth: racks, trucks, wrappers and robots
   function capex(s, job) {
     const C = { ...CO.COST0, ...job.cost }, A = job.auto, set = job.set, base = CO.manualCapex(s.G.auto ? SITE.build({ ...set, nLanes: 6 }) : s.G, set, C, set);
-    if (!A) return { total: base.total, maint: base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0), energy: 0 };
-    const c = CO.autoCapex(s.G, { ...A, forklifts: A.tech.asrs ? 0 : A.autoForks }, C, base); return { total: c.total, maint: c.maintBase + (A.tech.asrs ? 0 : base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0)), energy: c.energy };
+    if (!A) return { rows: base.rows, extra: [], total: base.total, maint: base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0), energy: 0 };
+    const c = CO.autoCapex(s.G, { ...A, forklifts: A.tech.asrs ? 0 : A.autoForks }, C, base); return { rows: c.rows, extra: c.extra, total: c.total, maint: c.maintBase + (A.tech.asrs ? 0 : base.rows.filter(r => /truck|jack|wrapper/i.test(r.label)).reduce((a, r) => a + r.total, 0)), energy: c.energy };
   }
   // weeks of made-up order history for the sample, so the replay can be tried without a file: Mondays are heavy, Fridays light, and every day differs
   function history(data, set, n, seed) {
@@ -67,7 +67,7 @@ const WHS_LAB = (() => {
     const n = R.length, avg = f => R.reduce((a, r) => a + (f(r) || 0), 0) / n, util = {}; for (const r in R[0].util) util[r] = avg(x => x.util[r]);
     const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
     const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
-    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
+    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'dayCases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
     for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
@@ -163,8 +163,8 @@ const WHS_LAB = (() => {
   /* the smallest crew (and wrappers, robots or cranes) that reaches the service level, with everything else left as it is.
      It starts from how busy everyone was, then adds where it falls short or takes one away, on the busiest day; the others confirm it. */
   async function crewFor(o) {
-    const { base, target, ks } = o, vol = o.volume || (k => SD.dayVar(k)), busy = ks.reduce((a, k) => vol(k) > vol(a) ? k : a, ks[0]), K = knobs(base, { how: false, trip: false }, o.lim), halt = () => o.stop && o.stop(), tried = new Map();
-    const one = async job => { const key = same(job); if (tried.has(key)) return tried.get(key); const r = (await o.run([{ ...job, ...day(busy, base.seed) }]))[0]; tried.set(key, r); return r; }, U = (r, k) => k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0;
+    const { base, target, ks } = o, vol = o.volume || (k => SD.dayVar(k)), busy = ks.reduce((a, k) => vol(k) > vol(a) ? k : a, ks[0]), K = knobs(base, { how: false, trip: false }, o.lim), halt = () => o.stop && o.stop(), tried = new Map(), jobs = new Map();
+    const one = async job => { const key = same(job); if (tried.has(key)) return tried.get(key); const r = (await o.run([{ ...job, ...day(busy, base.seed) }]))[0]; tried.set(key, r); jobs.set(key, { job, r }); return r; }, U = (r, k) => k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0;
     const fine = r => r.onTime >= target - 1e-9 && !misses(r) && strain(r) < 0.02 * r.cost, set = (job, k, v) => put(job, [[k, clamp(v, k.min, k.max)]]);
     let job = { ...base }, r = (o.seen && o.seen[ks.indexOf(busy)]) || await one(job), best = null; if (!r) return null;
     const first = r, rightSize = () => put(job, K.map(k => [k, k.role === 'wrapper' ? Math.min(k.max, get(job, k) + (r.wrapU > 0.75 && !fine(r) ? 1 : 0)) : clamp(Math.ceil(get(job, k) * U(r, k) / 0.86), k.min, k.max)]));
@@ -177,10 +177,13 @@ const WHS_LAB = (() => {
       else if (best) { if (bulk) bulk = false; else floor.add(cut[0].k.key); if (!trim()) break; }
       else { const hot = K.filter(k => get(job, k) < k.max).sort((a, b) => U(r, b) - U(r, a)).slice(0, i < 2 ? 2 : 1); if (!hot.length) break; job = put(job, hot.map(k => [k, Math.min(k.max, get(job, k) + Math.max(1, k.role === 'wrapper' ? 1 : Math.round(get(job, k) * 0.07)))])); }
     }
-    if (!best) best = { job, r: (await one(job)) || r };
+    const near = [...tried].filter(([, r]) => r).map(([, r]) => r).sort((a, b) => goal(a, target) - goal(b, target))[0];   // none was enough: the closest one, not the last one tried
+    if (!best) best = [...jobs.values()].find(x => x.r === near) || { job, r };
     const rest = ks.filter(k => k !== busy), days = async c => { const R = await o.run(rest.map(k => ({ ...c.job, ...day(k, base.seed) }))); c.all = mean([c.r, ...R.filter(Boolean)]); return c; };
     await days(best);
-    for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) { const k = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a))[0]; if (!k) break; const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); if (!q) break; best = await days({ job: j, r: q }); }
+    for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) { const k = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a))[0]; if (!k) break; const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); if (!q) break; const c = await days({ job: j, r: q }); if (goal(c.all, target) >= goal(best.all, target)) break; best = c; }
+    // the setup it started from stays in the running, over the same days
+    const start = o.seen && o.seen.length === ks.length && o.seen.every(Boolean) ? { job: base, r: first, all: mean(o.seen) } : null; if (start && goal(start.all, target) < goal(best.all, target) - 1) best = start;
     return { first, best: { ...best, job: { ...best.job, seed: base.seed, vol: base.vol, k: 0 } }, held: best.all.onTime >= target - 1e-9 };
   }
   const MOVE_H = 0.2;   // hours to move one product to another pick face
@@ -200,7 +203,7 @@ const WHS_LAB = (() => {
     const top = s => O.filter(x => x.stage === s && x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target))[0];
     // slotting is about walking: the hours pickers walk a day, and the work of moving the products spread over the quarter a layout stays good. Orders on time only count when the difference is clear
     const slots = O.filter(x => x.stage === 'slot'), on = Math.max(...slots.map(x => x.r.onTime)), effort = x => x.r.miles / 3 + (x.r.slots ? x.r.slots.moves.length * MOVE_H / 63 : 0) + (x.r.onTime < on - 0.03 ? 1e6 : 0); const best = slots.slice().sort((a, b) => effort(a) - effort(b))[0], stay = slots.find(x => x.key === 'today'); R.slot = effort(best) < 0.97 * effort(stay) ? best : stay; R.pick = top('pick'); tell({ type: 'ranked', R });
-    const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days }); if (s) { x.need = s.best; x.held = s.held; } tell({ type: 'sized', x }); };
+    const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days.length ? x.days : null }); if (s) { x.need = s.best; x.held = s.held; x.r = x.r || s.best.all; } tell({ type: 'sized', x }); };
     const all = async () => {   // the best of each together, with a crew to match, and from there every other combination
       const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(4, base.set.wrappers + (today.r.wrapU > 0.75 ? 1 : 0)) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
       R.all = await search({ base: s ? s.best.job : from, target, allow: { ...o.allow }, lim: o.lim, ks, volume: o.volume, budget: 45, finalists: 3, run: o.run, stop: o.stop, tell: e => tell({ ...e, type: 'all-' + e.type }) }); tell({ type: 'all', R });
@@ -208,6 +211,8 @@ const WHS_LAB = (() => {
     await Promise.all([all(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);
     // the answer is never worse than one of the steps on the way to it
     if (R.all) for (const x of [today, R.pick, R.slot]) if (x.need && goal(x.need.all, target) < goal(R.all.best.all, target) - 1) { R.all.best = { ...x.need, key: same(x.need.job) }; R.all.held = x.held; }
+    // robots on top of the better way of working, not only on top of today's
+    if (R.all && R.all.best && o.autos && o.autos.robots && !halt()) await size(add('both', 'both', { ...R.all.best.job, slots: undefined, auto: o.autos.robots }));
     R.auto = O.filter(x => x.stage === 'auto' && x.need).sort((a, b) => goal(a.need.all, target) - goal(b.need.all, target))[0] || top('auto'); return R;
   }
   // inside a worker: the data comes once, then one message per job

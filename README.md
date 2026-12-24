@@ -71,6 +71,7 @@ Robots look good next to today. Next to better picking and slotting, their extra
 - **When automation would win:** the price, the hourly pay or the number of shifts at which robots become the better choice. In the sample that is $860K for equipment priced at $1.31M, which is a number to take to a vendor.
 - **If the day is harder:** each option on the busiest day of your peak month, with 20% more orders, and with people off sick or a crane down. In the sample, November needs 3 more people for the month, about $19K.
 - **How much more you could take on:** how many orders each option can ship before they run late. In the sample, today's warehouse keeps 99% on time up to about 81% of its busiest day, and the recommended one up to about 101%. A 3PL can hold a new customer's volume against that before quoting a price, next to the running cost of each option per case.
+- **What a late order has to cost:** when a fix costs more than it saves in late charges, the case says how much that is for every late order it prevents. Whoever signs can hold that against a refund, a second shipment or a lost customer.
 - **What to do first:** steps by week or month, and the risks with a way to handle each one.
 
 It prints on a few pages, and **Excel with formulas** saves the same case as a workbook: type a vendor's quote or another wage over the blue cells and the payback follows.
@@ -78,6 +79,16 @@ It prints on a few pages, and **Excel with formulas** saves the same case as a w
 Every price is either published or marked as an assumption, and can be replaced with your own: [Walmart's 3% fine](https://www.supplychaindive.com/news/walmart-on-time-in-full-87-suppliers/550083/) for late cases, [SHRM's $5,475](https://www.shrm.org/mena/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat) to hire one person, [time and a half](https://www.dol.gov/agencies/whd/overtime) for overtime, [12 to 36 months](https://www.cisco-eagle.com/vector/3210/asrs-faqs) to build crane storage. Lost customers are not counted.
 
 It opens with generated sample data for a generic consumer-goods distributor. Results are model estimates for comparing options, not quotes or achieved savings.
+
+### Which businesses it fits
+
+The day follows from the orders, so it looks different for each kind of site. These three have a test with made-up orders (`node tests/engine.js parcel`, `node tests/engine.js pallets`):
+
+| Site | A day of orders | What the floor does |
+|---|---|---|
+| Consumer goods distributor, the sample | 114 orders of many cases | Cases are picked onto pallets for 14 trailers |
+| Online shop, or the 3PL that ships for it | 1,120 parcels of an item or two | Parcels for one carrier share a pallet: 21 pallets, one outbound door, 11 people on the floor. Costs are shown per order. Packing stations are not simulated |
+| Bottler or other maker of bulk goods | 32 customers, 536 full pallets | Seven reach trucks work by departure and fill 23 trailers |
 
 ## Is it realistic?
 

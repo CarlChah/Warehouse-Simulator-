@@ -71,6 +71,9 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .cadr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px}.cadr label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.cad select{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;width:100%}.cadl{max-height:210px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:10px}.cadl div{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:5px 8px 5px 11px;border-top:1px solid var(--line);font-size:13px}.cadl div:first-child{border-top:0}.cadl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cadl small{color:var(--muted);margin-left:6px}
 .cadw{margin:0;padding:0;list-style:none}.cadw li{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}.cadw li:first-child{border-top:0;padding-top:0}.cadw b{color:var(--ink);font-weight:600;display:block}.cadw code{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}.caderr{padding:12px 14px;border-radius:11px;background:rgba(208,59,59,.12);border:1px solid rgba(208,59,59,.4);font-size:13.5px;line-height:1.5;color:var(--ink2)}.caderr b{color:var(--ink);display:block}
 .dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
+.colp>p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink2)}.colv{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.dneed .colv table{border-collapse:collapse;font-size:12.5px;white-space:nowrap;width:100%;margin:0}.dneed .colv th,.dneed .colv td{text-align:left;padding:5px 11px;width:auto;border-left:1px solid var(--line);color:var(--muted);font-weight:400}.colv th:first-child,.colv td:first-child{border-left:0}.dneed .colv th{color:var(--ink2);font:600 12.5px/1.35 var(--body);letter-spacing:0;text-transform:none;border-bottom:1px solid var(--line);vertical-align:bottom}.colv th em{display:block;font:600 11.5px var(--body);color:#8fb8f0}.dneed .colv .on{background:rgba(75,146,241,.1);color:var(--ink)}
+.colg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.colg label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2px 10px;align-content:center;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}.colg label small{grid-column:1/-1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.colg label.miss select{border-color:#e08a8a}.colg label small.bad{color:#f29a9a;white-space:normal}.colg i{margin-left:6px;font-style:normal;color:var(--muted);font-size:12px}.colg select{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;width:100%;min-width:0}.colg details{grid-column:1/-1;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.colg details>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.dneed .colg summary{display:list-item;cursor:pointer;padding:9px 0}.dneed .colg summary::after{content:none}.colg .wide{grid-column:1/-1;grid-template-columns:auto minmax(0,300px);justify-content:start;gap:2px 14px}.colp .btns{margin-top:12px}.dleft .msg p{margin:0 0 4px;font-size:12.5px;line-height:1.5}
+.pkl{margin:6px 0 0;font-size:12.5px}
 .got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
 .stbox.real{width:min(940px,100%)}.real .sub{margin-bottom:12px}.rfig{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .rfig li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 92px;gap:3px 24px;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
@@ -263,7 +266,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 @media (max-width:1250px){.live{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.pn{height:148px}.sits button{padding:6px 10px}}
 @media (max-width:999px){.setbar{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}.setbar button{flex:0 0 190px;scroll-snap-align:start}.top{flex-wrap:wrap}.sits{order:3;width:100%;margin:0}.acts{margin-left:auto}
   .drawer{position:fixed;inset:0;width:auto;z-index:35;border:0}.drawer .dh{padding-top:16px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.krow{grid-template-columns:repeat(3,1fr)}.panels{grid-auto-flow:row}.pn{height:auto;max-height:230px}}
-@media (max-width:760px){.cadg{grid-template-columns:minmax(0,1fr)}.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.colg,.colg details>div{grid-template-columns:minmax(0,1fr)}.cadg{grid-template-columns:minmax(0,1fr)}.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top{padding:10px 12px}.brand b{font-size:20px}#setupBtn,#fullBtn{display:none}.setbar{padding:8px 12px}
   .cvbox{height:clamp(320px,104vw,60vh)}.stagebar{position:static}.stagel{position:absolute;z-index:3;left:8px;top:8px;right:8px;gap:6px}.mapctl{position:absolute;z-index:3;bottom:8px;right:8px;left:8px}.floorhint{display:none}.stagel .seg button{padding:9px 11px}.mapctl button{padding:9px 11px}.mapctl button.z{width:36px;padding:9px 0}#labels3,.mapctl .z,#keyBtn{display:none}.verdictline{flex-wrap:nowrap}.verdictline>span{flex:1}
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
@@ -421,7 +424,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 <div class="start" id="cadBox" hidden role="dialog" aria-modal="true" aria-labelledby="cbTitle"><div class="stbox cad" id="cbox"></div><input type="file" id="cadFile" accept=".dxf,.dwg" hidden></div>
 <div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
 <div class="start" id="realBox" hidden role="dialog" aria-modal="true" aria-labelledby="rbTitle"><div class="stbox real" id="rbox"></div></div>
-<input type="file" id="file" accept=".xlsx,.csv" hidden>
+<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.xls" hidden>
 <script>/*@@THREE@@*/</script>
 <script id="core">
 /*@@CORE@@*/
@@ -795,7 +798,7 @@ $('#stdReset').addEventListener('click', () => { app.std = { ...E.STD0 }; app.pe
 
 /* ================= step 4: data ================= */
 const dl = (bytes, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
-const SAMPLE = 'Sample distributor', isSample = () => app.data.name === SAMPLE, dataName = () => app.data.name.replace(/\.(xlsx|csv)$/i, '');
+const SAMPLE = 'Sample distributor', isSample = () => app.data.name === SAMPLE, dataName = () => app.data.name.replace(/\.(xlsx?|csv|tsv|txt)$/i, '');
 const tplName = () => isSample() ? 'warehouse_sim_template.xlsx' : dataName() + '_simulator.xlsx';
 // the sample's file comes with a sample day of orders; someone's own file only holds what they gave
 async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, setOut(), SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
@@ -828,18 +831,23 @@ const NEEDS = [
   ['settings', 'Settings', null, 'Building, doors, crew and shift. You can also set these on the screen.', n => `${n} values`],
 ];
 let dataBack = null;
-function renderData() {
-  const d = app.data, own = d.own || {}, mine = !isSample(), open = new Set($$('#dbox details[data-n][open]').map(x => x.dataset.n)), D = d.orders && d.orders.days, keep = $('#dbox [data-filemsg]'), said = keep ? keep.innerHTML : '';
+// what a file can hold, sheet by sheet, and what was given
+function needHtml() {
+  const d = app.data, own = d.own || {}, mine = !isSample(), D = d.orders && d.orders.days, open = new Set($$('#dbox details[data-n][open]').map(x => x.dataset.n));
   const state = ([k, , , , say]) => mine && own[k] ? `<em class="ok">✓ ${say(own[k])}</em>` : k === 'orders' && D ? `<em class="ok">✓ ${say(D.length)}</em>` : k === 'products' && D && !mine ? '<em>sample</em>' : k === 'products' || k === 'orders' ? (mine ? `<em>${k === 'orders' ? 'not given' : own.orders ? 'from your orders' : 'sample used'}</em>` : `<em class="req">${k === 'products' ? 'needed' : 'or this'}</em>`) : `<em>${mine && (k === 'carriers' || k === 'inbound') ? 'sample used' : 'optional'}</em>`;
   const cols = ([k, , C]) => C ? `<table><tbody>${C.map(c => { const soft = k === 'products' && (c.key === 'd' || c.key === 'l'); return `<tr><td>${esc(c.label)}${c.required ? `<i>${soft ? ' needed without Orders' : ' needed'}</i>` : ''}</td><td>${esc(c.what || '')}</td></tr>`; }).join('')}</tbody></table>` : '<table><tbody><tr><td>Setting, Value</td><td>The template lists every setting with its unit and allowed range. Leave out the ones you do not want to change.</td></tr></tbody></table>';
+  return `<h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names of common systems are recognized, and you can point at the columns yourself.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}</details>`).join('')}`;
+}
+function renderData() {
+  const d = app.data, own = d.own || {}, mine = !isSample(), D = d.orders && d.orders.days, keep = $('#dbox [data-filemsg]'), said = keep ? keep.innerHTML : '';
   const sum = d.skus.reduce((a, s) => a + s.d, 0), got = mine || D ? `<div class="got">${[[fmt(d.skus.length), 'products'], [fmt(sum), 'cases a day'], [fmt(d.skus.reduce((a, s) => a + s.l, 0)), 'lines a day'], [D ? D.length : '0', D && D.length === 1 ? 'day of orders' : 'days of orders'], [d.carriers.length, 'departures'], [d.monthly ? d.monthly.length : 0, 'months']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
   $('#dbox').innerHTML = `<h1 id="dbTitle">Run it on your own data</h1><p class="sub">Use an export from your warehouse system. The file is read in this browser and is not sent anywhere.</p>
     <div class="dgrid"><div class="dleft">
-      <button type="button" class="opt drop" data-a="pick">${`<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19V5M9.500 10.500 15 5l5.500 5.500M4 19v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4"/></svg>`}<b>Drop your file here</b><span>or click to choose one, .xlsx or .csv</span></button>
+      <button type="button" class="opt drop" data-a="pick">${`<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19V5M9.500 10.500 15 5l5.500 5.500M4 19v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4"/></svg>`}<b>Drop your file here</b><span>or click to choose one, Excel or .csv</span></button>
       <div class="msg" data-filemsg role="status" aria-live="polite">${said}</div>${got}<div data-fit>${fitHtml()}</div>
       <div class="two"><div><button class="btn" data-a="tpl">Download the template</button></div><span>One workbook with every sheet, filled with ${mine ? 'your data' : 'the sample'} and explained. Or single files: <button class="lk" data-csv="products">products.csv</button>, <button class="lk" data-csv="orders">orders.csv</button>, <button class="lk" data-csv="monthly">monthly.csv</button>.</span>
       ${mine ? '' : `<span>No file at hand? <button class="lk" data-a="hist">Load four weeks of sample orders</button> to see how replaying real days works.</span>`}</div>${U.helpHtml()}</div>
-    <div class="dneed"><h2>What the file needs</h2><p>Products or Orders is enough to start. Each sheet you add makes the day closer to yours. Column names from most systems are recognized.</p>${NEEDS.map(n => `<details data-n="${n[0]}" ${open.has(n[0]) ? 'open' : ''}><summary><b>${n[1]}</b><span>${n[3]}</span>${state(n)}</summary>${cols(n)}</details>`).join('')}</div></div>
+    <div class="dneed">${app.file && app.file.tables ? pickHtml(app.file) : needHtml()}</div></div>
     <div class="stfoot"><p>${mine || D ? `Running on <b>${mine ? esc(d.name) : 'four weeks of sample orders'}</b>` : 'Running on the <b>sample distributor</b>'}</p>${mine || D ? '<button class="btn go" data-a="sample">Back to the sample</button>' : ''}<button class="btn pri go" data-a="done">${mine || D ? 'Use this data' : 'Close'}</button></div>`;
 }
 function openData() { dataBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderData(); $('#dataBox').hidden = false; $('#dbox .drop').focus({ preventScroll: true }); }
@@ -855,37 +863,85 @@ function startReal() {
 $('#dataBox').addEventListener('click', e => {
   if (e.target.id === 'dataBox') return closeData(); const b = e.target.closest('button'); if (!b) return; const { a, csv } = b.dataset;
   if (csv) downloadCsv(csv); else if (a === 'pick') $('#file').click(); else if (a === 'tpl') downloadTemplate(); else if (a === 'hist') sampleHistory(); else if (a === 'done') closeData(); else if (a === 'sample') { fileMsg.innerHTML = ''; setSrc('sample'); renderData(); }
+  else if (a === 'colfix') openPick(); else if (a === 'colx') { app.file.tables = null; paintPick(); $('#dbox [data-a=colfix]').focus({ preventScroll: true }); } else if (a === 'colgo') loadFile(app.file.f, app.file.pick);
+});
+$('#dataBox').addEventListener('change', e => {
+  const s = e.target, F = app.file, k = s.dataset.pk; if (!k || !F || !F.tables) return; const T = F.tables[F.pick.sheet];
+  if (k === 'sheet') { F.pick = pickOf(F, s.value); } else if (k === 'kind') F.pick = { ...SD.colsFor(T, s.value), sheet: F.pick.sheet }; else if (k === 'unit') F.pick.unit = s.value; else if (k === 'dmy') F.pick.dmy = s.value === '1';
+  else { const h = T.headers[+s.value], C = F.pick.cols; if (s.value === '') delete C[k]; else { for (const j of Object.keys(C)) if (C[j] === h) delete C[j]; C[k] = h; } if (F.pick.kind === 'orders' && (k === 'date' || k === 'qty' || k === 'uom')) { const g = SD.colsFor(T, 'orders', C); if (k === 'date') F.pick.dmy = g.dmy; else F.pick.unit = g.unit; } }
+  paintPick(k);
 });
 // a file can be dropped anywhere on the page
 const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { for (const b of $$('#dbox .drop,#cbox .drop')) b.classList.toggle('on', on); };
 addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden && $('#cadBox').hidden) openData(); dropOn(true); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) dropOn(false); });
-addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (!f) return; const cad = isDrawing(f); if (cad && !$('#dataBox').hidden) closeData(); if (!cad && !$('#cadBox').hidden && /\.(xlsx|csv)$/i.test(f.name)) { closeCad(); openData(); } if ($('#dataBox').hidden) loadCad(f); else loadFile(f); });
-const fileMsg = { set innerHTML(h) { $$('[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };
-async function loadFile(f) {
+addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (!f) return; const cad = isDrawing(f); if (cad && !$('#dataBox').hidden) closeData(); if (!cad && !$('#cadBox').hidden && /\.(xlsx?|csv|tsv|txt)$/i.test(f.name)) { closeCad(); openData(); } if ($('#dataBox').hidden) loadCad(f); else loadFile(f); });
+const fileMsg = { set innerHTML(h) { $$('[data-filemsg]').forEach(e => { e.innerHTML = h; }); }, get innerHTML() { const e = $('[data-filemsg]'); return e ? e.innerHTML : ''; } };
+/* When the names of the columns say nothing, or were understood wrong, a person points at them once: which column is the order number, the item, the
+   quantity. app.file: { f, tables: { sheet: { headers, rows } } while the form is open, pick: { sheet, kind, cols, unit, dmy } } */
+const PKIND = { orders: 'Orders, one row per order line', products: 'Products, one row per item', monthly: 'Totals per month' }, fileText = f => !/\.xlsx$/i.test(f.name);
+async function openFile(f) {   // what is in it: { text } or { sheets }. A report saved as .xls is often plain text with tabs; a real one from before 2007 is not read
+  const b = await f.arrayBuffer(); if (!fileText(f)) return { sheets: await XLSX_MIN.read(b) };
+  if (/\.xls$/i.test(f.name)) { const h = new Uint8Array(b.slice(0, 4)); if (h[0] === 0xd0 && h[1] === 0xcf) throw new Error('an Excel file from before 2007'); if (h[0] === 0x50 && h[1] === 0x4b) return { sheets: await XLSX_MIN.read(b) }; if (/^\s*</.test(U.text(b.slice(0, 200)))) throw new Error('a web page saved as .xls'); }
+  return { text: U.text(b) };
+}
+const tablesIn = X => X.text != null ? { CSV: SD.tableOf(U.csv(X.text)) } : Object.fromEntries(Object.entries(X.sheets).filter(([n, t]) => t.rows.length && t.headers.length > 1 && !/^(settings|carriers|inbound|read ?me)$/.test(U.norm(n))).map(([n, t]) => [n, SD.tableOf(t)]));
+const kindIn = (F, n) => ['products', 'orders', 'monthly'].includes(U.norm(n)) ? U.norm(n) : SD.nearest(F.tables[n]);
+const pickOf = (F, n) => ({ ...SD.colsFor(F.tables[n], kindIn(F, n)), sheet: n }), widest = F => Object.keys(F.tables).filter(n => F.tables[n].rows.length && F.tables[n].headers.length > 1).sort((a, b) => F.tables[b].rows.length - F.tables[a].rows.length);
+// demand per product comes from the orders when the same file has them, or when they were loaded before
+const rawNow = () => app.raw && app.raw.skus === app.data.skus ? app.raw : null;
+const pickNeeds = F => SD.COLS[F.pick.kind].filter(c => c.required && !(F.pick.kind === 'products' && (c.key === 'd' || c.key === 'l') && (Object.keys(F.tables).some(n => n !== F.pick.sheet && kindIn(F, n) === 'orders') || F.raw))).map(c => c.key);
+function pickHtml(F) {
+  const { kind, cols, sheet, unit, dmy } = F.pick, T = F.tables[sheet], need = pickNeeds(F), open = need.filter(k => !cols[k]), names = widest(F), spec = SD.COLS[kind];
+  const some = h => { const S = new Set(); for (const r of T.rows.slice(0, 300)) { const v = r[h]; if (!U.blank(v)) S.add(String(v).trim().slice(0, 22)); if (S.size > 2) break; } return [...S]; };
+  const odd = (k, h) => { const V = T.rows.slice(0, 200).map(r => r[h]).filter(v => !U.blank(v)), few = ok => V.length && V.filter(ok).length < V.length * 0.7; return ['qty', 'd', 'l', 'cpp', 'stock', 'out', 'lines', 'inb', 'inv', 'days', 'upc', 'wt', 'val', 'ph'].includes(k) && few(v => Number.isFinite(U.num(v))) ? 'These are not numbers.' : k === 'date' && few(v => U.date(v)) ? 'These are not dates.' : ''; };
+  const sel = (k, L, v) => `<select data-pk="${k}">${L.map(([a, t]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const row = c => { const h = cols[c.key], i = h ? T.headers.indexOf(h) : '', must = need.includes(c.key), bad = h && odd(c.key, h); return `<label class="${must && !h ? 'miss' : ''}"><span>${esc(c.label)}${must ? '' : '<i>optional</i>'}</span>${sel(c.key, [['', must ? 'Choose a column' : 'Not in the file'], ...T.headers.map((x, j) => [j, x])], i)}<small${bad ? ' class="bad"' : ''}>${bad ? `${bad} ` : ''}${h ? `${some(h).map(esc).join(', ')}` : esc(c.what || '')}</small></label>`; };
+  const first = spec.filter(c => kind === 'orders' ? c.key !== 'time' : need.includes(c.key)), more = spec.filter(c => !first.includes(c)), slash = kind === 'orders' && cols.date && T.rows.slice(0, 300).some(r => typeof r[cols.date] === 'string' && /^\s*\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}/.test(r[cols.date]));
+  const tag = Object.fromEntries(Object.entries(cols).map(([k, h]) => [h, (spec.find(c => c.key === k) || {}).label])), H = T.headers.slice(0, 30), clip = v => U.blank(v) ? '' : esc(String(v).slice(0, 26));
+  const look = `<div class="colv" tabindex="0" role="region" aria-label="The first rows of the file"><table><thead><tr>${H.map(h => `<th class="${tag[h] ? 'on' : ''}">${tag[h] ? `<em>${esc(tag[h])}</em>` : '<em>&nbsp;</em>'}${esc(h)}</th>`).join('')}</tr></thead><tbody>${T.rows.slice(0, 4).map(r => `<tr>${H.map(h => `<td class="${tag[h] ? 'on' : ''}">${clip(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const extra = (kind === 'orders' && !cols.uom ? `<label><span>Quantity counts</span>${sel('unit', [['case', 'Cases'], ['each', 'Single units, 12 to a case'], ['pallet', 'Full pallets']], unit || 'case')}</label>` : '') + (slash ? `<label><span>Dates are written</span>${sel('dmy', [[0, 'Month first'], [1, 'Day first']], dmy ? 1 : 0)}<small>${(v => esc(`${v} is read as ${(d => d ? `${+d.slice(8)} ${SD.MONL[+d.slice(5, 7) - 1]}` : 'no date')(U.date(v, dmy))}`))(some(cols.date)[0])}</small></label>` : '');
+  return `<div class="colp"><h2>Which column is which?</h2><p>${open.length ? `${open.length > 1 ? `${open.length} columns are` : 'One column is'} still needed: ${andList(open.map(k => esc(spec.find(c => c.key === k).label.toLowerCase().replace(/^sku$/, 'SKU'))))}.${kind === 'products' && open.every(k => k === 'd' || k === 'l') ? ' If this list has no demand in it, load your orders first and this file after them.' : ''}` : 'Everything needed is there. Check it against the first rows of your file, then load it.'}</p>${look}<div class="colg">
+    ${names.length > 1 ? `<label class="wide"><span>Sheet</span>${sel('sheet', names.map(n => [n, n]).map(([a, t]) => [esc(a), t]), esc(sheet))}</label>` : ''}<label class="wide"><span>The file holds</span>${sel('kind', Object.entries(PKIND), kind)}</label>
+    ${first.map(row).join('')}${extra}${more.length ? `<details${more.some(c => cols[c.key]) ? ' open' : ''}><summary>${more.length} more column${more.length > 1 ? 's' : ''} you can add</summary><div>${more.map(row).join('')}</div></details>` : ''}</div>
+    <div class="btns"><button class="btn pri" data-a="colgo"${open.length ? ' disabled' : ''}>Load with these columns</button>${F.failed ? '' : '<button class="btn" data-a="colx">Leave it as it is</button>'}</div></div>`;
+}
+function paintPick(back) {
+  const F = app.file, box = $('#dbox .dneed'), v = $('#dbox .colv'), x = v ? v.scrollLeft : 0, open = $('#dbox .colp details'), was = open && open.open; if (!box) return; if (F.failed) fileMsg.innerHTML = `<p class="vr-head bad">${esc(F.f.name)} is not loaded yet.</p><p>Its column names are new to me. Say which column is which and it loads.</p>`;
+  box.innerHTML = F.tables ? pickHtml(F) : needHtml(); const d = $('#dbox .colp details'), w = $('#dbox .colv'); if (d && was) d.open = true; if (w) w.scrollLeft = x; if (!back && F.tables && innerWidth <= 760) box.scrollIntoView({ block: 'start' }); if (back) { const e = $(`#dbox [data-pk="${back}"]`); if (e) e.focus({ preventScroll: true }); } }
+async function openPick() {   // after a load: the columns as they were read, to change
+  const F = app.file; if (!F) return; try { F.tables = tablesIn(await openFile(F.f)); } catch (e) { return; }
+  const N = widest(F); if (!N.length) { F.tables = null; return; } F.failed = false; F.pick = F.used && F.tables[F.used.sheet] ? F.used : pickOf(F, N.find(n => kindIn(F, n) === 'orders') || N[0]); paintPick(); const e = $('#dbox [data-pk=kind]'); if (e) e.focus({ preventScroll: true });
+}
+async function loadFile(f, pick) {
   if (isDrawing(f)) { closeData(); return loadCad(f); }
   const msg = fileMsg, R0 = U.report(f.name);
   msg.innerHTML = '<p class="vr-head">Reading…</p>';
-  if (!U.file(R0, f.name, f.size, ['xlsx', 'csv'])) { msg.innerHTML = U.html(R0); return; }
-  let res;
+  const was = app.file; app.file = null; if (!U.file(R0, f.name, f.size, ['xlsx', 'csv', 'tsv', 'txt', 'xls'])) { msg.innerHTML = U.html(R0); return; }
+  // what a person put down for the same file before stays the base when it is loaded again: the orders go onto the products they went onto
+  let res; const again = pick && was && was.f === f, base = again ? was.base : app.data, F = app.file = { f, base, raw: again ? was.raw : rawNow(), used: pick || null, tables: null, failed: false }, link = '<p class="pkl"><button class="lk" data-a="colfix">Not the right columns? Choose them yourself</button></p>';
   try {
-    if (/\.csv$/i.test(f.name)) {
-      res = SD.parseCsvText(await f.text(), f.name, { skus: app.data.skus, data: app.data });
-      if (res.monthly || res.isMonthly) {   // a Monthly CSV: add the season to the data already loaded
-        if (!res.report.ok || !res.monthly) { msg.innerHTML = U.html(res.report); return; }
+    const X = await openFile(f), o = { skus: base.skus, data: base, pick, raw: F.raw }; res = X.text != null ? SD.parseCsvText(X.text, f.name, o) : SD.parse(X.sheets, f.name, o);
+    if (!res.report.ok) {   // names nobody could place: ask, instead of asking for another file
+      const E = res.report.errors; F.tables = tablesIn(X); const miss = E.find(e => e.code === 'col-missing' && F.tables[e.where]), N = widest(F), at = miss ? miss.where : E.every(e => e.code === 'sheet-missing') ? N[0] : null;
+      if (at && N.includes(at) && E.every(e => ['col-missing', 'wrong-file', 'sheet-missing'].includes(e.code))) { F.failed = true; F.pick = pick || pickOf(F, at); paintPick(); return; }
+      F.tables = null; msg.innerHTML = U.html(res.report) + (N.length ? link : ''); return;
+    }
+    {
+      if (res.monthly || res.isMonthly) {   // months on their own: add the season to the data already loaded
+        if (!res.monthly) { msg.innerHTML = U.html(res.report) + link; return; }
         app.data = { ...app.data, uid: 0, monthly: res.monthly, own: { ...(app.data.own || {}), monthly: true } }; if (isSample()) app.data.name = f.name; app.src = 'mine';
         const Z = SD.season(res.monthly, 'avg'); startReal();
-        msg.innerHTML = U.html(res.report, `Loaded ${f.name}: ${res.monthly.length} months added. Outbound peaks in ${Z.peakOut.label} (${xx(Z.peakOut.iOut)} the average day)${Z.peakInv ? `, stock in ${Z.peakInv.label}` : ''}.`); return;
+        msg.innerHTML = U.html(res.report, `Loaded ${f.name}: ${res.monthly.length} months added. Outbound peaks in ${Z.peakOut.label} (${xx(Z.peakOut.iOut)} the average day)${Z.peakInv ? `, stock in ${Z.peakInv.label}` : ''}.`) + link; return;
       }
     }
-    else { let sh; try { sh = await XLSX_MIN.read(await f.arrayBuffer()); } catch (e) { U.unreadable(R0, f.name, e); msg.innerHTML = U.html(R0); return; } res = SD.parse(sh, f.name); }
   } catch (e) { U.unreadable(R0, f.name, e); msg.innerHTML = U.html(R0); return; }
-  applyData(res, f.name);
+  applyData(res, f.name); msg.innerHTML = msg.innerHTML + link;
 }
 function applyData(res, name) {
   const msg = fileMsg;
   if (!res.report.ok || !res.data) { msg.innerHTML = U.html(res.report); return false; }
-  app.data = res.data; app.src = 'mine'; Object.assign(app.set, res.data.settings || {});
+  app.data = res.data; app.src = 'mine'; app.raw = res.raw ? { rows: res.raw.rows, name: res.raw.name, skus: res.data.skus } : null; Object.assign(app.set, res.data.settings || {});
   const d = res.data, Z = SD.season(d.monthly, 'avg'); if (!Z) app.set.season = 'avg';
   startReal(); if (d.own && d.own.settings) saveLayout();
   msg.innerHTML = U.html(res.report, `${name} is loaded and the warehouse now runs it.`);
@@ -1842,7 +1898,7 @@ function whatItTakes(X) {
 function openBrief() {
   const btn = $('#briefBtn'); if (btn.disabled) return;
   const withAuto = app.mode === 'auto' && !!app.auto, needYear = () => !!seasonNow() && !yearReady(withAuto);
-  const name = app.data.name === 'Sample distributor' ? 'sample' : app.data.name.replace(/\.(xlsx|csv)$/i, '');
+  const name = app.data.name === 'Sample distributor' ? 'sample' : app.data.name.replace(/\.(xlsx?|csv|tsv|txt)$/i, '');
   const done = () => { btn.disabled = false; btn.textContent = 'Report'; };
   const go = () => {
     if (needYear()) { app.briefWait = go; btn.innerHTML = '<span data-yearprog>Simulating the months…</span>'; if (!app.yearRun) runYear(withAuto); return; }

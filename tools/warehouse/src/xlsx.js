@@ -61,7 +61,7 @@ const XLSX_MIN = (() => {
         const r = rows[i]; if (!r || !r.some(v => v != null)) continue;
         const o = {}; headers.forEach((h, j) => { if (h) o[h] = r[j] === undefined ? null : r[j]; }); objs.push(o);
       }
-      out[name] = { headers: headers.filter(Boolean), rows: objs };
+      out[name] = { headers: headers.filter(Boolean), rows: objs, grid: rows.slice(hi).filter(r => r && r.some(v => v != null)) };
     }
     return out;
   }

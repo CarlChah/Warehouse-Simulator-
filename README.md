@@ -96,7 +96,9 @@ A test holds it to that: a made-up site with a hidden pace for each crew tells o
 
 ## Your data
 
-Products or Orders is enough to start. Ready-made files are in `templates/`, and column names from most warehouse systems are recognized.
+Products or Orders is enough to start, as Excel or CSV, straight out of your system. Ready-made files are in `templates/`.
+
+The columns are found by name and checked by what is in them. An export of orders with the usual column names of SAP, NetSuite, Oracle, Dynamics 365, Manhattan, Blue Yonder, Extensiv, Fishbowl, Shopify, ShipStation or Amazon loads as it is; `tests/exports.js` has one of each, with made-up rows and where the names come from. So do titles above the table, order numbers only on the first line of an order, day-first dates and decimal commas. When a name says nothing, the page shows the first rows of your file and asks which column is which.
 
 | Sheet | One row per | Needed columns | Optional columns |
 |---|---|---|---|
@@ -107,7 +109,7 @@ Products or Orders is enough to start. Ready-made files are in `templates/`, and
 | Monthly | month | month, outbound cases | lines, inbound pallets, stock, working days |
 | Settings | setting | setting, value | |
 
-With an Orders sheet, cases and lines per day can stay blank: they are worked out from the orders. Returns, blank rows and unknown items are skipped or filled in, and listed.
+With an Orders sheet, cases and lines per day can stay blank: they are worked out from the orders. Two separate files work too: load the orders first, then your item list. Returns, blank rows and unknown items are skipped or filled in, and listed.
 
 ## Your building, from a drawing
 
@@ -136,6 +138,7 @@ The page shows the drawing with everything it found in color, and lists what it 
 | `tools/warehouse/src/site.js` | Building geometry: racks, dock, yard |
 | `tools/warehouse/src/cad.js` | Reads a DXF drawing and finds the building, racks and dock doors in it |
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |
+| `tools/warehouse/src/columns.js` | Finds which column is which in an export, and the row its table starts on |
 | `tools/warehouse/src/slot.js` | Slotting: where products are today, and better pick locations worked out from past orders |
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |
 | `tools/warehouse/src/case.js` | The business case: what each option costs, when it pays back, which one to choose, and how sure that is |

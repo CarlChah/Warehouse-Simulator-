@@ -1,7 +1,7 @@
 /* Upload checks shared by every tool: file type, sheets, columns (missing, duplicate, extra, near-miss names),
    cell values, and a report that tells the user exactly what to fix. Pure functions; the page renders the report. */
 const UPLOAD_CHECK = (() => {
-  const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();   // Quantité and quantite are one name
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lev = (a, b) => {   // edit distance, for "did you mean"
     const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
@@ -31,7 +31,7 @@ const UPLOAD_CHECK = (() => {
     const ext = (/\.([a-z0-9]+)$/i.exec(name || '') || [])[1]?.toLowerCase() || '';
     if (!accept.includes(ext)) {
       R.error('file-type', `"${name}" is a${/^[aeiou]/.test(ext) ? 'n' : ''} ${ext ? '.' + ext : 'file without an extension'}, which this tool cannot read.`,
-        `Upload the Excel template (.xlsx)${accept.includes('csv') ? ' or a .csv file' : ''}. Old .xls files: open in Excel and use Save As › Excel Workbook (.xlsx).`);
+        `Upload the Excel template (.xlsx)${accept.includes('csv') ? ' or a .csv file' : ''}. Real Excel files from before 2007: open in Excel and use Save As › Excel Workbook (.xlsx).`);
       return false;
     }
     if (size === 0) { R.error('file-empty', `"${name}" is empty (0 bytes).`, 'Save the file again and re-upload it.'); return false; }
@@ -56,15 +56,15 @@ const UPLOAD_CHECK = (() => {
     return hit ? sheets[hit] : null;
   }
 
-  // spec: [{ key, label, required, aliases: [string|RegExp] }]. Returns { col: key -> header, missing: [] }.
-  function columns(R, sheetName, headers, spec, { extraOk = false } = {}) {
+  // spec: [{ key, label, required, aliases: [string|RegExp] }]. Returns { col: key -> header, missing: [] }. map: key -> header, when that is already known.
+  function columns(R, sheetName, headers, spec, { extraOk = false, map = null } = {}) {
     const hs = (headers || []).map(h => String(h ?? '').trim());
     const col = {}, used = new Set(), seen = Object.create(null);
     hs.forEach((h, i) => { const k = norm(h); if (!k) return; if (seen[k] != null) R.warn('col-dup', `${sheetName}: the column "${h}" appears twice (columns ${seen[k] + 1} and ${i + 1}). The first one is used.`, 'Delete or rename the second copy.', sheetName); else seen[k] = i; });
     const hit = test => hs.find(h => !used.has(h) && (test instanceof RegExp ? test.test(norm(h)) : norm(h) === norm(test)));
     for (const c of spec) {
-      let h = hit(c.label);
-      if (!h) for (const a of c.aliases || []) { h = hit(a); if (h) break; }
+      let h = map ? hs.find(x => x === map[c.key]) : hit(c.label);
+      if (!h && !map) for (const a of c.aliases || []) { h = hit(a); if (h) break; }
       if (h) { col[c.key] = h; used.add(h); if (norm(h) !== norm(c.label)) R.note(`${sheetName}: read "${h}" as "${c.label}".`); }
     }
     const missing = spec.filter(c => c.required && !col[c.key]);
@@ -83,11 +83,12 @@ const UPLOAD_CHECK = (() => {
 
   const XERR = /^#(N\/A|REF!|DIV\/0!|VALUE!|NAME\?|NUM!|NULL!|SPILL!|CALC!)$/i;
   const blank = v => v === null || v === undefined || String(v).trim() === '' || XERR.test(String(v).trim());
-  // Numbers as people type them: "1,234", "12 %", "$5", " 7 ". Returns NaN when it is not a number.
-  function num(v) {
+  // Numbers as people type them: "1,234", "12 %", "$5", " 7 ", "1.250,50". Returns NaN when it is not a number.
+  function num(v, decimalComma) {
     if (typeof v === 'number') return v;
     if (blank(v)) return NaN;
-    const s = String(v).trim().replace(/[$€£\s]/g, '').replace(/,(?=\d{3}\b)/g, '');
+    let s = String(v).trim().replace(/[$€£\s]/g, '').replace(/^(\d.*)-$/, '-$1');   // some systems write the minus last
+    s = decimalComma || /^-?\d{1,3}(\.\d{3})+,\d+%?$/.test(s) ? s.replace(/\./g, '') : s.replace(/,(?=\d{3}\b)/g, '');
     if (!s) return NaN;
     const pc = /%$/.test(s), n = Number(s.replace(/%$/, '').replace(',', '.'));
     return pc ? n / 100 : n;
@@ -104,27 +105,38 @@ const UPLOAD_CHECK = (() => {
     return h <= 23 ? h * 60 + mi : null;
   }
 
-  // A calendar day as 'YYYY-MM-DD', or null: Date objects, Excel serial days (date-times too), 2026-11-16, 11/16/2026, 16 Nov 2026, Nov 16, 2026.
+  // A calendar day as 'YYYY-MM-DD', or null: Date objects, Excel serial days (date-times too), 2026-11-16, 20261116, 11/16/2026, 16 Nov 2026, Nov 16, 2026.
+  // dayFirst: 03/11/2026 is 3 November.
   const MONS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-  function date(v) {
+  function date(v, dayFirst) {
     if (blank(v)) return null;
     const iso = (y, m, d) => { if (y < 100) y += 2000; const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1990 && y <= 2100 ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null; };
     if (v instanceof Date && !isNaN(v)) return iso(v.getFullYear(), v.getMonth() + 1, v.getDate());
-    if (typeof v === 'number') { if (v < 20000 || v > 80000) return null; const t = new Date(Math.round((Math.floor(v) - 25569) * 86400000)); return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
-    const s = String(v).trim().toLowerCase().replace(/[ t]\d{1,2}:\d{2}.*$/, '').trim(); let m;
+    if (typeof v === 'number') { if (v >= 19900101 && v <= 21001231) return date(String(v)); if (v < 20000 || v > 80000) return null; const t = new Date(Math.round((Math.floor(v) - 25569) * 86400000)); return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+    const s = String(v).trim().toLowerCase().replace(/[ t]\d{1,2}:\d{2}.*$/, '').replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,? /, '').trim(); let m;
+    if ((m = /^(\d{4})(\d{2})(\d{2})(\d{4}(\d{2})?)?$/.exec(s))) return iso(+m[1], +m[2], +m[3]);
     if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s))) return iso(+m[1], +m[2], +m[3]);
-    if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(s))) return +m[1] > 12 ? iso(+m[3], +m[2], +m[1]) : iso(+m[3], +m[1], +m[2]);   // US order unless the first part cannot be a month
-    if ((m = /^(\d{1,2})[ -]([a-z]{3})[a-z]*\.?[ -,]*(\d{2,4})$/.exec(s)) && MONS.includes(m[2])) return iso(+m[3], MONS.indexOf(m[2]) + 1, +m[1]);
+    if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(s))) return +m[1] > 12 || (dayFirst && +m[2] <= 12) ? iso(+m[3], +m[2], +m[1]) : iso(+m[3], +m[1], +m[2]);   // US order unless the first part cannot be a month
+    if ((m = /^(\d{1,2})[ -]([a-z]{3})[a-z]*\.?[ ,-]*(\d{2,4})$/.exec(s)) && MONS.includes(m[2])) return iso(+m[3], MONS.indexOf(m[2]) + 1, +m[1]);
     if ((m = /^([a-z]{3})[a-z]*\.?[ -](\d{1,2}),?[ -](\d{2,4})$/.exec(s)) && MONS.includes(m[1])) return iso(+m[3], MONS.indexOf(m[1]) + 1, +m[2]);
     if (/^\d{5}(\.\d+)?$/.test(s)) return date(+s);
     return null;
   }
-  // CSV with a comma, semicolon or tab delimiter, quoted fields, a BOM, and blank lines.
+  // The text of a file: UTF-8, what Excel saves as "Unicode text" (UTF-16), or the Windows code page older exports use.
+  function text(buffer) {
+    const b = new Uint8Array(buffer), as = (enc, o) => new TextDecoder(enc, o).decode(b); if (b[0] === 0xff && b[1] === 0xfe) return as('utf-16le'); if (b[0] === 0xfe && b[1] === 0xff) return as('utf-16be');
+    try { return as('utf-8', { fatal: true }); } catch (e) { return as('windows-1252'); }
+  }
+  /* What separates the fields: Excel's own "sep=;" line when there is one, otherwise the mark that turns up the same number of times on the most lines.
+     Titles above the table and commas inside a text do not fool it. */
+  function delimiter(t) {
+    const L = t.slice(0, 60000).split(/\r?\n/).filter(l => l.trim()).slice(0, 30).map(l => l.replace(/"[^"]*"/g, '')); let best = ',', most = 0;
+    for (const d of [',', ';', '\t', '|']) { const n = new Map(); for (const l of L) { const k = l.split(d).length - 1; if (k) n.set(k, (n.get(k) || 0) + 1); } for (const [k, c] of n) if (k * c > most) { most = k * c; best = d; } }
+    return best;
+  }
+  // CSV with a comma, semicolon, tab or bar between the fields, quoted fields, a BOM, and blank lines. grid: the rows as they are, for a table that starts lower down.
   function csv(text) {
-    text = String(text || '').replace(/^﻿/, '');
-    const first = text.split(/\r?\n/).find(l => l.trim()) || '';
-    const counts = { ',': (first.match(/,/g) || []).length, ';': (first.match(/;/g) || []).length, '\t': (first.match(/\t/g) || []).length };
-    const d = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] : ',';
+    text = String(text || '').replace(/^\ufeff/, ''); const sep = /^sep=(.)\r?\n/i.exec(text); if (sep) text = text.slice(sep[0].length); const d = sep ? sep[1] : delimiter(text);
     const rows = []; let row = [], f = '', q = false;
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
@@ -135,7 +147,7 @@ const UPLOAD_CHECK = (() => {
     const clean = rows.filter(r => r.some(x => String(x).trim() !== ''));
     if (!clean.length) return { headers: [], rows: [], delimiter: d };
     const headers = clean[0].map(h => String(h).trim());
-    return { headers, rows: clean.slice(1).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] === undefined ? null : r[i]]))), delimiter: d };
+    return { headers, rows: clean.slice(1).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] === undefined ? null : r[i]]))), delimiter: d, grid: clean };
   }
 
   // HTML for the report: errors first (what is wrong, how to fix), then what was adjusted automatically.
@@ -154,10 +166,10 @@ const UPLOAD_CHECK = (() => {
 
   // The problems people run into most, with the fix. Shown next to every upload box.
   const COMMON = [
-    ['Wrong file type', 'Upload .xlsx (or .csv where offered). PDFs, Numbers files, Google Sheets links and old .xls files cannot be read: export or save as .xlsx first.'],
+    ['Wrong file type', 'Upload .xlsx (or .csv where offered). PDFs, Numbers files, Google Sheets links and Excel files from before 2007 cannot be read: export or save as .xlsx first.'],
     ['Sheet renamed or missing', 'Keep the sheet names from the template (for example "Products"). Extra sheets are fine and are ignored.'],
-    ['Column header changed or missing', 'Headers must be in row 1 and match the template. Close spellings are recognized and reported; unknown columns are ignored and listed.'],
-    ['Data not starting in row 2', 'Delete title rows or notes above the headers, and merged cells across the header row.'],
+    ['Column header changed or missing', 'The names of common systems are recognized and reported. For any other name, the tool asks you to point at the column.'],
+    ['Data not starting in row 2', 'A title above the table is fine when the headers can be recognized. If they are not, delete the rows above them, and any merged cells across the header row.'],
     ['Text in a number column', 'Numbers only: "12", "1,250" and "8%" are fine; "approx. 12", "n/a" or "-" are not. Leave a cell blank instead.'],
     ['Times in the wrong format', 'Use 24-hour HH:MM such as 07:30 or 14:15, or an Excel time cell. "7.30" or "730" are not read as times.'],
     ['Duplicate IDs', 'Each SKU or truck ID should appear once; later duplicates are skipped and listed.'],
@@ -168,6 +180,6 @@ const UPLOAD_CHECK = (() => {
   function helpHtml(extra = []) {
     return `<details class="vr-help"><summary>Common upload problems and how to fix them</summary><ul>${[...extra, ...COMMON].map(([a, b]) => `<li><b>${esc(a)}.</b> ${esc(b)}</li>`).join('')}</ul></details>`;
   }
-  return { report, file, unreadable, sheet, columns, num, blank, time, date, csv, html, helpHtml, CSS, COMMON, norm };
+  return { report, file, unreadable, sheet, columns, num, blank, time, date, text, csv, html, helpHtml, CSS, COMMON, norm };
 })();
 if (typeof module !== 'undefined') module.exports = UPLOAD_CHECK;

@@ -263,7 +263,7 @@ const WHS_VIEW3D = (() => {
         for (const z of sim.zones || []) { g.fillStyle = api.zoneColor(z.k); g.globalAlpha = 0.2; g.fillRect(z.x0 - 3, G.RACK_Y0 - 9, z.x1 - z.x0 + 6, G.DOCK_Y0 - G.RACK_Y0 + 9); g.globalAlpha = 0.85; g.fillRect(z.x0 - 3, G.RACK_Y1 + 8.6, z.x1 - z.x0 + 6, 3.4); g.globalAlpha = 1; tx(`ZONE ${z.name}`, z.cx, G.RACK_Y1 + 11.5, 3.2, '#15161a', 'center'); }
         for (const a of G.aisles) { g.fillStyle = PAL.tape; g.fillRect(a.cx - 3.2, G.RACK_Y1 + 2.4, 6.4, 5); tx(String(a.n).padStart(2, '0'), a.cx, G.RACK_Y1 + 6.4, 4.6, '#1c1e22', 'center'); }
         g.strokeStyle = 'rgba(232,169,12,.6)'; g.lineWidth = 0.25; for (const a of G.aisles) { g.beginPath(); g.moveTo(a.x0 + 0.5, G.RACK_Y0); g.lineTo(a.x0 + 0.5, G.RACK_Y1); g.moveTo(a.x1 - 0.5, G.RACK_Y0); g.lineTo(a.x1 - 0.5, G.RACK_Y1); g.stroke(); }
-        g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) g.fillRect(l.x0 - 0.3, G.RACK_Y0 - 0.3, l.x1 - l.x0 + 0.6, G.RACK_Y1 - G.RACK_Y0 + 0.6);
+        g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) for (const [a, b] of l.runs) g.fillRect(l.x0 - 0.3, G.RACK_Y1 - b * G.BAY_W - 0.3, l.x1 - l.x0 + 0.6, (b - a) * G.BAY_W + 0.6);
       } else { g.fillStyle = 'rgba(12,14,18,.3)'; const A = G.A.AS; g.fillRect(A.x0 - 0.5, A.y0 - 1, A.x1 - A.x0 + 1, A.y1 - A.y0 + 2); }
       // soft light from the high bays, and rubber where the trucks turn at the aisle ends
       const cols = G.auto ? Array.from({ length: Math.floor(G.W / 26) }, (_, i) => 14 + i * 26) : G.aisles.map(a => a.cx);
@@ -325,13 +325,15 @@ const WHS_VIEW3D = (() => {
       const spots = [];   // storage positions, each with a way to read what is in it
       if (!G.auto) {
         for (const L of G.lines) {
-          const n = L.deep, w = (L.x1 - L.x0) / n, hTop = (G.levels - 1) * G.pitch;
+          const n = L.deep, w = (L.x1 - L.x0) / n, hTop = (G.levels - 1) * G.pitch, at = q => G.RACK_Y1 - q * G.BAY_W;
           for (let k = 0; k <= n; k++) {
             const x = L.x0 + w * k, xx = k === 0 ? x : k === n ? x - 0.3 : x - 0.15;
-            for (let q = 0; q <= G.NB; q++) { const z = G.RACK_Y1 - q * G.BAY_W; b.box(xx, 0, z - 0.14, xx + 0.3, hTop + 3.4, z + 0.14, PAL.post); }
-            for (let l = 1; l < G.levels; l++) b.box(xx + 0.02, l * G.pitch - 0.5, G.RACK_Y0, xx + 0.28, l * G.pitch - 0.08, G.RACK_Y1, PAL.beam);
+            for (const [r0, r1] of L.runs) {
+              for (let q = r0; q <= r1; q++) { const z = at(q); b.box(xx, 0, z - 0.14, xx + 0.3, hTop + 3.4, z + 0.14, PAL.post); }
+              for (let l = 1; l < G.levels; l++) b.box(xx + 0.02, l * G.pitch - 0.5, at(r1), xx + 0.28, l * G.pitch - 0.08, at(r0), PAL.beam);
+            }
           }
-          b.box(L.x0, 0, G.RACK_Y1 + 0.1, L.x1, 1.3, G.RACK_Y1 + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, G.RACK_Y0 + 0.5, L.x1 - 0.3, hTop + 2.5, G.RACK_Y1 - 0.5, '#000');
+          for (const [r0, r1] of L.runs) { b.box(L.x0, 0, at(r0) + 0.1, L.x1, 1.3, at(r0) + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, at(r1) + 0.5, L.x1 - 0.3, hTop + 2.5, at(r0) - 0.5, '#000'); }
         }
         for (const a of G.aisles) { const s = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s.position.set(a.x0 - 1.9, 11, G.RACK_Y1 + 0.5); R.add(s); const s2 = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s2.position.set(a.x0 - 1.9, 11, G.RACK_Y0 - 0.5); s2.rotation.y = Math.PI; R.add(s2); }
         const ld = Math.min(1, (G.pitch - 0.8) / 4.9), xAt = (L, k) => L.side === 'W' ? L.x1 - (k + 0.5) * 3.667 : L.x0 + (k + 0.5) * 3.667;
@@ -609,7 +611,7 @@ const WHS_VIEW3D = (() => {
       const sim = S.sim; if (!sim) return null; ndc.set(mx / S.w * 2 - 1, 1 - my / S.h * 2); ray.setFromCamera(ndc, cam); const o = ray.ray.origin, d = ray.ray.direction, G = sim.G;
       const slabHit = (x0, y0, z0, x1, y1, z1, ox = o.x, oz = o.z, dx = d.x, dz = d.z) => { let a = 0, b = 1e9; for (const [p, v, lo, hi] of [[ox, dx, x0, x1], [o.y, d.y, y0, y1], [oz, dz, z0, z1]]) { if (Math.abs(v) < 1e-9) { if (p < lo || p > hi) return null; continue; } let t0 = (lo - p) / v, t1 = (hi - p) / v; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return null; } return a; };
       let best = null, bt = 1e9;
-      if (!sim.auto) for (const L of G.lines) { const t = slabHit(L.x0, 0, G.RACK_Y0, L.x1, (G.levels - 1) * G.pitch + 4, G.RACK_Y1); if (t != null && t < bt) { bt = t; const z = o.z + d.z * (t + 0.02), y = o.y + d.y * (t + 0.02), q = clamp(Math.floor((G.RACK_Y1 - z) / G.BAY_W), 0, G.NB - 1), bay = G.bays.find(k => k.line === L && k.b === q), p = z > bay.y0 + G.BAY_W / 2 ? 0 : 1; best = { loc: bay.ground[p], lvl: clamp(Math.floor(y / G.pitch), 0, G.levels - 1) }; } }
+      if (!sim.auto) for (const L of G.lines) { const t = slabHit(L.x0, 0, G.RACK_Y0, L.x1, (G.levels - 1) * G.pitch + 4, G.RACK_Y1); if (t != null && t < bt) { bt = t; const z = o.z + d.z * (t + 0.02), y = o.y + d.y * (t + 0.02), q = clamp(Math.floor((G.RACK_Y1 - z) / G.BAY_W), 0, G.NB - 1), bay = G.bays.find(k => k.line === L && k.b === q); if (!bay) continue; const p = z > bay.y0 + G.BAY_W / 2 ? 0 : 1; best = { loc: bay.ground[p], lvl: clamp(Math.floor(y / G.pitch), 0, G.levels - 1) }; } }
       for (const t of sim.trucks) { if (t.ph === 'sched' || t.ph === 'gone') continue; const c = Math.cos(t.phi), s = Math.sin(t.phi), ox = (o.x - t.rx) * c + (o.z - t.ry) * s, oz = -(o.x - t.rx) * s + (o.z - t.ry) * c, h = slabHit(0, YARD, -4.3, 57.5, 9.5, 4.3, ox, oz, d.x * c + d.z * s, -d.x * s + d.z * c); if (h != null && h < bt) { bt = h; best = { truck: t }; } }
       let ba = 1e9; for (const a of sim.agents) { v3.set(a.x, 3.5, a.y).sub(o); const t = v3.dot(d); if (t < 0 || t > bt + 6) continue; const off = Math.sqrt(Math.max(0, v3.lengthSq() - t * t)), lim = Math.max(3.6, t * 0.016); if (off < lim && off < ba) { ba = off; best = { agent: a }; } }
       return best;

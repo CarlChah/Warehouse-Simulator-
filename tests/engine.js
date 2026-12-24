@@ -2,6 +2,7 @@
    routes   every walking policy visits each stop once, and the shortest path is never longer than the others
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
    racks    the person's own number of rack rows: as asked when they fit, never wider than the building
+   cad      buildings read from drawings: walls, racks, doors and units as drawn, and files that are no drawing are refused with a way out
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
@@ -15,7 +16,7 @@
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -57,7 +58,7 @@ const DAYS = {
   'second wrapper and shortest path': [{ wrappers: 2, route: 'best' }, r => bad(r.onTime > 0.98, `${(100 * r.onTime).toFixed(0)}% on time`)],
   'random placement': [{ placement: 'random', route: 'best' }], 'by category': [{ placement: 'family', route: 'best' }],
   'sick calls and new hires': [{ absentP: 30, newP: 40 }], 'lithium, long shift': [{ battery: 'lithium', shiftEnd: 1320, forklifts: 2, mult: 1.5 }], 'lead-acid, long shift': [{ shiftEnd: 1320, forklifts: 2, mult: 1.5 }, r => bad(r.k.swaps > 0, 'no battery was swapped')],
-  'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'half and half': [{ scenario: 'rows' }], 'own mix': [{ scenario: 'rows', rowsS: 9, rowsD: 16 }], 'a few racks': [{ scenario: 'rows', rowsS: 4, rowsD: 3 }], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
+  'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'half and half': [{ scenario: 'rows' }], 'own mix': [{ scenario: 'rows', rowsS: 9, rowsD: 16 }], 'a few racks': [{ scenario: 'rows', rowsS: 4, rowsD: 3 }], 'a drawing': [() => CAD.plan(CAD.find(CAD.read(CAD.sample()))).set], 'a drawing, zones': [() => ({ ...CAD.plan(CAD.find(CAD.read(make({ gap: 8, rows: 'DDSSSSSSSSSSSSSS' }).text))).set, pickMethod: 'zone' })], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
   'rough day': [{ trouble: 'rough' }, r => bad(r.happened >= 5, `only ${r.happened} surprises`)], 'rough day, zones': [{ trouble: 'rough', pickMethod: 'zone' }], 'rough day, robots': [{ trouble: 'rough' }, null, true], 'rough day, automated': [{ trouble: 'rough' }, null, 'asrs'],
   'every event': [{ events: 1 }, r => bad(r.happened >= 10, `only ${r.happened} events`)], 'every event, later': [{ events: 6, pickMethod: 'zone', route: 'best' }], 'every event, automated': [{ events: 3 }, null, 'asrs'],
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
@@ -122,6 +123,35 @@ if (!isMainThread && workerData[0] === 'find') {
     const read = rows => SD.parse({ Products: { headers: ['SKU', 'Cases per day', 'Order lines per day', 'Cases per pallet'], rows: [{ SKU: 'a', 'Cases per day': 5, 'Order lines per day': 2, 'Cases per pallet': 40 }] }, Settings: { headers: ['Setting', 'Value'], rows: rows.map(([a, b]) => ({ Setting: a, Value: b })) } }, 'x.xlsx');
     const S1 = read([['Single-deep rack rows (your own mix)', 6], ['Double-deep rack rows (your own mix)', 12]]), S2 = read([['Storage layout', 'Mixed'], ['Double-deep share (mixed layout)', 60]]); bad(S1.data.settings.scenario === 'rows' && S1.data.settings.rowsD === 12 && S2.data.settings.scenario === 'rows' && !JSON.stringify(S2.report).includes('not recognized'), 'the rows in a file: ' + JSON.stringify([S1.data.settings, S2.data.settings]));
     console.log(`ok   racks: 300 mixes; half and half is ${h.rowsS} single-deep and ${h.rowsD} double-deep rows in ${D.width} ft`);
+  }
+  if (on('cad')) {
+    const R = E.R32(8), any = L => L[Math.floor(R() * L.length)], N = 160, seen = {}; let n = 0;
+    for (let i = 0; i < N; i++) {
+      const even = 2 * (3 + Math.floor(R() * 9)), dd = R() < 0.3 ? 0 : 2 * Math.floor(R() * (even / 2 + 1)), aisle = 9 + Math.round(R() * 6) / 2, rows = 'D'.repeat(dd) + 'S'.repeat(even - dd), left = 6 + Math.floor(R() * 20), used = left + dd * 7.33 + (even - dd) * 3.67 + (even / 2) * aisle + (even / 2 - 1) * 0.5;
+      const W = Math.max(230, Math.ceil(used + 4 + R() * 90)), bays = 9 + Math.floor(R() * 25), front = 66 + Math.floor(R() * 40), H = Math.ceil(front + bays * 8.5 + 10 + R() * 30), ni = 1 + Math.floor(R() * 5), no = 1 + Math.floor(R() * 6), ins = Array.from({ length: ni }, (_, j) => 14 + 13 * j), outs = Array.from({ length: no }, (_, j) => W - 12 - 13 * (no - 1 - j));
+      const o = { W, H, bays, front, rows, aisle, left, ins, outs, unit: any(['in', 'ft', 'mm', 'cm', 'm']), named: R() < 0.8, side: any(['bottom', 'top', 'left', 'right']), style: any(['row', 'bays', 'lines', 'blocks']), walls: any(['outline', 'lines']), at: [Math.round(R() * 900 - 300), Math.round(R() * 900 - 300)], gap: bays > 14 && R() < 0.4 ? 6 : 0, label: R() < 0.5 ? "30' CLEAR HEIGHT" : '', short: R() < 0.4 ? { [Math.floor(R() * even)]: 4 + Math.floor(R() * 4) } : {} };
+      const { text, is } = make(o), f = CAD.find(CAD.read(text)), p = CAD.plan(f), say = JSON.stringify({ ...o, notes: p.notes.map(q => q.code) }); seen[o.style + o.side] = 1;
+      bad(f.unit === o.unit && f.side === o.side && Math.abs(f.W - W) < 1 && Math.abs(f.H - H) < 1, `another building: ${f.unit} ${f.side} ${f.W.toFixed(1)} by ${f.H.toFixed(1)}. ${say}`); bad(!f.turned && f.rows.length === is.rows.length, `${f.rows.length} rows instead of ${is.rows.length}. ${say}`);
+      f.rows.forEach((r, j) => bad(Math.abs(r.x - is.rows[j].x) < 0.6 && r.deep === is.rows[j].deep && r.segs.length === is.rows[j].runs.length && r.segs.every(([a, b], n) => Math.abs((b - a) / 8.5 - is.rows[j].runs[n][1] + is.rows[j].runs[n][0]) < 0.2) && r.face === (j % 2 ? -1 : 1), `row ${j + 1} reads ${JSON.stringify(r)} for ${JSON.stringify(is.rows[j])}. ${say}`));
+      for (const [k, L] of [['in', ins], ['out', outs]]) { const q = f.doors.filter(d => d.kind === k).map(d => d.u); bad(q.length === L.length && q.every((u, j) => Math.abs(u - L[j]) < 1), `${k} doors at ${q}. ${say}`); } bad(f.tall === (o.label ? 30 : null), 'clear height ' + say);
+      // and the simulator builds that warehouse
+      bad(p.set.scenario === 'plan' && p.set.plan.rows.length === is.rows.length, 'the racks are not kept ' + say); const G = SITE.build({ ...D, nLanes: 6, ...p.set }), pos = is.rows.reduce((a, r) => a + r.deep * r.runs.reduce((b, [x, y]) => b + y - x, 0), 0) * 2 * G.levels; n++;
+      bad(G.stats.positions === pos && (p.notes.some(q => q.code === 'wider') ? G.W > W : G.W === W) && Math.abs(G.H - H) < 9 && G.stats.rows === is.rows.length, `built ${G.W} by ${G.H} with ${G.stats.positions} positions instead of ${W} by ${H} with ${pos}. ${say}`); for (const a of G.aisles) bad(Math.abs(a.x1 - a.x0 - aisle) < 0.6, `an aisle of ${(a.x1 - a.x0).toFixed(1)} ft instead of ${aisle}. ${say}`);
+      G.DOORS.forEach((q, j) => { const r = G.DOORS[j + 1]; bad(q.x > 2 && q.x < G.W - 2 && (!r || r.x - q.x > 9.9), `door ${q.id} at ${q.x}. ${say}`); });
+    }
+    const see = (o, how) => { const f = CAD.find(CAD.read(make(o).text), how); return { f, p: CAD.plan(f), codes: CAD.plan(f).notes.map(q => q.code) }; }, has = (r, c) => bad(r.codes.includes(c), `no word about "${c}": ${r.codes}`);
+    let r = see({ aisle: 6 }); has(r, 'narrow'); bad(r.p.set.scenario === 'rows' && r.p.set.rowsS >= 14, 'narrow aisles'); r = see({ ins: [300, 320, 340], outs: [40, 60, 80, 100] }); has(r, 'mirror'); bad(r.p.flip && r.p.set.nIn === 3 && r.p.set.plan.rows.length === 16 && Math.abs(r.p.set.plan.rows[0].x - (400 - make({}).is.end)) < 0.6, 'the mirrored building');
+    r = see({ front: 40 }); has(r, 'deeper'); bad(SITE.build({ ...D, ...r.p.set }).H > 300, 'room for the dock'); r = see({ ins: [], outs: [] }); has(r, 'nodoors'); r = see({ rows: '' }); has(r, 'noracks'); bad(!r.p.set.scenario && r.p.set.width === 400, 'walls only'); r = see({ kinds: false }); has(r, 'kinds'); bad(r.p.set.nIn === 3 && r.p.set.nOut === 5, 'doors without a kind');
+    r = see({ walls: '' }); has(r, 'nowalls'); r = see({ layers: { wall: 'A1', rack: 'A2', in: 'A3', out: 'A4' } }, { roles: { A1: 'wall', A2: 'rack', A3: 'door', A4: 'door' } }); bad(r.f.rows.length === 16 && r.f.doors.length === 8, 'layers named by hand'); r = see({}, { side: 'top' }); bad(r.f.side === 'top' && r.f.rows.length === 16, 'dock wall by hand'); r = see({ unit: 'ft' }, { unit: 'm' }); bad(Math.abs(r.f.W - 400 / 0.3048) < 1, 'unit by hand');
+    // racks along the dock wall: the same drawing, but the doors are on a side wall
+    { const a = make({ W: 300, H: 300, front: 60, bays: 22, rows: 'SSSSSSSSSSSS', ins: [], outs: [], extra: ({ rect }) => { for (const v of [40, 60, 80]) rect('DOCK RECEIVING', -1, v - 4.5, 0.3, v + 4.5); for (const v of [160, 180, 200]) rect('DOCK SHIPPING', -1, v - 4.5, 0.3, v + 4.5); } }), f = CAD.find(CAD.read(a.text)), p = CAD.plan(f); bad(f.side === 'left' && f.turned && p.set.scenario === 'rows' && p.notes.some(q => q.code === 'along'), 'racks along the dock'); }
+    // the sample drawing is what its own words say
+    { const f = CAD.find(CAD.read(CAD.sample())), p = CAD.plan(f), G = SITE.build({ ...D, ...p.set }); bad(!p.notes.length && f.W === 420 && f.H === 312 && f.tall === 32 && p.set.nIn === 4 && p.set.nOut === 7 && G.stats.rowsD === 8 && G.stats.rowsS === 32, 'the sample drawing: ' + JSON.stringify([p.notes, G.stats])); }
+    const not = (code, d) => { try { CAD.find(CAD.read(d)); } catch (e) { bad(e.code === code && e.message && e.fix, `${code}: ${e.code} ${e.message}`); return; } bad(false, `${code} was read as a drawing`); }, raw = s => new TextEncoder().encode(s), good = make({}).text;
+    not('dwg', raw('AC1032\0\0\0\0\0 more')); not('binary', raw('AutoCAD Binary DXF\r\n\x1a\0')); not('pdf', raw('%PDF-1.7 ...')); for (const s of ['', 'hello', 'SKU,Cases\nA,1', '{"a":1}', 'PK\u0003\u0004zip']) not('notdxf', raw(s)); not('empty', raw('0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n')); not('damaged', raw(good.replace('LWPOLYLINE\n8\n', 'LWPOLYLINE\nxx\n')));
+    // cut off or scrambled files end in an answer or an error with a way out, never in a crash
+    for (let i = 0; i < 200; i++) { const L = good.split('\n'); if (i % 2) L.length = Math.floor(R() * L.length); else for (let j = 0; j < 6; j++) L[Math.floor(R() * L.length)] = any(['', '-1', '1e308', 'NaN', '0', 'INSERT', '70', '<b>']); try { const p = CAD.plan(CAD.find(CAD.read(L.join('\n')))); SITE.build({ ...D, ...p.set }); } catch (e) { bad(e instanceof CAD.CadError && e.fix, `scrambled drawing ${i}: ${e.stack}`); } }
+    console.log(`ok   cad: ${n} drawings in 5 units and 4 directions give the building they show; 200 damaged ones are handled`);
   }
   if (on('routes')) {
     const G = SITE.build(D), R = E.R32(99), H = { x: G.EMPTY_STACK.x, y: G.RACK_Y1 + 20 }, f = G.RACK_Y1 + 5, r = Math.max(3, G.RACK_Y0 - 5), sum = {};

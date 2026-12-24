@@ -14,7 +14,7 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 
 ### 1. Start with your data, your warehouse and your goal
 
-Drop in an Excel or CSV export of your orders or products, or use the sample. Say how pallets are stored, how many people you have today, and how many orders must leave on time. If your file does not describe the warehouse, one click sizes a building, doors and crew for your volumes. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow, and what that means for the floor.
+Drop in an Excel or CSV export of your orders or products, or use the sample. Drop in an AutoCAD drawing (DXF) of the floor plan to get your own building, dock doors and racks, or say how pallets are stored. Then set how many people you have today, and how many orders must leave on time. If your file does not describe the warehouse, one click sizes a building, doors and crew for your volumes. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow, and what that means for the floor.
 
 New to it? **Show me around** is a six-stop walkthrough on the real screen that teaches how to use the tool.
 
@@ -67,6 +67,20 @@ Products or Orders is enough to start. Ready-made files are in `templates/`, and
 
 With an Orders sheet, cases and lines per day can stay blank: they are worked out from the orders. Returns, blank rows and unknown items are skipped or filled in, and listed.
 
+## Your building, from a drawing
+
+Save the floor plan from AutoCAD as DXF (**Save As**, "AutoCAD DXF", or type `DXFOUT`) and drop it on the page. DWG files are a closed format that a web page cannot read; the page says so and explains how to save one as DXF.
+
+| The drawing needs | What is recognized |
+|---|---|
+| Drawn to scale, in model space | Inches, feet, millimeters, centimeters, meters; a turned building is fine |
+| Outer walls on a layer of their own | Names such as WALLS, BUILDING, OUTLINE |
+| Racks as rectangles, lines or blocks, by row or by bay | RACKS, RACKING, STORAGE, PALLET; single-deep, double-deep and deeper, with cross-aisles and short rows |
+| Dock doors along a wall | DOCK, DOORS, LEVELER; receiving or shipping from the name or a text next to them |
+| Good to have | A text such as `32' CLEAR HEIGHT` |
+
+The page shows the drawing with everything it found in color, and lists what it had to change. Layers with other names, the unit and the dock wall can be corrected there. `templates/sample_warehouse.dxf` is a drawing to try.
+
 ## Code
 
 | Path | What it is |
@@ -78,6 +92,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/warehouse/src/events.js` | Problems during the shift and the ways to respond |
 | `tools/warehouse/src/ops.js` | Shift control: work progress, projected finish, departures and orders at risk |
 | `tools/warehouse/src/site.js` | Building geometry: racks, dock, yard |
+| `tools/warehouse/src/cad.js` | Reads a DXF drawing and finds the building, racks and dock doors in it |
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |
 | `tools/warehouse/src/slot.js` | Slotting: where products are today, and better pick locations worked out from past orders |
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |

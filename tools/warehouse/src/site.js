@@ -14,6 +14,7 @@ const WHS_SITE = (() => {
   function rowTypes(set, n) {
     const sc = set.scenario;
     if (sc === 'double') return Array(n).fill('D');
+    if (planOf(set)) return set.plan.rows.map(r => 'SDTQ'[clamp(r.deep, 1, 4) - 1]);
     if (sc === 'rows') { const o = fitRows(set); return [...Array(o.rowsD).fill('D'), ...Array(o.rowsS).fill('S')]; }
     if (sc === 'dense') {
       const deep = clamp(Math.round(n * set.deepShare / 100), 1, n - 2), rest = n - deep, d = rest - clamp(Math.round(rest * 0.3), 1, rest - 1);
@@ -21,6 +22,9 @@ const WHS_SITE = (() => {
     }
     return Array(n).fill('S');
   }
+  // A building read from a drawing (scenario 'plan', see cad.js): { width, depth, front, rear, bays, rows: [{ x, deep, face, runs }], doors: [[x, 'in' | 'out']] }, in feet.
+  // front: from the dock wall to the racks. x: the west edge of a row. face: 1 reached from the east side, -1 from the west. runs: the bays that are there, counted from the front.
+  const planOf = set => set.scenario === 'plan' && set.plan && set.plan.rows && set.plan.rows.length ? set.plan : null;
   // The person's own count of single-deep and double-deep rows (scenario 'rows'), as far as the building has room for them.
   // Nothing chosen yet: half and half, as many as fit. When they do not fit, the kind that is not named in `keep` gives way first.
   function fitRows(set, keep) {
@@ -46,13 +50,15 @@ const WHS_SITE = (() => {
   }
 
   function frame(set) {
-    const dn = dockNeed(set);
-    const W = Math.round(Math.max(set.width, dn.need));
-    const NB = clamp(Math.floor((set.depth - REAR - FRONT - ZONE_H) / BAY_W), 8, 30);
-    const RACK_Y0 = REAR, RACK_Y1 = RACK_Y0 + NB * BAY_W, DOCK_Y0 = RACK_Y1 + FRONT, H = DOCK_Y0 + ZONE_H;
+    const dn = dockNeed(set), P = planOf(set);
+    const W = Math.round(Math.max(P ? P.width : set.width, dn.need));
+    const NB = P ? clamp(P.bays, 3, 60) : clamp(Math.floor((set.depth - REAR - FRONT - ZONE_H) / BAY_W), 8, 47);
+    const RACK_Y0 = P ? Math.max(REAR, P.rear) : REAR, RACK_Y1 = RACK_Y0 + NB * BAY_W, DOCK_Y0 = RACK_Y1 + (P ? Math.max(FRONT, P.front - ZONE_H) : FRONT), H = DOCK_Y0 + ZONE_H;
     const G = { W, H, NB, RACK_Y0, RACK_Y1, DOCK_Y0, BAY_W, CELL, RIG, levels: levelsFor(set.clear, set.pitch), pitchIn: set.pitch || 56, pitch: (set.pitch || 56) / 12, widened: W > set.width ? W - set.width : 0 };
     // dock zones, west to east; spare width goes to inbound staging and the carrier lanes
-    const spare = W - dn.need, inbW = dn.inbW + Math.floor(spare * 0.3), outW = dn.outW + spare - Math.floor(spare * 0.3);
+    // with the doors of a drawing, the offices go between the last receiving door and the first shipping door
+    const xs = k => P && P.doors ? P.doors.filter(d => d[1] === k).map(d => d[0]).sort((a, b) => a - b) : [], ins = xs('in'), outs = xs('out');
+    const spare = W - dn.need, give = clamp(ins.length && ins.length === set.nIn ? Math.round(ins[ins.length - 1] + 6 - 18 - dn.inbW) : Math.floor(spare * 0.3), 0, spare), inbW = dn.inbW + give, outW = dn.outW + spare - give;
     const y = DOCK_Y0;
     const Z = G.ZONES = { mhe: { x: 2, y: y + 9, w: 14, h: ZONE_H - 10 }, inb: { x: 18, y: y + 4, w: inbW, h: 32 } };
     const ox = Z.inb.x + inbW + 4;
@@ -73,6 +79,9 @@ const WHS_SITE = (() => {
     G.DOORS = [];
     for (let k = 0; k < set.nIn; k++) G.DOORS.push({ x: +(Z.inb.x + inbW * (k + 0.5) / set.nIn).toFixed(1), kind: 'in' });
     for (let k = 0; k < set.nOut; k++) G.DOORS.push({ x: +(Z.outb.x + outW * (k + 0.5) / set.nOut).toFixed(1), kind: 'out' });
+    // the doors of a drawing keep their place along the wall, as far as the offices and the corners leave room and trailers fit side by side
+    const place = (L, n, lo, hi, kind) => { if (L.length !== n || !n) return; const x = L.map(v => clamp(v, lo, hi)); for (let i = 1; i < n; i++) x[i] = Math.max(x[i], x[i - 1] + 12); if (x[n - 1] > hi) for (let i = n - 1, m = hi; i >= 0; i--, m -= 12) x[i] = Math.min(x[i], m); if (x[0] < lo - 0.01) return; G.DOORS.filter(d => d.kind === kind).forEach((d, i) => { d.x = +x[i].toFixed(1); }); };
+    place(ins, set.nIn, Z.inb.x + 5, OFF.x0 - 5.5, 'in'); place(outs, set.nOut, Z.outb.x + 3, W - 6, 'out');
     G.DOORS.forEach((d, i) => d.id = 'D' + (i + 1));
     G.GARAGE = { x0: 4, x1: 14 }; G.STAFF_DOOR = { x0: ox + 2.5, x1: ox + 6.5 };
     const wx = Z.wrap.x;
@@ -107,19 +116,24 @@ const WHS_SITE = (() => {
     if (!own) for (let a = 60; a >= 1; a--) { const t = rowTypes(set, 2 * a); if (rackWidth(t, a) <= G.W - 4) { nA = a; types = t; break; } }
     const wid = rackWidth(types, nA);
     let x = (G.W - wid) / 2;
-    const lines = [], aisles = [];
-    types.forEach((type, j) => {
+    const lines = [], aisles = [], P = planOf(set);
+    if (P) {   // rows where the drawing has them; an aisle is the space that the row on its west side, on its east side or on both is reached from
+      nA = 0; P.rows.slice().sort((a, b) => a.x - b.x).forEach((r, j, R) => {
+        const type = types[P.rows.indexOf(r)], w = DEPTH[type], q = lines[j - 1], open = r.face === -1 && q && q.side === 'W'; if (!open) nA++;
+        const x0 = Math.min(r.x, G.W - 2 - w); lines.push({ i: j, type, deep: DEEP[type], x0, x1: x0 + w, aisle: nA, side: r.face === -1 ? 'E' : 'W', faceX: r.face === -1 ? x0 : x0 + w, runs: (r.runs || [[0, NB]]).map(([a, b]) => [clamp(a, 0, NB), clamp(b, 0, NB)]).filter(([a, b]) => b > a) });
+      });
+    } else types.forEach((type, j) => {
       if (j > 0) x += j % 2 ? AISLE : FLUE;
       const d = DEPTH[type], aisle = j === 0 ? 1 : j % 2 ? (j + 1) / 2 : j / 2 + 1, side = j === 0 || j % 2 === 0 ? 'W' : 'E';
-      lines.push({ i: j, type, deep: DEEP[type], x0: x, x1: x + d, aisle, side, faceX: side === 'W' ? x + d : x });
+      lines.push({ i: j, type, deep: DEEP[type], x0: x, x1: x + d, aisle, side, faceX: side === 'W' ? x + d : x, runs: [[0, NB]] });
       x += d;
     });
     // every aisle sits between its two faces
-    for (let k = 1; k <= nA; k++) { const w = lines.find(l => l.aisle === k && l.side === 'W'), e = lines.find(l => l.aisle === k && l.side === 'E'); const x0 = w.x1, x1 = e ? e.x0 : w.x1 + AISLE; aisles.push({ n: k, x0, x1, cx: (x0 + x1) / 2 }); }
+    for (let k = 1; k <= nA; k++) { const w = lines.find(l => l.aisle === k && l.side === 'W'), e = lines.find(l => l.aisle === k && l.side === 'E'); const x0 = w ? w.x1 : e.x0 - AISLE, x1 = e ? e.x0 : w.x1 + AISLE; aisles.push({ n: k, x0, x1, cx: (x0 + x1) / 2 }); }
     const posY = (bay, p) => p === 1 ? bay.y1 - BAY_W / 4 : bay.y0 + BAY_W / 4;
     const bays = [], pickLocs = [], slots = [], lanes = [];
     for (const L of lines) {
-      for (let b = 0; b < NB; b++) {
+      for (const [r0, r1] of L.runs) for (let b = r0; b < r1; b++) {
         const y1 = G.RACK_Y1 - b * BAY_W, y0 = y1 - BAY_W, num = L.side === 'W' ? 2 * b + 1 : 2 * b + 2;
         const bay = { i: bays.length, line: L, b, num, code: `${pad2(L.aisle)}-${pad2(num)}`, x0: L.x0, x1: L.x1, y0, y1, type: L.type, ax: L.side === 'W' ? L.x1 + 2.8 : L.x0 - 2.8, ground: [null, null], slots: [], top: Lr };
         bays.push(bay);
@@ -140,7 +154,7 @@ const WHS_SITE = (() => {
     G.pd = aisles.map(a => [{ x: a.cx - 2.3, y: G.RACK_Y1 + 4.2 }, { x: a.cx + 2.3, y: G.RACK_Y1 + 4.2 }]);
     const faceDepth = pickLocs.reduce((a, l) => a + l.deep, 0);
     const count = t => lines.filter(l => l.type === t).length;
-    Object.assign(G, { set: { ...set }, auto: false, lines, aisles, bays, pickLocs, slots, lanes, byAisle, posY, width: wid,
+    Object.assign(G, { set: { ...set }, auto: false, lines, aisles, bays, pickLocs, slots, lanes, byAisle, posY, width: P ? lines[lines.length - 1].x1 - lines[0].x0 : wid,
       stats: { aisles: nA, rows: lines.length, rowsS: count('S'), rowsD: count('D'), rowsT: count('T'), rowsQ: count('Q'), faces: pickLocs.length, reserve: slots.length, positions: slots.length + faceDepth, cut: own ? own.cut : 0,
         sqft: G.W * G.H, levels: G.levels, bays: NB } });
     return G;
@@ -194,7 +208,7 @@ const WHS_SITE = (() => {
         }
     };
     if (G.auto) { const A = G.A; rect(A.AS.x0, A.AS.y0, A.AS.x1, A.AS.y1 + 0.5); rect(A.CV.back - 1.4, A.CELL_Y[A.CELL_Y.length - 1] - 12, A.CELL_X.build + 4.6, A.CELL_Y[0] + 12); }
-    else for (const ln of G.lines) rect(ln.x0, G.RACK_Y0, ln.x1, G.RACK_Y1);
+    else for (const ln of G.lines) for (const [a, b] of ln.runs) rect(ln.x0, G.RACK_Y1 - b * BAY_W, ln.x1, G.RACK_Y1 - a * BAY_W);
     rect(G.OFF.x0, G.OFF.y0, G.OFF.x1, G.OFF.y1);
     if (!G.auto) for (const w of G.WRAPPERS) rect(w.x - w.r, w.y - w.r, w.x + w.r, w.y + w.r, 0);
     return { cols, rows, block };

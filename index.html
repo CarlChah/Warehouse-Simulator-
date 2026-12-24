@@ -66,6 +66,10 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dsrc{padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.dsrc b{font-weight:600}.dsrc p{margin:0 0 9px;font-size:12.5px;line-height:1.5;color:var(--ink2)}.dsrc .btns{gap:6px}
 .dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:26px;align-items:start}
 .opt.drop{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:24px 16px;border:1.5px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(75,146,241,.05);cursor:pointer;transition:border-color .15s,background .15s}.opt.drop:hover,.opt.drop.on{border-color:var(--acc);background:rgba(75,146,241,.13)}.opt.drop svg{color:var(--acc);height:30px;width:30px;margin-bottom:4px}.opt.drop b{font-size:16px}#dbox .sub{max-width:none}
+.opt.drop.cadopt{padding:9px 16px}.opt.drop.side.cadopt.has{grid-template-columns:auto 1fr}.cadg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}.cadg h2{margin:0 0 6px;font:600 16px/1.3 var(--body)}.cadg canvas{display:block;width:100%;height:min(52vh,460px);background:#0c0d0f;border:1px solid var(--line2);border-radius:12px}
+.cadk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--ink2)}.cadk i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.cadn{margin:10px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.45;color:var(--ink2)}.cadn li{padding:7px 0 7px 18px;border-top:1px solid var(--line);position:relative}.cadn li::before{content:'';position:absolute;left:3px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.cadr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px}.cadr label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.cad select{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;width:100%}.cadl{max-height:210px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:10px}.cadl div{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:5px 8px 5px 11px;border-top:1px solid var(--line);font-size:13px}.cadl div:first-child{border-top:0}.cadl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cadl small{color:var(--muted);margin-left:6px}
+.cadw{margin:0;padding:0;list-style:none}.cadw li{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}.cadw li:first-child{border-top:0;padding-top:0}.cadw b{color:var(--ink);font-weight:600;display:block}.cadw code{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}.caderr{padding:12px 14px;border-radius:11px;background:rgba(208,59,59,.12);border:1px solid rgba(208,59,59,.4);font-size:13.5px;line-height:1.5;color:var(--ink2)}.caderr b{color:var(--ink);display:block}
 .dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
 .got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
 .stbox.real{width:min(940px,100%)}.real .sub{margin-bottom:12px}.rfig{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
@@ -254,7 +258,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 @media (max-width:1250px){.live{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.pn{height:148px}.sits button{padding:6px 10px}}
 @media (max-width:999px){.setbar{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}.setbar button{flex:0 0 190px;scroll-snap-align:start}.top{flex-wrap:wrap}.sits{order:3;width:100%;margin:0}.acts{margin-left:auto}
   .drawer{position:fixed;inset:0;width:auto;z-index:35;border:0}.drawer .dh{padding-top:16px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.krow{grid-template-columns:repeat(3,1fr)}.panels{grid-auto-flow:row}.pn{height:auto;max-height:230px}}
-@media (max-width:760px){.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.cadg{grid-template-columns:minmax(0,1fr)}.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top{padding:10px 12px}.brand b{font-size:20px}#setupBtn,#fullBtn{display:none}.setbar{padding:8px 12px}
   .cvbox{height:clamp(320px,104vw,60vh)}.stagebar{position:static}.stagel{position:absolute;z-index:3;left:8px;top:8px;right:8px;gap:6px}.mapctl{position:absolute;z-index:3;bottom:8px;right:8px;left:8px}.floorhint{display:none}.stagel .seg button{padding:9px 11px}.mapctl button{padding:9px 11px}.mapctl button.z{width:36px;padding:9px 0}#labels3,.mapctl .z,#keyBtn{display:none}.verdictline{flex-wrap:nowrap}.verdictline>span{flex:1}
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
@@ -300,6 +304,8 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="clear">Clear height</label><output id="o-clear"></output><input type="range" id="clear" min="20" max="40" step="1"></div>
       <div class="f"><label for="pitch">Level height (beam to beam)</label><output id="o-pitch"></output><input type="range" id="pitch" min="48" max="84" step="2"></div>
       <p class="hint" id="bldHint"></p>
+      <p class="hint" id="planHint"></p>
+      <div class="btns"><button type="button" class="btn" id="planBtn" data-a="cad">Use an AutoCAD drawing</button></div>
       <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="14" step="1"></div>
       <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="20" step="1"></div>
       <div class="f"><label for="stalls">Yard stalls</label><output id="o-stalls"></output><input type="range" id="stalls" min="0" max="20" step="1"></div>
@@ -399,6 +405,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     </section>
 </div>
 <div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
+<div class="start" id="cadBox" hidden role="dialog" aria-modal="true" aria-labelledby="cbTitle"><div class="stbox cad" id="cbox"></div><input type="file" id="cadFile" accept=".dxf,.dwg" hidden></div>
 <div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
 <div class="start" id="realBox" hidden role="dialog" aria-modal="true" aria-labelledby="rbTitle"><div class="stbox real" id="rbox"></div></div>
 <input type="file" id="file" accept=".xlsx,.csv" hidden>
@@ -5564,6 +5571,7 @@ const WHS_SITE = (() => {
   function rowTypes(set, n) {
     const sc = set.scenario;
     if (sc === 'double') return Array(n).fill('D');
+    if (planOf(set)) return set.plan.rows.map(r => 'SDTQ'[clamp(r.deep, 1, 4) - 1]);
     if (sc === 'rows') { const o = fitRows(set); return [...Array(o.rowsD).fill('D'), ...Array(o.rowsS).fill('S')]; }
     if (sc === 'dense') {
       const deep = clamp(Math.round(n * set.deepShare / 100), 1, n - 2), rest = n - deep, d = rest - clamp(Math.round(rest * 0.3), 1, rest - 1);
@@ -5571,6 +5579,9 @@ const WHS_SITE = (() => {
     }
     return Array(n).fill('S');
   }
+  // A building read from a drawing (scenario 'plan', see cad.js): { width, depth, front, rear, bays, rows: [{ x, deep, face, runs }], doors: [[x, 'in' | 'out']] }, in feet.
+  // front: from the dock wall to the racks. x: the west edge of a row. face: 1 reached from the east side, -1 from the west. runs: the bays that are there, counted from the front.
+  const planOf = set => set.scenario === 'plan' && set.plan && set.plan.rows && set.plan.rows.length ? set.plan : null;
   // The person's own count of single-deep and double-deep rows (scenario 'rows'), as far as the building has room for them.
   // Nothing chosen yet: half and half, as many as fit. When they do not fit, the kind that is not named in `keep` gives way first.
   function fitRows(set, keep) {
@@ -5596,13 +5607,15 @@ const WHS_SITE = (() => {
   }
 
   function frame(set) {
-    const dn = dockNeed(set);
-    const W = Math.round(Math.max(set.width, dn.need));
-    const NB = clamp(Math.floor((set.depth - REAR - FRONT - ZONE_H) / BAY_W), 8, 30);
-    const RACK_Y0 = REAR, RACK_Y1 = RACK_Y0 + NB * BAY_W, DOCK_Y0 = RACK_Y1 + FRONT, H = DOCK_Y0 + ZONE_H;
+    const dn = dockNeed(set), P = planOf(set);
+    const W = Math.round(Math.max(P ? P.width : set.width, dn.need));
+    const NB = P ? clamp(P.bays, 3, 60) : clamp(Math.floor((set.depth - REAR - FRONT - ZONE_H) / BAY_W), 8, 47);
+    const RACK_Y0 = P ? Math.max(REAR, P.rear) : REAR, RACK_Y1 = RACK_Y0 + NB * BAY_W, DOCK_Y0 = RACK_Y1 + (P ? Math.max(FRONT, P.front - ZONE_H) : FRONT), H = DOCK_Y0 + ZONE_H;
     const G = { W, H, NB, RACK_Y0, RACK_Y1, DOCK_Y0, BAY_W, CELL, RIG, levels: levelsFor(set.clear, set.pitch), pitchIn: set.pitch || 56, pitch: (set.pitch || 56) / 12, widened: W > set.width ? W - set.width : 0 };
     // dock zones, west to east; spare width goes to inbound staging and the carrier lanes
-    const spare = W - dn.need, inbW = dn.inbW + Math.floor(spare * 0.3), outW = dn.outW + spare - Math.floor(spare * 0.3);
+    // with the doors of a drawing, the offices go between the last receiving door and the first shipping door
+    const xs = k => P && P.doors ? P.doors.filter(d => d[1] === k).map(d => d[0]).sort((a, b) => a - b) : [], ins = xs('in'), outs = xs('out');
+    const spare = W - dn.need, give = clamp(ins.length && ins.length === set.nIn ? Math.round(ins[ins.length - 1] + 6 - 18 - dn.inbW) : Math.floor(spare * 0.3), 0, spare), inbW = dn.inbW + give, outW = dn.outW + spare - give;
     const y = DOCK_Y0;
     const Z = G.ZONES = { mhe: { x: 2, y: y + 9, w: 14, h: ZONE_H - 10 }, inb: { x: 18, y: y + 4, w: inbW, h: 32 } };
     const ox = Z.inb.x + inbW + 4;
@@ -5623,6 +5636,9 @@ const WHS_SITE = (() => {
     G.DOORS = [];
     for (let k = 0; k < set.nIn; k++) G.DOORS.push({ x: +(Z.inb.x + inbW * (k + 0.5) / set.nIn).toFixed(1), kind: 'in' });
     for (let k = 0; k < set.nOut; k++) G.DOORS.push({ x: +(Z.outb.x + outW * (k + 0.5) / set.nOut).toFixed(1), kind: 'out' });
+    // the doors of a drawing keep their place along the wall, as far as the offices and the corners leave room and trailers fit side by side
+    const place = (L, n, lo, hi, kind) => { if (L.length !== n || !n) return; const x = L.map(v => clamp(v, lo, hi)); for (let i = 1; i < n; i++) x[i] = Math.max(x[i], x[i - 1] + 12); if (x[n - 1] > hi) for (let i = n - 1, m = hi; i >= 0; i--, m -= 12) x[i] = Math.min(x[i], m); if (x[0] < lo - 0.01) return; G.DOORS.filter(d => d.kind === kind).forEach((d, i) => { d.x = +x[i].toFixed(1); }); };
+    place(ins, set.nIn, Z.inb.x + 5, OFF.x0 - 5.5, 'in'); place(outs, set.nOut, Z.outb.x + 3, W - 6, 'out');
     G.DOORS.forEach((d, i) => d.id = 'D' + (i + 1));
     G.GARAGE = { x0: 4, x1: 14 }; G.STAFF_DOOR = { x0: ox + 2.5, x1: ox + 6.5 };
     const wx = Z.wrap.x;
@@ -5657,19 +5673,24 @@ const WHS_SITE = (() => {
     if (!own) for (let a = 60; a >= 1; a--) { const t = rowTypes(set, 2 * a); if (rackWidth(t, a) <= G.W - 4) { nA = a; types = t; break; } }
     const wid = rackWidth(types, nA);
     let x = (G.W - wid) / 2;
-    const lines = [], aisles = [];
-    types.forEach((type, j) => {
+    const lines = [], aisles = [], P = planOf(set);
+    if (P) {   // rows where the drawing has them; an aisle is the space that the row on its west side, on its east side or on both is reached from
+      nA = 0; P.rows.slice().sort((a, b) => a.x - b.x).forEach((r, j, R) => {
+        const type = types[P.rows.indexOf(r)], w = DEPTH[type], q = lines[j - 1], open = r.face === -1 && q && q.side === 'W'; if (!open) nA++;
+        const x0 = Math.min(r.x, G.W - 2 - w); lines.push({ i: j, type, deep: DEEP[type], x0, x1: x0 + w, aisle: nA, side: r.face === -1 ? 'E' : 'W', faceX: r.face === -1 ? x0 : x0 + w, runs: (r.runs || [[0, NB]]).map(([a, b]) => [clamp(a, 0, NB), clamp(b, 0, NB)]).filter(([a, b]) => b > a) });
+      });
+    } else types.forEach((type, j) => {
       if (j > 0) x += j % 2 ? AISLE : FLUE;
       const d = DEPTH[type], aisle = j === 0 ? 1 : j % 2 ? (j + 1) / 2 : j / 2 + 1, side = j === 0 || j % 2 === 0 ? 'W' : 'E';
-      lines.push({ i: j, type, deep: DEEP[type], x0: x, x1: x + d, aisle, side, faceX: side === 'W' ? x + d : x });
+      lines.push({ i: j, type, deep: DEEP[type], x0: x, x1: x + d, aisle, side, faceX: side === 'W' ? x + d : x, runs: [[0, NB]] });
       x += d;
     });
     // every aisle sits between its two faces
-    for (let k = 1; k <= nA; k++) { const w = lines.find(l => l.aisle === k && l.side === 'W'), e = lines.find(l => l.aisle === k && l.side === 'E'); const x0 = w.x1, x1 = e ? e.x0 : w.x1 + AISLE; aisles.push({ n: k, x0, x1, cx: (x0 + x1) / 2 }); }
+    for (let k = 1; k <= nA; k++) { const w = lines.find(l => l.aisle === k && l.side === 'W'), e = lines.find(l => l.aisle === k && l.side === 'E'); const x0 = w ? w.x1 : e.x0 - AISLE, x1 = e ? e.x0 : w.x1 + AISLE; aisles.push({ n: k, x0, x1, cx: (x0 + x1) / 2 }); }
     const posY = (bay, p) => p === 1 ? bay.y1 - BAY_W / 4 : bay.y0 + BAY_W / 4;
     const bays = [], pickLocs = [], slots = [], lanes = [];
     for (const L of lines) {
-      for (let b = 0; b < NB; b++) {
+      for (const [r0, r1] of L.runs) for (let b = r0; b < r1; b++) {
         const y1 = G.RACK_Y1 - b * BAY_W, y0 = y1 - BAY_W, num = L.side === 'W' ? 2 * b + 1 : 2 * b + 2;
         const bay = { i: bays.length, line: L, b, num, code: `${pad2(L.aisle)}-${pad2(num)}`, x0: L.x0, x1: L.x1, y0, y1, type: L.type, ax: L.side === 'W' ? L.x1 + 2.8 : L.x0 - 2.8, ground: [null, null], slots: [], top: Lr };
         bays.push(bay);
@@ -5690,7 +5711,7 @@ const WHS_SITE = (() => {
     G.pd = aisles.map(a => [{ x: a.cx - 2.3, y: G.RACK_Y1 + 4.2 }, { x: a.cx + 2.3, y: G.RACK_Y1 + 4.2 }]);
     const faceDepth = pickLocs.reduce((a, l) => a + l.deep, 0);
     const count = t => lines.filter(l => l.type === t).length;
-    Object.assign(G, { set: { ...set }, auto: false, lines, aisles, bays, pickLocs, slots, lanes, byAisle, posY, width: wid,
+    Object.assign(G, { set: { ...set }, auto: false, lines, aisles, bays, pickLocs, slots, lanes, byAisle, posY, width: P ? lines[lines.length - 1].x1 - lines[0].x0 : wid,
       stats: { aisles: nA, rows: lines.length, rowsS: count('S'), rowsD: count('D'), rowsT: count('T'), rowsQ: count('Q'), faces: pickLocs.length, reserve: slots.length, positions: slots.length + faceDepth, cut: own ? own.cut : 0,
         sqft: G.W * G.H, levels: G.levels, bays: NB } });
     return G;
@@ -5744,7 +5765,7 @@ const WHS_SITE = (() => {
         }
     };
     if (G.auto) { const A = G.A; rect(A.AS.x0, A.AS.y0, A.AS.x1, A.AS.y1 + 0.5); rect(A.CV.back - 1.4, A.CELL_Y[A.CELL_Y.length - 1] - 12, A.CELL_X.build + 4.6, A.CELL_Y[0] + 12); }
-    else for (const ln of G.lines) rect(ln.x0, G.RACK_Y0, ln.x1, G.RACK_Y1);
+    else for (const ln of G.lines) for (const [a, b] of ln.runs) rect(ln.x0, G.RACK_Y1 - b * BAY_W, ln.x1, G.RACK_Y1 - a * BAY_W);
     rect(G.OFF.x0, G.OFF.y0, G.OFF.x1, G.OFF.y1);
     if (!G.auto) for (const w of G.WRAPPERS) rect(w.x - w.r, w.y - w.r, w.x + w.r, w.y + w.r, 0);
     return { cols, rows, block };
@@ -7669,7 +7690,7 @@ const WHS_COSTS = (() => {
   // positions per rack type (floor-level pick lanes included)
   function positionsByType(G) {
     const out = { S: 0, D: 0, T: 0, Q: 0 }; if (G.auto) return out;
-    for (const L of G.lines) out[L.type] += G.NB * 2 * L.deep * G.levels;
+    for (const L of G.lines) out[L.type] += L.runs.reduce((a, [p, q]) => a + q - p, 0) * 2 * L.deep * G.levels;
     return out;
   }
   function rackCapex(G, C) { const p = positionsByType(G); return Object.entries(p).reduce((a, [t, n]) => a + n * C[RACK_KEY[t]], 0); }
@@ -8207,6 +8228,248 @@ const XLSX_MIN = (() => {
     return o;
   }
   return { read, write, save, pack, unpack };
+})();
+
+/* Reads a warehouse drawing (AutoCAD DXF) and finds the building, the rack rows and the dock doors in it.
+   read(bytes or text)  -> { layers, shapes, texts, unit }: the drawing as flat line work, blocks opened up
+   find(drawing, how)   -> what it shows, in feet, turned so that the dock wall is at the bottom
+   plan(found)          -> the settings and the rack plan the simulator runs on
+   sample()             -> a drawing to try, or to copy the layers from
+   Needs site.js.
+   Only the open text format is read. DWG is a closed format: the page says how to save it as DXF. */
+const WHS_CAD = (() => {
+  const MAX = 300000, DEG = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sum = L => L.reduce((a, b) => a + b, 0);
+  class CadError extends Error { constructor(code, message, fix) { super(message); this.code = code; this.fix = fix; } }
+
+  /* ---------- the file ---------- */
+  const UNITS = { in: [1 / 12, 'inches'], ft: [1, 'feet'], mm: [1 / 304.8, 'millimeters'], cm: [1 / 30.48, 'centimeters'], m: [1 / 0.3048, 'meters'] };
+  const INSUNITS = { 1: 'in', 2: 'ft', 4: 'mm', 5: 'cm', 6: 'm' };
+  const DWG = { AC1012: 'R13', AC1014: 'R14', AC1015: '2000', AC1018: '2004', AC1021: '2007', AC1024: '2010', AC1027: '2013', AC1032: '2018' };
+  function text(data) {
+    if (typeof data === 'string') return data;
+    const b = new Uint8Array(data), head = String.fromCharCode(...b.slice(0, 22));
+    if (/^AC1\d\d\d/.test(head)) throw new CadError('dwg', `This is a DWG file (AutoCAD ${DWG[head.slice(0, 6)] || 'format'}).`, 'DWG is a closed format that a web page cannot read. In AutoCAD choose Save As and pick "AutoCAD DXF", or type DXFOUT, then drop the DXF here.');
+    if (/^AutoCAD Binary DXF/.test(head)) throw new CadError('binary', 'This is a binary DXF.', 'Save it again as a normal (ASCII) DXF: in the Save As window choose Tools, Options, DXF Options, ASCII.');
+    if (/^%PDF/.test(head)) throw new CadError('pdf', 'This is a PDF, not a drawing file.', 'Ask for the drawing itself and save it as DXF.');
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); }
+  }
+  const plain = s => String(s).replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  const words = s => plain(s).replace(/\\[Pp~]/g, ' ').replace(/\\[ACcFfHhQTW][^;]*;/g, '').replace(/[{}]/g, '').replace(/\\([\\{}])/g, '$1').replace(/%%[cdpCDP]/g, '').replace(/\s+/g, ' ').trim();
+
+  // group codes and values, one pair at a time
+  function tokens(src) {
+    const L = src.split(/\r\n|\r|\n/), C = [], V = []; for (let i = 0; i + 1 < L.length; i += 2) { const c = parseInt(L[i], 10); if (Number.isNaN(c)) { if (!L[i].trim() && i > L.length - 4) break; throw new CadError('damaged', `The file is damaged near line ${i + 1}.`, 'Save the drawing as DXF again.'); } C.push(c); V.push(L[i + 1]); }
+    return { C, V, n: C.length };
+  }
+  function read(data) {
+    const src = text(data); if (!/^\s*(0|999)\s*[\r\n]/.test(src) || !/SECTION/.test(src.slice(0, 20000))) throw new CadError('notdxf', 'This does not look like a DXF file.', 'In AutoCAD choose Save As and pick "AutoCAD DXF".');
+    const { C, V, n } = tokens(src), head = {}, layers = new Map(), blocks = new Map(); let i = 0, top = [];
+    const layer = name => { let l = layers.get(name); if (!l) layers.set(name, l = { name, off: false, n: 0 }); return l; };
+    // one entity: its type and every group code that follows
+    const entity = () => { const e = { type: V[i].trim(), g: [] }; i++; while (i < n && C[i] !== 0) { e.g.push([C[i], V[i]]); i++; } return e; };
+    const val = (e, c) => { for (const g of e.g) if (g[0] === c) return g[1]; return null; }, num = (e, c, or = 0) => { const v = parseFloat(val(e, c)); return Math.abs(v) < 1e12 ? v : or; };
+    const poly = [];
+    function list(end) {   // the entities up to the end of a section or block
+      const out = []; let open = null;
+      while (i < n) {
+        const t = V[i].trim(); if (C[i] !== 0) { i++; continue; } if (end.includes(t)) break; const e = entity(); if (out.length > MAX) throw new CadError('big', 'The drawing has too many parts.', 'Save only the floor plan: type WBLOCK in AutoCAD and pick the building.');
+        if (t === 'POLYLINE') { open = { type: 'POLYLINE', g: e.g, pts: [] }; out.push(open); continue; }
+        if (t === 'VERTEX') { if (open) open.pts.push([num(e, 10), num(e, 20), num(e, 42)]); continue; }
+        if (t === 'SEQEND') { open = null; continue; }
+        if (t === 'LWPOLYLINE') { e.pts = []; for (const [c, v] of e.g) { if (c === 10) e.pts.push([parseFloat(v) || 0, 0, 0]); else if (c === 20 && e.pts.length) e.pts.at(-1)[1] = parseFloat(v) || 0; else if (c === 42 && e.pts.length) e.pts.at(-1)[2] = parseFloat(v) || 0; } }
+        out.push(e);
+      }
+      return out;
+    }
+    while (i < n) {
+      if (C[i] !== 0 || V[i].trim() !== 'SECTION') { i++; continue; } i++; const name = (C[i] === 2 ? V[i] : '').trim(); i++;
+      if (name === 'HEADER') { let k = ''; while (i < n && C[i] !== 0) { if (C[i] === 9) k = V[i].trim(); else if (!(k in head)) head[k] = V[i].trim(); i++; } }
+      else if (name === 'TABLES') { while (i < n && !(C[i] === 0 && V[i].trim() === 'ENDSEC')) { if (C[i] === 0 && V[i].trim() === 'LAYER') { const e = entity(), l = layer(plain(val(e, 2) || '0')); l.off = num(e, 62, 7) < 0 || (num(e, 70) & 1) === 1; } else i++; } }
+      else if (name === 'BLOCKS') { while (i < n && !(C[i] === 0 && V[i].trim() === 'ENDSEC')) { if (C[i] === 0 && V[i].trim() === 'BLOCK') { const e = entity(), k = plain(val(e, 2) || ''); blocks.set(k, { name: k, x: num(e, 10), y: num(e, 20), list: list(['ENDBLK', 'ENDSEC']) }); } else i++; } }
+      else if (name === 'ENTITIES') top = top.concat(list(['ENDSEC']));
+    }
+    /* open up the blocks into flat shapes in drawing units; m is [a b c d e f]: x' = ax + cy + e, y' = bx + dy + f */
+    const shapes = [], texts = [], mul = (p, q) => [p[0] * q[0] + p[2] * q[1], p[1] * q[0] + p[3] * q[1], p[0] * q[2] + p[2] * q[3], p[1] * q[2] + p[3] * q[3], p[0] * q[4] + p[2] * q[5] + p[4], p[1] * q[4] + p[3] * q[5] + p[5]], at = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    let count = 0;
+    const add = (m, lay, path, pts, closed) => { if (++count > MAX) throw new CadError('big', 'The drawing has too many parts.', 'Save only the floor plan: type WBLOCK in AutoCAD and pick the building.'); const P = pts.map(p => at(m, p[0], p[1])).filter(p => Math.abs(p[0]) < 1e12 && Math.abs(p[1]) < 1e12); if (P.length < 2) return; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } layer(lay).n++; shapes.push({ layer: lay, path, pts: P, closed, x0, y0, x1, y1 }); };
+    const arc = (cx, cy, r, a0, a1, k = 24) => { const all = 2 * Math.PI; a1 = a0 + (((a1 - a0) % all + all) % all || all); const s = Math.max(2, Math.ceil((a1 - a0) / (2 * Math.PI) * k)); return Array.from({ length: s + 1 }, (_, j) => { const a = a0 + (a1 - a0) * j / s; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }); };
+    const bulged = (P, closed) => { const out = []; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; out.push(p); if (p[2] && (closed || k < P.length - 1)) { const t = 4 * Math.atan(p[2]), dx = q[0] - p[0], dy = q[1] - p[1], c = Math.hypot(dx, dy); if (c > 0) { const r = c / 2 / Math.sin(t / 2), h = r * Math.cos(t / 2), mx = (p[0] + q[0]) / 2 - dy / c * h, my = (p[1] + q[1]) / 2 + dx / c * h, a0 = Math.atan2(p[1] - my, p[0] - mx); for (let j = 1; j < 6; j++) out.push([mx + Math.abs(r) * Math.cos(a0 + t * j / 6), my + Math.abs(r) * Math.sin(a0 + t * j / 6)]); } } } return out; };
+    function walk(L, m0, path, inLayer, deep) {
+      for (const e of L) {
+        if (num(e, 67) === 1 && !deep) continue;   // paper space: title blocks and sheets
+        if (num(e, 60) === 1) continue; let lay = plain(val(e, 8) || '0'); if (lay === '0' && inLayer) lay = inLayer; const l = layer(lay); if (l.off) continue;
+        const m = num(e, 230, 1) < 0 ? mul(m0, [-1, 0, 0, 1, 0, 0]) : m0;   // drawn from below: mirrored
+        switch (e.type) {
+          case 'LINE': add(m0, lay, path, [[num(e, 10), num(e, 20)], [num(e, 11), num(e, 21)]], false); break;
+          case 'LWPOLYLINE': case 'POLYLINE': { if (e.type === 'POLYLINE' && num(e, 70) & (16 | 64)) break; const closed = (num(e, 70) & 1) === 1; if (e.pts.length > 1) add(m, lay, path, bulged(e.pts, closed), closed); break; }
+          case 'CIRCLE': add(m, lay, path, arc(num(e, 10), num(e, 20), num(e, 40), 0, 2 * Math.PI), true); break;
+          case 'ARC': add(m, lay, path, arc(num(e, 10), num(e, 20), num(e, 40), num(e, 50) * DEG, num(e, 51) * DEG), false); break;
+          case 'SOLID': case 'TRACE': case '3DFACE': { const P = [[10, 20], [11, 21], [13, 23], [12, 22]].filter(([a]) => val(e, a) != null).map(([a, b]) => [num(e, a), num(e, b)]); if (e.type === '3DFACE') [P[2], P[3]] = [P[3], P[2]]; add(m, lay, path, P.filter(Boolean), true); break; }
+          case 'TEXT': case 'MTEXT': case 'ATTRIB': { const s = words((e.type === 'MTEXT' ? e.g.filter(g => g[0] === 3).map(g => g[1]).join('') : '') + (val(e, 1) || '')); if (s && texts.length < 20000) { const [x, y] = at(m, num(e, 10), num(e, 20)); texts.push({ layer: lay, path, s: s.slice(0, 120), x, y, h: num(e, 40, 1) * Math.hypot(m[0], m[1]) }); } break; }
+          case 'INSERT': {
+            const k = plain(val(e, 2) || ''), B = blocks.get(k); if (!B || deep > 12 || path.includes(k)) break; const sx = num(e, 41, 1) || 1, sy = num(e, 42, 1) || 1, a = num(e, 50) * DEG, c = Math.cos(a), s = Math.sin(a), nc = clamp(num(e, 70, 1), 1, 2000), nr = clamp(num(e, 71, 1), 1, 2000), dc = num(e, 44), dr = num(e, 45);
+            for (let r = 0; r < nr; r++) for (let q = 0; q < nc; q++) { const ox = q * dc, oy = r * dr, x = num(e, 10) + ox * c - oy * s, y = num(e, 20) + ox * s + oy * c; walk(B.list, mul(m, mul([c * sx, s * sx, -s * sy, c * sy, x, y], [1, 0, 0, 1, -B.x, -B.y])), [...path, k], lay, deep + 1); }
+          }
+        }
+      }
+    }
+    walk(top, [1, 0, 0, 1, 0, 0], [], '', 0);
+    if (!shapes.length) throw new CadError('empty', 'There is nothing to read in the model space of this drawing.', 'Draw the floor plan in model space, not on a layout sheet, and make sure its layers are switched on.');
+    return { shapes, texts, layers: [...layers.values()].filter(l => l.n), unit: INSUNITS[+head.$INSUNITS] || null, metric: head.$MEASUREMENT === '1' };
+  }
+
+  /* ---------- what the drawing shows ---------- */
+  const ROLE = [   // the first that fits a layer's or a block's name
+    ['skip', /title|border|sheet|viewport|defpoints|dimension|\bdims?\b|anno|note|hatch|grid|column|\bcol\b|sprinkler|light|electric|hvac|duct|plumb|parking|landscap|property|topo|contour|north|legend|elevation|section/i],
+    ['skip', /man.?door|personnel|pedestrian|egress|exit|window|door.?swing/i],
+    ['door', /dock|overhead|\bohd?\b|levell?er|roll.?up|truck.?door|\bdoors?\b|loading|receiving.?door|shipping.?door/i],
+    ['rack', /rack|racking|shel(f|v)|storage|pallet|upright|beam|selective|deep|\bbays?\b/i],
+    ['wall', /wall|building|\bbldg|outline|perimeter|exterior|envelope|shell|footprint|facade/i],
+  ];
+  const roleOf = name => { const s = String(name).replace(/[_\-.$|]+/g, ' '); for (const [r, re] of ROLE) if (re.test(s)) return r; return null; };
+  const DEPTH = [3.67, 7.33, 11, 14.67], FLUE = 0.5, TWO = 1.6;   // rack depth by pallets deep, as in site.js; TWO: feet between two back-to-back racks (the flue) that still count as one block
+
+  // how: { unit, roles: { layer: role }, side: 'bottom' | 'top' | 'left' | 'right' }, whatever the person set by hand
+  function find(dr, how = {}) {
+    const roles = {}, notes = [], say = (code, s) => notes.push({ code, s });
+    for (const l of dr.layers) roles[l.name] = (how.roles && how.roles[l.name]) || roleOf(l.name) || '';
+    // a block with a telling name counts even when its layer says nothing
+    const seen = new Map(), role = s => { if (how.roles && how.roles[s.layer]) return roles[s.layer]; const k = s.path.join('/') + '|' + s.layer; let r = seen.get(k); if (r === undefined) { r = ''; for (const b of s.path) r = roleOf(b) || r; if (r === 'skip' || !r) r = roles[s.layer] || r; seen.set(k, r); } return r; };
+    const by = { wall: [], rack: [], door: [], '': [] }; for (const s of dr.shapes) { const r = role(s); if (by[r]) by[r].push(s); }
+    const box = L => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const s of L) { if (s.x0 < x0) x0 = s.x0; if (s.y0 < y0) y0 = s.y0; if (s.x1 > x1) x1 = s.x1; if (s.y1 > y1) y1 = s.y1; } return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 }; };
+    const area = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); };
+    /* the building: the largest closed outline on a wall layer, else the box around the walls, else the largest closed outline around the racks */
+    const shut = s => s.closed || (s.pts.length > 3 && Math.hypot(s.pts[0][0] - s.pts.at(-1)[0], s.pts[0][1] - s.pts.at(-1)[1]) < 1e-6 * (Math.abs(s.x1 - s.x0) + 1)), big = L => L.filter(shut).sort((a, b) => area(b.pts) - area(a.pts))[0];
+    const RB = by.rack.length ? box(by.rack) : null, holds = b => !RB || (b.x0 <= RB.x0 + 0.02 * b.w && b.x1 >= RB.x1 - 0.02 * b.w && b.y0 <= RB.y0 + 0.02 * b.h && b.y1 >= RB.y1 - 0.02 * b.h);
+    let B = null, fill = 1; const o = big(by.wall); if (o && holds(box([o]))) { B = box([o]); fill = area(o.pts) / (B.w * B.h); } else if (by.wall.length) { const r = RB ? 2 * Math.max(RB.w, RB.h) : 0, L = RB ? by.wall.filter(s => s.x1 > RB.x0 - r && s.x0 < RB.x1 + r && s.y1 > RB.y0 - r && s.y0 < RB.y1 + r) : by.wall; if (L.length) B = box(L); }
+    if (!B || !(B.w > 0 && B.h > 0)) { const q = by[''].filter(s => shut(s) && holds(box([s]))).sort((a, b) => area(b.pts) - area(a.pts))[0]; if (q) { B = box([q]); fill = area(q.pts) / (B.w * B.h); say('outline', `No layer is named after the walls, so the largest closed outline is taken as the building (layer ${q.layer}).`); } }
+    if (!B || !(B.w > 0 && B.h > 0)) { if (!RB) throw new CadError('nothing', 'No building or racks were found in this drawing.', 'Put the outer walls, the racks and the dock doors on layers of their own, with names such as WALLS, RACKS and DOCK-DOORS, or say below what each layer is.'); B = { ...RB }; const p = 0.06 * Math.max(B.w, B.h); B = { x0: B.x0 - p, y0: B.y0 - p, x1: B.x1 + p, y1: B.y1 + p, w: B.w + 2 * p, h: B.h + 2 * p }; say('nowalls', 'No walls were found, so the building is drawn around the racks.'); }
+    /* units: from the file, or the one that makes a building of a sensible size */
+    let unit = how.unit || dr.unit; const long = u => Math.max(B.w, B.h) * UNITS[u][0], fits = u => long(u) >= 60 && long(u) <= 3000, thin = by.rack.filter(shut).map(s => Math.min(s.x1 - s.x0, s.y1 - s.y0)).filter(v => v > 0).sort((a, b) => a - b), rack = thin[thin.length >> 1];
+    if (!unit || (!how.unit && !fits(unit))) {
+      const odd = (v, L) => Math.min(...L.map(x => Math.abs(Math.log(v / x)))), was = unit; unit = Object.keys(UNITS).filter(fits).sort((a, b) => { const o = u => odd(long(u), [400]) + (rack ? 3 * odd(rack * UNITS[u][0], [3.67, 7.33]) : 0); return o(a) - o(b); })[0] || unit || 'ft';
+      if (was && was !== unit) say('unit', `The file says ${UNITS[was][1]}, which would make the building ${Math.round(long(was)).toLocaleString('en-US')} ft long. It is read as ${UNITS[unit][1]}.`); else if (!was) say('unit', `The file does not name its unit. It is read as ${UNITS[unit][1]}, which gives the building${rack ? ' and the racks' : ''} a normal size.`);
+    }
+    if (long(unit) > 3000) throw new CadError('size', `Read as ${UNITS[unit][1]}, the building is ${Math.round(long(unit)).toLocaleString('en-US')} ft long.`, 'Choose another unit below, or remove parts of the drawing that lie far away from the building.');
+    const F = UNITS[unit][0], ft = s => ({ x0: (s.x0 - B.x0) * F, y0: (s.y0 - B.y0) * F, x1: (s.x1 - B.x0) * F, y1: (s.y1 - B.y0) * F, layer: s.layer, path: s.path });
+    const W0 = B.w * F, H0 = B.h * F; if (fill < 0.93) say('shape', `The building is not a plain rectangle: it covers ${Math.round(100 * fill)}% of the rectangle around it. The simulator uses the whole rectangle, ${Math.round(W0)} × ${Math.round(H0)} ft.`);
+
+    /* dock doors: marks on a door layer near a wall, one per 7 to 16 ft of wall */
+    const near = Math.max(8, 0.03 * Math.min(W0, H0)), labels = dr.texts.map(t => ({ s: t.s, x: (t.x - B.x0) * F, y: (t.y - B.y0) * F })), marks = { bottom: [], top: [], left: [], right: [] };
+    for (const s of by.door.map(ft)) {
+      const cx = (s.x0 + s.x1) / 2, cy = (s.y0 + s.y1) / 2, w = s.x1 - s.x0, h = s.y1 - s.y0; if (Math.max(w, h) > 80) continue;
+      const d = { bottom: Math.min(Math.abs(s.y0), Math.abs(s.y1)), top: Math.min(Math.abs(H0 - s.y0), Math.abs(H0 - s.y1)), left: Math.min(Math.abs(s.x0), Math.abs(s.x1)), right: Math.min(Math.abs(W0 - s.x0), Math.abs(W0 - s.x1)) }, side = Object.keys(d).sort((a, b) => d[a] - d[b])[0];
+      if (d[side] <= near) { const along = side === 'bottom' || side === 'top'; marks[side].push({ a0: along ? s.x0 : s.y0, a1: along ? s.x1 : s.y1, s }); }
+    }
+    const hint = s => { const t = [s.layer, ...s.path].join(' '); return /receiv|inbound|\bin\b/i.test(t.replace(/[_\-]+/g, ' ')) ? 'in' : /ship|outbound|\bout\b/i.test(t.replace(/[_\-]+/g, ' ')) ? 'out' : null; }, sides = {};
+    for (const k in marks) {   // the parts of one door (frame, leveler, bumper, swing) become one
+      const M = marks[k].filter(m => m.a1 - m.a0 < 20).sort((a, b) => a.a0 - b.a0), G = []; for (const m of M) { const g = G.at(-1); if (g && (m.a0 + m.a1) / 2 < g.a1 + 0.5 && Math.max(m.a1, g.a1) - Math.min(m.a0, g.a0) < 14.5) { g.a0 = Math.min(g.a0, m.a0); g.a1 = Math.max(g.a1, m.a1); g.L.push(m.s); } else G.push({ a0: m.a0, a1: m.a1, L: [m.s] }); }
+      sides[k] = G.filter(g => g.a1 - g.a0 >= 5.5).map(g => ({ at: (g.a0 + g.a1) / 2, w: g.a1 - g.a0, kind: g.L.map(hint).find(Boolean) || null }));
+    }
+    const nDoors = k => sides[k].length, best = Object.keys(sides).sort((a, b) => nDoors(b) - nDoors(a))[0], side = how.side || (nDoors(best) ? best : 'bottom'); if (!nDoors(best)) say('nodoors', 'No dock doors were found. The bottom wall is taken as the dock; choose another below, and set the number of doors yourself.');
+    const other = Object.keys(sides).filter(k => k !== side && nDoors(k)); if (other.length) say('sides', `${sum(other.map(nDoors))} more dock door${sum(other.map(nDoors)) > 1 ? 's are' : ' is'} on ${other.length > 1 ? 'other walls' : 'another wall'}. The simulator has one dock wall, so all doors are put there.`);
+
+    /* turned so that the dock wall is at the bottom: u runs along it from the left, v away from it */
+    const turn = { bottom: b => [b.x0, b.y0, b.x1, b.y1], top: b => [W0 - b.x1, H0 - b.y1, W0 - b.x0, H0 - b.y0], left: b => [H0 - b.y1, b.x0, H0 - b.y0, b.x1], right: b => [b.y0, W0 - b.x1, b.y1, W0 - b.x0] }[side], flat = side === 'bottom' || side === 'top', W = flat ? W0 : H0, H = flat ? H0 : W0;
+    const T = s => { const [u0, v0, u1, v1] = turn(s); return { u0, v0, u1, v1 }; }, U = a => side === 'bottom' ? a : side === 'top' ? W0 - a : side === 'left' ? H0 - a : a, spot = t => { const q = T({ x0: t.x, y0: t.y, x1: t.x, y1: t.y }); return { s: t.s, u: q.u0, v: q.v0 }; };
+    const says = labels.map(spot), inT = says.filter(t => /receiv|inbound/i.test(t.s)), outT = says.filter(t => /shipp|outbound/i.test(t.s) && !/receiv/i.test(t.s)), close = (L, u) => Math.min(...L.map(t => Math.abs(t.u - u) + 0.2 * t.v), Infinity);
+    let doors = sides[side].map(d => ({ u: U(d.at), w: d.w, kind: d.kind })).sort((a, b) => a.u - b.u);
+    for (const k of other) for (const d of sides[k]) doors.push({ u: null, w: d.w, kind: d.kind });
+    const told = doors.some(d => d.kind) || (inT.length && outT.length); if (told) doors.forEach(d => { if (!d.kind) d.kind = d.u != null && inT.length && outT.length ? (close(inT, d.u) < close(outT, d.u) ? 'in' : 'out') : doors.some(q => q.kind === 'in') ? 'out' : 'in'; }); else if (doors.length) { const k = Math.max(1, Math.round(doors.length * 0.4)); doors.forEach((d, i) => { d.kind = i < k ? 'in' : 'out'; }); if (doors.length > 1) say('kinds', `Nothing in the drawing says which doors receive and which ship: ${k} of ${doors.length} are taken for receiving. You can change that.`); }
+
+    /* racks: footprints of a plausible size, joined into blocks between the aisles */
+    const parts = by.rack.map(s => T(ft(s))).filter(r => { const w = r.u1 - r.u0, h = r.v1 - r.v0; return Math.max(w, h) >= 2.5 && Math.min(w, h) <= 36 && r.u0 > -3 && r.v0 > -3 && r.u1 < W + 3 && r.v1 < H + 3; });
+    let turned = false; const rows = [], blocks = [];
+    if (parts.length) {
+      const solid = joined(parts, 0.75), away = sum(solid.map(b => b.v1 - b.v0 > b.u1 - b.u0 ? (b.v1 - b.v0) * (b.u1 - b.u0) : 0)), along = sum(solid.map(b => b.v1 - b.v0 > b.u1 - b.u0 ? 0 : (b.v1 - b.v0) * (b.u1 - b.u0)));
+      turned = along > away; const S = solid.filter(b => (b.v1 - b.v0 > b.u1 - b.u0) !== turned && Math.max(b.v1 - b.v0, b.u1 - b.u0) >= 14).map(b => turned ? { a0: b.v0, a1: b.v1, l0: b.u0, l1: b.u1 } : { a0: b.u0, a1: b.u1, l0: b.v0, l1: b.v1 });
+      // racks in line with each other, on both sides of a cross-aisle, are one row; racks a flue apart are one block
+      S.sort((p, q) => p.a0 - q.a0); for (const s of S) { const b = blocks.find(b => s.a0 < b.a1 + TWO && s.a1 > b.a0 - TWO); if (b) { b.a0 = Math.min(b.a0, s.a0); b.a1 = Math.max(b.a1, s.a1); b.segs.push([s.l0, s.l1]); } else blocks.push({ a0: s.a0, a1: s.a1, segs: [[s.l0, s.l1]] }); }
+      blocks.sort((p, q) => p.a0 - q.a0); const span = turned ? H : W, n = blocks.length, of = w => clamp(Math.round(w / 3.95), 1, 4);
+      // where the drawing shows the flue between two racks standing back to back, that is where the block parts
+      const cuts = blocks.map(() => []); for (const r of parts) { const [a, b, p, q] = turned ? [r.v0, r.v1, r.u0, r.u1] : [r.u0, r.u1, r.v0, r.v1], k = blocks.findIndex(o => a > o.a0 - 0.1 && b < o.a1 + 0.1); if (k >= 0) cuts[k].push([a, b, p, q]); }
+      blocks.forEach((b, i) => {
+        const L = merged(cuts[i].filter(([a, z]) => z - a > 0.5), 0.12), half = L.length === 2 && L[0][1] - L[0][0] > 2 && L[1][1] - L[1][0] > 2; b.deep = clamp(Math.round((b.a1 - b.a0) / 4.05), 1, 8);
+        b.half = half ? [of(L[0][1] - L[0][0]), of(L[1][1] - L[1][0]), (L[0][1] + L[1][0]) / 2] : b.deep > 1 ? [Math.min(4, Math.ceil(b.deep / 2)), Math.min(4, Math.floor(b.deep / 2)), (b.a0 + b.a1) / 2] : null; b.flue = half;
+        // each of the two racks keeps its own length
+        if (half) b.own = [-1, 1].map(e => { const S = merged(cuts[i].filter(([a, z]) => ((a + z) / 2 - b.half[2]) * e > 0).map(([, , p, q]) => [p, q]), 1.5).filter(([p, q]) => q - p > 6); return S.length ? S : null; });
+      });
+      blocks.forEach((b, i) => {
+        // the last rack before a wall is reached from the far side too only if an aisle fits there and it is deeper than the racks across its own aisle
+        const west = i > 0 || b.a0 >= 8, east = i < n - 1 || span - b.a1 >= 8, q = i ? blocks[i - 1] : blocks[1], across = q ? q.half ? q.half[i ? 1 : 0] : q.deep : 0, end = (i === 0 || i === n - 1) && n > 1 && !b.flue && b.deep <= across;
+        const segs = merged(b.segs, 1.5), mid = (b.a0 + b.a1) / 2, d = Math.min(4, b.deep);
+        if (b.half && west && east && !end) { const [l, r, x] = b.half; const own = b.own || []; rows.push({ x: x - FLUE / 2 - DEPTH[l - 1], deep: l, face: -1, segs: own[0] || segs }, { x: x + FLUE / 2, deep: r, face: 1, segs: own[1] || segs }); } else rows.push({ x: mid - DEPTH[d - 1] / 2, deep: d, face: end ? (i ? -1 : 1) : east ? 1 : -1, segs });
+      });
+    }
+    if (!rows.length) say('noracks', by.rack.length ? 'The rack layer holds no rows of a normal size.' : 'No racks were found: no layer or block has a name such as RACK or STORAGE. Choose the layer below, or set the racks yourself.');
+    const tall = dr.texts.map(t => { const m = /(clear|clr)\D{0,22}?(\d{2})(?:\s*(?:'|ft|feet|-0))|(\d{2})\s*(?:'|ft|feet)[^a-z]{0,6}(?:clear|clr)/i.exec(t.s), mm = /(clear|clr)\D{0,22}?(\d{1,2}(?:\.\d+)?)\s*m\b/i.exec(t.s); return m ? +(m[2] || m[3]) : mm ? mm[2] / 0.3048 : 0; }).find(v => v >= 16 && v <= 60) || null;
+    return { unit, side, W, H, doors, rows, turned, tall, notes, roles, fill, inside: { B, F, W0, H0 }, layers: dr.layers, found: { wall: by.wall.length, rack: by.rack.length, door: by.door.length } };
+  }
+  // overlapping or touching boxes become one, gap by gap: a sweep over a coarse grid keeps thousands of bays quick
+  function joined(L, gap) {
+    const N = L.length, up = Int32Array.from({ length: N }, (_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, C = 12, cells = new Map();
+    L.forEach((b, i) => { for (let x = Math.floor((b.u0 - gap) / C); x <= Math.floor((b.u1 + gap) / C); x++) for (let y = Math.floor((b.v0 - gap) / C); y <= Math.floor((b.v1 + gap) / C); y++) { const k = x * 100003 + y; let c = cells.get(k); if (!c) cells.set(k, c = []); if (c.length < 400) c.push(i); else if (!c.full) c.full = true; } });
+    for (const c of cells.values()) for (let p = 0; p < c.length; p++) for (let q = p + 1; q < c.length; q++) { const a = L[c[p]], b = L[c[q]]; if (a.u0 <= b.u1 + gap && b.u0 <= a.u1 + gap && a.v0 <= b.v1 + gap && b.v0 <= a.v1 + gap) { const s = root(c[p]), t = root(c[q]); if (s !== t) up[s] = t; } }
+    const G = new Map(); L.forEach((b, i) => { const r = root(i), g = G.get(r); if (g) { g.u0 = Math.min(g.u0, b.u0); g.v0 = Math.min(g.v0, b.v0); g.u1 = Math.max(g.u1, b.u1); g.v1 = Math.max(g.v1, b.v1); } else G.set(r, { ...b }); }); return [...G.values()];
+  }
+  const merged = (S, tol) => { const out = []; for (const [a, b] of S.slice().sort((p, q) => p[0] - q[0])) { const l = out.at(-1); if (l && a <= l[1] + tol) l[1] = Math.max(l[1], b); else out.push([a, b]); } return out; };
+
+  /* ---------- the settings the simulator runs on ---------- */
+  const BAY = 8.5, ZONE = 53, FRONT = 66, REAR = 10, MINA = 8;   // feet: a rack bay, the staging strip, that strip and the front cross-aisle, the rear cross-aisle, the narrowest aisle a reach truck turns in
+  const n1 = (v, w) => `${v} ${w}${v === 1 ? '' : 's'}`, ftOf = v => `${Math.round(v).toLocaleString('en-US')} ft`;
+  function plan(f) {
+    const notes = f.notes.slice(), say = (code, s) => notes.push({ code, s }), set = {}, avg = L => sum(L) / L.length;
+    let W = Math.round(f.W); const H = Math.round(f.H), ins = f.doors.filter(d => d.kind === 'in'), outs = f.doors.filter(d => d.kind === 'out'), uI = ins.filter(d => d.u != null).map(d => d.u), uO = outs.filter(d => d.u != null).map(d => d.u);
+    const flip = uI.length && uO.length ? avg(uI) > avg(uO) : false; if (flip) say('mirror', 'Receiving is on the right in your drawing. The simulator always receives on the left, so it shows the building mirrored. All distances stay the same.');
+    const width = clamp(W, 220, 800), off = Math.max(0, (width - W) / 2), X = u => (flip ? f.W - u : u) + off;
+    if (W < 220) say('small', `The building is ${ftOf(W)} wide. The simulator needs 220 ft for a dock with receiving, offices, wrapping and shipping side by side, so it is shown wider.`); if (W > 800) say('large', `The building is ${ftOf(W)} wide and the simulator goes up to 800 ft: only the first 800 ft from the receiving side are used.`);
+    Object.assign(set, { width, depth: clamp(H, 180, 480) }); if (f.tall) set.clear = clamp(Math.round(f.tall), 20, 40);
+    if (ins.length || outs.length) { set.nIn = clamp(ins.length, 1, 14); set.nOut = clamp(outs.length, 1, 20); if (ins.length > 14 || outs.length > 20) say('many', `The drawing has ${ins.length} receiving and ${outs.length} shipping doors. The simulator goes up to 14 and 20.`); }
+    const need = Math.round(WHS_SITE.dockNeed({ nIn: 3, nOut: 4, ...set, nLanes: 6 }).need); if (need > width) say('wider', `${n1(set.nIn || 3, 'receiving door')} and ${n1(set.nOut || 4, 'shipping door')} with their staging lanes need ${need} ft of dock wall, so the building is shown ${need} ft wide instead of ${width} ft.`);
+    if (!f.rows.length) return { set, notes, rows: null };
+    const len = r => r.segs.reduce((a, [p, q]) => a + q - p, 0), v0 = Math.min(...f.rows.map(r => r.segs[0][0])), v1 = Math.max(...f.rows.map(r => r.segs.at(-1)[1])), bays = clamp(Math.round((v1 - v0) / BAY), 3, 60);
+    let rows = f.rows.map(r => ({ x: +(flip ? width - r.x - off - DEPTH[r.deep - 1] : r.x + off).toFixed(2), deep: r.deep, face: flip ? -r.face : r.face, runs: r.segs.map(([p, q]) => [clamp(Math.round((p - v0) / BAY), 0, bays), clamp(Math.round((q - v0) / BAY), 0, bays)]).filter(([p, q]) => q > p) })).filter(r => r.runs.length && r.x >= 0 && r.x + DEPTH[r.deep - 1] <= width).sort((a, b) => a.x - b.x);
+    rows.forEach(r => { r.x = clamp(r.x, 2, width - 2 - DEPTH[r.deep - 1]); });
+    const aisles = []; rows.forEach((r, i) => { const q = rows[i + 1]; if (q && (r.face === 1 || q.face === -1)) aisles.push(q.x - r.x - DEPTH[r.deep - 1]); }); const tight = aisles.length ? Math.min(...aisles) : 99, count = d => f.rows.filter(r => r.deep === d);
+    // racks along the dock, or aisles for narrow-aisle trucks: keep the number of pallets, not the places
+    if (f.turned || tight < MINA) {
+      const L = Math.max(1, Math.floor((set.depth - ZONE - 13 - REAR) / BAY)) * BAY, S = sum(f.rows.filter(r => r.deep === 1).map(len)), D2 = sum(f.rows.filter(r => r.deep > 1).map(r => len(r) * r.deep / 2)); Object.assign(set, { scenario: 'rows', rowsS: Math.round(S / L), rowsD: Math.round(D2 / L) }); if (set.rowsS + set.rowsD < 2) set.rowsS = 2 - set.rowsD;
+      say(f.turned ? 'along' : 'narrow', f.turned ? 'The rack rows in the drawing run along the dock wall. In the simulator they run away from it, so it gets the same length of racking in rows that way, not the same places.' : `The narrowest aisle is ${tight.toFixed(1)} ft, which is for narrow-aisle trucks. The simulator drives reach trucks, which need about ${MINA} ft or more, so the racks are set with 10.5 ft aisles, as many rows as fit.`);
+    } else {
+      const front = Math.max(FRONT, v0), rear = Math.max(REAR, H - v1), deeper = front + bays * BAY + rear - H; if (deeper > 5) say('deeper', `The simulator keeps ${FRONT} ft between the dock wall and the racks for staging, offices and the front aisle, and ${REAR} ft behind the racks. Your drawing has ${ftOf(v0)} and ${ftOf(Math.max(0, H - v1))}, so the building is shown ${ftOf(deeper)} deeper, with all its racks.`);
+      const L = [...ins, ...outs].filter(d => d.u != null), D = L.length === ins.length + outs.length && uI.length === set.nIn && uO.length === set.nOut && Math.max(...L.filter(d => d.kind === 'in').map(d => X(d.u))) < Math.min(...L.filter(d => d.kind === 'out').map(d => X(d.u))) ? L.map(d => [+X(d.u).toFixed(1), d.kind]) : null;
+      if (!D && f.doors.length > 1) say('spread', 'The doors are spread evenly along the dock wall, receiving on the left: the simulator keeps the two kinds apart.');
+      Object.assign(set, { scenario: 'plan', plan: { width, depth: set.depth, front: Math.round(front), rear: Math.round(rear), bays, rows, doors: D }, rowsS: count(1).length, rowsD: count(2).length });
+    }
+    if (!f.tall) say('height', 'The clear height is not in the drawing. Check it under Building.');
+    return { set, notes, rows: { S: count(1).length, D: count(2).length, T: count(3).length, Q: count(4).length }, aisle: tight < 99 ? tight : null, flip };
+  }
+
+  // a plan kept in the browser or in a file is rebuilt number by number, or refused
+  function clean(p) {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.rows) || !p.rows.length || p.rows.length > 200) return null; const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : NaN, int = (v, lo, hi) => Math.round(num(v, lo, hi)), width = num(p.width, 220, 800), bays = int(p.bays, 3, 60);
+    const rows = p.rows.map(r => r && typeof r === 'object' ? { x: num(r.x, 2, 790), deep: int(r.deep, 1, 4), face: r.face === -1 ? -1 : 1, runs: (Array.isArray(r.runs) ? r.runs : []).slice(0, 12).map(q => Array.isArray(q) ? [int(q[0], 0, bays), int(q[1], 0, bays)] : [NaN]).filter(([a, b]) => b > a) } : { x: NaN }).filter(r => isFinite(r.x) && isFinite(r.deep) && r.runs.length && r.x + DEPTH[r.deep - 1] <= width - 1.9);
+    const doors = Array.isArray(p.doors) ? p.doors.slice(0, 40).filter(d => Array.isArray(d) && isFinite(num(d[0], 0, 800)) && (d[1] === 'in' || d[1] === 'out')).map(d => [num(d[0], 0, 800), d[1]]) : null, out = { width, depth: num(p.depth, 180, 480), front: num(p.front, 66, 400), rear: num(p.rear, 10, 200), bays, rows, doors, name: String(p.name || 'drawing.dxf').slice(0, 60) };
+    return rows.length > 1 && ['width', 'depth', 'front', 'rear', 'bays'].every(k => isFinite(out[k])) ? out : null;
+  }
+
+  /* ---------- a drawing to try, and to copy the layer names from: plain R12 text, inches ---------- */
+  function sample() {
+    const out = [], p = (...a) => { for (let i = 0; i < a.length; i += 2) out.push(String(a[i]).padStart(3), typeof a[i + 1] === 'number' && !Number.isInteger(a[i + 1]) ? a[i + 1].toFixed(4) : String(a[i + 1])); }, ft = 12;
+    const line = (l, x0, y0, x1, y1) => p(0, 'LINE', 8, l, 10, x0 * ft, 20, y0 * ft, 30, 0, 11, x1 * ft, 21, y1 * ft, 31, 0), poly = (l, P) => { p(0, 'POLYLINE', 8, l, 66, 1, 70, 1, 10, 0, 20, 0, 30, 0); for (const [x, y] of P) p(0, 'VERTEX', 8, l, 10, x * ft, 20, y * ft, 30, 0); p(0, 'SEQEND', 8, l); }, rect = (l, x0, y0, x1, y1) => poly(l, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    const txt = (l, x, y, h, s) => p(0, 'TEXT', 8, l, 10, x * ft, 20, y * ft, 30, 0, 40, h * ft, 1, s), put = (l, b, x, y) => p(0, 'INSERT', 8, l, 2, b, 10, x * ft, 20, y * ft, 30, 0), W = 420, H = 312;
+    p(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$INSUNITS', 70, 1, 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, 9); const LAY = [['0', 7], ['WALLS', 7], ['COLUMNS', 8], ['RACK-SINGLE', 5], ['RACK-DOUBLE', 4], ['DOCK-DOORS-RECEIVING', 6], ['DOCK-DOORS-SHIPPING', 3], ['OFFICE', 9], ['TEXT', 2]]; for (const [n, c] of LAY) p(0, 'LAYER', 2, n, 70, 0, 62, c, 6, 'CONTINUOUS');
+    p(0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'BLOCKS'); const block = (n, f) => { p(0, 'BLOCK', 8, '0', 2, n, 70, 0, 10, 0, 20, 0, 30, 0, 3, n); f(); p(0, 'ENDBLK', 8, '0'); };
+    block('RACK-BAY', () => { rect('0', 0, 0, 3.67, 8.5); line('0', 0, 4.25, 3.67, 4.25); }); block('RACK-BAY-2', () => { rect('0', 0, 0, 7.33, 8.5); line('0', 3.67, 0, 3.67, 8.5); }); block('DOCK-DOOR', () => { rect('0', -4.5, -0.8, 4.5, 0); rect('0', -3, 0, 3, 7); });
+    p(0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES'); rect('WALLS', 0, 0, W, H); rect('WALLS', 0.7, 0.7, W - 0.7, H - 0.7); for (let x = 50; x < W; x += 53.5) for (let y = 52; y < H - 20; y += 52) rect('COLUMNS', x - 0.5, y - 0.5, x + 0.5, y + 0.5);
+    // eight double-deep rows on the receiving side, then single-deep rows; the last six are shorter, beside a battery room
+    let x = 6; const V0 = 78, rows = [['D', 26], ['D', 26], ['D', 26], ['D', 26], ['D', 26], ['D', 26], ['D', 26], ['D', 26], ...Array(26).fill(['S', 26]), ...Array(6).fill(['S', 18])]; rows.forEach(([k, n], j) => { if (j) x += j % 2 ? 10.5 : 0.5; for (let b = 0; b < n; b++) put(k === 'D' ? 'RACK-DOUBLE' : 'RACK-SINGLE', k === 'D' ? 'RACK-BAY-2' : 'RACK-BAY', x, V0 + b * 8.5); x += k === 'D' ? 7.33 : 3.67; });
+    for (const u of [30, 48, 66, 84]) put('DOCK-DOORS-RECEIVING', 'DOCK-DOOR', u, 0); for (const u of [232, 254, 276, 298, 320, 342, 364]) put('DOCK-DOORS-SHIPPING', 'DOCK-DOOR', u, 0);
+    rect('OFFICE', 110, 0.7, 152, 44); txt('TEXT', 40, 40, 4, 'RECEIVING'); txt('TEXT', 290, 40, 4, 'SHIPPING'); txt('TEXT', 118, 20, 3, 'OFFICE'); txt('TEXT', 180, 300, 4, "32' CLEAR HEIGHT"); rect('OFFICE', 356, 262, W - 0.7, H - 0.7); txt('TEXT', 362, 285, 3, 'BATTERY ROOM');
+    p(0, 'ENDSEC', 0, 'EOF'); return out.join('\r\n') + '\r\n';
+  }
+  return { read, find, plan, clean, sample, roleOf, UNITS, CadError };
 })();
 
 /* Shift control: what a warehouse control room watches while the shift runs. Pure functions over a running
@@ -9054,7 +9317,7 @@ const WHS_VIEW3D = (() => {
         for (const z of sim.zones || []) { g.fillStyle = api.zoneColor(z.k); g.globalAlpha = 0.2; g.fillRect(z.x0 - 3, G.RACK_Y0 - 9, z.x1 - z.x0 + 6, G.DOCK_Y0 - G.RACK_Y0 + 9); g.globalAlpha = 0.85; g.fillRect(z.x0 - 3, G.RACK_Y1 + 8.6, z.x1 - z.x0 + 6, 3.4); g.globalAlpha = 1; tx(`ZONE ${z.name}`, z.cx, G.RACK_Y1 + 11.5, 3.2, '#15161a', 'center'); }
         for (const a of G.aisles) { g.fillStyle = PAL.tape; g.fillRect(a.cx - 3.2, G.RACK_Y1 + 2.4, 6.4, 5); tx(String(a.n).padStart(2, '0'), a.cx, G.RACK_Y1 + 6.4, 4.6, '#1c1e22', 'center'); }
         g.strokeStyle = 'rgba(232,169,12,.6)'; g.lineWidth = 0.25; for (const a of G.aisles) { g.beginPath(); g.moveTo(a.x0 + 0.5, G.RACK_Y0); g.lineTo(a.x0 + 0.5, G.RACK_Y1); g.moveTo(a.x1 - 0.5, G.RACK_Y0); g.lineTo(a.x1 - 0.5, G.RACK_Y1); g.stroke(); }
-        g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) g.fillRect(l.x0 - 0.3, G.RACK_Y0 - 0.3, l.x1 - l.x0 + 0.6, G.RACK_Y1 - G.RACK_Y0 + 0.6);
+        g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) for (const [a, b] of l.runs) g.fillRect(l.x0 - 0.3, G.RACK_Y1 - b * G.BAY_W - 0.3, l.x1 - l.x0 + 0.6, (b - a) * G.BAY_W + 0.6);
       } else { g.fillStyle = 'rgba(12,14,18,.3)'; const A = G.A.AS; g.fillRect(A.x0 - 0.5, A.y0 - 1, A.x1 - A.x0 + 1, A.y1 - A.y0 + 2); }
       // soft light from the high bays, and rubber where the trucks turn at the aisle ends
       const cols = G.auto ? Array.from({ length: Math.floor(G.W / 26) }, (_, i) => 14 + i * 26) : G.aisles.map(a => a.cx);
@@ -9116,13 +9379,15 @@ const WHS_VIEW3D = (() => {
       const spots = [];   // storage positions, each with a way to read what is in it
       if (!G.auto) {
         for (const L of G.lines) {
-          const n = L.deep, w = (L.x1 - L.x0) / n, hTop = (G.levels - 1) * G.pitch;
+          const n = L.deep, w = (L.x1 - L.x0) / n, hTop = (G.levels - 1) * G.pitch, at = q => G.RACK_Y1 - q * G.BAY_W;
           for (let k = 0; k <= n; k++) {
             const x = L.x0 + w * k, xx = k === 0 ? x : k === n ? x - 0.3 : x - 0.15;
-            for (let q = 0; q <= G.NB; q++) { const z = G.RACK_Y1 - q * G.BAY_W; b.box(xx, 0, z - 0.14, xx + 0.3, hTop + 3.4, z + 0.14, PAL.post); }
-            for (let l = 1; l < G.levels; l++) b.box(xx + 0.02, l * G.pitch - 0.5, G.RACK_Y0, xx + 0.28, l * G.pitch - 0.08, G.RACK_Y1, PAL.beam);
+            for (const [r0, r1] of L.runs) {
+              for (let q = r0; q <= r1; q++) { const z = at(q); b.box(xx, 0, z - 0.14, xx + 0.3, hTop + 3.4, z + 0.14, PAL.post); }
+              for (let l = 1; l < G.levels; l++) b.box(xx + 0.02, l * G.pitch - 0.5, at(r1), xx + 0.28, l * G.pitch - 0.08, at(r0), PAL.beam);
+            }
           }
-          b.box(L.x0, 0, G.RACK_Y1 + 0.1, L.x1, 1.3, G.RACK_Y1 + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, G.RACK_Y0 + 0.5, L.x1 - 0.3, hTop + 2.5, G.RACK_Y1 - 0.5, '#000');
+          for (const [r0, r1] of L.runs) { b.box(L.x0, 0, at(r0) + 0.1, L.x1, 1.3, at(r0) + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, at(r1) + 0.5, L.x1 - 0.3, hTop + 2.5, at(r0) - 0.5, '#000'); }
         }
         for (const a of G.aisles) { const s = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s.position.set(a.x0 - 1.9, 11, G.RACK_Y1 + 0.5); R.add(s); const s2 = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s2.position.set(a.x0 - 1.9, 11, G.RACK_Y0 - 0.5); s2.rotation.y = Math.PI; R.add(s2); }
         const ld = Math.min(1, (G.pitch - 0.8) / 4.9), xAt = (L, k) => L.side === 'W' ? L.x1 - (k + 0.5) * 3.667 : L.x0 + (k + 0.5) * 3.667;
@@ -9400,7 +9665,7 @@ const WHS_VIEW3D = (() => {
       const sim = S.sim; if (!sim) return null; ndc.set(mx / S.w * 2 - 1, 1 - my / S.h * 2); ray.setFromCamera(ndc, cam); const o = ray.ray.origin, d = ray.ray.direction, G = sim.G;
       const slabHit = (x0, y0, z0, x1, y1, z1, ox = o.x, oz = o.z, dx = d.x, dz = d.z) => { let a = 0, b = 1e9; for (const [p, v, lo, hi] of [[ox, dx, x0, x1], [o.y, d.y, y0, y1], [oz, dz, z0, z1]]) { if (Math.abs(v) < 1e-9) { if (p < lo || p > hi) return null; continue; } let t0 = (lo - p) / v, t1 = (hi - p) / v; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return null; } return a; };
       let best = null, bt = 1e9;
-      if (!sim.auto) for (const L of G.lines) { const t = slabHit(L.x0, 0, G.RACK_Y0, L.x1, (G.levels - 1) * G.pitch + 4, G.RACK_Y1); if (t != null && t < bt) { bt = t; const z = o.z + d.z * (t + 0.02), y = o.y + d.y * (t + 0.02), q = clamp(Math.floor((G.RACK_Y1 - z) / G.BAY_W), 0, G.NB - 1), bay = G.bays.find(k => k.line === L && k.b === q), p = z > bay.y0 + G.BAY_W / 2 ? 0 : 1; best = { loc: bay.ground[p], lvl: clamp(Math.floor(y / G.pitch), 0, G.levels - 1) }; } }
+      if (!sim.auto) for (const L of G.lines) { const t = slabHit(L.x0, 0, G.RACK_Y0, L.x1, (G.levels - 1) * G.pitch + 4, G.RACK_Y1); if (t != null && t < bt) { bt = t; const z = o.z + d.z * (t + 0.02), y = o.y + d.y * (t + 0.02), q = clamp(Math.floor((G.RACK_Y1 - z) / G.BAY_W), 0, G.NB - 1), bay = G.bays.find(k => k.line === L && k.b === q); if (!bay) continue; const p = z > bay.y0 + G.BAY_W / 2 ? 0 : 1; best = { loc: bay.ground[p], lvl: clamp(Math.floor(y / G.pitch), 0, G.levels - 1) }; } }
       for (const t of sim.trucks) { if (t.ph === 'sched' || t.ph === 'gone') continue; const c = Math.cos(t.phi), s = Math.sin(t.phi), ox = (o.x - t.rx) * c + (o.z - t.ry) * s, oz = -(o.x - t.rx) * s + (o.z - t.ry) * c, h = slabHit(0, YARD, -4.3, 57.5, 9.5, 4.3, ox, oz, d.x * c + d.z * s, -d.x * s + d.z * c); if (h != null && h < bt) { bt = h; best = { truck: t }; } }
       let ba = 1e9; for (const a of sim.agents) { v3.set(a.x, 3.5, a.y).sub(o); const t = v3.dot(d); if (t < 0 || t > bt + 6) continue; const off = Math.sqrt(Math.max(0, v3.lengthSq() - t * t)), lim = Math.max(3.6, t * 0.016); if (off < lim && off < ba) { ba = off; best = { agent: a }; } }
       return best;
@@ -9488,7 +9753,7 @@ const WHS_VIEW3D = (() => {
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB;
+const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB, CAD = WHS_CAD;
 const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -9505,7 +9770,10 @@ const SCEN = [
   { k: 'double', name: 'Double-deep', sub: 'Two deep, fewer aisles; honeycomb moves' },
   { k: 'rows', name: 'Your own mix', sub: 'You choose how many rows of each' },
   { k: 'dense', name: 'High density', sub: 'Adds 3- and 4-deep push-back lanes' },
+  { k: 'plan', name: 'Your drawing', sub: 'The racks where the drawing has them' },
 ];
+// 'Your drawing' is a choice once a drawing is loaded
+const scens = () => SCEN.filter(s => s.k !== 'plan' || app.set.plan), hasDeep = s => s.scenario === 'plan' && s.plan ? s.plan.rows.some(r => r.deep > 1) : s.scenario !== 'single';
 const app = {
   data: SD.sampleData(), src: 'sample', set: { ...SD.DEFAULTS },
   mode: 'manual', tech: { asrs: false, arms: false, af: true, amr: true, ptl: true, shuttle: false },
@@ -9537,7 +9805,7 @@ function heatCanvas(s) {
 function techCfg() {
   const t = app.tech, asrs = t.asrs || t.arms;
   if (asrs) return { tech: { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle }, cells: app.fleet.cells, afs: app.fleet.afs, amrs: app.fleet.amrs, std: app.std, perf: app.perf };
-  const deep = app.set.scenario !== 'single';
+  const deep = hasDeep(app.set);
   return { receivers: app.set.receivers, forklifts: t.af ? app.fleet.autoForks : app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers, amrs: app.fleet.amrs,
     tech: { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, std: app.std, perf: app.perf };
 }
@@ -9582,11 +9850,14 @@ function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the yea
 let restartT = 0;
 // the layout is remembered in this browser for the next visit
 const LAYOUT_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
-function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, setOut()[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+// for files and other tools, a drawing's racks are the number of rows of each kind
+const setOut = () => app.set.scenario === 'plan' ? { ...app.set, scenario: 'rows' } : app.set;
 const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
 
 /* ================= step 1: storage layout ================= */
 function scenSvg(k) {
+  if (k === 'plan') { const P = app.set.plan, X = v => (1 + v / P.width * 58).toFixed(2), Y = b => (29 - b / P.bays * 26).toFixed(2); return `<svg viewBox="0 0 60 36" aria-hidden="true">${P.rows.map(r => r.runs.map(([a, b]) => `<rect x="${X(r.x)}" y="${Y(b)}" width="${(SITE.DEPTH['SDTQ'[r.deep - 1]] / P.width * 58).toFixed(2)}" height="${(Y(a) - Y(b)).toFixed(2)}" fill="${['#8fb8f0', '#4b92f1', '#2f6fd1', '#2558a8'][r.deep - 1]}"/>`).join('')).join('')}<rect x="1" y="31" width="58" height="3" rx="1" fill="#2a2c31"/></svg>`; }
   const types = SITE.rowTypes({ ...layoutSet(), scenario: k }, 12), D = SITE.DEPTH, aw = 4.2;
   let w = 0; types.forEach((t, j) => { if (j > 0) w += j % 2 ? aw : 0.3; w += D[t]; });
   const s = 58 / w; let x = 1, h = '';
@@ -9652,15 +9923,17 @@ function mixHtml(id) {
 // keep: which of the two was just set; without it the choice only becomes the person's own mix, starting at half and half
 function setRows(keep, n) { const s = layoutSet(); if (keep) s[keep] = n; const o = SITE.fitRows(s, keep && keep.slice(-1)); app.set.scenario = 'rows'; app.set.rowsS = o.rowsS; app.set.rowsD = o.rowsD; }
 const pickScen = k => { if (k === 'rows') setRows(); else app.set.scenario = k; };
-const scenWords = s => { if (s.scenario !== 'rows') return SCEN.find(x => x.k === s.scenario).name; const o = SITE.fitRows({ ...layoutSet(), ...s }); return `${o.rowsS} single-deep and ${o.rowsD} double-deep rows`; };
+const planWords = p => { const n = d => p.rows.filter(r => r.deep === d).length, L = [[1, 'single-deep'], [2, 'double-deep'], [3, '3-deep'], [4, '4-deep']].filter(([d]) => n(d)).map(([d, w]) => `${n(d)} ${w}`); return `${L.join(' and ')} row${p.rows.length === 1 ? '' : 's'}`; };
+const scenWords = s => { if (s.scenario === 'plan' && s.plan) return `your drawing, ${planWords(s.plan)}`; if (s.scenario !== 'rows') return SCEN.find(x => x.k === s.scenario).name; const o = SITE.fitRows({ ...layoutSet(), ...s }); return `${o.rowsS} single-deep and ${o.rowsD} double-deep rows`; };
 function scenStats(k) { const G = SITE.build({ ...layoutSet(), scenario: k }); return G.stats; }
 function renderScen() {
   const el = $('#scen');
-  el.innerHTML = SCEN.map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
+  el.innerHTML = scens().map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
   const sc = app.set.scenario, box = $('#shareBox');
   box.hidden = sc !== 'dense'; $('#share').value = app.set.deepShare; $('#o-share').textContent = app.set.deepShare + '%';
   $('#mixBox').hidden = sc !== 'rows'; $('#mixBox').innerHTML = sc === 'rows' ? mixHtml('mx') : '';
-  $('#shareHint').innerHTML = sc === 'rows' ? 'Double-deep rows sit on the receiving side, single-deep rows near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
+  for (const k of ['width', 'depth']) $('#' + k).disabled = sc === 'plan'; $('#planHint').innerHTML = sc === 'plan' ? `The building and its racks come from <b>${esc(app.set.plan.name)}</b>. To try another size, choose another layout under Storage.` : ''; $('#planBtn').textContent = app.set.plan ? 'Change the drawing' : 'Use an AutoCAD drawing';
+  $('#shareHint').innerHTML = sc === 'plan' ? `${cap(planWords(app.set.plan))}, as drawn in ${esc(app.set.plan.name)}.` : sc === 'rows' ? 'Double-deep rows sit on the receiving side, single-deep rows near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
 }
 function renderFit() {
   const G = app.Gm, st = G.stats, s = app.man, stock = s.resNeed, full = st.reserve ? stock / st.reserve : 0;
@@ -9671,7 +9944,7 @@ function renderFit() {
   $('#fitHint').innerHTML = `${st.aisles} aisles · ${types} rows · ${G.levels} levels high.` + peakTxt + (s.unplaced ? ` <b class="bad">${fmt(s.unplaced)} pallets have no position</b>: try a denser layout, a bigger building or a taller clear height.` : s.nResOnly ? ` <b>${fmt(s.nResOnly)} slow SKUs have no pick face</b>, so their picks need reserve drops into the aisle.` : ' Every SKU has a pick face.');
 }
 $('#scen').addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || b.dataset.k === app.set.scenario) return; pickScen(b.dataset.k); renderScen(); replay(); });
-$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const i = SCEN.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; pickScen(SCEN[(i + d + SCEN.length) % SCEN.length].k); renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
+$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const L = scens(), i = L.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; pickScen(L[(i + d + L.length) % L.length].k); renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
 $('#share').addEventListener('input', e => { app.set.deepShare = +e.target.value; $('#o-share').textContent = app.set.deepShare + '%'; replay(); });
 {
   const go = (k, n, d) => { setRows(k, n); renderScen(); replay(); const f = $(`#mixBox ${d ? `[data-k="${k}"][data-d="${d}"]:enabled` : `[data-rows="${k}"]`}`); if (f) f.focus({ preventScroll: true }); };
@@ -9692,7 +9965,7 @@ const TECHS = [
 function techState(k) {
   const t = app.tech, a = asrsOn();
   if (k === 'ptl' && t.arms) return { dis: true, why: 'Robots do the picking, so there is nothing to light.' };
-  if (k === 'shuttle' && !a && app.set.scenario === 'single') return { dis: true, why: 'Single-deep racks have no deep lanes. Pick a denser layout first.' };
+  if (k === 'shuttle' && !a && !hasDeep(app.set)) return { dis: true, why: 'Single-deep racks have no deep lanes. Pick a denser layout first.' };
   return { dis: false };
 }
 function fleetRow(k) {
@@ -9847,7 +10120,7 @@ const dl = (bytes, name, type) => { const a = document.createElement('a'); a.hre
 const SAMPLE = 'Sample distributor', isSample = () => app.data.name === SAMPLE, dataName = () => app.data.name.replace(/\.(xlsx|csv)$/i, '');
 const tplName = () => isSample() ? 'warehouse_sim_template.xlsx' : dataName() + '_simulator.xlsx';
 // the sample's file comes with a sample day of orders; someone's own file only holds what they gave
-async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, app.set, SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, setOut(), SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
 const dayPlan = () => E.makePlan(SD.SAMPLE_SEED, app.data, { ...app.set, orderDay: null, sf: SD.dayFactors(null, 'avg') });
 function downloadCsv(k) {
   if (k === 'products') dl(SD.csv(app.data), 'warehouse_sim_products.csv', 'text/csv');
@@ -9906,12 +10179,13 @@ $('#dataBox').addEventListener('click', e => {
   if (csv) downloadCsv(csv); else if (a === 'pick') $('#file').click(); else if (a === 'tpl') downloadTemplate(); else if (a === 'hist') sampleHistory(); else if (a === 'done') closeData(); else if (a === 'sample') { fileMsg.innerHTML = ''; setSrc('sample'); renderData(); }
 });
 // a file can be dropped anywhere on the page
-const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { const b = $('#dbox .drop'); if (b) b.classList.toggle('on', on); };
-addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden) openData(); dropOn(true); });
+const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { for (const b of $$('#dbox .drop,#cbox .drop')) b.classList.toggle('on', on); };
+addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden && $('#cadBox').hidden) openData(); dropOn(true); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) dropOn(false); });
-addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (!f) return; const cad = isDrawing(f); if (cad && !$('#dataBox').hidden) closeData(); if (!cad && !$('#cadBox').hidden && /\.(xlsx|csv)$/i.test(f.name)) { closeCad(); openData(); } if ($('#dataBox').hidden) loadCad(f); else loadFile(f); });
 const fileMsg = { set innerHTML(h) { $$('[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };
 async function loadFile(f) {
+  if (isDrawing(f)) { closeData(); return loadCad(f); }
   const msg = fileMsg, R0 = U.report(f.name);
   msg.innerHTML = '<p class="vr-head">Reading…</p>';
   if (!U.file(R0, f.name, f.size, ['xlsx', 'csv'])) { msg.innerHTML = U.html(R0); return; }
@@ -9964,6 +10238,64 @@ function fitHtml() {
 function paintFit() { $$('[data-fit]').forEach(e => { e.innerHTML = fitHtml(); }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a=fit],[data-a=fitstop]'); if (!b) return; if (b.dataset.a === 'fit') { app.fit = null; fitToData(); } else if (app.fit) app.fit.halt = true; });
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+
+/* ================= the building from an AutoCAD drawing: drop it, see what was found, correct it, use it ================= */
+app.cad = {}; let cadBack = null; const isDrawing = f => /\.(dxf|dwg|dwt|dws)$/i.test(f.name), CADIC = '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 26V9l11-5 11 5v17zM9 26V14M15 26V14M21 26V14"/></svg>';
+const ROLES = [['wall', 'Walls'], ['rack', 'Racks'], ['door', 'Dock doors'], ['skip', 'Leave out']], CADC = { wall: '#ecebe8', rack: '#4b92f1', in: '#9085e9', out: '#3fb68b' };
+function openCad() { cadBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderCad(); $('#cadBox').hidden = false; drawCad(); const b = $('#cbox .drop') || $('#cbox [data-a=use]'); if (b) b.focus({ preventScroll: true }); }
+function closeCad() { $('#cadBox').hidden = true; if (app.starting) renderStart(); else if (app.dataPlay) setPlay(true); if (cadBack && cadBack.isConnected) cadBack.focus({ preventScroll: true }); else if (app.starting) $('#stbox [data-a=cad]').focus({ preventScroll: true }); }
+async function loadCad(f) {
+  if ($('#cadBox').hidden) openCad(); const K = app.cad = { used: app.cad.used, name: f.name.slice(0, 80), busy: true, how: {} }; renderCad(); await new Promise(r => setTimeout(r, 40));
+  try { if (f.size > 120e6) throw new CAD.CadError('big', `This file is ${Math.round(f.size / 1e6)} MB.`, 'Save only the floor plan: type WBLOCK in AutoCAD, pick the building, and save it as DXF.'); K.dr = CAD.read(f.text0 || await f.arrayBuffer()); } catch (e) { K.err = e instanceof CAD.CadError ? e : { message: 'This file could not be read.', fix: 'Save it again as an ASCII DXF and try once more.' }; if (!(e instanceof CAD.CadError)) console.error(e); }
+  if (app.cad !== K) return; K.busy = false; findCad();
+}
+function findCad() {
+  const K = app.cad; if (K.dr) try { K.f = CAD.find(K.dr, K.how); K.p = CAD.plan(K.f); K.err = null; } catch (e) { K.f = K.p = null; K.err = e instanceof CAD.CadError ? e : { message: 'The building could not be worked out from this drawing.', fix: 'Say below what each layer is, or choose the unit.' }; if (!(e instanceof CAD.CadError)) console.error(e); }
+  renderCad(); drawCad();
+}
+const cadSample = () => loadCad({ name: 'sample_warehouse.dxf', size: 0, text0: CAD.sample() });
+function renderCad() {
+  const K = app.cad, f = K.f, p = K.p, keep = $('#cadBox').scrollTop, lay = $('#cbox .cadl'), at = lay ? lay.scrollTop : 0, open = $('#cbox details[open]'), pick = (a, v, L, n) => `<select data-c="${a}"${n != null ? ` data-n="${n}" aria-label="What this layer shows"` : ''}>${L.map(([k, w]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${w}</option>`).join('')}</select>`;
+  const drop = `<button type="button" class="opt drop" data-a="cadpick">${CADIC}<b>${K.busy ? 'Reading the drawing…' : 'Drop your DXF file here'}</b><span>${K.busy ? esc(K.name) : 'or click to choose one'}</span></button>`, err = K.err ? `<div class="caderr" role="alert"><b>${esc(K.err.message)}</b>${esc(K.err.fix || '')}</div>` : '';
+  const layers = K.dr ? K.dr.layers.slice().sort((a, b) => b.n - a.n).slice(0, 60) : [], hand = K.dr ? `<div class="cadr"><label>Drawing unit${pick('unit', f ? f.unit : K.how.unit || K.dr.unit || 'in', Object.entries(CAD.UNITS).map(([k, u]) => [k, cap(u[1])]))}</label><label>Dock wall, as the drawing lies${pick('side', f ? f.side : 'bottom', [['bottom', 'Bottom'], ['top', 'Top'], ['left', 'Left'], ['right', 'Right']])}</label></div>
+    <details ${open || !f || !f.rows.length ? 'open' : ''} style="margin-top:12px"><summary>What each layer shows</summary><div class="cadl">${layers.map((l, i) => `<div><span title="${esc(l.name)}">${esc(l.name)}<small>${fmt(l.n)}</small></span>${pick('role', K.how.roles && K.how.roles[l.name] || (f ? f.roles[l.name] : CAD.roleOf(l.name)) || 'skip', ROLES, i)}</div>`).join('')}</div></details>` : '';
+  if (!K.dr || !(f || layers.length)) $('#cbox').innerHTML = `<h1 id="cbTitle">Start from your AutoCAD drawing</h1><p class="sub">The building, the dock doors and the racks come from your own floor plan. The file is read in this browser and is not sent anywhere.</p>
+    <div class="dgrid"><div class="dleft">${drop}${err}<div class="two"><span>No drawing at hand? <button type="button" class="lk" data-a="cadsample">Try the sample drawing</button>, or <button type="button" class="lk" data-a="caddl">download it</button> to see how one is set up.</span></div></div>
+    <div><h2 style="margin:0 0 8px;font:600 16px/1.3 var(--body)">What the drawing needs</h2><ul class="cadw"><li><b>A DXF file</b>In AutoCAD choose Save As and pick "AutoCAD DXF", or type <code>DXFOUT</code>. Any version works. DWG is a closed format that a web page cannot read.</li><li><b>The floor plan, drawn to scale</b>In model space, in inches, feet, millimeters, centimeters or meters. A turned building is fine.</li><li><b>Outer walls, racks and dock doors on layers of their own</b>Names such as <code>WALLS</code>, <code>RACKS</code> and <code>DOCK-DOORS</code> are recognized. With other names you say what each layer is after loading.</li><li><b>Racks as rectangles, lines or blocks</b>One for a whole row or one for each bay, both work.</li><li><b>Good to have</b>RECEIVING or SHIPPING in the door layer or written next to the doors, and a text such as <code>32' CLEAR HEIGHT</code>.</li></ul></div></div>
+    <div class="stfoot"><p></p><button type="button" class="btn go" data-a="cadclose">Close</button></div>`;
+  else {
+    const S = p && p.set, L = p && p.rows ? [[p.rows.S, 'single-deep rows'], [p.rows.D, 'double-deep rows'], [p.rows.T + p.rows.Q, 'deeper rows']].filter(x => x[0]) : [], G = S ? SITE.build({ ...layoutSet(), ...S }) : null, got = f ? [[`${fmt(f.W)} × ${fmt(f.H)}`, 'ft, the building'], ...(L.length ? L.map(([n, w]) => [fmt(n), n === 1 ? w.slice(0, -1) : w]) : [['0', 'rack rows']]), [fmt(f.doors.filter(d => d.kind === 'in').length), 'receiving doors'], [fmt(f.doors.filter(d => d.kind === 'out').length), 'shipping doors'], [f.tall ? `${fmt(f.tall)} ft` : 'not given', 'clear height'], ...(L.length ? [[fmt(G.stats.positions), 'pallet positions']] : [])] : [];
+    $('#cbox').innerHTML = `<h1 id="cbTitle">${f ? 'This is what your drawing shows' : 'Your drawing needs a hand'}</h1><p class="sub">${esc(K.name)}${f ? '. Check the picture; anything that is off can be corrected next to it.' : ''}</p>
+    <div class="cadg"><div><canvas id="cadCv" role="img" aria-label="Your drawing, with the building, racks and dock doors that were found"></canvas><div class="cadk"><span><i style="background:${CADC.wall}"></i>Building</span><span><i style="background:${CADC.rack}"></i>Racks</span><span><i style="background:${CADC.in}"></i>Receiving doors</span><span><i style="background:${CADC.out}"></i>Shipping doors</span><span><i style="background:#4a4c52"></i>The rest of the drawing</span></div></div>
+    <div>${err}${got.length ? `<div class="got">${got.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : ''}${p && p.notes.length ? `<ul class="cadn">${p.notes.map(n => `<li>${esc(n.s)}</li>`).join('')}</ul>` : p ? '<p class="hint ok">The simulator can build it exactly as drawn.</p>' : ''}${hand}</div></div>
+    <div class="stfoot"><p>${app.mode === 'auto' && asrsOn() ? 'The racks are for a crew or robots on the floor. Fully automated storage builds its own.' : ''}</p><button type="button" class="btn go" data-a="cadother">Another file</button><button type="button" class="btn pri go" data-a="use" ${p ? '' : 'disabled'}>Use this building</button></div>`;
+  }
+  $('#cadBox').scrollTop = keep; const l2 = $('#cbox .cadl'); if (l2) l2.scrollTop = at;
+}
+// the drawing as it lies on the sheet: every line in gray, what was recognized in color
+function drawCad() {
+  const cv = $('#cadCv'), K = app.cad, dr = K.dr; if (!cv || !dr) return; const w = cv.clientWidth || 600, h = cv.clientHeight || 400, q = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), f = K.f; cv.width = w * q; cv.height = h * q; g.scale(q, q); g.clearRect(0, 0, w, h);
+  let b = f && f.inside.B; if (!b) { b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }; for (const s of dr.shapes) { b.x0 = Math.min(b.x0, s.x0); b.y0 = Math.min(b.y0, s.y0); b.x1 = Math.max(b.x1, s.x1); b.y1 = Math.max(b.y1, s.y1); } }
+  const bw = b.x1 - b.x0 || 1, bh = b.y1 - b.y0 || 1, k = Math.min((w - 36) / bw, (h - 36) / bh), X = x => w / 2 + (x - (b.x0 + b.x1) / 2) * k, Y = y => h / 2 - (y - (b.y0 + b.y1) / 2) * k, lines = (L, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (const s of L) { s.pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); if (s.closed) g.closePath(); } g.stroke(); };
+  const role = s => f ? f.roles[s.layer] : ''; lines(dr.shapes.filter(s => role(s) !== 'wall'), '#4a4c52', 0.6); lines(dr.shapes.filter(s => role(s) === 'wall'), CADC.wall, 1.1); if (!f) return;
+  const { F, W0, H0 } = f.inside, back = { bottom: (u, v) => [u, v], top: (u, v) => [W0 - u, H0 - v], left: (u, v) => [v, H0 - u], right: (u, v) => [W0 - v, u] }[f.side], box = (u0, v0, u1, v1) => { const [x0, y0] = back(u0, v0), [x1, y1] = back(u1, v1), px = v => X(b.x0 + v / F), py = v => Y(b.y0 + v / F); g.fillRect(Math.min(px(x0), px(x1)), Math.min(py(y0), py(y1)), Math.max(1.5, Math.abs(px(x1) - px(x0))), Math.max(1.5, Math.abs(py(y1) - py(y0)))); };
+  g.fillStyle = 'rgba(75,146,241,.62)'; for (const r of f.rows) { const d = SITE.DEPTH['SDTQ'[r.deep - 1]]; for (const [a, z] of r.segs) if (f.turned) box(a, r.x, z, r.x + d); else box(r.x, a, r.x + d, z); }
+  for (const d of f.doors) if (d.u != null) { g.fillStyle = CADC[d.kind]; box(d.u - 4.5, -5, d.u + 4.5, 2.5); }
+}
+function useCad() {
+  const K = app.cad, S = K.p && K.p.set; if (!S) return; if (S.plan) S.plan.name = K.name.slice(0, 60); app.set.plan = S.plan || null; if (!S.scenario && app.set.scenario === 'plan') app.set.scenario = 'single';
+  for (const k in S) { app.set[k] = S[k]; touch(k); } const G = SITE.build(layoutSet()); K.used = { name: K.name, say: `${fmt(G.W)} × ${fmt(G.H)} ft, ${K.p.rows ? `${G.stats.rows} rack rows` : 'no racks in the drawing'}, ${app.set.nIn + app.set.nOut} dock doors` };
+  saveLayout(); renderScen(); restart(false); syncSliders(); renderTech(); closeCad();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-a=cad]')) openCad(); });
+$('#cadBox').addEventListener('click', e => {
+  if (e.target.id === 'cadBox') return closeCad(); const b = e.target.closest('button'), a = b && b.dataset.a; if (!a) return;
+  if (a === 'cadpick') $('#cadFile').click(); else if (a === 'cadsample') cadSample(); else if (a === 'caddl') dl(CAD.sample(), 'sample_warehouse.dxf', 'application/dxf'); else if (a === 'cadclose') closeCad(); else if (a === 'use') useCad(); else if (a === 'cadother') { app.cad = { used: app.cad.used, how: {} }; renderCad(); $('#cbox .drop').focus({ preventScroll: true }); }
+});
+$('#cadBox').addEventListener('change', e => {
+  const K = app.cad, t = e.target, { c, n } = t.dataset; if (t.id === 'cadFile') { const f = t.files[0]; t.value = ''; if (f) loadCad(f); return; } if (!c) return;
+  if (c === 'role') { const l = K.dr.layers.slice().sort((a, b) => b.n - a.n)[+n]; K.how.roles = { ...(K.how.roles || {}), [l.name]: t.value }; } else K.how[c] = t.value; findCad(); const s = $(`#cbox [data-c="${c}"]${n != null ? `[data-n="${n}"]` : ''}`); if (s) s.focus({ preventScroll: true });
+});
 
 /* ================= mode, transport, tabs ================= */
 function setMode(m) {
@@ -10086,16 +10418,17 @@ function drawRacks(g, G, sim) {
     }
   }
   for (const ln of G.lines) {
-    if (ln.type !== 'S' && view === 'pick') {
-      g.save(); g.beginPath(); g.rect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0); g.clip();
+    const X = ln.x0, wd = ln.x1 - ln.x0, at = b => G.RACK_Y1 - b * G.BAY_W, each = f => { for (const [a, b] of ln.runs) f(at(b), at(a), a, b); };
+    if (ln.type !== 'S' && view === 'pick') each((y0, y1) => {
+      g.save(); g.beginPath(); g.rect(X, y0, wd, y1 - y0); g.clip();
       g.strokeStyle = C.deepHatch; g.lineWidth = px(1); g.beginPath();
-      for (let k = -20; k < (G.RACK_Y1 - G.RACK_Y0) + 20; k += 1.8) { g.moveTo(ln.x0, G.RACK_Y0 + k); g.lineTo(ln.x1, G.RACK_Y0 + k - (ln.x1 - ln.x0)); }
+      for (let k = -20; k < y1 - y0 + 20; k += 1.8) { g.moveTo(X, y0 + k); g.lineTo(ln.x1, y0 + k - wd); }
       g.stroke(); g.restore();
-    }
+    });
     g.strokeStyle = C.upright; g.lineWidth = px(1);
-    g.beginPath(); for (let b = 0; b <= G.NB; b++) { const y = G.RACK_Y1 - b * G.BAY_W; g.moveTo(ln.x0, y); g.lineTo(ln.x1, y); } g.stroke();
-    g.strokeStyle = C.rackLine; g.lineWidth = px(1.1); g.strokeRect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0);
-    if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = ln.x0 + (ln.x1 - ln.x0) * k / ln.deep; line(g, x, G.RACK_Y0, x, G.RACK_Y1); } g.setLineDash([]); }
+    g.beginPath(); each((y0, y1, a, b) => { for (let k = a; k <= b; k++) { g.moveTo(X, at(k)); g.lineTo(ln.x1, at(k)); } }); g.stroke();
+    g.strokeStyle = C.rackLine; g.lineWidth = px(1.1); each((y0, y1) => g.strokeRect(X, y0, wd, y1 - y0));
+    if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = X + wd * k / ln.deep; each((y0, y1) => line(g, x, y0, x, y1)); } g.setLineDash([]); }
     if (ln.deep > 2 && SC() > 2.2) { g.save(); g.translate((ln.x0 + ln.x1) / 2, (G.RACK_Y0 + G.RACK_Y1) / 2); g.rotate(-Math.PI / 2); g.fillStyle = 'rgba(12,13,15,.85)'; g.fillRect(-19, -2, 38, 4); txt(g, `PUSH-BACK · ${ln.deep} DEEP`, 0, 0.2, 8.5, { a: 'center', b: 'middle', c: '#8fb8f0' }); g.restore(); }
   }
   const wide = (G.aisles.length > 1 ? G.aisles[1].cx - G.aisles[0].cx : 20) * SC();   // from afar the aisle signs become plain numbers, every other one if they would touch
@@ -10402,7 +10735,7 @@ $('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK
 new ResizeObserver(() => { resize(); view3.size(); }).observe($('#box'));
 
 /* ================= 3D floor ================= */
-const COVERS = ['#dataBox', '#realBox'];
+const COVERS = ['#dataBox', '#cadBox', '#realBox'];
 const view3 = {
   on: false, v: null, labels: true, ok: null, mode: 'auto', level: null,   // mode and level: see detail.js
   can() { if (this.ok == null) this.ok = WHS_VIEW3D.supported(); return this.ok; },
@@ -10578,7 +10911,7 @@ function ganttDraw(s) {
 }
 function scenRows() {
   const stock = stockPallets(), pk = peakStock();
-  return SCEN.map(sc => { const G = SITE.build({ ...layoutSet(), scenario: sc.k }), st = G.stats; return { sc, st, full: resFull(st, stock), peak: pk != null ? resFull(st, pk) : null, cost: CO.rackCapex(G, app.cost), short: Math.max(0, app.data.skus.filter(s => s.l > 0).length - st.faces) }; });
+  return scens().map(sc => { const G = SITE.build({ ...layoutSet(), scenario: sc.k }), st = G.stats; return { sc, st, full: resFull(st, stock), peak: pk != null ? resFull(st, pk) : null, cost: CO.rackCapex(G, app.cost), short: Math.max(0, app.data.skus.filter(s => s.l > 0).length - st.faces) }; });
 }
 function scenTable(rows = scenRows()) {
   const cur0 = app.set.scenario, Z = seasonNow(), pkH = Z && Z.peakInv ? `<th class="r">At the ${Z.peakInv.short} peak</th>` : '';
@@ -10775,7 +11108,7 @@ function simBrief() {
   const tk = [], fits = rows.filter(r => (r.peak ?? r.full) <= 0.9), cheapest = fits.slice().sort((a, b) => a.cost - b.cost)[0];
   if (Z && Z.peakInv) tk.push(pf <= 0.9 ? `<b>Storage holds the peak.</b> ${sc.name} keeps reserve at ${pct(pf)} in ${Z.peakInv.label}, the highest stock of the year (${fmt(pk)} pallets).` : `<b>Storage runs out in ${Z.peakInv.short}.</b> At ${fmt(pk)} pallets ${sc.name} is ${pct(pf)} reserve full; plan for about ${fmt(Math.ceil((st.faces + Math.max(0, pk - Math.min(st.faces, app.data.skus.length) * 0.9) / 0.9) / 10) * 10)} positions.`);
   else tk.push(`<b>Storage.</b> ${sc.name} is ${pct(pf)} reserve full at today's stock; add monthly history to check the peak.`);
-  if (cheapest) tk.push(cheapest.sc.k === app.set.scenario ? `<b>${sc.name} is the right racking.</b> It is the lowest-cost of the four layouts that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'} under 90% (${money(cheapest.cost)} of racking${cheapest.short ? `; ${fmt(cheapest.short)} slow SKUs share reserve instead of a pick face` : ', and every SKU gets a pick face'}).` : `<b>${cheapest.sc.name} is the lowest-cost racking that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'}:</b> ${money(cheapest.cost)} for ${fmt(cheapest.st.positions)} positions${cheapest.short ? `, with ${fmt(cheapest.short)} slow SKUs picked from reserve` : ''}.`);
+  if (cheapest) tk.push(cheapest.sc.k === app.set.scenario ? `<b>${sc.name} is the right racking.</b> It is the lowest-cost of the ${rows.length === 5 ? 'five' : 'four'} layouts that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'} under 90% (${money(cheapest.cost)} of racking${cheapest.short ? `; ${fmt(cheapest.short)} slow SKUs share reserve instead of a pick face` : ', and every SKU gets a pick face'}).` : `<b>${cheapest.sc.name} is the lowest-cost racking that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'}:</b> ${money(cheapest.cost)} for ${fmt(cheapest.st.positions)} positions${cheapest.short ? `, with ${fmt(cheapest.short)} slow SKUs picked from reserve` : ''}.`);
   else tk.push('<b>No layout holds the stock in this building.</b> Add depth or clear height, or plan overflow storage for the peak months.');
   if (Z) { const pr = Y && Y.rows.find(r => r.m.key === Z.peakOut.key); tk.push(`<b>Size the crew and outbound doors on ${Z.peakOut.label}.</b> It ships ${xx(Z.peakOut.iOut)} the average day (${fmt(B.out * Z.peakOut.iOut)} cases)${pr ? `, and the manual floor needs ${pr.man.total} people per shift: ${['picker', 'shipper', 'forklift', 'receiver'].filter(k => pr.man.need[k]).map(k => BRIEF.plural(pr.man.need[k], ...{ picker: ['picker', 'pickers'], shipper: ['shipper', 'shippers'], forklift: ['reach-truck driver', 'reach-truck drivers'], receiver: ['receiver', 'receivers'] }[k])).join(', ')}` : ''}.`); }
   if (Z && Z.peakIn !== Z.peakOut && Z.peakIn.iIn > 1.05) tk.push(`<b>Receiving peaks a month earlier,</b> in ${Z.peakIn.label} (${xx(Z.peakIn.iIn)}), as stock builds: plan receivers, putaway and inbound doors for it.`);
@@ -10796,7 +11129,7 @@ function simBrief() {
   h += BRIEF.sec('Design basis', BRIEF.basis([
     ['Data', `${app.data.name === 'Sample distributor' ? 'Sample distributor' : app.data.name} · ${fmt(app.data.skus.length)} SKUs`],
     ['History', months],
-    ['Layout', `${sc.name}${app.set.scenario === 'rows' ? `: ${scenWords(app.set)}` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
+    ['Layout', `${sc.name}${app.set.scenario === 'plan' ? `: ${planWords(app.set.plan)}, from ${app.set.plan.name}` : app.set.scenario === 'rows' ? `: ${scenWords(app.set)}` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
     ['Building', `${fmt(G.W)} × ${fmt(G.H)} ft, ${app.set.clear} ft clear`],
     ['Doors and yard', `${app.set.nIn} inbound, ${app.set.nOut} outbound, ${app.set.stalls} yard stalls, ${app.set.wrappers || 1} stretch wrapper${(app.set.wrappers || 1) > 1 ? 's' : ''}`],
     ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
@@ -10906,10 +11239,10 @@ const pool = (() => {
 })();
 
 /* ================= setups: what a person chooses, apart from the day's orders ================= */
-const SETUP_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
+const SETUP_KEYS = ['scenario', 'plan', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
 const setupNow = () => ({ set: Object.fromEntries(SETUP_KEYS.map(k => [k, app.set[k]])), mode: app.mode, tech: { ...app.tech }, fleet: { ...app.fleet, ...(asrsOn() && app.asrsN ? { cranes: app.asrsN } : {}) } });
 function jobFor(st) {   // a setup on today's orders, as plain data for the background runs
-  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = st.set.scenario !== 'single';
+  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = hasDeep(st.set);
   const auto = st.mode !== 'auto' ? null : { tech: asrs ? { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle } : { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, cranes: F.cranes || app.asrsN || 6, cells: F.cells, afs: F.afs, amrs: F.amrs, autoForks: F.autoForks, height: F.height };
   return { set: { ...app.set, ...st.set }, seed: app.seed, sf: sfNow(), std: app.std, perf: app.perf, cost: app.cost, rate: SCORE.labor().loaded, auto };
 }
@@ -10932,7 +11265,7 @@ function changes(a, b) {
   const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single') || (/^rows/.test(k) && b.set.scenario !== 'rows'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
   if (a.auto && b.auto && JSON.stringify(a.auto.tech) !== JSON.stringify(b.auto.tech) || !a.auto !== !b.auto) out.unshift(['Work done by', techWords(a.auto), techWords(b.auto)]); return out;
 }
-const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
+const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y === 'Your drawing' ? 'Racks as in your drawing' : y === 'Your own mix' ? 'Your own mix of racks' : y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
 
 /* ---------- compare: the same days, setup by setup ---------- */
 app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
@@ -10940,7 +11273,7 @@ app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
 const FLEET = { cranes: [0, 40], height: [30, 100], cells: [1, 40], afs: [1, 40], amrs: [0, 60], autoForks: [1, 40] };
 function readSetup(st) {
   const from = st && typeof st === 'object' ? st : {}, S = from.set || {}, T = from.tech || {}, F = from.fleet || {}, now = setupNow(), num = (v, lo, hi, or) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : or;
-  const set = Object.fromEntries(SETUP_KEYS.map(k => { const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = k === 'scenario' && S[k] === 'mixed' ? 'rows' : S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) ? v : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
+  const plan = CAD.clean(S.plan), set = Object.fromEntries(SETUP_KEYS.map(k => { if (k === 'plan') return [k, plan]; const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = k === 'scenario' && S[k] === 'mixed' ? 'rows' : S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) || (k === 'scenario' && v === 'plan' && plan) ? v : k === 'scenario' ? 'single' : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
   const fleet = Object.fromEntries(Object.entries(FLEET).map(([k, [lo, hi]]) => [k, num(F[k], lo, hi, now.fleet[k])])); for (const k of ['amrsSet', 'cellsSet']) if (F[k] === true) fleet[k] = true;
   return { set, mode: from.mode === 'auto' ? 'auto' : 'manual', tech: Object.fromEntries(Object.keys(now.tech).map(k => [k, T[k] === true])), fleet };
 }
@@ -11406,7 +11739,7 @@ function openCustomize(btn) {
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
   if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
-  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#cadBox').hidden) return closeCad(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
 function toggleKey(on) { if (on) renderLegend(); $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
@@ -11485,7 +11818,8 @@ function renderStart() {
       <button type="button" class="opt drop side${mine ? ' has' : ''}" data-g="src" data-k="mine" aria-pressed="${mine}">${mine ? '' : up}<b>${mine ? got : 'Drop your Excel or CSV export here'}</b><span>${mine ? `${fmt(d.skus.length)} products${D ? `, ${D.length} day${D.length > 1 ? 's' : ''} of real orders` : ''}. Click to change it` : 'Products or orders are enough. Click to see what the file needs; it stays in this browser'}</span></button>
       ${opt('src', 'sample', !mine, SAMPLE, `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day. A good way to try it first`)}</div></div>
     <div class="stq" data-st="setup"><div><b>2. Your warehouse today</b><span>As it is now. You try changes later</span></div><div class="stk"><div data-fit>${fitHtml()}</div>
-      <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
+      <button type="button" class="opt drop side cadopt${app.set.plan || app.cad.used ? ' has' : ''}" data-a="cad">${CADIC}<b>${app.cad.used ? esc(app.cad.used.name) : 'Start from your AutoCAD drawing'}</b><span>${app.cad.used ? `${app.cad.used.say}. Click to look again or change it` : 'A DXF of the floor plan gives the building, dock doors and racks. Or describe them yourself below'}</span></button>
+      <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${scens().map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
       ${app.set.scenario === 'rows' && !auto ? `<div>${mixHtml('ms')}</div>` : ''}
       ${auto ? '' : `<div class="crewrow">${CREW.map(([k, l]) => { const el = $('#' + k), v = app.set[k]; return `<div class="cstep"><span id="cs-${k}">${l}</span><div role="group" aria-labelledby="cs-${k}"><button type="button" data-g="crew" data-k="${k}" data-d="-1" aria-label="One less" ${v <= +el.min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button type="button" data-g="crew" data-k="${k}" data-d="1" aria-label="One more" ${v >= +el.max ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>`}</div></div>
     <div class="stq" data-st="goal"><div><b>3. Your goal</b><span>And the kind of day to run</span></div><div class="goalrow"><div><span class="lb">Orders that must leave on time</span>${goalSeg()}</div><div><span class="lb">Kind of day. ${SITS.find(s => s.k === app.sit).sub}</span><div class="seg" role="group" aria-label="Kind of day">${SITS.map(s => `<button type="button" data-g="sit" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join('')}</div></div></div></div>
@@ -11498,7 +11832,7 @@ $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('change', e => { const k = e.target.dataset.rows; if (!k) return; setRows(k, +e.target.value || 0); renderScen(); renderStart(); $(`#stbox [data-rows="${k}"]`).focus({ preventScroll: true }); });
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
-  if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
+  if (a === 'cad') return; if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
   if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { pickScen(k); renderScen(); } else if (g === 'rows') { setRows(k, SITE.fitRows(layoutSet())[k] + +d); renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
@@ -11511,7 +11845,7 @@ const run2 = min => { for (const s of [app.man, app.auto]) if (s) while (s.t < m
 const onFloor = tab => { if (app.starting) closeStart(); openPanel(null); if (app.tab !== tab) setTab(tab); if (cur().t < 5400) run2(100); $('#endbar').hidden = true; setPlay(true); };
 const STOPS = [
   { at: '#stbox [data-st=data]', go: () => { if (!app.starting) openStart(); $('#start').scrollTop = 0; }, t: 'Start with your data', p: 'Drop an Excel or CSV export of your orders or your products here. Click it to see which columns it reads and to get a template. No file at hand? Stay on the sample.', y: 'Nothing is uploaded: the file is read in your browser.' },
-  { at: '#stbox [data-st=setup]', to: '#stbox [data-st=goal]', go: () => { if (!app.starting) openStart(); }, t: 'Describe your warehouse as it is now', p: 'Set who does the work, how pallets are racked and how many people you have. Below it, choose how many orders must leave on time: everything is measured against that goal.', y: 'Enter what you have today; you try changes later. If your file does not describe the warehouse, one click sizes a building and crew for it.' },
+  { at: '#stbox [data-st=setup]', to: '#stbox [data-st=goal]', go: () => { if (!app.starting) openStart(); }, t: 'Describe your warehouse as it is now', p: 'Drop an AutoCAD drawing (DXF) to get your own building, doors and racks, or choose a layout. Then set who does the work and how many people you have. Below it, choose how many orders must leave on time: everything is measured against that goal.', y: 'Enter what you have today; you try changes later. If your file does not describe the warehouse, one click sizes a building and crew for it.' },
   { at: '#v-floor', clear: '.transport', go: () => onFloor('live'), t: 'Watch the day run', p: 'Every truck, person and pallet moves through a whole shift. Drag to turn, scroll to zoom, and click anyone to follow them. The bar below sets the speed.', y: 'Press What if to break a reach truck or call in help, and see if the shift copes.' },
   { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers. Is this realistic? puts the day next to published figures.' },
   { at: () => app.panel ? '#settings' : '#setbar', go: () => onFloor('live'), t: 'Change anything', p: 'Racks, automation, building, crew, picking, orders and shift each open from here. The same orders run again with your change, so any difference comes from the change.', y: 'Open Picking and choose the shortest walking route.' },
@@ -11519,7 +11853,7 @@ const STOPS = [
 ];
 let tour = null; const stopEl = S => $(typeof S.at === 'function' ? S.at() : S.at);
 function showAround(i = 0) {
-  closePop(); if (!$('#dataBox').hidden) closeData();
+  closePop(); if (!$('#dataBox').hidden) closeData(); if (!$('#cadBox').hidden) closeCad();
   if (!tour) { tour = document.createElement('div'); tour.className = 'around'; tour.innerHTML = '<div class="adim"></div><div class="aring"></div><div class="acard" role="dialog" aria-labelledby="aT" aria-describedby="aP" tabindex="-1"></div>'; document.body.appendChild(tour); document.body.classList.add('touring'); tour.back = document.activeElement; tour.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) b.dataset.n === 'x' ? endAround() : b.dataset.n === 'data' ? (endAround(), openStart(), openData()) : showAround(+b.dataset.n); }); requestAnimationFrame(placeAround); }
   const S = STOPS[i], last = i === STOPS.length - 1; tour.i = i; tour.key = ''; S.go(); const el = stopEl(S); if (el && app.starting) el.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
   tour.children[2].innerHTML = `<button type="button" class="x" data-n="x" aria-label="Close the walkthrough">×</button><small>${i + 1} of ${STOPS.length}</small><h2 id="aT">${S.t}</h2><p id="aP">${S.p}</p><p class="ay">${S.y}</p><div class="af"><span aria-hidden="true">${STOPS.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span>${i ? `<button type="button" class="btn" data-n="${i - 1}">Back</button>` : ''}${last ? `${isSample() && !app.data.orders ? '<button type="button" class="btn" data-n="data">Plug in my data</button>' : ''}<button type="button" class="btn pri" data-n="x">Got it</button>` : `<button type="button" class="btn pri" data-n="${i + 1}">Next</button>`}</div>`;
@@ -11528,7 +11862,7 @@ function showAround(i = 0) {
 function endAround() { if (!tour) return; const b = tour.back; tour.remove(); tour = null; document.body.classList.remove('touring'); if (app.starting) $('#stbox [data-a=go]').focus({ preventScroll: true }); else if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); }
 // keeps the light on its target, and the card where there is room
 function placeAround() {
-  if (!tour) return; requestAnimationFrame(placeAround); tour.hidden = !$('#dataBox').hidden; if (tour.hidden) return; const S = STOPS[tour.i], el = stopEl(S); if (!el) return; const r1 = el.getBoundingClientRect(), r2 = (S.to && $(S.to) || el).getBoundingClientRect(), r0 = { left: r1.left, top: r1.top, right: Math.max(r1.right, r2.right), bottom: Math.max(r1.bottom, r2.bottom) }, W = innerWidth, H = innerHeight, m = 6, card = tour.children[2], cw = card.offsetWidth, ch = card.offsetHeight, key = [r0.left, r0.top, r0.right, r0.bottom, W, H, ch].map(Math.round).join(); if (key === tour.key) return; tour.key = key;
+  if (!tour) return; requestAnimationFrame(placeAround); tour.hidden = !$('#dataBox').hidden || !$('#cadBox').hidden; if (tour.hidden) return; const S = STOPS[tour.i], el = stopEl(S); if (!el) return; const r1 = el.getBoundingClientRect(), r2 = (S.to && $(S.to) || el).getBoundingClientRect(), r0 = { left: r1.left, top: r1.top, right: Math.max(r1.right, r2.right), bottom: Math.max(r1.bottom, r2.bottom) }, W = innerWidth, H = innerHeight, m = 6, card = tour.children[2], cw = card.offsetWidth, ch = card.offsetHeight, key = [r0.left, r0.top, r0.right, r0.bottom, W, H, ch].map(Math.round).join(); if (key === tour.key) return; tour.key = key;
   if (W < 760 && !app.starting && !tour.seen?.[tour.i]) { (tour.seen ||= {})[tour.i] = 1; el.scrollIntoView({ block: 'start' }); tour.key = ''; return; }
   const l = Math.max(3, r0.left - m), t = Math.max(3, r0.top - m), r = Math.min(W - 3, r0.right + m), b = Math.min(H - 3, r0.bottom + m), q = 12, ring = tour.children[1].style, dim = tour.children[0].style;
   Object.assign(ring, { left: l + 'px', top: t + 'px', width: Math.max(0, r - l) + 'px', height: Math.max(0, b - t) + 'px' });

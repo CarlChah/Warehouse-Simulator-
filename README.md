@@ -57,6 +57,10 @@ On the sample data:
 | Better picking, then robots | 100% | 19 | $1.32M | $759K | 1.9 years |
 | Crane storage and robot arms | 99.7% | 3 | $39.72M | $462K | never |
 
+**Watch it next to today** runs any of these options and today's warehouse side by side, on the same orders and by the same clock, with the missed trucks and the late charges counting up:
+
+![Today's warehouse and the recommended one side by side at 1:23 PM: 30 orders have missed their truck in one, none in the other](docs/side-by-side.jpg)
+
 Robots look good next to today. Next to better picking and slotting, their extra $1.15M takes almost five years to come back, so the advice is to change the way of working first. A crew only counts as enough when it also puts the day's pallets away: one that ships every order and leaves the dock full is not a saving. The tab also shows:
 
 - **What to ask the carriers:** what later pickups are worth. In the sample, half an hour takes orders on time from 76% to 89% for free, and an hour to 93%. That is not the goal, but it is a phone call.

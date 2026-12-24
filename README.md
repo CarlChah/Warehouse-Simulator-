@@ -98,7 +98,7 @@ A test holds it to that: a made-up site with a hidden pace for each crew tells o
 
 Products or Orders is enough to start, as Excel or CSV, straight out of your system. Ready-made files are in `templates/`.
 
-The columns are found by name and checked by what is in them. An export of orders with the column names of SAP, NetSuite, Oracle, Dynamics 365, Manhattan, Blue Yonder, Extensiv, Fishbowl, Shopify, ShipStation or Amazon loads as it is; `tests/exports.js` has one of each, with made-up rows. So do titles above the table, order numbers only on the first line of an order, day-first dates and decimal commas. When a name says nothing, the page shows the first rows of your file and asks which column is which.
+The columns are found by name and checked by what is in them. An export of orders with the usual column names of SAP, NetSuite, Oracle, Dynamics 365, Manhattan, Blue Yonder, Extensiv, Fishbowl, Shopify, ShipStation or Amazon loads as it is; `tests/exports.js` has one of each, with made-up rows and where the names come from. So do titles above the table, order numbers only on the first line of an order, day-first dates and decimal commas. When a name says nothing, the page shows the first rows of your file and asks which column is which.
 
 | Sheet | One row per | Needed columns | Optional columns |
 |---|---|---|---|

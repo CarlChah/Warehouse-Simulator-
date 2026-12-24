@@ -12,6 +12,8 @@ Plug in your orders and your building, and watch the day run in 3D: every truck,
 
 Use the live link above, or download the repo and open `index.html`. It is one self-contained page: no install and no server. The files you load stay in your browser.
 
+**In a hurry?** The first screen has a link straight to the finished business case for the sample. The days behind it were simulated beforehand, so it opens at once; press **Run again** to watch them run live, as your own data does. From there, **Watch it next to today** shows the difference in motion.
+
 ## How it works
 
 ### 1. Start with your data, your warehouse and your goal
@@ -29,7 +31,7 @@ New to it? **Show me around** is a six-stop walkthrough on the real screen that 
 
 ### 3. See what your warehouse needs
 
-The **Improve** tab runs your days as they are, then the same days with four picking styles, better slotting and three levels of automation. For each one, and for all of them together, it finds the smallest crew and the equipment that still meet your service level and get the day's pallets into the racks. About 160 whole shifts run in the background, in a minute or two.
+The **Improve** tab runs your days as they are, then the same days with four picking styles, better slotting and three levels of automation. For each one, and for all of them together, it finds the smallest crew and the equipment that still meet your service level and get the day's pallets into the racks. About 180 whole shifts run in the background, in a minute or two.
 
 ![The Improve tab: today, then picking style, slotting, automation and what the warehouse needs](docs/improve.jpg)
 
@@ -159,10 +161,11 @@ The page shows the drawing with everything it found in color, and lists what it 
 | `tools/warehouse/src/detail.js` | How much detail the 3D floor draws, from the measured time per picture |
 | `tools/warehouse/src/scenery3d.js` | What surrounds the 3D floor (sky, streets, truck court, trees, lamps) and the look of the pallet loads, all drawn from code |
 | `tools/warehouse/src/xlsx.js` | Small Excel reader and writer |
+| `tools/warehouse/known.js` | Runs the sample's business case once and keeps its simulated days (`src/known.txt`), so the page can answer at once |
 | `tools/shared/` | Scorecard, one-page report and file checks |
 | `tests/engine.js` | Runs whole simulated days with many setups and checks that stock, pallets and time add up |
 | `tests/ui.js` | Clicks through the built page in a headless browser |
 | `.github/workflows/test.yml` | Runs both on GitHub for every change |
 | `vendor/three.min.js` | three.js 0.188.0 (MIT), bundled from `vendor/three.entry.js` with esbuild |
 
-After changing a source file, run `node build.js` (Node 18 or newer, no packages to install).
+After changing a source file, run `node build.js` (Node 18 or newer, no packages to install). After a change to the simulation itself, also run `node tools/warehouse/known.js` (needs Playwright); until then the page leaves the old days out and runs the sample live.

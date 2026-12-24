@@ -68,7 +68,7 @@ const WHS_LAB = (() => {
     const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
     const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
     for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'dayCases', 'people', 'labor', 'paidH', 'over', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
-    for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock', 'leftIn']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
+    for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock', 'leftIn']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; const z = R.find(r => r.slots); if (z) o.slots = z.slots;
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
   // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
@@ -207,7 +207,7 @@ const WHS_LAB = (() => {
     for (const p of PLACES) add('slot', p, { ...at({ placement: p }), ...(p === 'today' ? {} : { slots: true }) }, { place: p });
     for (const [k, auto] of Object.entries(o.autos || {})) add('auto', k, { ...at({}), auto }, { kind: k });
     const tell = e => o.tell && o.tell(e), key = j => same(j) + (j.slots ? 's' : ''), uniq = new Map(); for (const x of O) { const k = key(x.job); if (!uniq.has(k)) uniq.set(k, []); uniq.get(k).push(x); }
-    const U = [...uniq.values()], jobs = ks.flatMap((k, d) => U.map(L => ({ L, d, job: { ...L[0].job, ...day(k, base.seed) } })));   // day by day, so every option shows a first result early
+    const U = [...uniq.values()], jobs = ks.flatMap((k, d) => U.map(L => ({ L, d, job: { ...L[0].job, ...day(k, base.seed), ...(d ? { slots: undefined } : {}) } })));   // day by day, so every option shows a first result early
     tell({ type: 'plan', options: O, runs: jobs.length });
     await o.run(jobs.map(j => j.job), (i, r) => { for (const x of jobs[i].L) { x.days[jobs[i].d] = r; x.r = mean(x.days.filter(Boolean)); } tell({ type: 'ran' }); });
     const R = { options: O, today, target, ks }; if (halt() || O.some(x => !x.r)) return { ...R, stopped: true };

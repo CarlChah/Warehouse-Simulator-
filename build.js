@@ -1,7 +1,7 @@
 // Rebuilds index.html (one self-contained page) and the templates from the sources in tools/.
 // Usage: node build.js      Node 18 or newer, no npm packages needed.
 const fs = require('fs');
-const path = require('path');
+const path = require('path'), crypto = require('crypto');
 const HERE = __dirname, T = path.join(HERE, 'tools');
 const X = require('./tools/warehouse/src/xlsx.js'), SD = require('./tools/warehouse/src/simdata.js');
 const mod = f => fs.readFileSync(path.join(T, f), 'utf8').replace(/\nif \(typeof module[^\n]*\n?/, '\n');
@@ -17,6 +17,11 @@ let sim = fs.readFileSync(path.join(T, 'warehouse', 'pages', 'sim.src.html'), 'u
 sim = swap(sim, '/*@@THREE@@*/', three);
 sim = swap(sim, '/*@@CORE@@*/', core);
 sim = swap(sim, '/*@@MODULES@@*/', mods);
+// the days of the sample that were run beforehand (tools/warehouse/known.js), as long as they come from this very simulation
+const coreId = crypto.createHash('sha256').update(core).digest('hex').slice(0, 16), KF = path.join(T, 'warehouse', 'src', 'known.txt'), [knownId, ...known] = fs.existsSync(KF) ? fs.readFileSync(KF, 'utf8').trim().split('\n') : [''];
+if (knownId !== coreId) console.warn('The simulation has changed, so the sample runs live for now. To have its answer ready again: node tools/warehouse/known.js');
+sim = swap(sim, '@@CORE-ID@@', coreId);
+sim = swap(sim, '/*@@KNOWN@@*/', knownId === coreId ? known.join('') : '');
 fs.writeFileSync(path.join(HERE, 'index.html'), sim);
 
 const tpl = path.join(HERE, 'templates'), E = require('./tools/warehouse/src/engine.js'), D = SD.sampleData(), day = E.makePlan(SD.SAMPLE_SEED, D, { ...SD.DEFAULTS });

@@ -84,6 +84,16 @@ People, trucks and pallets move on the floor twice a second, and the time for ea
 
 Breaks, battery swaps, crowded aisles, empty pick faces and late trucks are part of the day. Damaged goods, inspection holds and missing paperwork are not, which is why pallets reach their racks sooner than at most sites.
 
+### Match it to your own warehouse
+
+Published figures are a start; your own reports are better. In the same place, type what you measure: cases a picker picks an hour, pallets a reach truck moves an hour, pallets a dock worker handles an hour. The simulator works whole days until its crew gets the same rates, in about ten seconds, and keeps that pace on the floor and in every what-if.
+
+The share of orders you really shipped on time is never fitted. It is the check: if a sim that works at your pace misses about as many ship times as you do, you can trust it with the next question. Within 5 points it says so, and further apart it says what else to look at. The business case states the result for whoever signs.
+
+![Match it to your warehouse: the measured rates, the pace that was found, and orders on time in the sim against the real ones](docs/match.jpg)
+
+A test holds it to that: a made-up site with a hidden pace for each crew tells only its measured rates, and the simulator has to find the paces and the share of orders on time.
+
 ## Your data
 
 Products or Orders is enough to start. Ready-made files are in `templates/`, and column names from most warehouse systems are recognized.
@@ -130,6 +140,7 @@ The page shows the drawing with everything it found in color, and lists what it 
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |
 | `tools/warehouse/src/case.js` | The business case: what each option costs, when it pays back, which one to choose, and how sure that is |
 | `tools/warehouse/src/reality.js` | The published warehouse figures, their sources, and how a simulated day compares |
+| `tools/warehouse/src/match.js` | Finds the pace of your crew from the rates you measure, and checks the sim against your orders on time |
 | `tools/warehouse/src/fit.js` | Sizes a building, doors and crew from the data when the file does not describe the warehouse |
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
 | `tools/warehouse/src/casebook.js` | The same case as an Excel workbook with live formulas |

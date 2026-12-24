@@ -11,6 +11,7 @@
    profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
    fit      a file that does not describe the warehouse gets a building, doors and a crew that hold its stock and ship on time
    real     people and machines work at the pace published warehouse figures describe
+   match    from the rates a site measures, the pace of its crew is found again, and with it the share of orders it ships on time
    detail   the 3D floor gives up detail on slow computers only, and takes it back when it can
    small    a small site never gets an answer that is worse than what it does today
    data     order files, good and messy, are read right and a real day replays exactly its own orders
@@ -269,6 +270,18 @@ if (!isMainThread && workerData[0] === 'find') {
     }
     const huge = { ...DATA, skus: DATA.skus.map(s => ({ ...s, stock: s.stock * 40 })) }; bad(!FIT.building(FIT.need(E.makePlan(5, huge, { ...D, sf: 1 }), huge), D).held, 'stock for several buildings was put in one');
     console.log(`ok   fit: ${said.join(', ')}`);
+  }
+  if (on('match')) {
+    // a made-up site whose crew does not work at the standard pace: only its measured rates are told, and its paces and its orders on time must come out
+    const M = require(SRC + 'match.js'), job = base({}), run = async J => J.map(j => LAB.run(j, DATA)), rest = set => [1, 2].map(k => ({ ...job, set, ...LAB.day(k, job.seed) })), said = [], mean = R => R.reduce((a, r) => a + r.onTime * r.orders, 0) / R.reduce((a, r) => a + r.orders, 0);
+    const std = (await run([job]))[0]; for (const real of [{ paceP: 86, paceF: 112, paceD: 90 }, { paceP: 118, paceF: 80, paceD: 100 }]) {
+      const set = { ...job.set, ...real }, days = await run([{ ...job, set }, ...rest(set)]), want = { cases: days[0].rates.cases, moves: days[0].rates.moves, dock: days[0].rates.dock }; let n = 0;
+      const F = await M.fit({ base: job, want, run, rest, tell: () => n++ }), site = mean(days); bad(F.rows.every(x => x.ok), 'match: a rate was not met: ' + JSON.stringify(F.rows.map(x => [x.k, x.want, x.got])));
+      for (const k in real) bad(Math.abs(F.paces[k] - real[k]) <= 6, `match: ${k} is ${real[k]}, it found ${F.paces[k]}`); bad(M.check(F.onTime, site).st === 'close', `match: ${(100 * F.onTime).toFixed(0)}% on time, the site ships ${(100 * site).toFixed(0)}%`); bad(n <= 7 && F.days === 3, `match: ${n} days to find it`); said.push(`${Object.values(F.paces).join('/')} for ${Object.values(real).join('/')}`);
+    }
+    const one = await M.fit({ base: job, want: { moves: std.rates.moves }, run }); bad(one.paces.paceF === 100 && one.paces.paceP === 100 && one.r.onTime === std.onTime, 'match: a site at the standard pace was changed');
+    const far = await M.fit({ base: job, want: { cases: 500 }, run }); bad(!far.rows[0].ok && far.rows[0].edge === 'high' && far.paces.paceP === M.MAX, 'match: a rate nobody reaches was not called out'); bad(M.check(0.8, null) === null && M.check(0.8, 0.95).st === 'far' && M.check(0.8, 0.72).st === 'fair', 'match: the check on orders on time');
+    console.log(`ok   match: paces found again from the measured rates, ${said.join(' and ')}`);
   }
   if (on('small')) {
     // a stock room with one person in every role that already ships everything: no what-if may answer with more people or a dearer day

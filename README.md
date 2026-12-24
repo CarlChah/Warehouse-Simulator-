@@ -4,7 +4,7 @@
 
 **Built for a distribution center or 3PL that keeps missing its ship times and has to choose: more people, a better way of working, or automation.**
 
-Plug in your orders and your building, and watch the day run in 3D: every truck, person, vehicle and pallet. The simulator then runs the same days with each option, finds the smallest crew that meets your service level, and writes the business case: what doing nothing costs, what each option takes to start, when it pays back, and what could go wrong. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
+Plug in your orders and your building, and watch the day run in 3D: every truck, person, vehicle and pallet. The simulator then runs the same days with each option, finds the smallest crew that meets your service level, and writes the business case: what doing nothing costs, what each option takes to start, when it pays back, and what could go wrong. **[Open the live simulator](https://gehirn.cc/warehouse-sim)**
 
 ![Warehouse Simulator](docs/simulator.jpg)
 

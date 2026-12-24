@@ -16,7 +16,7 @@ Use the live link above, or download the repo and open `index.html`. It is one s
 
 ### 1. Start with your data, your warehouse and your goal
 
-Drop in an Excel or CSV export of your orders or products, or use the sample. Drop in an AutoCAD drawing (DXF) of the floor plan to get your own building, dock doors and racks, or say how pallets are stored. Then set how many people you have today, and how many orders must leave on time. If your file does not describe the warehouse, one click sizes a building, doors and crew for your volumes. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow, and what that means for the floor.
+Drop in an Excel or CSV export of your orders or products, or use the sample. Drop in an AutoCAD drawing (DXF) of the floor plan to get your own building, dock doors and racks, or say how pallets are stored. Then set how many people you have today, and how many orders must leave on time. If your file does not describe the warehouse, one click sizes a building, doors and crew for your volumes. The **Your data** tab then shows which products make the picks, how long stock would last, which pallets are slow and how much money sits in them, and what that means for the floor.
 
 New to it? **Show me around** is a six-stop walkthrough on the real screen that teaches how to use the tool.
 

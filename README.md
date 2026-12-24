@@ -70,6 +70,7 @@ Robots look good next to today. Next to better picking and slotting, their extra
 - **If the numbers are off:** whether the same option still wins when late orders cost nothing or twice as much, equipment costs 30% more, or only half of the labor saving comes true.
 - **When automation would win:** the price, the hourly pay or the number of shifts at which robots become the better choice. In the sample that is $860K for equipment priced at $1.31M, which is a number to take to a vendor.
 - **If the day is harder:** each option on the busiest day of your peak month, with 20% more orders, and with people off sick or a crane down. In the sample, November needs 3 more people for the month, about $19K.
+- **How much more you could take on:** how many orders each option can ship before they run late. In the sample, today's warehouse keeps 99% on time up to about 81% of its busiest day, and the recommended one up to about 101%. A 3PL can hold a new customer's volume against that before quoting a price, next to the running cost of each option per case.
 - **What to do first:** steps by week or month, and the risks with a way to handle each one.
 
 It prints on a few pages, and **Excel with formulas** saves the same case as a workbook: type a vendor's quote or another wage over the blue cells and the payback follows.

@@ -167,6 +167,9 @@ if (!isMainThread && workerData[0] === 'find') {
     bad(!SD.parse({ Orders: { headers: ['Order number', 'SKU', 'Quantity'], rows: [{ 'Order number': 'a', SKU: 'b', Quantity: 'many' }] } }, 'x.xlsx').report.ok, 'a file without numbers was accepted');
     // four weeks of sample orders, run through the same code the background workers use
     const h = { ...SD.sampleData() }; h.orders = LAB.history(h, D, 20, 7); bad(h.orders.days.length === 20 && new Set(h.orders.days.map(x => x.date)).size === 20, 'twenty different days'); const P0 = same(h, h.orders.days[19].date), J = LAB.build({ ...base({ orderDay: h.orders.days[19].date }), k: 1 }, h); bad(J.plan.date === h.orders.days[0].date && P0.date !== J.plan.date, 'the next real day follows');
+    // files other people wrote: text that a spreadsheet would run as a formula leaves as text, numbers stay numbers, and names that clash with JavaScript's own words are only names
+    bad(SD.cell('=HYPERLINK("x")') === '"\'=HYPERLINK(""x"")"' && SD.cell('@a') === "'@a" && SD.cell('-a') === "'-a" && SD.cell('-12') === '-12' && SD.cell(-1.5) === '-1.5' && SD.cell('a,b') === '"a,b"' && SD.cell(null) === '', 'a cell of a CSV file');
+    const odd = SD.parseCsvText('SKU,Description,Cases per day,Order lines per day,Cases per pallet,constructor\n' + ['constructor', '__proto__', 'toString', 'K1'].map(k => `${k},${k},9,3,40,1`).join('\n'), 'odd.csv', { data: DATA }); bad(odd.report.ok && odd.data.skus.map(k => k.id).join() === 'constructor,__proto__,toString,K1' && !JSON.stringify(odd.report).includes('twice'), 'odd names are read');
     console.log(`ok   data: template of ${Math.round(book.length / 1024)} KB, messy export, blanks, leftovers and four weeks of history`);
   }
   const jobs = [...(on('days') ? Object.keys(DAYS).map(n => ['days', n]) : []), ...(on('odd') ? Object.keys(ODD).map(n => ['odd', n]) : []), ...(on('find') ? ['crew size', ...Object.keys(FIND)].map(n => ['find', n]) : [])]; let i = 0;

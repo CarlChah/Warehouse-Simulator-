@@ -42,7 +42,7 @@ const WHS_COSTS = (() => {
   // positions per rack type (floor-level pick lanes included)
   function positionsByType(G) {
     const out = { S: 0, D: 0, T: 0, Q: 0 }; if (G.auto) return out;
-    for (const L of G.lines) out[L.type] += G.NB * 2 * L.deep * G.levels;
+    for (const L of G.lines) out[L.type] += L.runs.reduce((a, [p, q]) => a + q - p, 0) * 2 * L.deep * G.levels;
     return out;
   }
   function rackCapex(G, C) { const p = positionsByType(G); return Object.entries(p).reduce((a, [t, n]) => a + n * C[RACK_KEY[t]], 0); }

@@ -12,7 +12,7 @@ const three = fs.readFileSync(path.join(HERE, 'vendor', 'three.min.js'), 'utf8')
 if (/<\/script/i.test(three)) throw new Error('vendor/three.min.js would close the script tag');
 // the simulation itself is one script of its own: the page hands its text to web workers to run whole days in the background
 const core = ['shared/validate.js', 'warehouse/src/simdata.js', 'warehouse/src/site.js', 'warehouse/src/slot.js', 'warehouse/src/events.js', 'warehouse/src/engine.js', 'warehouse/src/costs.js', 'warehouse/src/lab.js', 'warehouse/src/profile.js', 'warehouse/src/fit.js'].map(mod).join('\n');
-const mods = ['warehouse/src/xlsx.js', 'warehouse/src/ops.js', 'warehouse/src/reality.js', 'shared/brief.js', 'shared/kpi.js', 'warehouse/src/detail.js', 'warehouse/src/scenery3d.js', 'warehouse/src/view3d.js'].map(mod).join('\n');
+const mods = ['warehouse/src/xlsx.js', 'warehouse/src/cad.js', 'warehouse/src/ops.js', 'warehouse/src/reality.js', 'shared/brief.js', 'shared/kpi.js', 'warehouse/src/detail.js', 'warehouse/src/scenery3d.js', 'warehouse/src/view3d.js'].map(mod).join('\n');
 let sim = fs.readFileSync(path.join(T, 'warehouse', 'pages', 'sim.src.html'), 'utf8');
 sim = swap(sim, '/*@@THREE@@*/', three);
 sim = swap(sim, '/*@@CORE@@*/', core);
@@ -24,4 +24,6 @@ fs.mkdirSync(tpl, { recursive: true });
 fs.writeFileSync(path.join(tpl, 'warehouse_sim_products.csv'), SD.csv(D));
 fs.writeFileSync(path.join(tpl, 'warehouse_sim_orders.csv'), SD.ordersCsv(D, day));
 fs.writeFileSync(path.join(tpl, 'warehouse_sim_monthly.csv'), SD.monthlyCsv(D));
+global.WHS_SITE = require('./tools/warehouse/src/site.js');
+fs.writeFileSync(path.join(tpl, 'sample_warehouse.dxf'), require('./tools/warehouse/src/cad.js').sample());
 X.save(SD.sheets(D, SD.DEFAULTS, SD.orderRows(D, day))).then(b => { fs.writeFileSync(path.join(tpl, 'warehouse_sim_template.xlsx'), b); console.log('built index.html and templates/'); });

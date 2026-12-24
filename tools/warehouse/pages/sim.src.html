@@ -66,6 +66,10 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dsrc{padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.dsrc b{font-weight:600}.dsrc p{margin:0 0 9px;font-size:12.5px;line-height:1.5;color:var(--ink2)}.dsrc .btns{gap:6px}
 .dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:26px;align-items:start}
 .opt.drop{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:24px 16px;border:1.5px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(75,146,241,.05);cursor:pointer;transition:border-color .15s,background .15s}.opt.drop:hover,.opt.drop.on{border-color:var(--acc);background:rgba(75,146,241,.13)}.opt.drop svg{color:var(--acc);height:30px;width:30px;margin-bottom:4px}.opt.drop b{font-size:16px}#dbox .sub{max-width:none}
+.opt.drop.cadopt{padding:9px 16px}.opt.drop.side.cadopt.has{grid-template-columns:auto 1fr}.cadg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}.cadg h2{margin:0 0 6px;font:600 16px/1.3 var(--body)}.cadg canvas{display:block;width:100%;height:min(52vh,460px);background:#0c0d0f;border:1px solid var(--line2);border-radius:12px}
+.cadk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--ink2)}.cadk i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.cadn{margin:10px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.45;color:var(--ink2)}.cadn li{padding:7px 0 7px 18px;border-top:1px solid var(--line);position:relative}.cadn li::before{content:'';position:absolute;left:3px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.cadr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px}.cadr label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.cad select{font:500 13px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;width:100%}.cadl{max-height:210px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:10px}.cadl div{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:5px 8px 5px 11px;border-top:1px solid var(--line);font-size:13px}.cadl div:first-child{border-top:0}.cadl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cadl small{color:var(--muted);margin-left:6px}
+.cadw{margin:0;padding:0;list-style:none}.cadw li{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}.cadw li:first-child{border-top:0;padding-top:0}.cadw b{color:var(--ink);font-weight:600;display:block}.cadw code{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}.caderr{padding:12px 14px;border-radius:11px;background:rgba(208,59,59,.12);border:1px solid rgba(208,59,59,.4);font-size:13.5px;line-height:1.5;color:var(--ink2)}.caderr b{color:var(--ink);display:block}
 .dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
 .got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
 .stbox.real{width:min(940px,100%)}.real .sub{margin-bottom:12px}.rfig{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
@@ -254,7 +258,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 @media (max-width:1250px){.live{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.pn{height:148px}.sits button{padding:6px 10px}}
 @media (max-width:999px){.setbar{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}.setbar button{flex:0 0 190px;scroll-snap-align:start}.top{flex-wrap:wrap}.sits{order:3;width:100%;margin:0}.acts{margin-left:auto}
   .drawer{position:fixed;inset:0;width:auto;z-index:35;border:0}.drawer .dh{padding-top:16px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.krow{grid-template-columns:repeat(3,1fr)}.panels{grid-auto-flow:row}.pn{height:auto;max-height:230px}}
-@media (max-width:760px){.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.cadg{grid-template-columns:minmax(0,1fr)}.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top{padding:10px 12px}.brand b{font-size:20px}#setupBtn,#fullBtn{display:none}.setbar{padding:8px 12px}
   .cvbox{height:clamp(320px,104vw,60vh)}.stagebar{position:static}.stagel{position:absolute;z-index:3;left:8px;top:8px;right:8px;gap:6px}.mapctl{position:absolute;z-index:3;bottom:8px;right:8px;left:8px}.floorhint{display:none}.stagel .seg button{padding:9px 11px}.mapctl button{padding:9px 11px}.mapctl button.z{width:36px;padding:9px 0}#labels3,.mapctl .z,#keyBtn{display:none}.verdictline{flex-wrap:nowrap}.verdictline>span{flex:1}
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
@@ -300,6 +304,8 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
       <div class="f"><label for="clear">Clear height</label><output id="o-clear"></output><input type="range" id="clear" min="20" max="40" step="1"></div>
       <div class="f"><label for="pitch">Level height (beam to beam)</label><output id="o-pitch"></output><input type="range" id="pitch" min="48" max="84" step="2"></div>
       <p class="hint" id="bldHint"></p>
+      <p class="hint" id="planHint"></p>
+      <div class="btns"><button type="button" class="btn" id="planBtn" data-a="cad">Use an AutoCAD drawing</button></div>
       <div class="f"><label for="nIn">Inbound doors</label><output id="o-nIn"></output><input type="range" id="nIn" min="1" max="14" step="1"></div>
       <div class="f"><label for="nOut">Outbound doors</label><output id="o-nOut"></output><input type="range" id="nOut" min="1" max="20" step="1"></div>
       <div class="f"><label for="stalls">Yard stalls</label><output id="o-stalls"></output><input type="range" id="stalls" min="0" max="20" step="1"></div>
@@ -399,6 +405,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     </section>
 </div>
 <div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
+<div class="start" id="cadBox" hidden role="dialog" aria-modal="true" aria-labelledby="cbTitle"><div class="stbox cad" id="cbox"></div><input type="file" id="cadFile" accept=".dxf,.dwg" hidden></div>
 <div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
 <div class="start" id="realBox" hidden role="dialog" aria-modal="true" aria-labelledby="rbTitle"><div class="stbox real" id="rbox"></div></div>
 <input type="file" id="file" accept=".xlsx,.csv" hidden>
@@ -411,7 +418,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB;
+const OPS = WHS_OPS, E = WHS_ENGINE, SITE = WHS_SITE, SD = WHS_SIMDATA, U = UPLOAD_CHECK, CO = WHS_COSTS, LAB = WHS_LAB, CAD = WHS_CAD;
 const clamp = E.clamp, pad2 = E.pad2, LV = E.LV;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -428,7 +435,10 @@ const SCEN = [
   { k: 'double', name: 'Double-deep', sub: 'Two deep, fewer aisles; honeycomb moves' },
   { k: 'rows', name: 'Your own mix', sub: 'You choose how many rows of each' },
   { k: 'dense', name: 'High density', sub: 'Adds 3- and 4-deep push-back lanes' },
+  { k: 'plan', name: 'Your drawing', sub: 'The racks where the drawing has them' },
 ];
+// 'Your drawing' is a choice once a drawing is loaded
+const scens = () => SCEN.filter(s => s.k !== 'plan' || app.set.plan), hasDeep = s => s.scenario === 'plan' && s.plan ? s.plan.rows.some(r => r.deep > 1) : s.scenario !== 'single';
 const app = {
   data: SD.sampleData(), src: 'sample', set: { ...SD.DEFAULTS },
   mode: 'manual', tech: { asrs: false, arms: false, af: true, amr: true, ptl: true, shuttle: false },
@@ -460,7 +470,7 @@ function heatCanvas(s) {
 function techCfg() {
   const t = app.tech, asrs = t.asrs || t.arms;
   if (asrs) return { tech: { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle }, cells: app.fleet.cells, afs: app.fleet.afs, amrs: app.fleet.amrs, std: app.std, perf: app.perf };
-  const deep = app.set.scenario !== 'single';
+  const deep = hasDeep(app.set);
   return { receivers: app.set.receivers, forklifts: t.af ? app.fleet.autoForks : app.set.forklifts, pickers: app.set.pickers, shippers: app.set.shippers, amrs: app.fleet.amrs,
     tech: { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, std: app.std, perf: app.perf };
 }
@@ -505,11 +515,14 @@ function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the yea
 let restartT = 0;
 // the layout is remembered in this browser for the next visit
 const LAYOUT_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
-function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, setOut()[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
+// for files and other tools, a drawing's racks are the number of rows of each kind
+const setOut = () => app.set.scenario === 'plan' ? { ...app.set, scenario: 'rows' } : app.set;
 const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
 
 /* ================= step 1: storage layout ================= */
 function scenSvg(k) {
+  if (k === 'plan') { const P = app.set.plan, X = v => (1 + v / P.width * 58).toFixed(2), Y = b => (29 - b / P.bays * 26).toFixed(2); return `<svg viewBox="0 0 60 36" aria-hidden="true">${P.rows.map(r => r.runs.map(([a, b]) => `<rect x="${X(r.x)}" y="${Y(b)}" width="${(SITE.DEPTH['SDTQ'[r.deep - 1]] / P.width * 58).toFixed(2)}" height="${(Y(a) - Y(b)).toFixed(2)}" fill="${['#8fb8f0', '#4b92f1', '#2f6fd1', '#2558a8'][r.deep - 1]}"/>`).join('')).join('')}<rect x="1" y="31" width="58" height="3" rx="1" fill="#2a2c31"/></svg>`; }
   const types = SITE.rowTypes({ ...layoutSet(), scenario: k }, 12), D = SITE.DEPTH, aw = 4.2;
   let w = 0; types.forEach((t, j) => { if (j > 0) w += j % 2 ? aw : 0.3; w += D[t]; });
   const s = 58 / w; let x = 1, h = '';
@@ -575,15 +588,17 @@ function mixHtml(id) {
 // keep: which of the two was just set; without it the choice only becomes the person's own mix, starting at half and half
 function setRows(keep, n) { const s = layoutSet(); if (keep) s[keep] = n; const o = SITE.fitRows(s, keep && keep.slice(-1)); app.set.scenario = 'rows'; app.set.rowsS = o.rowsS; app.set.rowsD = o.rowsD; }
 const pickScen = k => { if (k === 'rows') setRows(); else app.set.scenario = k; };
-const scenWords = s => { if (s.scenario !== 'rows') return SCEN.find(x => x.k === s.scenario).name; const o = SITE.fitRows({ ...layoutSet(), ...s }); return `${o.rowsS} single-deep and ${o.rowsD} double-deep rows`; };
+const planWords = p => { const n = d => p.rows.filter(r => r.deep === d).length, L = [[1, 'single-deep'], [2, 'double-deep'], [3, '3-deep'], [4, '4-deep']].filter(([d]) => n(d)).map(([d, w]) => `${n(d)} ${w}`); return `${L.join(' and ')} row${p.rows.length === 1 ? '' : 's'}`; };
+const scenWords = s => { if (s.scenario === 'plan' && s.plan) return `your drawing, ${planWords(s.plan)}`; if (s.scenario !== 'rows') return SCEN.find(x => x.k === s.scenario).name; const o = SITE.fitRows({ ...layoutSet(), ...s }); return `${o.rowsS} single-deep and ${o.rowsD} double-deep rows`; };
 function scenStats(k) { const G = SITE.build({ ...layoutSet(), scenario: k }); return G.stats; }
 function renderScen() {
   const el = $('#scen');
-  el.innerHTML = SCEN.map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
+  el.innerHTML = scens().map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
   const sc = app.set.scenario, box = $('#shareBox');
   box.hidden = sc !== 'dense'; $('#share').value = app.set.deepShare; $('#o-share').textContent = app.set.deepShare + '%';
   $('#mixBox').hidden = sc !== 'rows'; $('#mixBox').innerHTML = sc === 'rows' ? mixHtml('mx') : '';
-  $('#shareHint').innerHTML = sc === 'rows' ? 'Double-deep rows sit on the receiving side, single-deep rows near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
+  for (const k of ['width', 'depth']) $('#' + k).disabled = sc === 'plan'; $('#planHint').innerHTML = sc === 'plan' ? `The building and its racks come from <b>${esc(app.set.plan.name)}</b>. To try another size, choose another layout under Storage.` : ''; $('#planBtn').textContent = app.set.plan ? 'Change the drawing' : 'Use an AutoCAD drawing';
+  $('#shareHint').innerHTML = sc === 'plan' ? `${cap(planWords(app.set.plan))}, as drawn in ${esc(app.set.plan.name)}.` : sc === 'rows' ? 'Double-deep rows sit on the receiving side, single-deep rows near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
 }
 function renderFit() {
   const G = app.Gm, st = G.stats, s = app.man, stock = s.resNeed, full = st.reserve ? stock / st.reserve : 0;
@@ -594,7 +609,7 @@ function renderFit() {
   $('#fitHint').innerHTML = `${st.aisles} aisles · ${types} rows · ${G.levels} levels high.` + peakTxt + (s.unplaced ? ` <b class="bad">${fmt(s.unplaced)} pallets have no position</b>: try a denser layout, a bigger building or a taller clear height.` : s.nResOnly ? ` <b>${fmt(s.nResOnly)} slow SKUs have no pick face</b>, so their picks need reserve drops into the aisle.` : ' Every SKU has a pick face.');
 }
 $('#scen').addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || b.dataset.k === app.set.scenario) return; pickScen(b.dataset.k); renderScen(); replay(); });
-$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const i = SCEN.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; pickScen(SCEN[(i + d + SCEN.length) % SCEN.length].k); renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
+$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const L = scens(), i = L.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; pickScen(L[(i + d + L.length) % L.length].k); renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
 $('#share').addEventListener('input', e => { app.set.deepShare = +e.target.value; $('#o-share').textContent = app.set.deepShare + '%'; replay(); });
 {
   const go = (k, n, d) => { setRows(k, n); renderScen(); replay(); const f = $(`#mixBox ${d ? `[data-k="${k}"][data-d="${d}"]:enabled` : `[data-rows="${k}"]`}`); if (f) f.focus({ preventScroll: true }); };
@@ -615,7 +630,7 @@ const TECHS = [
 function techState(k) {
   const t = app.tech, a = asrsOn();
   if (k === 'ptl' && t.arms) return { dis: true, why: 'Robots do the picking, so there is nothing to light.' };
-  if (k === 'shuttle' && !a && app.set.scenario === 'single') return { dis: true, why: 'Single-deep racks have no deep lanes. Pick a denser layout first.' };
+  if (k === 'shuttle' && !a && !hasDeep(app.set)) return { dis: true, why: 'Single-deep racks have no deep lanes. Pick a denser layout first.' };
   return { dis: false };
 }
 function fleetRow(k) {
@@ -770,7 +785,7 @@ const dl = (bytes, name, type) => { const a = document.createElement('a'); a.hre
 const SAMPLE = 'Sample distributor', isSample = () => app.data.name === SAMPLE, dataName = () => app.data.name.replace(/\.(xlsx|csv)$/i, '');
 const tplName = () => isSample() ? 'warehouse_sim_template.xlsx' : dataName() + '_simulator.xlsx';
 // the sample's file comes with a sample day of orders; someone's own file only holds what they gave
-async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, app.set, SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+async function downloadTemplate() { dl(await XLSX_MIN.save(SD.sheets(app.data, setOut(), SD.orderRows(app.data, isSample() && !app.data.orders ? dayPlan() : null))), tplName(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
 const dayPlan = () => E.makePlan(SD.SAMPLE_SEED, app.data, { ...app.set, orderDay: null, sf: SD.dayFactors(null, 'avg') });
 function downloadCsv(k) {
   if (k === 'products') dl(SD.csv(app.data), 'warehouse_sim_products.csv', 'text/csv');
@@ -829,12 +844,13 @@ $('#dataBox').addEventListener('click', e => {
   if (csv) downloadCsv(csv); else if (a === 'pick') $('#file').click(); else if (a === 'tpl') downloadTemplate(); else if (a === 'hist') sampleHistory(); else if (a === 'done') closeData(); else if (a === 'sample') { fileMsg.innerHTML = ''; setSrc('sample'); renderData(); }
 });
 // a file can be dropped anywhere on the page
-const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { const b = $('#dbox .drop'); if (b) b.classList.toggle('on', on); };
-addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden) openData(); dropOn(true); });
+const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), dropOn = on => { for (const b of $$('#dbox .drop,#cbox .drop')) b.classList.toggle('on', on); };
+addEventListener('dragover', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); if ($('#dataBox').hidden && $('#cadBox').hidden) openData(); dropOn(true); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) dropOn(false); });
-addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+addEventListener('drop', e => { if (!hasFile(e) || EMBED) return; e.preventDefault(); dropOn(false); const f = e.dataTransfer.files[0]; if (!f) return; const cad = isDrawing(f); if (cad && !$('#dataBox').hidden) closeData(); if (!cad && !$('#cadBox').hidden && /\.(xlsx|csv)$/i.test(f.name)) { closeCad(); openData(); } if ($('#dataBox').hidden) loadCad(f); else loadFile(f); });
 const fileMsg = { set innerHTML(h) { $$('[data-filemsg]').forEach(e => { e.innerHTML = h; }); } };
 async function loadFile(f) {
+  if (isDrawing(f)) { closeData(); return loadCad(f); }
   const msg = fileMsg, R0 = U.report(f.name);
   msg.innerHTML = '<p class="vr-head">Reading…</p>';
   if (!U.file(R0, f.name, f.size, ['xlsx', 'csv'])) { msg.innerHTML = U.html(R0); return; }
@@ -887,6 +903,64 @@ function fitHtml() {
 function paintFit() { $$('[data-fit]').forEach(e => { e.innerHTML = fitHtml(); }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a=fit],[data-a=fitstop]'); if (!b) return; if (b.dataset.a === 'fit') { app.fit = null; fitToData(); } else if (app.fit) app.fit.halt = true; });
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+
+/* ================= the building from an AutoCAD drawing: drop it, see what was found, correct it, use it ================= */
+app.cad = {}; let cadBack = null; const isDrawing = f => /\.(dxf|dwg|dwt|dws)$/i.test(f.name), CADIC = '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 26V9l11-5 11 5v17zM9 26V14M15 26V14M21 26V14"/></svg>';
+const ROLES = [['wall', 'Walls'], ['rack', 'Racks'], ['door', 'Dock doors'], ['skip', 'Leave out']], CADC = { wall: '#ecebe8', rack: '#4b92f1', in: '#9085e9', out: '#3fb68b' };
+function openCad() { cadBack = document.activeElement; if (!app.starting) { app.dataPlay = app.playing; setPlay(false); } renderCad(); $('#cadBox').hidden = false; drawCad(); const b = $('#cbox .drop') || $('#cbox [data-a=use]'); if (b) b.focus({ preventScroll: true }); }
+function closeCad() { $('#cadBox').hidden = true; if (app.starting) renderStart(); else if (app.dataPlay) setPlay(true); if (cadBack && cadBack.isConnected) cadBack.focus({ preventScroll: true }); else if (app.starting) $('#stbox [data-a=cad]').focus({ preventScroll: true }); }
+async function loadCad(f) {
+  if ($('#cadBox').hidden) openCad(); const K = app.cad = { used: app.cad.used, name: f.name.slice(0, 80), busy: true, how: {} }; renderCad(); await new Promise(r => setTimeout(r, 40));
+  try { if (f.size > 120e6) throw new CAD.CadError('big', `This file is ${Math.round(f.size / 1e6)} MB.`, 'Save only the floor plan: type WBLOCK in AutoCAD, pick the building, and save it as DXF.'); K.dr = CAD.read(f.text0 || await f.arrayBuffer()); } catch (e) { K.err = e instanceof CAD.CadError ? e : { message: 'This file could not be read.', fix: 'Save it again as an ASCII DXF and try once more.' }; if (!(e instanceof CAD.CadError)) console.error(e); }
+  if (app.cad !== K) return; K.busy = false; findCad();
+}
+function findCad() {
+  const K = app.cad; if (K.dr) try { K.f = CAD.find(K.dr, K.how); K.p = CAD.plan(K.f); K.err = null; } catch (e) { K.f = K.p = null; K.err = e instanceof CAD.CadError ? e : { message: 'The building could not be worked out from this drawing.', fix: 'Say below what each layer is, or choose the unit.' }; if (!(e instanceof CAD.CadError)) console.error(e); }
+  renderCad(); drawCad();
+}
+const cadSample = () => loadCad({ name: 'sample_warehouse.dxf', size: 0, text0: CAD.sample() });
+function renderCad() {
+  const K = app.cad, f = K.f, p = K.p, keep = $('#cadBox').scrollTop, lay = $('#cbox .cadl'), at = lay ? lay.scrollTop : 0, open = $('#cbox details[open]'), pick = (a, v, L, n) => `<select data-c="${a}"${n != null ? ` data-n="${n}" aria-label="What this layer shows"` : ''}>${L.map(([k, w]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${w}</option>`).join('')}</select>`;
+  const drop = `<button type="button" class="opt drop" data-a="cadpick">${CADIC}<b>${K.busy ? 'Reading the drawing…' : 'Drop your DXF file here'}</b><span>${K.busy ? esc(K.name) : 'or click to choose one'}</span></button>`, err = K.err ? `<div class="caderr" role="alert"><b>${esc(K.err.message)}</b>${esc(K.err.fix || '')}</div>` : '';
+  const layers = K.dr ? K.dr.layers.slice().sort((a, b) => b.n - a.n).slice(0, 60) : [], hand = K.dr ? `<div class="cadr"><label>Drawing unit${pick('unit', f ? f.unit : K.how.unit || K.dr.unit || 'in', Object.entries(CAD.UNITS).map(([k, u]) => [k, cap(u[1])]))}</label><label>Dock wall, as the drawing lies${pick('side', f ? f.side : 'bottom', [['bottom', 'Bottom'], ['top', 'Top'], ['left', 'Left'], ['right', 'Right']])}</label></div>
+    <details ${open || !f || !f.rows.length ? 'open' : ''} style="margin-top:12px"><summary>What each layer shows</summary><div class="cadl">${layers.map((l, i) => `<div><span title="${esc(l.name)}">${esc(l.name)}<small>${fmt(l.n)}</small></span>${pick('role', K.how.roles && K.how.roles[l.name] || (f ? f.roles[l.name] : CAD.roleOf(l.name)) || 'skip', ROLES, i)}</div>`).join('')}</div></details>` : '';
+  if (!K.dr || !(f || layers.length)) $('#cbox').innerHTML = `<h1 id="cbTitle">Start from your AutoCAD drawing</h1><p class="sub">The building, the dock doors and the racks come from your own floor plan. The file is read in this browser and is not sent anywhere.</p>
+    <div class="dgrid"><div class="dleft">${drop}${err}<div class="two"><span>No drawing at hand? <button type="button" class="lk" data-a="cadsample">Try the sample drawing</button>, or <button type="button" class="lk" data-a="caddl">download it</button> to see how one is set up.</span></div></div>
+    <div><h2 style="margin:0 0 8px;font:600 16px/1.3 var(--body)">What the drawing needs</h2><ul class="cadw"><li><b>A DXF file</b>In AutoCAD choose Save As and pick "AutoCAD DXF", or type <code>DXFOUT</code>. Any version works. DWG is a closed format that a web page cannot read.</li><li><b>The floor plan, drawn to scale</b>In model space, in inches, feet, millimeters, centimeters or meters. A turned building is fine.</li><li><b>Outer walls, racks and dock doors on layers of their own</b>Names such as <code>WALLS</code>, <code>RACKS</code> and <code>DOCK-DOORS</code> are recognized. With other names you say what each layer is after loading.</li><li><b>Racks as rectangles, lines or blocks</b>One for a whole row or one for each bay, both work.</li><li><b>Good to have</b>RECEIVING or SHIPPING in the door layer or written next to the doors, and a text such as <code>32' CLEAR HEIGHT</code>.</li></ul></div></div>
+    <div class="stfoot"><p></p><button type="button" class="btn go" data-a="cadclose">Close</button></div>`;
+  else {
+    const S = p && p.set, L = p && p.rows ? [[p.rows.S, 'single-deep rows'], [p.rows.D, 'double-deep rows'], [p.rows.T + p.rows.Q, 'deeper rows']].filter(x => x[0]) : [], G = S ? SITE.build({ ...layoutSet(), ...S }) : null, got = f ? [[`${fmt(f.W)} × ${fmt(f.H)}`, 'ft, the building'], ...(L.length ? L.map(([n, w]) => [fmt(n), n === 1 ? w.slice(0, -1) : w]) : [['0', 'rack rows']]), [fmt(f.doors.filter(d => d.kind === 'in').length), 'receiving doors'], [fmt(f.doors.filter(d => d.kind === 'out').length), 'shipping doors'], [f.tall ? `${fmt(f.tall)} ft` : 'not given', 'clear height'], ...(L.length ? [[fmt(G.stats.positions), 'pallet positions']] : [])] : [];
+    $('#cbox').innerHTML = `<h1 id="cbTitle">${f ? 'This is what your drawing shows' : 'Your drawing needs a hand'}</h1><p class="sub">${esc(K.name)}${f ? '. Check the picture; anything that is off can be corrected next to it.' : ''}</p>
+    <div class="cadg"><div><canvas id="cadCv" role="img" aria-label="Your drawing, with the building, racks and dock doors that were found"></canvas><div class="cadk"><span><i style="background:${CADC.wall}"></i>Building</span><span><i style="background:${CADC.rack}"></i>Racks</span><span><i style="background:${CADC.in}"></i>Receiving doors</span><span><i style="background:${CADC.out}"></i>Shipping doors</span><span><i style="background:#4a4c52"></i>The rest of the drawing</span></div></div>
+    <div>${err}${got.length ? `<div class="got">${got.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : ''}${p && p.notes.length ? `<ul class="cadn">${p.notes.map(n => `<li>${esc(n.s)}</li>`).join('')}</ul>` : p ? '<p class="hint ok">The simulator can build it exactly as drawn.</p>' : ''}${hand}</div></div>
+    <div class="stfoot"><p>${app.mode === 'auto' && asrsOn() ? 'The racks are for a crew or robots on the floor. Fully automated storage builds its own.' : ''}</p><button type="button" class="btn go" data-a="cadother">Another file</button><button type="button" class="btn pri go" data-a="use" ${p ? '' : 'disabled'}>Use this building</button></div>`;
+  }
+  $('#cadBox').scrollTop = keep; const l2 = $('#cbox .cadl'); if (l2) l2.scrollTop = at;
+}
+// the drawing as it lies on the sheet: every line in gray, what was recognized in color
+function drawCad() {
+  const cv = $('#cadCv'), K = app.cad, dr = K.dr; if (!cv || !dr) return; const w = cv.clientWidth || 600, h = cv.clientHeight || 400, q = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), f = K.f; cv.width = w * q; cv.height = h * q; g.scale(q, q); g.clearRect(0, 0, w, h);
+  let b = f && f.inside.B; if (!b) { b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }; for (const s of dr.shapes) { b.x0 = Math.min(b.x0, s.x0); b.y0 = Math.min(b.y0, s.y0); b.x1 = Math.max(b.x1, s.x1); b.y1 = Math.max(b.y1, s.y1); } }
+  const bw = b.x1 - b.x0 || 1, bh = b.y1 - b.y0 || 1, k = Math.min((w - 36) / bw, (h - 36) / bh), X = x => w / 2 + (x - (b.x0 + b.x1) / 2) * k, Y = y => h / 2 - (y - (b.y0 + b.y1) / 2) * k, lines = (L, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (const s of L) { s.pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); if (s.closed) g.closePath(); } g.stroke(); };
+  const role = s => f ? f.roles[s.layer] : ''; lines(dr.shapes.filter(s => role(s) !== 'wall'), '#4a4c52', 0.6); lines(dr.shapes.filter(s => role(s) === 'wall'), CADC.wall, 1.1); if (!f) return;
+  const { F, W0, H0 } = f.inside, back = { bottom: (u, v) => [u, v], top: (u, v) => [W0 - u, H0 - v], left: (u, v) => [v, H0 - u], right: (u, v) => [W0 - v, u] }[f.side], box = (u0, v0, u1, v1) => { const [x0, y0] = back(u0, v0), [x1, y1] = back(u1, v1), px = v => X(b.x0 + v / F), py = v => Y(b.y0 + v / F); g.fillRect(Math.min(px(x0), px(x1)), Math.min(py(y0), py(y1)), Math.max(1.5, Math.abs(px(x1) - px(x0))), Math.max(1.5, Math.abs(py(y1) - py(y0)))); };
+  g.fillStyle = 'rgba(75,146,241,.62)'; for (const r of f.rows) { const d = SITE.DEPTH['SDTQ'[r.deep - 1]]; for (const [a, z] of r.segs) if (f.turned) box(a, r.x, z, r.x + d); else box(r.x, a, r.x + d, z); }
+  for (const d of f.doors) if (d.u != null) { g.fillStyle = CADC[d.kind]; box(d.u - 4.5, -5, d.u + 4.5, 2.5); }
+}
+function useCad() {
+  const K = app.cad, S = K.p && K.p.set; if (!S) return; if (S.plan) S.plan.name = K.name.slice(0, 60); app.set.plan = S.plan || null; if (!S.scenario && app.set.scenario === 'plan') app.set.scenario = 'single';
+  for (const k in S) { app.set[k] = S[k]; touch(k); } const G = SITE.build(layoutSet()); K.used = { name: K.name, say: `${fmt(G.W)} × ${fmt(G.H)} ft, ${K.p.rows ? `${G.stats.rows} rack rows` : 'no racks in the drawing'}, ${app.set.nIn + app.set.nOut} dock doors` };
+  saveLayout(); renderScen(); restart(false); syncSliders(); renderTech(); closeCad();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-a=cad]')) openCad(); });
+$('#cadBox').addEventListener('click', e => {
+  if (e.target.id === 'cadBox') return closeCad(); const b = e.target.closest('button'), a = b && b.dataset.a; if (!a) return;
+  if (a === 'cadpick') $('#cadFile').click(); else if (a === 'cadsample') cadSample(); else if (a === 'caddl') dl(CAD.sample(), 'sample_warehouse.dxf', 'application/dxf'); else if (a === 'cadclose') closeCad(); else if (a === 'use') useCad(); else if (a === 'cadother') { app.cad = { used: app.cad.used, how: {} }; renderCad(); $('#cbox .drop').focus({ preventScroll: true }); }
+});
+$('#cadBox').addEventListener('change', e => {
+  const K = app.cad, t = e.target, { c, n } = t.dataset; if (t.id === 'cadFile') { const f = t.files[0]; t.value = ''; if (f) loadCad(f); return; } if (!c) return;
+  if (c === 'role') { const l = K.dr.layers.slice().sort((a, b) => b.n - a.n)[+n]; K.how.roles = { ...(K.how.roles || {}), [l.name]: t.value }; } else K.how[c] = t.value; findCad(); const s = $(`#cbox [data-c="${c}"]${n != null ? `[data-n="${n}"]` : ''}`); if (s) s.focus({ preventScroll: true });
+});
 
 /* ================= mode, transport, tabs ================= */
 function setMode(m) {
@@ -1009,16 +1083,17 @@ function drawRacks(g, G, sim) {
     }
   }
   for (const ln of G.lines) {
-    if (ln.type !== 'S' && view === 'pick') {
-      g.save(); g.beginPath(); g.rect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0); g.clip();
+    const X = ln.x0, wd = ln.x1 - ln.x0, at = b => G.RACK_Y1 - b * G.BAY_W, each = f => { for (const [a, b] of ln.runs) f(at(b), at(a), a, b); };
+    if (ln.type !== 'S' && view === 'pick') each((y0, y1) => {
+      g.save(); g.beginPath(); g.rect(X, y0, wd, y1 - y0); g.clip();
       g.strokeStyle = C.deepHatch; g.lineWidth = px(1); g.beginPath();
-      for (let k = -20; k < (G.RACK_Y1 - G.RACK_Y0) + 20; k += 1.8) { g.moveTo(ln.x0, G.RACK_Y0 + k); g.lineTo(ln.x1, G.RACK_Y0 + k - (ln.x1 - ln.x0)); }
+      for (let k = -20; k < y1 - y0 + 20; k += 1.8) { g.moveTo(X, y0 + k); g.lineTo(ln.x1, y0 + k - wd); }
       g.stroke(); g.restore();
-    }
+    });
     g.strokeStyle = C.upright; g.lineWidth = px(1);
-    g.beginPath(); for (let b = 0; b <= G.NB; b++) { const y = G.RACK_Y1 - b * G.BAY_W; g.moveTo(ln.x0, y); g.lineTo(ln.x1, y); } g.stroke();
-    g.strokeStyle = C.rackLine; g.lineWidth = px(1.1); g.strokeRect(ln.x0, G.RACK_Y0, ln.x1 - ln.x0, G.RACK_Y1 - G.RACK_Y0);
-    if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = ln.x0 + (ln.x1 - ln.x0) * k / ln.deep; line(g, x, G.RACK_Y0, x, G.RACK_Y1); } g.setLineDash([]); }
+    g.beginPath(); each((y0, y1, a, b) => { for (let k = a; k <= b; k++) { g.moveTo(X, at(k)); g.lineTo(ln.x1, at(k)); } }); g.stroke();
+    g.strokeStyle = C.rackLine; g.lineWidth = px(1.1); each((y0, y1) => g.strokeRect(X, y0, wd, y1 - y0));
+    if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = X + wd * k / ln.deep; each((y0, y1) => line(g, x, y0, x, y1)); } g.setLineDash([]); }
     if (ln.deep > 2 && SC() > 2.2) { g.save(); g.translate((ln.x0 + ln.x1) / 2, (G.RACK_Y0 + G.RACK_Y1) / 2); g.rotate(-Math.PI / 2); g.fillStyle = 'rgba(12,13,15,.85)'; g.fillRect(-19, -2, 38, 4); txt(g, `PUSH-BACK · ${ln.deep} DEEP`, 0, 0.2, 8.5, { a: 'center', b: 'middle', c: '#8fb8f0' }); g.restore(); }
   }
   const wide = (G.aisles.length > 1 ? G.aisles[1].cx - G.aisles[0].cx : 20) * SC();   // from afar the aisle signs become plain numbers, every other one if they would touch
@@ -1325,7 +1400,7 @@ $('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK
 new ResizeObserver(() => { resize(); view3.size(); }).observe($('#box'));
 
 /* ================= 3D floor ================= */
-const COVERS = ['#dataBox', '#realBox'];
+const COVERS = ['#dataBox', '#cadBox', '#realBox'];
 const view3 = {
   on: false, v: null, labels: true, ok: null, mode: 'auto', level: null,   // mode and level: see detail.js
   can() { if (this.ok == null) this.ok = WHS_VIEW3D.supported(); return this.ok; },
@@ -1501,7 +1576,7 @@ function ganttDraw(s) {
 }
 function scenRows() {
   const stock = stockPallets(), pk = peakStock();
-  return SCEN.map(sc => { const G = SITE.build({ ...layoutSet(), scenario: sc.k }), st = G.stats; return { sc, st, full: resFull(st, stock), peak: pk != null ? resFull(st, pk) : null, cost: CO.rackCapex(G, app.cost), short: Math.max(0, app.data.skus.filter(s => s.l > 0).length - st.faces) }; });
+  return scens().map(sc => { const G = SITE.build({ ...layoutSet(), scenario: sc.k }), st = G.stats; return { sc, st, full: resFull(st, stock), peak: pk != null ? resFull(st, pk) : null, cost: CO.rackCapex(G, app.cost), short: Math.max(0, app.data.skus.filter(s => s.l > 0).length - st.faces) }; });
 }
 function scenTable(rows = scenRows()) {
   const cur0 = app.set.scenario, Z = seasonNow(), pkH = Z && Z.peakInv ? `<th class="r">At the ${Z.peakInv.short} peak</th>` : '';
@@ -1698,7 +1773,7 @@ function simBrief() {
   const tk = [], fits = rows.filter(r => (r.peak ?? r.full) <= 0.9), cheapest = fits.slice().sort((a, b) => a.cost - b.cost)[0];
   if (Z && Z.peakInv) tk.push(pf <= 0.9 ? `<b>Storage holds the peak.</b> ${sc.name} keeps reserve at ${pct(pf)} in ${Z.peakInv.label}, the highest stock of the year (${fmt(pk)} pallets).` : `<b>Storage runs out in ${Z.peakInv.short}.</b> At ${fmt(pk)} pallets ${sc.name} is ${pct(pf)} reserve full; plan for about ${fmt(Math.ceil((st.faces + Math.max(0, pk - Math.min(st.faces, app.data.skus.length) * 0.9) / 0.9) / 10) * 10)} positions.`);
   else tk.push(`<b>Storage.</b> ${sc.name} is ${pct(pf)} reserve full at today's stock; add monthly history to check the peak.`);
-  if (cheapest) tk.push(cheapest.sc.k === app.set.scenario ? `<b>${sc.name} is the right racking.</b> It is the lowest-cost of the four layouts that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'} under 90% (${money(cheapest.cost)} of racking${cheapest.short ? `; ${fmt(cheapest.short)} slow SKUs share reserve instead of a pick face` : ', and every SKU gets a pick face'}).` : `<b>${cheapest.sc.name} is the lowest-cost racking that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'}:</b> ${money(cheapest.cost)} for ${fmt(cheapest.st.positions)} positions${cheapest.short ? `, with ${fmt(cheapest.short)} slow SKUs picked from reserve` : ''}.`);
+  if (cheapest) tk.push(cheapest.sc.k === app.set.scenario ? `<b>${sc.name} is the right racking.</b> It is the lowest-cost of the ${rows.length === 5 ? 'five' : 'four'} layouts that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'} under 90% (${money(cheapest.cost)} of racking${cheapest.short ? `; ${fmt(cheapest.short)} slow SKUs share reserve instead of a pick face` : ', and every SKU gets a pick face'}).` : `<b>${cheapest.sc.name} is the lowest-cost racking that holds ${Z && Z.peakInv ? 'the peak' : 'the stock'}:</b> ${money(cheapest.cost)} for ${fmt(cheapest.st.positions)} positions${cheapest.short ? `, with ${fmt(cheapest.short)} slow SKUs picked from reserve` : ''}.`);
   else tk.push('<b>No layout holds the stock in this building.</b> Add depth or clear height, or plan overflow storage for the peak months.');
   if (Z) { const pr = Y && Y.rows.find(r => r.m.key === Z.peakOut.key); tk.push(`<b>Size the crew and outbound doors on ${Z.peakOut.label}.</b> It ships ${xx(Z.peakOut.iOut)} the average day (${fmt(B.out * Z.peakOut.iOut)} cases)${pr ? `, and the manual floor needs ${pr.man.total} people per shift: ${['picker', 'shipper', 'forklift', 'receiver'].filter(k => pr.man.need[k]).map(k => BRIEF.plural(pr.man.need[k], ...{ picker: ['picker', 'pickers'], shipper: ['shipper', 'shippers'], forklift: ['reach-truck driver', 'reach-truck drivers'], receiver: ['receiver', 'receivers'] }[k])).join(', ')}` : ''}.`); }
   if (Z && Z.peakIn !== Z.peakOut && Z.peakIn.iIn > 1.05) tk.push(`<b>Receiving peaks a month earlier,</b> in ${Z.peakIn.label} (${xx(Z.peakIn.iIn)}), as stock builds: plan receivers, putaway and inbound doors for it.`);
@@ -1719,7 +1794,7 @@ function simBrief() {
   h += BRIEF.sec('Design basis', BRIEF.basis([
     ['Data', `${app.data.name === 'Sample distributor' ? 'Sample distributor' : app.data.name} · ${fmt(app.data.skus.length)} SKUs`],
     ['History', months],
-    ['Layout', `${sc.name}${app.set.scenario === 'rows' ? `: ${scenWords(app.set)}` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
+    ['Layout', `${sc.name}${app.set.scenario === 'plan' ? `: ${planWords(app.set.plan)}, from ${app.set.plan.name}` : app.set.scenario === 'rows' ? `: ${scenWords(app.set)}` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
     ['Building', `${fmt(G.W)} × ${fmt(G.H)} ft, ${app.set.clear} ft clear`],
     ['Doors and yard', `${app.set.nIn} inbound, ${app.set.nOut} outbound, ${app.set.stalls} yard stalls, ${app.set.wrappers || 1} stretch wrapper${(app.set.wrappers || 1) > 1 ? 's' : ''}`],
     ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
@@ -1829,10 +1904,10 @@ const pool = (() => {
 })();
 
 /* ================= setups: what a person chooses, apart from the day's orders ================= */
-const SETUP_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
+const SETUP_KEYS = ['scenario', 'plan', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
 const setupNow = () => ({ set: Object.fromEntries(SETUP_KEYS.map(k => [k, app.set[k]])), mode: app.mode, tech: { ...app.tech }, fleet: { ...app.fleet, ...(asrsOn() && app.asrsN ? { cranes: app.asrsN } : {}) } });
 function jobFor(st) {   // a setup on today's orders, as plain data for the background runs
-  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = st.set.scenario !== 'single';
+  const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = hasDeep(st.set);
   const auto = st.mode !== 'auto' ? null : { tech: asrs ? { asrs: true, arms: t.arms, af: t.af, amr: t.amr, ptl: t.ptl && !t.arms, shuttle: t.shuttle } : { af: t.af, amr: t.amr, ptl: t.ptl, shuttle: t.shuttle && deep }, cranes: F.cranes || app.asrsN || 6, cells: F.cells, afs: F.afs, amrs: F.amrs, autoForks: F.autoForks, height: F.height };
   return { set: { ...app.set, ...st.set }, seed: app.seed, sf: sfNow(), std: app.std, perf: app.perf, cost: app.cost, rate: SCORE.labor().loaded, auto };
 }
@@ -1855,7 +1930,7 @@ function changes(a, b) {
   const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single') || (/^rows/.test(k) && b.set.scenario !== 'rows'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
   if (a.auto && b.auto && JSON.stringify(a.auto.tech) !== JSON.stringify(b.auto.tech) || !a.auto !== !b.auto) out.unshift(['Work done by', techWords(a.auto), techWords(b.auto)]); return out;
 }
-const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
+const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y === 'Your drawing' ? 'Racks as in your drawing' : y === 'Your own mix' ? 'Your own mix of racks' : y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
 
 /* ---------- compare: the same days, setup by setup ---------- */
 app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
@@ -1863,7 +1938,7 @@ app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
 const FLEET = { cranes: [0, 40], height: [30, 100], cells: [1, 40], afs: [1, 40], amrs: [0, 60], autoForks: [1, 40] };
 function readSetup(st) {
   const from = st && typeof st === 'object' ? st : {}, S = from.set || {}, T = from.tech || {}, F = from.fleet || {}, now = setupNow(), num = (v, lo, hi, or) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : or;
-  const set = Object.fromEntries(SETUP_KEYS.map(k => { const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = k === 'scenario' && S[k] === 'mixed' ? 'rows' : S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) ? v : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
+  const plan = CAD.clean(S.plan), set = Object.fromEntries(SETUP_KEYS.map(k => { if (k === 'plan') return [k, plan]; const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = k === 'scenario' && S[k] === 'mixed' ? 'rows' : S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) || (k === 'scenario' && v === 'plan' && plan) ? v : k === 'scenario' ? 'single' : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
   const fleet = Object.fromEntries(Object.entries(FLEET).map(([k, [lo, hi]]) => [k, num(F[k], lo, hi, now.fleet[k])])); for (const k of ['amrsSet', 'cellsSet']) if (F[k] === true) fleet[k] = true;
   return { set, mode: from.mode === 'auto' ? 'auto' : 'manual', tech: Object.fromEntries(Object.keys(now.tech).map(k => [k, T[k] === true])), fleet };
 }
@@ -2329,7 +2404,7 @@ function openCustomize(btn) {
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
   if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
-  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#cadBox').hidden) return closeCad(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
 function toggleKey(on) { if (on) renderLegend(); $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
@@ -2408,7 +2483,8 @@ function renderStart() {
       <button type="button" class="opt drop side${mine ? ' has' : ''}" data-g="src" data-k="mine" aria-pressed="${mine}">${mine ? '' : up}<b>${mine ? got : 'Drop your Excel or CSV export here'}</b><span>${mine ? `${fmt(d.skus.length)} products${D ? `, ${D.length} day${D.length > 1 ? 's' : ''} of real orders` : ''}. Click to change it` : 'Products or orders are enough. Click to see what the file needs; it stays in this browser'}</span></button>
       ${opt('src', 'sample', !mine, SAMPLE, `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day. A good way to try it first`)}</div></div>
     <div class="stq" data-st="setup"><div><b>2. Your warehouse today</b><span>As it is now. You try changes later</span></div><div class="stk"><div data-fit>${fitHtml()}</div>
-      <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
+      <button type="button" class="opt drop side cadopt${app.set.plan || app.cad.used ? ' has' : ''}" data-a="cad">${CADIC}<b>${app.cad.used ? esc(app.cad.used.name) : 'Start from your AutoCAD drawing'}</b><span>${app.cad.used ? `${app.cad.used.say}. Click to look again or change it` : 'A DXF of the floor plan gives the building, dock doors and racks. Or describe them yourself below'}</span></button>
+      <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${scens().map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
       ${app.set.scenario === 'rows' && !auto ? `<div>${mixHtml('ms')}</div>` : ''}
       ${auto ? '' : `<div class="crewrow">${CREW.map(([k, l]) => { const el = $('#' + k), v = app.set[k]; return `<div class="cstep"><span id="cs-${k}">${l}</span><div role="group" aria-labelledby="cs-${k}"><button type="button" data-g="crew" data-k="${k}" data-d="-1" aria-label="One less" ${v <= +el.min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button type="button" data-g="crew" data-k="${k}" data-d="1" aria-label="One more" ${v >= +el.max ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>`}</div></div>
     <div class="stq" data-st="goal"><div><b>3. Your goal</b><span>And the kind of day to run</span></div><div class="goalrow"><div><span class="lb">Orders that must leave on time</span>${goalSeg()}</div><div><span class="lb">Kind of day. ${SITS.find(s => s.k === app.sit).sub}</span><div class="seg" role="group" aria-label="Kind of day">${SITS.map(s => `<button type="button" data-g="sit" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join('')}</div></div></div></div>
@@ -2421,7 +2497,7 @@ $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('change', e => { const k = e.target.dataset.rows; if (!k) return; setRows(k, +e.target.value || 0); renderScen(); renderStart(); $(`#stbox [data-rows="${k}"]`).focus({ preventScroll: true }); });
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
-  if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
+  if (a === 'cad') return; if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
   if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { pickScen(k); renderScen(); } else if (g === 'rows') { setRows(k, SITE.fitRows(layoutSet())[k] + +d); renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
@@ -2434,7 +2510,7 @@ const run2 = min => { for (const s of [app.man, app.auto]) if (s) while (s.t < m
 const onFloor = tab => { if (app.starting) closeStart(); openPanel(null); if (app.tab !== tab) setTab(tab); if (cur().t < 5400) run2(100); $('#endbar').hidden = true; setPlay(true); };
 const STOPS = [
   { at: '#stbox [data-st=data]', go: () => { if (!app.starting) openStart(); $('#start').scrollTop = 0; }, t: 'Start with your data', p: 'Drop an Excel or CSV export of your orders or your products here. Click it to see which columns it reads and to get a template. No file at hand? Stay on the sample.', y: 'Nothing is uploaded: the file is read in your browser.' },
-  { at: '#stbox [data-st=setup]', to: '#stbox [data-st=goal]', go: () => { if (!app.starting) openStart(); }, t: 'Describe your warehouse as it is now', p: 'Set who does the work, how pallets are racked and how many people you have. Below it, choose how many orders must leave on time: everything is measured against that goal.', y: 'Enter what you have today; you try changes later. If your file does not describe the warehouse, one click sizes a building and crew for it.' },
+  { at: '#stbox [data-st=setup]', to: '#stbox [data-st=goal]', go: () => { if (!app.starting) openStart(); }, t: 'Describe your warehouse as it is now', p: 'Drop an AutoCAD drawing (DXF) to get your own building, doors and racks, or choose a layout. Then set who does the work and how many people you have. Below it, choose how many orders must leave on time: everything is measured against that goal.', y: 'Enter what you have today; you try changes later. If your file does not describe the warehouse, one click sizes a building and crew for it.' },
   { at: '#v-floor', clear: '.transport', go: () => onFloor('live'), t: 'Watch the day run', p: 'Every truck, person and pallet moves through a whole shift. Drag to turn, scroll to zoom, and click anyone to follow them. The bar below sets the speed.', y: 'Press What if to break a reach truck or call in help, and see if the shift copes.' },
   { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers. Is this realistic? puts the day next to published figures.' },
   { at: () => app.panel ? '#settings' : '#setbar', go: () => onFloor('live'), t: 'Change anything', p: 'Racks, automation, building, crew, picking, orders and shift each open from here. The same orders run again with your change, so any difference comes from the change.', y: 'Open Picking and choose the shortest walking route.' },
@@ -2442,7 +2518,7 @@ const STOPS = [
 ];
 let tour = null; const stopEl = S => $(typeof S.at === 'function' ? S.at() : S.at);
 function showAround(i = 0) {
-  closePop(); if (!$('#dataBox').hidden) closeData();
+  closePop(); if (!$('#dataBox').hidden) closeData(); if (!$('#cadBox').hidden) closeCad();
   if (!tour) { tour = document.createElement('div'); tour.className = 'around'; tour.innerHTML = '<div class="adim"></div><div class="aring"></div><div class="acard" role="dialog" aria-labelledby="aT" aria-describedby="aP" tabindex="-1"></div>'; document.body.appendChild(tour); document.body.classList.add('touring'); tour.back = document.activeElement; tour.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) b.dataset.n === 'x' ? endAround() : b.dataset.n === 'data' ? (endAround(), openStart(), openData()) : showAround(+b.dataset.n); }); requestAnimationFrame(placeAround); }
   const S = STOPS[i], last = i === STOPS.length - 1; tour.i = i; tour.key = ''; S.go(); const el = stopEl(S); if (el && app.starting) el.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
   tour.children[2].innerHTML = `<button type="button" class="x" data-n="x" aria-label="Close the walkthrough">×</button><small>${i + 1} of ${STOPS.length}</small><h2 id="aT">${S.t}</h2><p id="aP">${S.p}</p><p class="ay">${S.y}</p><div class="af"><span aria-hidden="true">${STOPS.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span>${i ? `<button type="button" class="btn" data-n="${i - 1}">Back</button>` : ''}${last ? `${isSample() && !app.data.orders ? '<button type="button" class="btn" data-n="data">Plug in my data</button>' : ''}<button type="button" class="btn pri" data-n="x">Got it</button>` : `<button type="button" class="btn pri" data-n="${i + 1}">Next</button>`}</div>`;
@@ -2451,7 +2527,7 @@ function showAround(i = 0) {
 function endAround() { if (!tour) return; const b = tour.back; tour.remove(); tour = null; document.body.classList.remove('touring'); if (app.starting) $('#stbox [data-a=go]').focus({ preventScroll: true }); else if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); }
 // keeps the light on its target, and the card where there is room
 function placeAround() {
-  if (!tour) return; requestAnimationFrame(placeAround); tour.hidden = !$('#dataBox').hidden; if (tour.hidden) return; const S = STOPS[tour.i], el = stopEl(S); if (!el) return; const r1 = el.getBoundingClientRect(), r2 = (S.to && $(S.to) || el).getBoundingClientRect(), r0 = { left: r1.left, top: r1.top, right: Math.max(r1.right, r2.right), bottom: Math.max(r1.bottom, r2.bottom) }, W = innerWidth, H = innerHeight, m = 6, card = tour.children[2], cw = card.offsetWidth, ch = card.offsetHeight, key = [r0.left, r0.top, r0.right, r0.bottom, W, H, ch].map(Math.round).join(); if (key === tour.key) return; tour.key = key;
+  if (!tour) return; requestAnimationFrame(placeAround); tour.hidden = !$('#dataBox').hidden || !$('#cadBox').hidden; if (tour.hidden) return; const S = STOPS[tour.i], el = stopEl(S); if (!el) return; const r1 = el.getBoundingClientRect(), r2 = (S.to && $(S.to) || el).getBoundingClientRect(), r0 = { left: r1.left, top: r1.top, right: Math.max(r1.right, r2.right), bottom: Math.max(r1.bottom, r2.bottom) }, W = innerWidth, H = innerHeight, m = 6, card = tour.children[2], cw = card.offsetWidth, ch = card.offsetHeight, key = [r0.left, r0.top, r0.right, r0.bottom, W, H, ch].map(Math.round).join(); if (key === tour.key) return; tour.key = key;
   if (W < 760 && !app.starting && !tour.seen?.[tour.i]) { (tour.seen ||= {})[tour.i] = 1; el.scrollIntoView({ block: 'start' }); tour.key = ''; return; }
   const l = Math.max(3, r0.left - m), t = Math.max(3, r0.top - m), r = Math.min(W - 3, r0.right + m), b = Math.min(H - 3, r0.bottom + m), q = 12, ring = tour.children[1].style, dim = tour.children[0].style;
   Object.assign(ring, { left: l + 'px', top: t + 'px', width: Math.max(0, r - l) + 'px', height: Math.max(0, b - t) + 'px' });

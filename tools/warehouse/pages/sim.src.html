@@ -98,6 +98,9 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stagel .seg button[aria-pressed=true]{color:var(--ink)}.stagel .seg.dim button[aria-pressed=true]{color:#0b1018}
 .floorhint{transition:opacity .4s;position:absolute;right:12px;bottom:10px;margin:0;z-index:1;font-size:12px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}.cvbox.wide #cv:not([hidden])~.floorhint{display:none}
 .cap3{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
+.opener{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(16px,5vh,40px);z-index:3;max-width:calc(100% - 32px);text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6);pointer-events:none}.opener b{display:block;font:700 clamp(30px,4.4vw,54px)/1 var(--display);letter-spacing:.2px;color:#fff}.opener span{display:block;margin-top:8px;font:500 clamp(14px,1.3vw,17px)/1.35 var(--body);color:#f1f3f5}
+.opener>div{animation:opin .7s ease-out}@keyframes opin{from{opacity:0;transform:translateY(8px)}}.opener button{all:unset;pointer-events:auto;cursor:pointer;margin-top:12px;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.8);border:1px solid var(--line2);font:600 13px var(--body);color:#fff;text-shadow:none}.opener button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opening .mapctl,.opening .stagel,.opening .floorhint,.opening .toast,.opening .issues{opacity:0;pointer-events:none}.mapctl,.stagel{transition:opacity .5s}
 .cap3 button{all:unset;cursor:pointer;margin-left:10px;color:#8fb8f0;text-decoration:underline;font-weight:500}.cap3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);z-index:2}
 .mapctl{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
@@ -362,6 +365,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
         </div>
         <div class="issues" id="issues" aria-live="polite"></div>
         <div class="cap3" id="cap3" hidden></div>
+        <div class="opener" id="opener" hidden></div>
         <div class="load3" id="load3" hidden>Building the 3D warehouse…</div>
         <div class="tip" id="tip" hidden></div>
         <div class="card float" id="card" hidden></div>
@@ -467,7 +471,8 @@ function restart(newSeed) {
       app.auto = new E.AutoSim(app.Ga, app.plan, cfg);
     } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
   }
-  for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
+  const film = app.film && app.man.trucks.some(t => t.arrive < 420);   // the opening shot starts as the first trailer leaves the gate
+  for (let t = 0; t < (EMBED ? 2400 : film ? 900 : 300) && !(film && app.man.trucks.some(q => q.ph === 'drive')); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
   app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = '';
   buildMarkers(); renderFit(); renderSeason(); renderLegend(); updateCard(); fitView(true);
   renderSetbar(); if (app.tab === 'live') renderLive(); else renderDash(true);
@@ -1312,7 +1317,7 @@ const view3 = {
     $('#load3').hidden = false;
     setTimeout(() => {
       try {
-        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
+        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels && !this.v.opening(), onIntro: step => this.caps(step), zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
           onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Fly through'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
         $('#cv3').addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
         this.size();
@@ -1320,9 +1325,18 @@ const view3 = {
       requestAnimationFrame(() => { $('#load3').hidden = true; });
     }, 30);
   },
-  frame(now) { if (!this.v || !cur()) return; $('#pCells').hidden = !cur().auto; this.v.draw(cur(), now); this.caption(); },
+  // the first run of the day opens with a short camera move; any click, key or camera button ends it
+  canOpen() { return !this.seen && this.on && !!this.v && !reduceMotion; },
+  opening() { this.seen = true; this.v.intro(); },
+  caps(step) {
+    const o = $('#opener'), s = cur(); $('#box').classList.toggle('opening', step != null); o.hidden = step == null; if (step == null) { o.innerHTML = ''; return; }
+    const cases = s.plan.orders.reduce((a, q) => a + q.lines.reduce((b, l) => b + l.cases, 0), 0), n = k => s.trucks.filter(t => t.kind === k).length, crew = s.auto ? '' : `${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} people, `;
+    o.innerHTML = `<div>${step ? `<b>${fmt(cases)} cases to ship today</b><span>${crew}${n('in')} trailers coming in, ${n('out')} going out</span>` : `<b>${s.clock(s.t)}, ${s.trucks.some(t => t.ph === 'drive') ? 'the first trailer pulls in' : 'the shift starts'}</b><span>${app.set.width} × ${app.set.depth} ft, ${s.G.DOORS.length} dock doors, ${fmt(s.G.stats.positions)} pallet positions</span>`}</div><button type="button">Skip</button>`;
+  },
+  frame(now) { if (!this.v || !cur()) return; $('#pCells').hidden = !cur().auto; this.v.draw(cur(), now, app.playing && paceNow() <= 15 ? Math.min(1, (app.owed || 0) / 0.5) : 1); this.caption(); },
   caption() { const f = this.v.following(), c = $('#cap3'); if (this.v.touring()) return; const k = f ? f.name || f.label : ''; if (c.dataset.k === k && c.hidden === !f) return; c.dataset.k = k; c.hidden = !f; if (f) c.innerHTML = `Following ${esc(k)} <button type="button" id="unfollow">Stop</button>`; },
 };
+$('#opener').addEventListener('click', e => { if (e.target.closest('button')) view3.v.endIntro(true); });
 $('#cap3').addEventListener('click', e => { if (e.target.id === 'unfollow') view3.v.follow(null); });
 $('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view3.set(b.dataset.d === '3d'); try { localStorage.setItem('whs.dim', b.dataset.d); } catch (e) {} } });
 $('#ctl3').addEventListener('click', e => {
@@ -2249,6 +2263,7 @@ function openCustomize(btn) {
 }
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
+  if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
   if (e.key === 'Escape') { if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
@@ -2340,7 +2355,7 @@ $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
   if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
-  if (a === 'go') return closeStart(); if (a === 'tune') return closeStart('building');
+  if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { app.set.scenario = k; renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
   renderStart(); const f = $(`#stbox [data-g="${g}"][data-k="${k}"]${d ? `[data-d="${d}"]:enabled` : ''}`); if (f) f.focus({ preventScroll: true });
@@ -2384,12 +2399,13 @@ document.addEventListener('keydown', e => { if (!tour) return; const to = { Arro
 
 /* ================= loop ================= */
 let last = performance.now(), uiT = 0;
+const paceNow = () => view3.on && view3.v && view3.v.opening() ? 5 : app.speed;   // the opening shot plays close to real speed
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const sims = [app.man, app.auto].filter(Boolean);
   if (app.playing && !app.skipping && sims.length) {
     // always whole half-second steps, so the day on screen ends exactly like the same day run in the background
-    app.owed = Math.min(app.speed, (app.owed || 0) + dt * app.speed); const t0 = performance.now();
+    const pace = paceNow(); app.owed = Math.min(pace, (app.owed || 0) + dt * pace); const t0 = performance.now();
     while (app.owed >= 0.5 && performance.now() - t0 < 26) { for (const s of sims) if (!s.ended) stepSim(s, 0.5); app.owed -= 0.5; }
   }
   if (!app.starting || app.bg++ < 60) { if (view3.on) view3.frame(now); else drawFrame(now); }   // behind the start screen the floor holds still

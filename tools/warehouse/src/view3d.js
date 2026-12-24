@@ -6,11 +6,10 @@ const WHS_VIEW3D = (() => {
   const T = typeof THREE !== 'undefined' ? THREE : null;
   const YARD = -4, DECK = 0.02;
   const PAL = {
-    floor: '#84888d', slab: '#6c7075', asphalt: '#3d4046', road: '#33363b', grass: '#8a9286', wall: '#d5d9dd', wallBand: '#3b74c4', curb: '#a9adb2',
+    floor: '#84888d', slab: '#6c7075', wall: '#d5d9dd', wallBand: '#3b74c4', curb: '#a9adb2',
     post: '#2d5b9e', beam: '#dd7a1f', tape: '#e8a90c', wood: '#a37b4d', load: '#c9a06a', inb: '#9085e9', out: '#3987e5', alert: '#d03b3b', dark: '#1c1e22', steel: '#8d9299', white: '#eef0f2', glass: '#24384d',
     belt: '#2f3238', rail: '#7d8490', crane: '#e0662a', A: '#4b92f1', B: '#3b74c4', C: '#2f5c99', D: '#264973',
   };
-  const CARTON = ['#c9a06a', '#bf955f', '#d2ad7c', '#b98e58', '#cda777', '#c49b69'];
   const TRACTOR = ['#c23b32', '#2e5fa3', '#e3e6e9', '#3b3f46', '#2c7a5b', '#d2892b'];
   const FD = "'Barlow Condensed','Arial Narrow',sans-serif";
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -42,6 +41,15 @@ const WHS_VIEW3D = (() => {
     box(x0, y0, z0, x1, y1, z1, color) { return this.add(UNIT.box, this.m.makeScale(x1 - x0, y1 - y0, z1 - z0).setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color); }
     cyl(x, y0, y1, z, r, color, geo) { return this.add(geo || UNIT.cyl, this.m.makeScale(r, y1 - y0, r).setPosition(x, (y0 + y1) / 2, z), color); }
     wheel(x, y, z, r, w, color) { const m = new T.Matrix4().makeRotationX(Math.PI / 2); m.multiply(new T.Matrix4().makeScale(r, w, r)); m.setPosition(x, y, z); return this.add(UNIT.cyl, m, color); }
+    // a block whose top may be smaller, moved or sloped: x0, x1 and half width at the bottom and at the top, then the heights (back and front of the top)
+    hull(x0, x1, w, y0, X0, X1, W, y1, y2, color, z = 0) {
+      const V = [[x0, y0, z - w], [x1, y0, z - w], [x1, y0, z + w], [x0, y0, z + w], [X0, y1, z - W], [X1, y2, z - W], [X1, y2, z + W], [X0, y1, z + W]], c = this.col.set(color);
+      for (const f of [[4, 7, 6, 5], [0, 1, 2, 3], [1, 5, 6, 2], [0, 3, 7, 4], [3, 2, 6, 7], [0, 4, 5, 1]]) {
+        const [a, b, d] = [V[f[0]], V[f[1]], V[f[2]]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
+        for (const k of f) { this.p.push(...V[k]); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(c.r, c.g, c.b); } this.i.push(this.v, this.v + 1, this.v + 2, this.v, this.v + 2, this.v + 3); this.v += 4;
+      }
+      return this;
+    }
     ball(x, y, z, r, color, sy = 1) { return this.add(UNIT.ball, this.m.makeScale(r, r * sy, r).setPosition(x, y, z), color); }
     geo() {
       const g = new T.BufferGeometry();
@@ -50,7 +58,7 @@ const WHS_VIEW3D = (() => {
     }
   }
   let UNIT = null;
-  const unit = () => UNIT || (UNIT = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(1, 1, 1, 14), ball: new T.SphereGeometry(1, 12, 8), cone: new T.ConeGeometry(1, 1, 7) });
+  const unit = () => UNIT || (UNIT = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(1, 1, 1, 14), ball: new T.SphereGeometry(1, 12, 8), cone: new T.ConeGeometry(1, 1, 9) });
 
   /* ---------- people and vehicles; the front of each points along +x ---------- */
   const SKIN = '#c58f6b', PANTS = '#2b3442';
@@ -59,21 +67,6 @@ const WHS_VIEW3D = (() => {
     b.box(x - 0.4, y + 2.6, -0.72, x + 0.4, y + 4.75, 0.72, vest); b.box(x - 0.43, y + 3.3, -0.75, x + 0.43, y + 3.55, 0.75, '#e9ecc0');
     b.box(x - 0.2, y + 2.9, -1.05, x + 0.7, y + 4.5, -0.74, vest); b.box(x - 0.2, y + 2.9, 0.74, x + 0.7, y + 4.5, 1.05, vest);
     b.ball(x, y + 5.3, 0, 0.5, SKIN, 1.1); b.ball(x, y + 5.55, 0, 0.58, hat || '#f2f3f4', 0.75);
-  }
-  function geoPallet() {   // wood under cartons; the texture holds both, so one instance color tints the load
-    const g = new T.BoxGeometry(3.3, 1, 3.5), w = new T.BoxGeometry(3.45, 0.16, 3.7), P = [], N = [], U = [], I = []; let v = 0;
-    const put = (geo, y, u0, u1) => { const p = geo.attributes.position, n = geo.attributes.normal, t = geo.attributes.uv; for (let k = 0; k < p.count; k++) { P.push(p.getX(k), p.getY(k) + y, p.getZ(k)); N.push(n.getX(k), n.getY(k), n.getZ(k)); U.push(u0 + t.getX(k) * (u1 - u0), t.getY(k)); } for (let k = 0; k < geo.index.count; k++) I.push(v + geo.index.getX(k)); v += p.count; };
-    put(w, 0.08, 0.76, 0.99); g.scale(1, 0.84, 1); put(g, 0.58, 0.01, 0.74);
-    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); o.setIndex(I);
-    return o;   // 1 ft high at scale 1
-  }
-  function texPallet() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 192; const g = c.getContext('2d');
-    g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, 192, 192);
-    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const o = (r % 2) * 24, s = 232 + Math.round(hash(r * 7 + k) * 22); g.fillStyle = `rgb(${s},${s},${s})`; g.fillRect(k * 48 - o + 1, r * 48 + 1, 46, 46); g.fillStyle = 'rgba(90,60,30,.22)'; g.fillRect(k * 48 - o + 1, r * 48 + 22, 46, 4); }
-    g.strokeStyle = 'rgba(70,45,20,.55)'; g.lineWidth = 2; for (let r = 0; r <= 4; r++) { g.beginPath(); g.moveTo(0, r * 48); g.lineTo(192, r * 48); g.stroke(); }
-    g.fillStyle = '#b9976c'; g.fillRect(192, 0, 64, 192); g.fillStyle = '#5a4329'; for (let k = 0; k < 4; k++) g.fillRect(192, k * 48 + 30, 64, 14);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   function vehicleGeos() {
     const V = {}, mk = f => { const b = new Builder(); f(b); return b.geo(); };
@@ -123,18 +116,18 @@ const WHS_VIEW3D = (() => {
       b.box(40.5, g + 2.2, -1.6, 57, g + 3, 1.6, '#222428');
       for (const x of [43, 47]) for (const z of [-3.2, 3.2]) { b.wheel(x, g + 1.7, z, 1.7, 1.7, '#17181a'); b.wheel(x, g + 1.7, z, 0.8, 1.76, '#b6bbc0'); }
       for (const z of [-3.5, 3.5]) { b.wheel(54.6, g + 1.7, z, 1.7, 1, '#17181a'); b.wheel(54.6, g + 1.7, z, 0.85, 1.06, '#b6bbc0'); }
-      for (const z of [-3.4, 3.4]) b.wheel(0, 0, 0, 0.001, 0.001, '#000');
-      b.box(48.8, g + 1.4, -4, 52.4, g + 3.3, -2.6, '#aeb4ba'); b.box(48.8, g + 1.4, 2.6, 52.4, g + 3.3, 4, '#aeb4ba');
-      b.box(57, g + 1.1, -3.9, 57.5, g + 2.6, 3.9, '#c9ced3');
-      b.cyl(46.4, g + 4, 8.6, -3.7, 0.28, '#c9ced3'); b.cyl(46.4, g + 4, 8.6, 3.7, 0.28, '#c9ced3');
-      b.box(53.2, 1.5, -3.5, 53.45, 4.7, 3.5, PAL.glass); b.box(50.4, 1.7, -3.93, 52.8, 4.4, -3.85, PAL.glass); b.box(50.4, 1.7, 3.85, 52.8, 4.4, 3.93, PAL.glass);
-      b.box(57.1, g + 2.8, -1.9, 57.25, 1.2, 1.9, '#3a3d42'); b.box(51.5, 1.4, -4.7, 51.9, 3.4, -4.1, '#1c1e22'); b.box(51.5, 1.4, 4.1, 51.9, 3.4, 4.7, '#1c1e22');
+      for (const z of [-3.35, 3.35]) { const m = z > 0 ? 1 : -1; b.cyl(46.9, g + 3, 9.3, z, 0.27, '#d5dade'); b.box(48.6, g + 1.2, Math.min(z - 0.75, z + 0.75), 52.6, g + 3.1, Math.max(z - 0.75, z + 0.75), '#b9c0c6'); b.box(49.6, g + 3.1, Math.min(z, z + m * 0.8), 51.8, g + 3.3, Math.max(z, z + m * 0.8), '#30343a'); }
+      b.box(57.1, g + 1, -3.9, 57.7, g + 2.5, 3.9, '#d3d8dc'); b.box(57.68, g + 1.5, -2.2, 57.74, g + 2.1, 2.2, '#2a2d31');
+      b.hull(51.96, 53.42, 3.2, 1.95, 51.0, 52.02, 3.1, 4.95, 4.95, PAL.glass);   // windshield
+      for (const z of [-1, 1]) { b.box(50.2, 2, Math.min(z * 3.78, z * 3.9), 52.3, 4.5, Math.max(z * 3.78, z * 3.9), PAL.glass); b.box(47.2, 2.4, Math.min(z * 3.78, z * 3.9), 48.6, 3.9, Math.max(z * 3.78, z * 3.9), PAL.glass); b.box(52.1, 1.7, Math.min(z * 4.2, z * 4.75), 52.5, 3.9, Math.max(z * 4.2, z * 4.75), '#1c1e22'); b.box(52.2, 2.6, Math.min(z * 3.7, z * 4.3), 52.35, 2.8, Math.max(z * 3.7, z * 4.3), '#1c1e22'); }
+      b.box(57.02, g + 2.7, -1.75, 57.24, 0.55, 1.75, '#c9ced3'); for (let k = 0; k < 7; k++) b.box(57.22, g + 2.9 + k * 0.23, -1.6, 57.27, g + 3 + k * 0.23, 1.6, '#2a2d31');
+      b.box(41.2, g + 3, -1.7, 45.6, g + 3.35, 1.7, '#3a3d42');
     });
     const cab = mk(b => {   // painted parts, white here so the material color shows
-      b.box(46.6, g + 3, -3.9, 53.2, 5.6, 3.9, '#ffffff'); b.box(46.6, 5.6, -3.5, 51.4, 8.6, 3.5, '#ffffff'); b.box(53.2, g + 2.6, -3, 57.1, 1.4, 3, '#ffffff');
-      b.box(53, g + 2.2, -3.95, 56.4, g + 3.7, -3, '#ffffff'); b.box(53, g + 2.2, 3, 56.4, g + 3.7, 3.95, '#ffffff');
+      b.hull(46.6, 53.5, 3.85, g + 2.9, 46.6, 53.4, 3.8, 1.9, 1.9, '#ffffff'); b.hull(46.6, 53.4, 3.8, 1.9, 46.6, 52, 3.6, 5.1, 5.1, '#ffffff'); b.hull(46.6, 52, 3.6, 5.1, 46.6, 48.9, 3.3, 9, 8.7, '#ffffff');
+      b.hull(53.3, 57.05, 2.55, g + 2.6, 53.2, 56.8, 2.25, 1.85, 0.75, '#ffffff'); for (const z of [-3.1, 3.1]) b.hull(52.7, 56.7, 0.62, g + 3.3, 53.2, 56.2, 0.55, g + 4.1, g + 3.9, '#ffffff', z);
     });
-    const lights = mk(b => { b.box(57.12, g + 2.9, -2.95, 57.3, g + 3.7, -2.05, '#ffffff'); b.box(57.12, g + 2.9, 2.05, 57.3, g + 3.7, 2.95, '#ffffff'); for (const z of [-2.4, -1.2, 0, 1.2, 2.4]) b.box(51.3, 8.6, z - 0.2, 51.6, 8.8, z + 0.2, '#ffc46b'); });
+    const lights = mk(b => { for (const z of [-3.05, 3.05]) b.box(56.55, g + 2.7, z - 0.5, 56.85, g + 3.5, z + 0.5, '#ffffff'); for (const z of [-2.4, -1.2, 0, 1.2, 2.4]) b.box(51.75, 5.1, z - 0.2, 52, 5.3, z + 0.2, '#ffc46b'); });
     const tail = mk(b => { b.box(-0.05, -0.8, -4, 0.05, -0.3, -3, '#ff3b30'); b.box(-0.05, -0.8, 3, 0.05, -0.3, 4, '#ff3b30'); });
     return { under, shell, roof, doors, band, frame, cab, lights, tail };
   }
@@ -170,7 +163,7 @@ const WHS_VIEW3D = (() => {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
-    const scene = new T.Scene(); scene.background = new T.Color('#aebdca'); scene.fog = new T.Fog('#aebdca', 700, 2200);
+    const scene = new T.Scene(); scene.fog = new T.Fog('#c2d1dc', 700, 2200);
     const cam = new T.PerspectiveCamera(42, 1.6, 2, 4000);
     const ctl = new T.OrbitControls(cam, canvas);
     Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, maxPolarAngle: 1.52, minDistance: 12, maxDistance: 1500, screenSpacePanning: false, zoomToCursor: true });
@@ -179,14 +172,14 @@ const WHS_VIEW3D = (() => {
     scene.add(hemi, sun, sun.target);
 
     const M = {
-      vc: new T.MeshLambertMaterial({ vertexColors: true }), paint: {}, load: null,
+      vc: new T.MeshLambertMaterial({ vertexColors: true }), paint: {},
       shell: new T.MeshLambertMaterial({ vertexColors: true }), ghost: new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false }),
       caster: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
       lamp: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lampOff: new T.MeshLambertMaterial({ vertexColors: true }),
     };
-    M.load = new T.MeshLambertMaterial({ map: texPallet() });
+    const SC = WHS_SCENERY.create(T, YARD, Builder, unit), LOOK = SC.LOOK; scene.add(SC.dome);
     const paint = c => M.paint[c] || (M.paint[c] = new T.MeshLambertMaterial({ color: c, vertexColors: true }));
-    const GP = geoPallet(), VG = vehicleGeos(), TG = truckGeos(), roleGeo = {};
+    const VG = vehicleGeos(), TG = truckGeos(), roleGeo = {};
     const geoFor = (role, col) => roleGeo[role] || (roleGeo[role] = {
       veh: role === 'amr' ? VG.amr : ['forklift', 'autofork', 'agv', 'driver'].includes(role) ? VG.reach(col, role === 'autofork' || role === 'agv') : VG.jack(col), rider: VG.rider(col) });
     const fx = new T.Group(); scene.add(fx);
@@ -195,18 +188,21 @@ const WHS_VIEW3D = (() => {
     const m4 = new T.Matrix4(), q4 = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(), col = new T.Color(), UP = new T.Vector3(0, 1, 0), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 
     /* pallets that move: staged, carried, on conveyors and in trailers */
-    const DYN = 1400, dynM = new T.InstancedMesh(GP, M.load, DYN); dynM.instanceMatrix.setUsage(T.DynamicDrawUsage); dynM.castShadow = true; dynM.frustumCulled = false; dynM.setColorAt(0, col.set('#fff'));
+    const DYN = 1400, dynM = SC.loads(DYN); dynM.instanceMatrix.setUsage(T.DynamicDrawUsage); dynM.userData.kind.setUsage(T.DynamicDrawUsage); dynM.castShadow = true;
     const tagGeo = new T.BoxGeometry(3.5, 0.5, 3.72); const tagM = new T.InstancedMesh(tagGeo, new T.MeshLambertMaterial(), DYN); tagM.instanceMatrix.setUsage(T.DynamicDrawUsage); tagM.frustumCulled = false; tagM.setColorAt(0, col);
     scene.add(dynM, tagM); let nDyn = 0, nTag = 0;
-    const C_WRAP = new T.Color('#dfe9f0'), CART = CARTON.map(c => new T.Color(c));
+    const TINT = ['#ffffff', '#f4ead8', '#fbf5ea', '#e9dcc4', '#f1efe9', '#ded2bd'].map(c => new T.Color(c)), C_WRAP = new T.Color('#eef6fb');
+    // how each product is packed, once per product list
+    const lookFor = sku => { const SK = S.sim.plan.skus; if (S.lookOf !== SK) { S.lookOf = SK; S.looks = SK.map((k, i) => SC.lookOf({ i, cat: k.cat, desc: k.desc })); } return S.looks[sku] ?? LOOK.big; };
     // a pallet p at (x, y, z), turned by rot; carriers color the band on outbound pallets
     function pallet(p, x, y, z, rot, carriers, light) {
       if (nDyn >= DYN) return;
-      let h = 4.2, c = CART[Math.abs((p.sku ?? p.carrier ?? 0) | 0) % 6];
-      if (p.kind === 'out') h = p.empty || !p.cases ? 0.4 : p.full ? 4.4 : 0.9 + 3.9 * Math.sqrt(clamp(p.cases / 40, 0, 1));
+      const id = Math.abs((p.sku ?? p.carrier ?? 0) | 0), out = p.kind === 'out'; let h = 4.6;
+      if (out) h = p.empty || !p.cases ? 0.47 : p.full ? 4.8 : 1.2 + 3.9 * Math.sqrt(clamp(p.cases / 40, 0, 1));
       q4.setFromAxisAngle(UP, rot || 0); dynM.setMatrixAt(nDyn, m4.compose(v3.set(x, y, z), q4, s3.set(1, h, 1)));
-      col.copy(c); if (p.wrapped) col.lerp(C_WRAP, 0.6); if (light) col.lerp(C_WRAP, light); dynM.setColorAt(nDyn++, col);
-      if (p.kind === 'out' && carriers && carriers[p.carrier] && h > 1) { tagM.setMatrixAt(nTag, m4.compose(v3.set(x, y + h * 0.55, z), q4, s3.set(1, 1, 1))); tagM.setColorAt(nTag++, col.set(carriers[p.carrier].color)); }
+      dynM.userData.kind.setX(nDyn, p.wrapped ? LOOK.wrap : out && !p.full ? LOOK.small : p.sku == null ? LOOK.big : lookFor(id));
+      col.copy(TINT[id % 6]); if (light) col.lerp(C_WRAP, light); dynM.setColorAt(nDyn++, col);
+      if (out && carriers && carriers[p.carrier] && h > 1) { tagM.setMatrixAt(nTag, m4.compose(v3.set(x, y + h * 0.55, z), q4, s3.set(1, 1, 1))); tagM.setColorAt(nTag++, col.set(carriers[p.carrier].color)); }
     }
 
     /* selection ring, route line, follow marker */
@@ -258,6 +254,10 @@ const WHS_VIEW3D = (() => {
         g.strokeStyle = 'rgba(232,169,12,.6)'; g.lineWidth = 0.25; for (const a of G.aisles) { g.beginPath(); g.moveTo(a.x0 + 0.5, G.RACK_Y0); g.lineTo(a.x0 + 0.5, G.RACK_Y1); g.moveTo(a.x1 - 0.5, G.RACK_Y0); g.lineTo(a.x1 - 0.5, G.RACK_Y1); g.stroke(); }
         g.fillStyle = 'rgba(12,14,18,.34)'; for (const l of G.lines) g.fillRect(l.x0 - 0.3, G.RACK_Y0 - 0.3, l.x1 - l.x0 + 0.6, G.RACK_Y1 - G.RACK_Y0 + 0.6);
       } else { g.fillStyle = 'rgba(12,14,18,.3)'; const A = G.A.AS; g.fillRect(A.x0 - 0.5, A.y0 - 1, A.x1 - A.x0 + 1, A.y1 - A.y0 + 2); }
+      // soft light from the high bays, and rubber where the trucks turn at the aisle ends
+      const cols = G.auto ? Array.from({ length: Math.floor(G.W / 26) }, (_, i) => 14 + i * 26) : G.aisles.map(a => a.cx);
+      for (const x of cols) for (let y = 12; y < G.H - 6; y += 22) { const q = g.createRadialGradient(x, y, 0, x, y, 9); q.addColorStop(0, 'rgba(255,255,250,.2)'); q.addColorStop(1, 'rgba(255,255,250,0)'); g.fillStyle = q; g.fillRect(x - 9, y - 9, 18, 18); }
+      if (!sim.auto) { g.lineWidth = 0.5; for (const a of G.aisles) for (let i = 0; i < 5; i++) { const r = 5 + 5 * hash(a.n * 3 + i), s = i % 2 ? 1 : -1; g.strokeStyle = `rgba(20,20,22,${0.08 + 0.1 * hash(a.n + i * 7)})`; g.beginPath(); g.moveTo(a.cx + s * 1.5, G.RACK_Y1 - 10 * hash(i + a.n)); g.quadraticCurveTo(a.cx + s * 1.8, G.RACK_Y1 + r, a.cx + s * (7 + r), G.RACK_Y1 + 6 + r * 0.7); g.stroke(); } }
       const nL = Math.min(G.LANES.length, sim.carriers.length);
       for (let i = 0; i < nL; i++) { const c0 = sim.carriers[i], lx = G.LANES[i]; g.fillStyle = c0.color + '55'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c0.color; g.lineWidth = 0.5; g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tx(c0.short, lx + 4.7, G.DOCK_Y0 + 39, 2.4, '#1c1e22', 'center'); }
       // hazard stripes at the dock edge
@@ -274,20 +274,11 @@ const WHS_VIEW3D = (() => {
       const levels = G.auto ? G.A.AS.levels : G.levels, pitch = G.auto ? G.A.AS.pitch : G.pitch;
       const top = G.auto ? levels * pitch + 6 : (G.levels - 1) * G.pitch + 5, clear = Math.max(G.auto ? G.stats.height : (G.set.clear || 32), top) + 2; S.top = top; S.clear = clear;
 
-      /* ground, road, yard */
-      const flat = (x0, z0, x1, z1, y, c) => b.box(x0, y - 0.1, z0, x1, y, z1, c);
-      flat(-1600, -1500, 2200, 2000, YARD - 0.12, PAL.grass);
-      flat(-12, H, G.WX1 + 14, G.ROAD_Y + 8, YARD, PAL.asphalt); flat(W, 6, W + 44, H + 4, YARD, PAL.asphalt);
-      flat(-1600, G.ROAD_Y - 8, 2200, G.ROAD_Y + 8, YARD + 0.04, PAL.road);
-      for (let x = -700; x < W + 900; x += 24) flat(x, G.ROAD_Y + 7.4, x + 12, G.ROAD_Y + 7.7, YARD + 0.08, '#c9ccd0');
-      for (const d of G.DOORS) for (const s of [-5.6, 5.4]) flat(d.x + s, H + 2, d.x + s + 0.3, H + 60, YARD + 0.05, '#d9b21c');
-      G.STALLS.forEach((x, i) => { for (const s of [-5.2, 5]) flat(x + s, H + 3, x + s + 0.25, H + 58, YARD + 0.05, '#cfd3d7'); const t = own(board('Y' + (i + 1), 5, 3, PAL.asphalt, '#cfd3d7')); t.rotation.x = -Math.PI / 2; t.position.set(x, YARD + 0.1, H + 62); R.add(t); });
-      /* staff parking and trees */
-      const cars = ['#6b7078', '#b9bec4', '#2f3a4a', '#8b2f2b', '#d9dcdf', '#3d5a45'];
-      for (let r = 0; r < Math.floor((H - 34) / 9); r++) { for (const s of [W + 6, W + 28]) flat(s, 14 + r * 9, s + 12, 14.25 + r * 9, YARD + 0.05, '#aeb2b7'); if ((r * 7) % 3) { const x = r % 2 ? W + 28.5 : W + 6.5, z = 16 + r * 9, c = cars[r % 6]; b.box(x, YARD + 0.9, z, x + 11, YARD + 2.6, z + 5.6, c); b.box(x + 2.4, YARD + 2.6, z + 0.4, x + 8.6, YARD + 4.3, z + 5.2, PAL.glass); b.box(x + 2.8, YARD + 4.3, z + 0.5, x + 8.2, YARD + 4.45, z + 5.1, c); for (const wx of [2, 9]) for (const wz of [0.4, 5.2]) b.wheel(x + wx, YARD + 0.95, z + wz, 0.95, 0.6, '#17181a'); } }
-      for (let i = 0; i < 70; i++) { const side = i % 3, u = hash(i * 3.1), v = hash(i * 5.7), x = side === 0 ? -20 - 90 * v : side === 1 ? W + 62 + 160 * v : -60 + (W + 200) * u, z = side === 2 ? -22 - 90 * v : -20 + (H + 60) * u; const h = 13 + 12 * hash(i); b.cyl(x, YARD, YARD + h * 0.35, z, 0.7, '#5b4632'); b.add(UNIT.cone, new T.Matrix4().makeScale(h * 0.26, h * 0.85, h * 0.26).setPosition(x, YARD + h * 0.65, z), ['#5b6f58', '#667a61', '#4f634d'][i % 3]); }
+      /* the site and what is around it */
+      const siteKey = JSON.stringify([W, H, clear, G.ROAD_Y, G.GATE_X, G.STALLS, G.DOORS.map(d => [d.x, d.id]), G.aisles.map(a => a.cx), !!G.auto]);   // the same building again keeps its surroundings
+      if (S.siteKey !== siteKey) { if (S.site) dispose(S.site.g); S.siteKey = siteKey; S.site = SC.build(sim, clear); scene.add(S.site.g); }
       /* gate */
-      const gx = G.GATE_X, gz = G.ROAD_Y; b.box(gx + 1, YARD, gz - 20, gx + 10, YARD + 9, gz - 11, '#d5d9dd'); b.box(gx + 0.8, YARD + 3.6, gz - 19, gx + 10.2, YARD + 7, gz - 12, PAL.glass); b.box(gx, YARD + 9, gz - 21, gx + 11, YARD + 9.7, gz - 10, PAL.wallBand); b.box(gx - 0.5, YARD, gz - 9.6, gx + 0.5, YARD + 4, gz - 8.6, '#e8a90c');
+      const gx = G.GATE_X, gz = G.ROAD_Y; b.box(gx + 1, YARD, gz - 20, gx + 10, YARD + 9, gz - 11, '#d5d9dd'); b.box(gx + 0.8, YARD + 3.6, gz - 19, gx + 10.2, YARD + 7, gz - 12, PAL.glass); b.box(gx, YARD + 9, gz - 21, gx + 11, YARD + 9.7, gz - 10, PAL.wallBand); b.box(gx - 0.5, YARD, gz - 9.6, gx + 0.5, YARD + 4, gz - 8.6, '#e8a90c'); b.box(gx - 1, YARD, gz - 22, gx + 12, YARD + 0.5, gz - 9.8, PAL.curb);
       const arm = new T.Group(), ab = new Builder(); for (let k = 0; k < 8; k++) ab.box(-0.2, -0.25, k * 2.1, 0.2, 0.25, k * 2.1 + 2.1, k % 2 ? '#f3f3f3' : '#d03b3b'); arm.add(new T.Mesh(ab.geo(), M.vc)); arm.position.set(gx, YARD + 3.6, gz - 9); R.add(arm); S.arm = arm;
       /* slab and walls */
       b.box(-1, YARD, -1, W + 1, 0, H, PAL.slab);
@@ -295,6 +286,7 @@ const WHS_VIEW3D = (() => {
       const wall = (x0, z0, x1, z1, nx, nz) => {
         const f = new Builder(), l = new Builder(); f.box(x0, 0, z0, x1, clear, z1, PAL.wall); const o = 0.06;
         f.box(x0 - o, clear - 5, z0 - o, x1 + o, clear - 3, z1 + o, PAL.wallBand); f.box(x0 - o, clear, z0 - o, x1 + o, clear + 0.5, z1 + o, '#8f959c'); l.box(x0, 0, z0, x1, 1.4, z1, PAL.curb);
+        const wx = x1 - x0 > z1 - z0, len = wx ? x1 - x0 : z1 - z0; for (let k = 25; k < len - 6; k += 25) wx ? f.box(x0 + k, 0, z0 - o, x0 + k + 0.3, clear - 5, z1 + o, '#b9bec3') : f.box(x0 - o, 0, z0 + k, x1 + o, clear - 5, z0 + k + 0.3, '#b9bec3');
         const fm = new T.Mesh(f.geo(), M.vc), lm = new T.Mesh(l.geo(), M.vc); R.add(fm, lm); S.walls.push({ fm, lm, x: (x0 + x1) / 2, z: (z0 + z1) / 2, nx, nz });
       };
       wall(-0.8, -0.8, W + 0.8, 0, 0, -1); wall(-0.8, 0, 0, H, -1, 0); wall(W, 0, W + 0.8, H, 1, 0);
@@ -331,13 +323,15 @@ const WHS_VIEW3D = (() => {
           b.box(L.x0, 0, G.RACK_Y1 + 0.1, L.x1, 1.3, G.RACK_Y1 + 0.5, '#f0c419'); cast.box(L.x0 + 0.3, 0, G.RACK_Y0 + 0.5, L.x1 - 0.3, hTop + 2.5, G.RACK_Y1 - 0.5, '#000');
         }
         for (const a of G.aisles) { const s = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s.position.set(a.x0 - 1.9, 11, G.RACK_Y1 + 0.5); R.add(s); const s2 = own(board(String(a.n).padStart(2, '0'), 3.4, 2.6, PAL.tape, '#16181c')); s2.position.set(a.x0 - 1.9, 11, G.RACK_Y0 - 0.5); s2.rotation.y = Math.PI; R.add(s2); }
-        const ld = Math.min(1, (G.pitch - 1.2) / 4.4), xAt = (L, k) => L.side === 'W' ? L.x1 - (k + 0.5) * 3.667 : L.x0 + (k + 0.5) * 3.667;
-        for (const loc of G.pickLocs) for (let k = 0; k < loc.deep; k++) spots.push({ loc, k, x: xAt(loc.bay.line, k), y: 0.05, z: loc.y, h: (3.9 + 0.8 * hash(loc.i)) * ld });
-        for (const s of G.slots) spots.push({ slot: s, x: xAt(s.bay.line, s.k), y: s.lvl * G.pitch - 0.05, z: G.posY(s.bay, s.pos), h: (3.4 + 1.1 * hash(s.i)) * ld });
+        const ld = Math.min(1, (G.pitch - 0.8) / 4.9), xAt = (L, k) => L.side === 'W' ? L.x1 - (k + 0.5) * 3.667 : L.x0 + (k + 0.5) * 3.667;
+        for (const loc of G.pickLocs) for (let k = 0; k < loc.deep; k++) spots.push({ loc, k, x: xAt(loc.bay.line, k), y: 0.05, z: loc.y, h: (4.3 + 0.6 * hash(loc.i)) * ld, face: k === 0 });
+        for (const s of G.slots) spots.push({ slot: s, x: xAt(s.bay.line, s.k), y: s.lvl * G.pitch - 0.05, z: G.posY(s.bay, s.pos), h: (3.8 + 1.1 * hash(s.i)) * ld });
         for (const w of G.WRAPPERS) wrapper(R, b, w.x, w.y, w.r, w);
       } else buildAsrs(R, b, cast, sim, spots);
 
-      const big = spots.length > 16000, sm = S.stockMesh = new T.InstancedMesh(big ? cartonOnly() : GP, M.load, Math.max(1, spots.length)); sm.userData.keep = !big; sm.frustumCulled = false; sm.setColorAt(0, col.set('#fff')); sm.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      const sm = S.stockMesh = SC.loads(spots.length, spots.length <= 16000); sm.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      // a colored strip on the beam over each pick face shows how fast the product moves (class A to D)
+      const nf = spots.filter(s => s.face); if (nf.length) { const st = S.strip = own(new T.InstancedMesh(new T.BoxGeometry(0.14, 0.62, 3.5), new T.MeshLambertMaterial(), nf.length)); st.frustumCulled = false; nf.forEach((s, i) => { s.strip = i; const L = s.loc.bay.line; st.setMatrixAt(i, m4.makeTranslation(L.side === 'W' ? L.x1 + 0.12 : L.x0 - 0.12, G.pitch - 0.3, s.z)); st.setColorAt(i, col.set(PAL.dark)); }); R.add(st); } else S.strip = null;
       S.stock = { spots, st: new Float32Array(spots.length).fill(-1), at: 0 }; R.add(sm);
       const mesh = new T.Mesh(b.geo(), M.vc); mesh.receiveShadow = true; R.add(mesh);
       if (cast.v) { const cm = new T.Mesh(cast.geo(), M.caster); cm.castShadow = true; R.add(cm); }
@@ -349,7 +343,6 @@ const WHS_VIEW3D = (() => {
       scene.fog.near = 500 + W; scene.fog.far = 1800 + W * 2;
       syncStock(sim, true);
     }
-    let cg = null; const cartonOnly = () => { if (cg) return cg.clone(); const g = new T.BoxGeometry(3.3, 1, 3.5); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 0.01 + u.getX(k) * 0.73); g.translate(0, 0.5, 0); cg = g; return g.clone(); };
 
     function wrapper(R, b, x, z, r, w) {
       b.cyl(x, 0, 0.35, z, r + 0.5, '#3a3d44'); b.box(x + r + 0.3, 0, z - 0.9, x + r + 1.8, 9, z + 0.9, '#d5d9dd'); b.box(x + r - 0.2, 0.4, z - 0.25, x + r + 0.3, 8.8, z + 0.25, PAL.steel);
@@ -395,9 +388,9 @@ const WHS_VIEW3D = (() => {
     }
 
     /* ---------- stock: only the positions that changed are written ---------- */
-    const cA = new T.Color('#3d4552'), cB = new T.Color('#e88424');
+    const cA = new T.Color('#5a6474'), cB = new T.Color('#f08a24'), cT = new T.Color(), cE = new T.Color(PAL.beam);
     function syncStock(sim, force) {
-      const K = S.stock, sm = S.stockMesh, view = api.view(), SK = sim.plan.skus, n = K.spots.length; let dirty = false;
+      const K = S.stock, sm = S.stockMesh, view = api.view(), SK = sim.plan.skus, kd = sm.userData.kind, n = K.spots.length; let dirty = false;
       if (K.view !== view) { K.view = view; force = true; }
       let fill = null;
       if (view === 'res') { fill = new Map(); for (const s of K.spots) { const o = s.slot || s.as; if (!o) continue; const key = s.slot ? s.slot.bay.i * 2 + s.slot.pos : (s.as.a * 2 + (s.as.side === 'E' ? 1 : 0)) * 1000 + s.as.j; const e = fill.get(key) || [0, 0]; e[1]++; if (s.slot ? o.sku >= 0 : o.pal) e[0]++; fill.set(key, e); s.fk = key; } }
@@ -407,13 +400,14 @@ const WHS_VIEW3D = (() => {
         else { const l = s.loc; if (l.sku >= 0) { const per = l.cap / l.deep; f = clamp((l.qty - s.k * per) / per, 0, 1); if (f > 0.02) sku = l.sku; f = Math.ceil(f * 5) / 5; } }
         let fr = 0; if (fill && s.fk != null) { const e = fill.get(s.fk); fr = Math.round(10 * e[0] / e[1]) / 10; }
         const code = sku < 0 ? -2 : sku * 6 + Math.round(f * 5) + fr / 100; if (!force && K.st[i] === Math.fround(code)) continue; K.st[i] = code; dirty = true;
-        if (sku < 0) { sm.setMatrixAt(i, ZERO); continue; }
-        sm.setMatrixAt(i, m4.makeScale(1, Math.max(0.5, s.h * (s.loc ? 0.25 + 0.75 * f : 1)), 1).setPosition(s.x, s.y, s.z));
-        const base = CART[(sku * 7 + 3) % 6], cls = SK[sku] ? SK[sku].cls : 'D';
-        if (view === 'res' && !s.loc) col.copy(cA).lerp(cB, fr); else if (view === 'pick' && s.loc) col.set(PAL[cls] || PAL.D).lerp(C_WRAP, 0.12); else { col.copy(base); if (view === 'res') col.lerp(cA, 0.6); }
+        if (sku < 0) { sm.setMatrixAt(i, ZERO); if (s.strip != null) S.strip.setColorAt(s.strip, cE); continue; }
+        const j = 0.93 + 0.07 * hash(i * 2.3); sm.setMatrixAt(i, m4.makeScale(j, Math.max(0.9, s.h * (s.loc ? 0.2 + 0.8 * f : 1)), 0.93 + 0.07 * hash(i * 3.1)).setPosition(s.x, s.y, s.z));
+        const cls = SK[sku] ? SK[sku].cls : 'D', res = view === 'res', wrapped = !s.loc && hash(i * 1.7) > 0.6;
+        kd.setX(i, res ? LOOK.plain : wrapped ? LOOK.wrap : lookFor(sku));
+        if (res) s.loc ? col.copy(cA) : col.copy(cA).lerp(cB, fr); else { col.copy(TINT[(sku * 7 + i % 3) % 6]); if (view === 'pick' && s.loc) { cT.set(PAL[cls] || PAL.D); col.lerp(cT, 0.16); if (s.strip != null) S.strip.setColorAt(s.strip, cT); } }
         sm.setColorAt(i, col);
       }
-      if (dirty) { sm.instanceMatrix.needsUpdate = true; if (sm.instanceColor) sm.instanceColor.needsUpdate = true; }
+      if (dirty) { sm.instanceMatrix.needsUpdate = true; if (sm.instanceColor) sm.instanceColor.needsUpdate = true; kd.needsUpdate = true; if (S.strip) { S.strip.instanceColor.needsUpdate = true; S.strip.visible = view === 'pick'; } }
     }
 
     /* ---------- crew and vehicles ---------- */
@@ -518,13 +512,13 @@ const WHS_VIEW3D = (() => {
     }
 
     /* ---------- daylight follows the simulated clock ---------- */
-    const SKY = { night: new T.Color('#141b27'), low: new T.Color('#c79a83'), day: new T.Color('#aebdca') }, SUNC = { low: new T.Color('#ffb27a'), day: new T.Color('#fff3e2') };
-    function daylight(sim) {
+    const SUNC = { low: new T.Color('#ffb27a'), day: new T.Color('#fff3e2') };
+    function daylight(sim, now) {
       const h = ((sim.plan.shift.start + sim.t) / 3600) % 24, up = smooth(5.2, 7.6, h) * (1 - smooth(17.4, 20, h)), low = 4 * up * (1 - up), sx = clamp((h - 12.5) / 6, -1, 1);
-      scene.background.copy(SKY.night).lerp(SKY.day, up).lerp(SKY.low, low * 0.55); scene.fog.color.copy(scene.background);
-      sun.intensity = 0.5 + 2 * up; sun.color.copy(SUNC.day).lerp(SUNC.low, low); hemi.intensity = 1.15 + 0.75 * up;
+      scene.fog.color.copy(SC.sky(up, low, sx, now)); S.site.night(1 - up);
+      sun.intensity = 0.55 + 2.35 * up; sun.color.copy(SUNC.day).lerp(SUNC.low, low); hemi.intensity = 1.15 + 0.5 * up;
       // the sun stays high and to the south, so its shadows run along the aisles and never black them out
-      sun.position.set(S.cx + sx * S.sunR * 0.55, S.sunR * 1.5, S.cz + S.sunR * 0.75); return 1 - up;
+      sun.position.set(S.cx - sx * S.sunR * 0.55, S.sunR * 1.5, S.cz + S.sunR * 0.75); return 1 - up;
     }
 
     /* ---------- camera ---------- */
@@ -566,6 +560,9 @@ const WHS_VIEW3D = (() => {
       if (S.follow) { const p = pos(S.follow), l = S.fl; if (l && l.o === S.follow) { const dx = p.x - l.x, dz = p.y - l.y; if (S.fly) { S.fly.p1.x += dx; S.fly.p1.z += dz; S.fly.t1.x += dx; S.fly.t1.z += dz; } else { cam.position.x += dx; cam.position.z += dz; ctl.target.x += dx; ctl.target.z += dz; } } S.fl = { o: S.follow, x: p.x, y: p.y }; } else S.fl = null;
       if (S.fly) { const f = S.fly, u = clamp((now - f.at) / f.ms, 0, 1), e = u * u * (3 - 2 * u); cam.position.lerpVectors(f.p0, f.p1, e); ctl.target.lerpVectors(f.t0, f.t1, e); if (u >= 1) S.fly = null; }
       ctl.update(); if (cam.position.y < 3) cam.position.y = 3;
+      // the ceiling closes over anyone who goes inside; the near plane moves out with the distance, which keeps far lines steady
+      const G = S.sim.G, p = cam.position; S.inside = p.x > 0 && p.x < G.W && p.z > 0 && p.z < G.H && p.y < S.clear - 4; S.site.ceiling.visible = S.inside;
+      const near = clamp(p.distanceTo(ctl.target) / 60, 0.8, 14); if (Math.abs(near - cam.near) > cam.near * 0.15) { cam.near = near; cam.updateProjectionMatrix(); }
       for (const w of S.walls) { const inside = (cam.position.x - w.x) * w.nx + (cam.position.z - w.z) * w.nz < 0; w.fm.visible = inside; w.lm.visible = !inside; }
     }
 
@@ -587,12 +584,12 @@ const WHS_VIEW3D = (() => {
       if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
       // slower machines get fewer pixels instead of fewer frames
       if (dt > 0.045 && !document.hidden) S.slow++; else S.slow = Math.max(0, S.slow - 0.5); if (S.slow > 40 && S.pr > 0.5) { S.pr = Math.max(0.5, S.pr - 0.25); S.slow = 0; if (S.pr <= 0.75) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr); }
-      nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim);
+      nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim, now);
       if (now - S.stock.at > 280 || S.stock.view !== api.view()) { S.stock.at = now; syncStock(sim); }
       if (sim.auto) drawAuto(sim, dt); else drawManual(sim);
       if (sim.auto) for (const m of dropM) m.visible = false;
       drawAgents(sim, dt, now, sel && sel.agent); drawTrucks(sim, sel && sel.truck, night);
-      dynM.count = nDyn; tagM.count = nTag; dynM.instanceMatrix.needsUpdate = tagM.instanceMatrix.needsUpdate = true; if (dynM.instanceColor) dynM.instanceColor.needsUpdate = true; if (tagM.instanceColor) tagM.instanceColor.needsUpdate = true;
+      dynM.count = nDyn; tagM.count = nTag; dynM.userData.kind.needsUpdate = dynM.instanceMatrix.needsUpdate = tagM.instanceMatrix.needsUpdate = true; if (dynM.instanceColor) dynM.instanceColor.needsUpdate = true; if (tagM.instanceColor) tagM.instanceColor.needsUpdate = true;
       for (const k of S.doors) { const t = sim.trucks.find(q => q.door === k.d || (q.door && q.door.id === k.d.id && q.ph === 'docked')), dock = t && t.ph === 'docked'; k.open = lerp(k.open, dock ? 1 : 0, Math.min(1, dt * 4)); k.panel.position.y = k.open * 9.4; k.panel.visible = k.open < 0.97; k.lm.material.color.set(k.d.down || (sim.doors.find(q => q.id === k.d.id) || {}).down ? '#ff5247' : dock ? '#ff5247' : t && t.ph === 'back' ? '#ffb02e' : '#2fd07a'); }
       const passing = sim.trucks.some(t => (t.ph === 'drive' || t.ph === 'in') && t.rx - sim.G.RIG < sim.G.GATE_X + 4 && t.rx > sim.G.GATE_X - 2); S.arm.rotation.x = lerp(S.arm.rotation.x, passing ? -1.35 : 0, Math.min(1, dt * 5));
       S.heat.visible = api.view() === 'heat'; if (S.heat.visible && now - S.heatAt > 600) { S.heatAt = now; const c = api.heat(sim); if (c) { if (!S.heat.material.map || S.heat.material.map.image !== c) { if (S.heat.material.map) S.heat.material.map.dispose(); S.heat.material.map = new T.CanvasTexture(c); S.heat.material.map.colorSpace = T.SRGBColorSpace; S.heat.material.needsUpdate = true; } S.heat.material.map.needsUpdate = true; } }

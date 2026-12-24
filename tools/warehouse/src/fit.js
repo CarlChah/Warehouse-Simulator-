@@ -36,7 +36,7 @@ const WHS_FIT = (() => {
   async function fit(o) {
     const { base, data, target } = o, plan = E.makePlan(base.seed >>> 0, data, { ...base.set, mult: base.vol || 1, sf: base.sf }), w = need(plan, data), hours = (base.set.shiftEnd - base.set.shiftStart) / 510, B = building(w, { ...base.set, nLanes: Math.min(6, data.carriers.length) });
     const guess = (k, n) => Math.max(w.lines < 400 ? 1 : 2, keep(k, Math.ceil(n / A_DAY[k] / hours)));
-    let set = { ...base.set, ...B.set, mult: 1, wrappers: keep('wrappers', Math.ceil(w.palletsOut / 210 / hours)), pickers: guess('pickers', w.lines), forklifts: guess('forklifts', w.palletsIn), receivers: guess('receivers', w.palletsIn), shippers: guess('shippers', w.palletsOut) };
+    let set = { ...base.set, ...B.set, mult: 1, wrappers: keep('wrappers', Math.ceil(w.palletsOut / 175 / hours)), pickers: guess('pickers', w.lines), forklifts: guess('forklifts', w.palletsIn), receivers: guess('receivers', w.palletsIn), shippers: guess('shippers', w.palletsOut) };
     const tell = e => o.tell && o.tell(e); tell({ type: 'building', need: w, set, stats: B.stats, held: B.held });
     const K = LAB.knobs({ set }, { how: false, trip: false }).map(k => ({ ...k, min: k.role === 'wrapper' || w.lines < 400 ? 1 : 2 })), fine = r => r.onTime >= target - 1e-9 && !LAB.misses(r), seen = new Set(), floor = {}; let best = null, r = null;
     for (let i = 0; i < (B.held ? 6 : 3) && !(o.stop && o.stop()); i++) {   // more than one building can hold: a few days are enough to say so

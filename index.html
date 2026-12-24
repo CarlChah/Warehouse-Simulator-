@@ -4956,10 +4956,10 @@ const WHS_SIMDATA = (() => {
     ['nIn', 'Inbound doors', 'doors', 1, 14, 3, 'num'],
     ['nOut', 'Outbound doors', 'doors', 1, 20, 4, 'num'],
     ['stalls', 'Yard stalls', 'stalls', 0, 20, 6, 'num'],
-    ['wrappers', 'Stretch wrappers', 'wrappers', 1, 4, 1, 'num'],
+    ['wrappers', 'Stretch wrappers', 'wrappers', 1, 4, 2, 'num'],
     ['receivers', 'Receivers', 'people', 1, 14, 3, 'num'],
     ['forklifts', 'Reach-truck drivers', 'people', 1, 24, 4, 'num'],
-    ['pickers', 'Pickers', 'people', 1, 80, 16, 'num'],
+    ['pickers', 'Pickers', 'people', 1, 80, 13, 'num'],
     ['shippers', 'Shippers / loaders', 'people', 1, 16, 4, 'num'],
     ['shiftStart', 'Shift start', 'HH:MM', 240, 720, 360, 'time'],
     ['shiftEnd', 'Shift end', 'HH:MM', 600, 1439, 870, 'time'],
@@ -5915,13 +5915,13 @@ const WHS_ENGINE = (() => {
   const plen = (a, p) => { let s = 0, x = a.x, y = a.y; for (const q of p) { s += Math.hypot(q.x - x, q.y - y); x = q.x; y = q.y; } return s; };
 
   /* ---------- labor standards (seconds unless noted) ---------- */
-  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
+  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 10, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 120, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
   const STD_META = [
     ['Trucks', 'gate', 'Gate check-in', 's'], ['Trucks', 'back', 'Back trailer into a door', 's'], ['Trucks', 'pull', 'Pull trailer out', 's'],
     ['Receiving', 'unload', 'Unload a pallet', 's'], ['Receiving', 'set', 'Set a pallet down', 's'], ['Receiving', 'qa', 'QA check, standard', 's'], ['Receiving', 'qaDet', 'QA check, detailed', 's'], ['Receiving', 'qaShare', 'Pallets that get the detailed check', '%'], ['Receiving', 'lpn', 'Print and apply LPN label', 's'],
     ['Dock office', 'sealIn', 'Verify seal, BOL and POs (inbound)', 's'], ['Dock office', 'receipt', 'Close a receipt: reconcile counts with the PO and ASN, per truck with one PO', 's'], ['Dock office', 'sealOut', 'Seal trailer, hand BOL (outbound)', 's'],
     ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickHeavy', 'Extra time per case of 35 lb or more', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
-    ['Shipping', 'wrap', 'Stretch-wrap cycle', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
+    ['Shipping', 'wrap', 'Stretch-wrap a pallet: film on, cycle, cut', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
     ['Reach trucks', 'honey', 'Honeycomb move (double-deep)', 's'], ['Reach trucks', 'push', 'Push a pallet back (push-back lane)', 's'], ['Reach trucks', 'vFork', 'Reach-truck travel speed', 'ft/s'], ['Reach trucks', 'liftUp', 'Mast raise speed', 'ft/s'], ['Reach trucks', 'liftDown', 'Mast lower speed', 'ft/s'],
     ['Walking', 'vPick', 'Picker speed with pallet jack', 'ft/s'], ['Walking', 'vRecv', 'Receiver speed', 'ft/s'], ['Walking', 'vShip', 'Shipper speed', 'ft/s'], ['Walking', 'vWalk', 'Office staff walking speed', 'ft/s'],
   ];
@@ -6152,6 +6152,7 @@ const WHS_ENGINE = (() => {
   /* ---------- people and machines ---------- */
   const ROLE_NAME = { receiver: 'Receiver / QA', forklift: 'Reach-truck driver', autofork: 'Autonomous reach truck', picker: 'Picker', shipper: 'Shipper / loader', clerk: 'Dock clerk', supervisor: 'Ops supervisor', amr: 'AMR · pallet mover', agv: 'Autonomous forklift', driver: 'Forklift driver', mover: 'Pallet mover', tech: 'Controls technician', station: 'Station picker' };
   const FLOOR_ROLES = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
+  const ASIDE = 99;   // waiting beside the wrap lanes with the next pallet, not in the numbered line
   const PEDS = new Set(['clerk', 'supervisor', 'tech', 'station']);
   const ROBOTS = new Set(['autofork', 'amr', 'agv']);
   class Agent {
@@ -6686,7 +6687,7 @@ const WHS_ENGINE = (() => {
             if (p && plen(a, p) < plen(a, a.path.slice(a.pi)) + 140) { a.path = p; a.pi = 0; a.exitLen = 0; }
           }
           if (a.blockT > 18) f = 0.5;
-        } else if (f === 1) { a.blockT = 0; a.rer = false; }
+        } else if (f === 1 && a.blockT > 0) { a.blockT = Math.max(0, a.blockT - 2 * dt); if (!a.blockT) a.rer = false; }   // one free step is not a way out: two people turning around each other must still get past
       }
       const v = (a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2) * (a.skill ? 0.92 : 1);
       let rem = v * dt * f * (a.carry && a.role !== 'forklift' && a.role !== 'autofork' ? 0.9 : 1);
@@ -6864,7 +6865,7 @@ const WHS_ENGINE = (() => {
           ...this.retrieveSteps(a, src),
           { t: 'call', fn: () => { a.carry = pal; } },
           { t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' },
-          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
           { t: 'work', dur: this.std.set, label: 'Set the full pallet down for wrapping', done: () => { spot.p = pal; spot.res = false; a.carry = null; u.status = 'wrapq'; this.wrapQ.push(spot); this.rmTask(t); this.k.fullPal++; this.k.lines++; this.k.cases += pal.cases; } },
         ] };
@@ -6981,7 +6982,7 @@ const WHS_ENGINE = (() => {
       const steps = [{ t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' }];
       for (const [k, pal] of pals.entries()) {
         let spot = null;
-        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
           { t: 'work', dur: this.std.set, label: 'Drop the pallet for wrapping', done: () => { spot.p = pal; spot.res = false; pal.qt = this.t; pal.pair = null; a.carry = pals[k + 1] || null; pal.units.forEach(u => { u.status = 'wrapq'; }); this.wrapQ.push(spot); this.k.lastPick = this.t; } });
       }
@@ -7900,7 +7901,7 @@ const WHS_LAB = (() => {
     const slots = O.filter(x => x.stage === 'slot'), on = Math.max(...slots.map(x => x.r.onTime)), effort = x => x.r.miles / 3 + (x.r.slots ? x.r.slots.moves.length * MOVE_H / 63 : 0) + (x.r.onTime < on - 0.03 ? 1e6 : 0); const best = slots.slice().sort((a, b) => effort(a) - effort(b))[0], stay = slots.find(x => x.key === 'today'); R.slot = effort(best) < 0.97 * effort(stay) ? best : stay; R.pick = top('pick'); tell({ type: 'ranked', R });
     const size = async x => { if (!x || halt()) return; const s = await crewFor({ ...o, base: { ...x.job, slots: undefined }, ks, seen: x.days }); if (s) { x.need = s.best; x.held = s.held; } tell({ type: 'sized', x }); };
     const all = async () => {   // the best of each together, with a crew to match, and from there every other combination
-      const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(4, base.set.wrappers + 1) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
+      const from = at({ pickMethod: R.pick.about.method, route: R.pick.about.route, placement: R.slot.about.place, ...(o.allow && o.allow.gear === false ? {} : { wrappers: Math.min(4, base.set.wrappers + (today.r.wrapU > 0.75 ? 1 : 0)) }) }), s = o.allow && o.allow.crew === false ? null : await crewFor({ ...o, base: from, ks }); if (halt()) return;
       R.all = await search({ base: s ? s.best.job : from, target, allow: { ...o.allow }, lim: o.lim, ks, volume: o.volume, budget: 45, finalists: 3, run: o.run, stop: o.stop, tell: e => tell({ ...e, type: 'all-' + e.type }) }); tell({ type: 'all', R });
     };
     await Promise.all([all(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);
@@ -7989,7 +7990,7 @@ const WHS_FIT = (() => {
   async function fit(o) {
     const { base, data, target } = o, plan = E.makePlan(base.seed >>> 0, data, { ...base.set, mult: base.vol || 1, sf: base.sf }), w = need(plan, data), hours = (base.set.shiftEnd - base.set.shiftStart) / 510, B = building(w, { ...base.set, nLanes: Math.min(6, data.carriers.length) });
     const guess = (k, n) => Math.max(w.lines < 400 ? 1 : 2, keep(k, Math.ceil(n / A_DAY[k] / hours)));
-    let set = { ...base.set, ...B.set, mult: 1, wrappers: keep('wrappers', Math.ceil(w.palletsOut / 210 / hours)), pickers: guess('pickers', w.lines), forklifts: guess('forklifts', w.palletsIn), receivers: guess('receivers', w.palletsIn), shippers: guess('shippers', w.palletsOut) };
+    let set = { ...base.set, ...B.set, mult: 1, wrappers: keep('wrappers', Math.ceil(w.palletsOut / 175 / hours)), pickers: guess('pickers', w.lines), forklifts: guess('forklifts', w.palletsIn), receivers: guess('receivers', w.palletsIn), shippers: guess('shippers', w.palletsOut) };
     const tell = e => o.tell && o.tell(e); tell({ type: 'building', need: w, set, stats: B.stats, held: B.held });
     const K = LAB.knobs({ set }, { how: false, trip: false }).map(k => ({ ...k, min: k.role === 'wrapper' || w.lines < 400 ? 1 : 2 })), fine = r => r.onTime >= target - 1e-9 && !LAB.misses(r), seen = new Set(), floor = {}; let best = null, r = null;
     for (let i = 0; i < (B.held ? 6 : 3) && !(o.stop && o.stop()); i++) {   // more than one building can hold: a few days are enough to say so
@@ -10857,7 +10858,7 @@ function paintNow() {
   if (!X) { say.innerHTML = `Your setup today, then a different picking style, better slotting and automation, all on the same days. Then the people, equipment and space you need to ship <b>${g}</b> on time.`; }
   else if (X.err) say.textContent = 'Something went wrong while running the days. Try again.';
   else if (X.on) { const p = Math.min(0.97, X.done / Math.max(X.of, X.done + 12)); $('#roadBar i').style.width = Math.round(100 * p) + '%'; say.innerHTML = `Simulated ${fmt(X.done)} days so far. ${!X.pick ? 'Every option runs with today\'s crew first.' : 'Now finding the crew each one needs.'} The floor keeps running meanwhile.`; }
-  else if (N && T) { const d = T.r.cost - N.r.cost, dp = Math.round(T.r.people - N.r.people); if (N.held && !dp && Math.abs(d) < 25 && T.r.onTime >= X.target - 1e-9) say.innerHTML = `Your setup already does it: <b>${pc1(T.r.onTime)}</b> of orders leave on time with <b>${Math.round(T.r.people)} people</b>. Another picking style or layout would not make the day cheaper.`; else say.innerHTML = `${N.held ? '' : `<b>${g} is out of reach</b> with what may change; this is the closest. `}Today <b>${pc1(T.r.onTime)}</b> of orders leave on time with <b>${Math.round(T.r.people)} people</b>. You need <b>${Math.round(N.r.people)}</b> to reach <b>${pc1(N.r.onTime)}</b>${dp > 0 ? `, ${dp} fewer` : dp < 0 ? `, ${-dp} more` : ''}, and the day costs ${Math.abs(d) < 25 ? 'the same' : `<b>${money0(Math.abs(d))} ${d > 0 ? 'less' : 'more'}</b>`}.${X.key !== roadKey() ? ' <b>The setup or the day has changed since; run it again.</b>' : ''}`; }
+  else if (N && T) { const same = N.held && T.r.onTime < X.target - 1e-9 && T.x.need && T.x.held && T.x.need.all, d = T.r.cost - N.r.cost, dp = Math.round(T.r.people - N.r.people); if (N.held && !dp && Math.abs(d) < 25 && T.r.onTime >= X.target - 1e-9) say.innerHTML = `Your setup already does it: <b>${pc1(T.r.onTime)}</b> of orders leave on time with <b>${Math.round(T.r.people)} people</b>. Another picking style or layout would not make the day cheaper.`; else say.innerHTML = `${N.held ? '' : `<b>${g} is out of reach</b> with what may change; this is the closest. `}Today <b>${pc1(T.r.onTime)}</b> of orders leave on time with <b>${Math.round(T.r.people)} people</b>. You need <b>${Math.round(N.r.people)}</b> to reach <b>${pc1(N.r.onTime)}</b>${dp > 0 ? `, ${dp} fewer` : dp < 0 ? `, ${-dp} more` : ''}, and the day costs ${Math.abs(d) < 25 ? 'the same' : `<b>${money0(Math.abs(d))} ${d > 0 ? 'less' : 'more'}</b>`}.${same && Math.round(same.people) > Math.round(N.r.people) ? ` Working the way you do now, it would take <b>${Math.round(same.people)} people</b> and ${money0(same.cost)} a day.` : ''}${X.key !== roadKey() ? ' <b>The setup or the day has changed since; run it again.</b>' : ''}`; }
   else say.textContent = 'Stopped before every option had run.';
   $('#steps').innerHTML = STEPS.map(([k, name], i) => {
     const S = stepOf(k), t = T && T.r, r = S && S.r, dl = (v, u) => !t || k === 'today' || !r ? '' : `<em>${Math.abs(v) < 0.5 ? 'same' : `${v > 0 ? '+' : '−'}${u}${fmt(Math.abs(v))}`}</em>`;

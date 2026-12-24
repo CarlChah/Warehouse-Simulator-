@@ -11,9 +11,9 @@ const CASES = {
   async start(p) {
     await go(p, '?view=2d'); assert(await p.isVisible('#start'), 'the start screen shows first');
     await p.click('#start [data-g=sc][data-k=double]'); await p.click('#start [data-g=sit][data-k=late]'); await p.click('#start [data-g=op][data-k=assist]');
-    await p.click('#start [data-g=crew][data-k=pickers][data-d="1"]'); await p.click('#start [data-goal="0.98"]'); assert.match(await p.textContent('#start .cstep >> nth=0'), /17/);
+    await p.click('#start [data-g=crew][data-k=pickers][data-d="1"]'); await p.click('#start [data-goal="0.98"]'); assert.match(await p.textContent('#start .cstep >> nth=0'), /14/);
     await p.click('#start [data-a=go]'); assert(!(await p.isVisible('#start')), 'the start screen closes');
-    const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing, WHS.app.set.pickers, WHS.app.goal]); assert.deepStrictEqual(s, ['double', 35, 'auto', true, 17, 0.98]); await p.waitForFunction(() => /goal 98%/.test(document.querySelector('#kpis').textContent));
+    const s = await p.evaluate(() => [WHS.app.set.scenario, WHS.app.set.lateP, WHS.app.mode, WHS.app.playing, WHS.app.set.pickers, WHS.app.goal]); assert.deepStrictEqual(s, ['double', 35, 'auto', true, 14, 0.98]); await p.waitForFunction(() => /goal 98%/.test(document.querySelector('#kpis').textContent));
     const t0 = await clock(p); await p.waitForFunction(t => document.querySelector('#clock').textContent !== t, t0);   // the clock runs
     await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.set.lateP), 8, 'leaving a kind of day restores the settings');
     await p.click('#setupBtn'); await p.click('#start [data-g=op][data-k=manual]'); await p.click('#start [data-a=tune]'); assert(await p.isVisible('#settings [data-p=building]'), 'fine-tune opens the building settings');

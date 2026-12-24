@@ -8,12 +8,12 @@ const SCORE = (() => {
     turn: { label: 'Turn time, live trucks', unit: 'min', dir: 'max', good: 120, warn: 150, note: '2 h is the free time carriers allow before detention' },
     held: { label: 'Trucks held past free time', unit: '%', dir: 'max', good: 10, warn: 20, note: 'about 1 stop in 10 runs past free time across the industry' },
     lateOut: { label: 'Late outbound trailers', unit: '%', dir: 'max', good: 0, warn: 10, note: 'left more than 15 min after cut-off' },
-    onTime: { label: 'Orders on their trailer', unit: '%', dir: 'min', good: 99, warn: 95, note: 'WERC on-time shipments: median about 98%, best in class 99.7%' },
-    d2s: { label: 'Dock-to-stock', unit: 'h', dir: 'max', good: 4, warn: 8, note: 'truck arrival to putaway; WERC best in class under 3.5 h, consumer products median about 4.5 h' },
+    onTime: { label: 'Orders on their trailer', unit: '%', dir: 'min', good: 99, warn: 95, note: 'WERC 2026 on-time shipments: best in class 99.5%' },
+    d2s: { label: 'Dock-to-stock', unit: 'h', dir: 'max', good: 4, warn: 8, note: 'truck arrival to putaway; WERC 2026 best in class under 3.1 h, consumer products median about 4.5 h in an earlier survey' },
     crew: { label: 'Busiest crew', unit: '%', dir: 'max', good: 85, warn: 95, note: '85% is the most a crew sustains over a shift' },
   };
   const SOURCES = [
-    ['WERC DC Measures via Yale: dock-to-stock best in class under 3.5 h; on-time shipments best in class 99.7%', 'https://www.yale.com/en-us/north-america/support-resources/white-papers/improving-dc-metrics/'],
+    ['WERC DC Measures 2026 via Yale: dock-to-stock best in class under 3.1 h; on-time shipments best in class 99.5%', 'https://www.yale.com/4a4034/globalassets/coms/yale/north-america/documents/white-papers/yal-1558_werc2026updates_improvingdcmetricswhitepaper.pdf'],
     ['DC Velocity: consumer products median dock-to-stock 4.5 h (2.0 h best in class)', 'https://dcvelocity.com/articles/23128-performance-by-the-numbers'],
     ['BLS: warehousing and storage, average hourly earnings of production and nonsupervisory employees, $26.02 (Sep 2026, preliminary)', 'https://www.bls.gov/iag/tgs/iag493.htm'],
     ['BLS Employer Costs for Employee Compensation: transportation and material moving, benefits $11.59 on $25.06 of wages (46%)', 'https://www.bls.gov/news.release/ecec.t02.htm'],

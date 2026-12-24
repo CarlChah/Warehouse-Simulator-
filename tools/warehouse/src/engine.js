@@ -335,7 +335,7 @@ const WHS_ENGINE = (() => {
       this.R = R32(plan.seed ^ 0x51ed27);
       this.t = 0; this.ended = false; this.log = []; this.logSeq = 0; this.tasks = []; this.drops = []; this.wrapQ = []; this.clerkQ = []; this.amrQ = [];
       this.seq = { lpn: 4100200, batch: 0 };
-      this.k = { lines: 0, cases: 0, loadedOrders: 0, late: 0, short: 0, drops: 0, putbacks: 0, honey: 0, replen: 0, putaway: 0, received: 0, fullPal: 0,
+      this.k = { lines: 0, cases: 0, loadedOrders: 0, late: 0, short: 0, drops: 0, putbacks: 0, honey: 0, replen: 0, putaway: 0, received: 0, fullPal: 0, fullCases: 0, handWraps: 0,
         waitDrop: 0, waitRep: 0, aisleBlk: 0, cong: 0, pickTime: 0, pickLines: 0, wrapped: 0, loaded: 0, d2s: 0, d2sN: 0, brk: {}, lateDep: 0, scanned: 0, shuttle: 0, xfer: 0, trips: 0, handoffs: 0, swaps: 0, waitWrap: 0 };
       this.wrappers = (G.WRAPPERS || [{ ...G.WRAPPER, pt: G.WRAP_PT }]).map(w => ({ x: w.x, y: w.y, r: w.r, pt: w.pt, res: false, p: null, spin: false })); this.wrapper = this.wrappers[0];
       this.seats = G.SEATS.map(s => ({ ...s, taken: false }));
@@ -973,7 +973,7 @@ const WHS_ENGINE = (() => {
           { t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' },
           { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
-          { t: 'work', dur: this.std.set, label: 'Set the full pallet down for wrapping', done: () => { spot.p = pal; spot.res = false; a.carry = null; u.status = 'wrapq'; this.wrapQ.push(spot); this.rmTask(t); this.k.fullPal++; this.k.lines++; this.k.cases += pal.cases; } },
+          { t: 'work', dur: this.std.set, label: 'Set the full pallet down for wrapping', done: () => { spot.p = pal; spot.res = false; a.carry = null; u.status = 'wrapq'; this.wrapQ.push(spot); this.rmTask(t); this.k.fullPal++; this.k.lines++; this.k.cases += pal.cases; this.k.fullCases += pal.cases; } },
         ] };
       }
       if (t.type === 'drop') {
@@ -1178,7 +1178,7 @@ const WHS_ENGINE = (() => {
       const cn = this.carriers[pal.carrier].name;
       const job = { name: `Wrap and stage · ${cn}`, busy: true, steps: [
         { t: 'go', to: { x: spot.x, y: spot.y }, label: 'To the wrap queue' },
-        ...(hand ? [{ t: 'work', dur: 210, label: 'Wrapping by hand', done: () => { spot.p = null; a.carry = pal; pal.wrapped = true; this.k.wrapped++; a.handWrap = false; } }] : [
+        ...(hand ? [{ t: 'work', dur: 210, label: 'Wrapping by hand', done: () => { spot.p = null; a.carry = pal; pal.wrapped = true; this.k.wrapped++; this.k.handWraps++; a.handWrap = false; } }] : [
         { t: 'work', dur: std.handle, label: 'Pick up the picked pallet', done: () => { spot.p = null; a.carry = pal; } },
         { t: 'go', to: W.pt, label: 'To the stretch wrapper' },
         { t: 'work', dur: std.handle + 1, label: 'Load the turntable', done: () => { W.p = pal; a.carry = null; } },
@@ -1680,6 +1680,12 @@ const WHS_ENGINE = (() => {
     const f = k => ag.reduce((a, x) => a + x.stats[k], 0) / tot, walk = f('walk'), hands = f('hands'), busy = f('busy'), brk = (s.k.brk[role] || 0) / tot;
     return { walk, hands, wait: Math.max(0, busy - walk - hands), brk, idle: Math.max(0, 1 - busy - brk), miles: ag.reduce((a, x) => a + x.stats.travel, 0) / 5280, n: ag.length };
   }
+  // how fast people and machines worked, in the units published figures use; null where the floor had none of that work
+  function rates(s) {
+    const sum = (role, k) => s.agents.filter(a => a.role === role).reduce((x, a) => x + a.stats[k], 0), pick = sum('picker', 'busy') / 3600, reach = sum('forklift', 'busy') / 3600, wrap = (s.k.wrapBusy || 0) * (s.wrappers || []).length / 3600, K = score(s);
+    return { cases: pick > 1 ? (s.k.cases - s.k.fullCases) / pick : null, walk: pick > 1 ? 100 * sum('picker', 'walk') / 3600 / pick : null, moves: reach > 0.5 ? sum('forklift', 'jobs') / reach : null,
+      wraps: !s.auto && wrap > 0.5 ? (s.k.wrapped - s.k.handWraps) / wrap : null, d2s: K.d2s, held: K.live ? 100 * K.heldPct : null };
+  }
   // dock-to-stock, the industry definition: from the truck's arrival to the putaway scan; pallets not yet put away count up to now
   function d2sAll(s) {
     const P = s.rcv || []; if (!P.length) return { avg: null, max: null, open: 0 };
@@ -1694,6 +1700,6 @@ const WHS_ENGINE = (() => {
       lph: s.t > 600 ? k.lines / (s.t / 3600) : 0, cph: s.t > 600 ? k.cases / (s.t / 3600) : 0, unplaced: s.unplaced, positions: s.G.stats.positions, reserve: s.G.stats.reserve, occ, resNeed: s.resNeed,
       faces: s.G.stats.faces, faced: s.nFaced, resOnly: s.nResOnly, scanned: k.scanned, aisleBlk: k.aisleBlk, cong: k.cong, waitDrop: k.waitDrop, waitRep: k.waitRep, cycles: k.craneCycles || 0, robotLines: k.robotLines || 0, lateDep: k.lateDep, held: k.held || 0 };
   }
-  return { EVENTS, STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
+  return { EVENTS, STD0, STD_META, TECH0, OPS0, NEW_PACE, BATT, rates, routeStops, ROLE_NAME, CAR_COLORS, makePlan, shiftFrom, Sim, AutoSim, Agent, Grid, dockStats, crew, util, timeSplit, summary, score, benchItems, pickUnit, slotCode, slotPt, LV, R32, clamp, pad2 };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_ENGINE;

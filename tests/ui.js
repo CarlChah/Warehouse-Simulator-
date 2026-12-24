@@ -101,6 +101,14 @@ const CASES = {
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
   },
   // fewer pixels when frames take long, and back again once they are quick
+  async realistic(p) {
+    await go(p, '?go&view=2d'); await p.click('#realBtn'); await p.waitForSelector('#rbox .rfig li', { timeout: 60000 }); assert.strictEqual(await p.locator('#rbox .rfig li').count(), 6); assert.match(await p.textContent('#rbox .sub'), /of 6 are where published figures/);
+    assert(await p.locator('#rbox a[href^="https://"]').count() >= 8, 'the figures have sources'); const t = await clock(p); await p.waitForTimeout(400); assert.strictEqual(await clock(p), t, 'the day waits behind it');
+    await p.keyboard.press('Escape'); assert(!(await p.isVisible('#realBox'))); await p.waitForFunction(t => document.querySelector('#clock').textContent !== t, t);
+    await p.setViewportSize({ width: 390, height: 844 }); await p.click('#realBtn'); await p.waitForSelector('#rbox .rfig li'); assert(await p.evaluate(() => document.querySelector('#rbox').scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#rbox .rval, #rbox .rsc')].every(e => e.getBoundingClientRect().right <= innerWidth)), 'it fits a phone');
+    await p.click('#rbox [data-a=times]'); assert(await p.isVisible('#stdgrid #std-wrap'), 'the times can be changed'); await p.fill('#std-wrap', '60'); await p.locator('#std-wrap').dispatchEvent('change'); await p.keyboard.press('Escape');
+    await p.click('#realBtn'); await p.waitForFunction(() => { const x = [...document.querySelectorAll('#rbox .rfig li')].find(e => /stretch wrapper/.test(e.textContent)); return x && /Above/.test(x.textContent); }, null, { timeout: 60000 });   // a wrapper twice as quick as the real ones is called out
+  },
   async quality(p) {
     await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 });
     const r = await p.evaluate(() => { const A = WHS.app, v = WHS.view3.v, S = v.S, w = () => v.renderer.domElement.width; A.starting = true; A.bg = 1e9; v.renderer.render = () => {}; let T = performance.now() + 1e6; const run = (n, d) => { for (let i = 0; i < n; i++) v.draw(A.man, T += d); return [S.pr, w()]; }; S.pr = 1; S.slow = S.good = S.ups = 0; run(1, 16); return [run(5, 16), run(60, 60), run(60, 60), run(400, 16), run(400, 16)]; });

@@ -67,6 +67,13 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .opt.drop{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:24px 16px;border:1.5px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(75,146,241,.05);cursor:pointer;transition:border-color .15s,background .15s}.opt.drop:hover,.opt.drop.on{border-color:var(--acc);background:rgba(75,146,241,.13)}.opt.drop svg{color:var(--acc);height:30px;width:30px;margin-bottom:4px}.opt.drop b{font-size:16px}#dbox .sub{max-width:none}
 .dleft{display:flex;flex-direction:column;gap:12px}.dleft .two{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}.dleft .msg:empty{display:none}.dleft .msg{padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04)}
 .got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:2px 0 8px}.got b{display:block;font:600 17px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}.got span{font-size:12px;color:var(--muted)}
+.stbox.real{width:min(940px,100%)}.real .sub{margin-bottom:12px}.rfig{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.rfig li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 92px;gap:3px 24px;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
+.rfig b{display:block;font:600 14.5px/1.3 var(--body)}.rfig small{font-size:12.5px;color:var(--muted);line-height:1.4}.rfig p{grid-column:1/3;margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}.rfig a{color:#8fb8f0;text-decoration:none}.rfig a:hover{text-decoration:underline}
+.rsc{position:relative;height:34px}.rsc::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:3px;background:rgba(255,255,255,.08)}.rsc i{position:absolute;top:9px;height:6px;min-width:6px;border-radius:3px;background:#3b74c4}.rsc u{position:absolute;top:4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #131417}.rsc span{position:absolute;top:20px;font:500 11.5px/1.2 var(--body);color:var(--muted);white-space:nowrap}
+.rkey{display:flex;gap:16px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}.rkey span::before{content:"";display:inline-block;width:16px;height:6px;margin-right:7px;border-radius:3px;background:#3b74c4;vertical-align:2px}.rkey span+span::before{width:4px;height:14px;background:#fff;vertical-align:-2px}
+.rval{text-align:right}.rval b{font:700 24px/1 var(--display);font-variant-numeric:tabular-nums}.rval small{white-space:nowrap}.rval small.in{color:#6ee26e}.rval small.near{color:#f3c56b}.rval small.out{color:#ff9d85}
+.rnote{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--ink2);max-width:80ch}.real .stfoot{margin-top:16px}
 .dneed h2{margin:0 0 2px;font:600 17px/1.2 var(--display)}.dneed>p{margin:0 0 8px;font-size:13px;color:var(--ink2)}
 .dneed details{border-top:1px solid var(--line)}.dneed details:last-child{border-bottom:1px solid var(--line)}.dneed summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr) auto 12px;gap:4px 12px;align-items:center;padding:9px 4px}.dneed summary::-webkit-details-marker{display:none}.dneed summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}.dneed details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.dneed summary:hover b{color:#9cc3f7}
 .dneed summary b{font:600 14px/1.3 var(--body)}.dneed summary span{font-size:12.5px;line-height:1.4;color:var(--ink2)}.dneed summary em{font:500 12px var(--body);color:var(--muted);white-space:nowrap}.dneed summary em.ok{color:#6ee26e}.dneed summary em.req{color:#f3c56b}
@@ -245,7 +252,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 @media (max-width:1250px){.live{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.pn{height:148px}.sits button{padding:6px 10px}}
 @media (max-width:999px){.setbar{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}.setbar button{flex:0 0 190px;scroll-snap-align:start}.top{flex-wrap:wrap}.sits{order:3;width:100%;margin:0}.acts{margin-left:auto}
   .drawer{position:fixed;inset:0;width:auto;z-index:35;border:0}.drawer .dh{padding-top:16px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.krow{grid-template-columns:repeat(3,1fr)}.panels{grid-auto-flow:row}.pn{height:auto;max-height:230px}}
-@media (max-width:760px){.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.rfig li{grid-template-columns:minmax(0,1fr) auto}.rfig .rsc{grid-column:1/-1;grid-row:2;margin-top:4px}.rfig p{grid-column:1/-1}.sthead{flex-direction:column;gap:0}.sthead .tourbtn{margin-bottom:16px}.opts.srcs{grid-template-columns:minmax(0,1fr)}.crewrow{grid-template-columns:repeat(2,minmax(0,1fr))}.goalrow .seg{flex-wrap:wrap}.charts3{grid-template-columns:1fr}.cmpgrid,.verdict{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 90px}.krow,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top{padding:10px 12px}.brand b{font-size:20px}#setupBtn,#fullBtn{display:none}.setbar{padding:8px 12px}
   .cvbox{height:clamp(320px,104vw,60vh)}.stagebar{position:static}.stagel{position:absolute;z-index:3;left:8px;top:8px;right:8px;gap:6px}.mapctl{position:absolute;z-index:3;bottom:8px;right:8px;left:8px}.floorhint{display:none}.stagel .seg button{padding:9px 11px}.mapctl button{padding:9px 11px}.mapctl button.z{width:36px;padding:9px 0}#labels3,.mapctl .z,#keyBtn{display:none}.verdictline{flex-wrap:nowrap}.verdictline>span{flex:1}
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
@@ -390,6 +397,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 </div>
 <div class="start" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="stbox" id="stbox"></div></div>
 <div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
+<div class="start" id="realBox" hidden role="dialog" aria-modal="true" aria-labelledby="rbTitle"><div class="stbox real" id="rbox"></div></div>
 <input type="file" id="file" accept=".xlsx,.csv" hidden>
 <script>/*@@THREE@@*/</script>
 <script id="core">
@@ -1690,6 +1698,8 @@ function simBrief() {
     ['Crew rule', 'each role at or under 85% busy, plus 8% cover for absence and at least one per role'],
     ['Benchmarks', 'orders on their trailer ≥ 99%, no late trailers, dock-to-stock ≤ 4 h (WERC), wait ≤ 30 min, turn ≤ 120 min, ≤ 10% of trucks past 2 h free, busiest crew ≤ 85%'],
   ]));
+  const RL = WHS_REAL.rows(E.rates(app.man));
+  if (RL.length > 2) h += BRIEF.sec('Against published figures', BRIEF.table([['What'], ['This day', 'r'], ['Published', 'r'], [''], ['Source']], RL.map(f => [f.name, f.text, f.say, { v: f.word, cls: f.st === 'in' ? 'good' : '' }, f.src.map(x => x[0].split(':')[0]).join(', ')])));
   h += BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Unit costs are industry rules of thumb; vendor quotes would replace them.', `Warehouse Simulator · ${BRIEF.today()}`);
   return h.replace('<!--first-->', () => first);
 }
@@ -2193,11 +2203,32 @@ $('#kpiHead').addEventListener('click', e => { if (e.target.id === 'actBtn') ret
 const TABS = [['live', 'Live'], ['best', 'Improve'], ['cmp', 'Compare'], ['data', 'Your data'], ['dock', 'Dock and trucks'], ['storage', 'Storage'], ['year', 'Seasons'], ['auto', 'Manual vs automated']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${app.tab === k}">${l}</button>`).join('') + (app.tab === 'live'
-    ? `<div class="tools"><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
+    ? `<div class="tools"><button class="btn lnk" id="realBtn" aria-haspopup="dialog" title="This day against published warehouse figures, with their sources">Is this realistic?</button><div class="seg" role="group" aria-label="Dashboard view" id="dviews">${Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}" aria-pressed="${app.dash.view === k}">${v.name}</button>`).join('')}${app.dash.view === 'custom' ? '<button data-v="custom" aria-pressed="true">My view</button>' : ''}</div><button class="btn" id="custBtn" aria-haspopup="dialog">Customize</button></div>` : '');
 }
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.t) setTab(b.dataset.t); else if (b.id === 'custBtn') openCustomize(b); else if (VIEWS[b.dataset.v]) { app.dash = { ...app.dash, view: b.dataset.v }; saveDash(); }
+  if (b.dataset.t) setTab(b.dataset.t); else if (b.id === 'custBtn') openCustomize(b); else if (b.id === 'realBtn') openReal(); else if (VIEWS[b.dataset.v]) { app.dash = { ...app.dash, view: b.dataset.v }; saveDash(); }
+});
+/* the whole day of this setup against published figures: a range on a scale, a mark for this day, and where the figure comes from */
+let realRun = null;
+function openReal() {
+  app.realPlay = app.playing; setPlay(false); const job = jobFor({ ...setupNow(), mode: 'manual' }), key = JSON.stringify([job, app.data.name, app.plan.cases]);
+  if (!realRun || realRun.key !== key) { const run = realRun = { key, rows: null }; pool.run([job], (i, r) => { run.rows = WHS_REAL.rows(r.rates); if (realRun === run) paintReal(); }); }
+  $('#realBox').hidden = false; paintReal(); $('#rbox [data-a=done]').focus({ preventScroll: true });
+}
+function paintReal() {
+  if ($('#realBox').hidden) return; const R = realRun.rows, at = (f, v) => (100 * clamp(v / f.top, 0, 1)).toFixed(1), had = document.activeElement && document.activeElement.dataset.a;
+  const scale = f => { const mid = clamp((f.lo + Math.min(f.hi, f.top)) / 2 / f.top, 0, 1); return `<div class="rsc" role="img" aria-label="Published: ${f.say}. This day: ${f.text}"><i style="left:${at(f, f.lo)}%;width:${at(f, f.hi) - at(f, f.lo)}%"></i><u style="left:${at(f, f.v)}%"></u><span style="${f.lo ? `left:${(100 * mid).toFixed(1)}%;transform:translateX(-50%)` : 'left:0'}">${f.say}</span></div>`; };
+  $('#rbox').innerHTML = `<h1 id="rbTitle">Is this realistic?</h1><p class="sub" aria-live="polite">${R ? `Your ${app.mode === 'auto' ? 'setup with a manual crew' : 'setup'}, over the whole day, against figures published for real warehouses. <b>${WHS_REAL.verdict(R)}</b>` : 'Running the whole day to measure it…'}</p>
+    ${R ? `<div class="rkey" aria-hidden="true"><span>Published range</span><span>This day</span></div><ul class="rfig">${R.map(f => `<li><div><b>${f.name}</b><small>${f.how}</small></div>${scale(f)}<div class="rval"><b>${f.text}</b><small class="${f.st}">${f.st === 'in' ? '✓ ' : ''}${f.word}</small></div><p>${f.why ? `${f.why} ` : ''}<small>${f.src.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</small></p></li>`).join('')}</ul>` : '<div class="bar2 ind"><i style="width:40%"></i></div>'}
+    <p class="rnote">Every person, truck and pallet moves on the floor you see, twice a second. Breaks, battery swaps, crowded aisles, empty pick faces and late trucks are part of the day. Damaged goods, inspection holds and missing paperwork are not.</p>
+    <div class="stfoot"><button class="btn" data-a="times">See and change the times</button><button class="btn pri" data-a="done">Done</button></div>`;
+  if (had) { const b = $(`#rbox [data-a=${had}]`); if (b) b.focus({ preventScroll: true }); }
+}
+function closeReal() { $('#realBox').hidden = true; if (app.realPlay) setPlay(true); const b = $('#realBtn'); if (b) b.focus({ preventScroll: true }); }
+$('#realBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (e.target.id === 'realBox' || (b && b.dataset.a === 'done')) return closeReal();
+  if (b && b.dataset.a === 'times') { closeReal(); openPanel('shift'); const d = $('#stdgrid').closest('details'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }
 });
 function saveDash() { try { localStorage.setItem('whs.dash', JSON.stringify(app.dash)); } catch (e) {} renderTabs(); renderLive(); }
 function setTab(t) {
@@ -2264,7 +2295,7 @@ function openCustomize(btn) {
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
   if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
-  if (e.key === 'Escape') { if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
 function toggleKey(on) { $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
@@ -2369,7 +2400,7 @@ const STOPS = [
   { at: '#stbox [data-st=data]', go: () => { if (!app.starting) openStart(); $('#start').scrollTop = 0; }, t: 'Start with your data', p: 'Drop an Excel or CSV export of your orders or your products here. Click it to see which columns it reads and to get a template. No file at hand? Stay on the sample.', y: 'Nothing is uploaded: the file is read in your browser.' },
   { at: '#stbox [data-st=setup]', to: '#stbox [data-st=goal]', go: () => { if (!app.starting) openStart(); }, t: 'Describe your warehouse as it is now', p: 'Set who does the work, how pallets are racked and how many people you have. Below it, choose how many orders must leave on time: everything is measured against that goal.', y: 'Enter what you have today; you try changes later. If your file does not describe the warehouse, one click sizes a building and crew for it.' },
   { at: '#v-floor', clear: '.transport', go: () => onFloor('live'), t: 'Watch the day run', p: 'Every truck, person and pallet moves through a whole shift. Drag to turn, scroll to zoom, and click anyone to follow them. The bar below sets the speed.', y: 'Press What if to break a reach truck or call in help, and see if the shift copes.' },
-  { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers.' },
+  { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers. Is this realistic? puts the day next to published figures.' },
   { at: () => app.panel ? '#settings' : '#setbar', go: () => onFloor('live'), t: 'Change anything', p: 'Racks, automation, building, crew, picking, orders and shift each open from here. The same orders run again with your change, so any difference comes from the change.', y: 'Open Picking and choose the shortest walking route.' },
   { at: '#dashp', go: () => onFloor('best'), t: 'See what you really need', p: 'Run the what-ifs. Your days run again with four picking styles, better slotting and three levels of automation, each with the smallest crew that meets your goal. The last card is the answer.', y: 'Put it on the floor, or use Compare to see it next to today. Report puts it all on paper to share.' },
 ];

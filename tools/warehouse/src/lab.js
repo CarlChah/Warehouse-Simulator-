@@ -51,7 +51,7 @@ const WHS_LAB = (() => {
     const most = kind => { const E1 = []; for (const T of s.trucks) if (T.kind === kind && T.tl.dock != null) E1.push([T.tl.dock, 1], [T.tl.out ?? s.t, -1]); let n = 0, mx = 0; for (const [, d] of E1.sort((a, b) => a[0] - b[0] || a[1] - b[1])) mx = Math.max(mx, n += d); return mx; };
     return { doorsIn: most('in'), doorsOut: most('out'), yarded: s.trucks.filter(T => T.tl.yardIn != null).length, stock: s.plan.skus.reduce((a, x) => a + x.stock, 0), positions: s.G.stats.positions, ...(job.slots ? { slots: slotMoves(s) } : {}), onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
       util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
-      lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, k, m };
+      lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, rates: E.rates(s), k, m };
   }
   // today's pick faces against the ones worked out from past orders: what moves, how far, and what each move is worth
   function slotMoves(s) {

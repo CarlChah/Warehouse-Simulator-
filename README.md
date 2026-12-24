@@ -33,9 +33,24 @@ The **Improve** tab runs your days as they are, then the same days with four pic
 
 On the sample data, 26 people ship 76% of the orders on time today, and it would take 29 to reach 99% by working the same way. With wave picking, the shortest walking route and 311 products moved to better places, 24 people do it, for 8% less a day than today.
 
-The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a one-page report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
+The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a two-page report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
 
 It opens with generated sample data for a generic consumer-goods distributor. Results are model estimates for comparing options, not quotes or achieved savings.
+
+## Is it realistic?
+
+People, trucks and pallets move on the floor twice a second, and the time for each task can be changed. The **Is this realistic?** button runs the whole day of your setup and puts it next to published figures. The sample day:
+
+| | This day | Published | Source |
+|---|---|---|---|
+| Cases a picker picks an hour, while on a trip | 122 | 100 to 175 | [Lucas Systems](https://www.lucasware.com/warehouse-order-picking-introduction/what-is-case-picking/), [Carter & Burgess](https://www.cisco-eagle.com/blog/2014/02/12/quick-guide-to-order-picking-methods-productivity), [ASCM](https://www.optioryx.com/blog/improving-warehouse-picking-performance) |
+| Picking time spent travelling | 42% | 50 to 55% | [Bartholdi and Hackman](https://www.informs-sim.org/wsc17papers/includes/files/263.pdf), [Axioms 2023](https://www.optioryx.com/blog/improving-warehouse-picking-performance) |
+| Pallets a reach truck moves an hour | 34 | about 32 | [Carter & Burgess](https://www.cisco-eagle.com/blog/2014/02/12/quick-guide-to-order-picking-methods-productivity) |
+| Loads a stretch wrapper turns out an hour | 24 | 20 to 25 | [Uline](https://www.uline.com/Product/Detail/H-1675/Stretch-Wrap-Machines/Uline-Semi-Automatic-Stretch-Wrap-Machine), [Lantech](https://www.lantech.com/product/q250/) |
+| Dock to stock | 0.9 h | under 3.1 h at the best sites | [WERC 2026](https://www.yale.com/4a4034/globalassets/coms/yale/north-america/documents/white-papers/yal-1558_werc2026updates_improvingdcmetricswhitepaper.pdf) |
+| Trucks kept over two hours | 0% | 9.9% of stops | [ATRI](https://www.truckinginfo.com/10227983/truck-driver-detention-study-shows-some-improvement) |
+
+Breaks, battery swaps, crowded aisles, empty pick faces and late trucks are part of the day. Damaged goods, inspection holds and missing paperwork are not, which is why pallets reach their racks sooner than at most sites.
 
 ## Your data
 
@@ -66,6 +81,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |
 | `tools/warehouse/src/slot.js` | Slotting: where products are today, and better pick locations worked out from past orders |
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |
+| `tools/warehouse/src/reality.js` | The published warehouse figures, their sources, and how a simulated day compares |
 | `tools/warehouse/src/fit.js` | Sizes a building, doors and crew from the data when the file does not describe the warehouse |
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
 | `tools/warehouse/src/costs.js` | Capital, labor and payback |

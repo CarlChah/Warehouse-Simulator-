@@ -18,7 +18,7 @@
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), CASE = require(SRC + 'case.js'), CO = require(SRC + 'costs.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), CASE = require(SRC + 'case.js'), CO = require(SRC + 'costs.js'), BOOK = require(SRC + 'casebook.js'), XLSX = require(SRC + 'xlsx.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -159,6 +159,14 @@ if (!isMainThread && workerData[0] === 'find') {
     near(at(3).price, 470505 / 425000, 'how much dearer robots may get', 0.001); bad(at(3).pay === 1 && at(3).shifts === 1, 'nothing has to change when they win already'); bad(at(0.5).price === null, 'too late even for free'); bad(at(3, today, gear).price > at(3).price, 'against doing nothing they may cost more');
     // in two steps: the better way earns while the robots are being installed
     const two = CASE.work([today, way, { ...gear, key: 'both', first: { r: way.r, keep: 0, months: 1 } }], A, 40).L[2].m; near(two.line[6], -400000 + 5 / 12 * 68750, 'five months of the better way first'); near(two.line[18] - two.line[6], 258750, 'and then a year of robots');
+    // the workbook: every formula names cells that are there, and holds the number the tool shows
+    {
+      const L = CASE.work([today, more, { ...way, name: 'more' }, { ...gear, key: 'both', first: { r: way.r, keep: 0, months: 0 }, buy: { total: 400000, rows: [{ label: 'Robots', qty: 4, total: 380000 }, { label: 'Trucks', qty: 0, total: 20000 }] } }], A, 40), S = BOOK.sheets({ A, L: L.L, B: L.best, rate: 40 }, { over: 45, about: ['<b>"&'] }), by = Object.fromEntries(S.map(s => [s.name, s])); let n = 0;
+      const names = L.L.map((o, i) => by.Options.rows[i][0]); bad(new Set(names).size === names.length, 'two options with one name would share their equipment');
+      for (const s of S) { bad(s.widths.length === s.headers.length, s.name + ' has a width for each column'); for (const r of s.rows) for (const c of r) if (c && c.f) { n++; bad(!/undefined|NaN/.test(c.f) && (c.v === 'never' || isFinite(c.v)), `${s.name}: ${c.f} = ${c.v}`); for (const [, , name, c1, r1, c2 = c1, r2 = r1] of c.f.matchAll(/(?:('?)([A-Z][A-Za-z ]+)\1!)?\$?([A-Z])\$?(\d+)(?::\$?([A-Z])\$?(\d+))?/g)) for (const [col, row] of [[c1, r1], [c2, r2]]) { const t = by[name || s.name]; bad(t && col.charCodeAt(0) - 65 < t.headers.length && +row >= 2 && +row <= t.rows.length + 1, `${s.name}: ${c.f} points outside ${name || s.name}`); } } }
+      L.L.forEach((o, i) => { const d = by.Decision.rows[i]; near(d[3].v, o.m.spent, 'to start in the workbook', 0.01); if (i) { near(d[6].v, o.m.gain, 'gain in the workbook', 0.01); bad(d[7].v === (o.m.pay ?? 'never'), 'payback in the workbook'); } });
+      const back = await XLSX.read((await XLSX.save(S)).buffer); bad(back.Decision.rows.length === 4 && back['Read me'].rows[0]['The business case, with its formulas'] === '<b>"&' && back['Month by month'].rows.length === 241 && back.Decision.rows[3]['To start'] === 400000, 'the workbook reads back'); bad(n > 700, `${n} formulas`);
+    }
     const none = CASE.work([today, opt('a', day(0.9, 12, 2400)), opt('b', day(0.95, 14, 2800))], A, 40); bad(none.best.key === 'b', 'when nothing reaches the goal, the one that comes closest');
     const T = CASE.test([today, more, way, gear], A, 40, 'robots'); bad(T.length === CASE.WHAT_IFS.length && T.every(t => t.best && (t.pay === null || t.pay >= 0)), 'every what-if has an answer'); bad(T[3].pay > m('robots').pay + 0.4 && T[2].pay > m('robots').pay, 'later and dearer both take longer');
     // only what is missing is bought; a dearer kind counts for the difference, and what is no longer needed is not money back

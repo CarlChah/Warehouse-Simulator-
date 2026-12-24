@@ -370,7 +370,7 @@ const WHS_SIMDATA = (() => {
     if (!skus.some(s => s.d > 0)) { R.error('no-demand', `No SKU in ${sheetName} has any cases per day, so there is nothing to pick.`, 'Fill in Cases per day and Order lines per day, or add an Orders sheet.', sheetName); return null; }
     if (skus.length > 6000) { R.warn('too-many', `${sheetName} has ${skus.length.toLocaleString('en-US')} SKUs; the simulator keeps the 6,000 with the most order lines.`, 'Remove inactive SKUs to model them all.', sheetName); skus.sort((a, b) => b.l - a.l); skus.length = 6000; }
     const est = skus.filter(s => s.stock === null);
-    for (const s of est) s.stock = Math.max(1, Math.round(s.d * 10 / s.cpp));
+    for (const s of est) s.stock = Math.max(1, Math.round(s.d * 10 / s.cpp), s.most ? Math.ceil(s.most / s.cpp - 1e-6) + 2 : 0);   // what left on one day was there that morning, next to the pallets at the pick faces
     if (est.length && hasStock && est.length < skus.length) R.warn('stock', `${sheetName}: ${est.length} SKU${est.length > 1 ? 's have' : ' has'} no Pallets in stock; about 10 days of supply was used.`, 'Fill in average pallets on hand for a truer storage picture.', sheetName);
     else if (est.length) R.note(`${sheetName}: no "Pallets in stock" column, so stock is about 10 days of supply per SKU.`);
     return skus;
@@ -423,6 +423,7 @@ const WHS_SIMDATA = (() => {
     if (list.length < had) R.warn('o-days', `${name} covers ${had} days; the latest ${list.length} were kept.`, 'Two to eight weeks is plenty.', name);
     if (added.length && added.length < skus.length) R.warn('o-sku', `${name}: ${added.length.toLocaleString('en-US')} SKU${added.length > 1 ? 's' : ''} not in Products ${added.length > 1 ? 'were' : 'was'} added at ${typical} cases per pallet (${added.slice(0, 4).join(', ')}${added.length > 4 ? '…' : ''}).`, 'Add them to Products with their own cases per pallet.', name);
     if (lostCar.size) R.warn('o-car', `${name}: ${lostCar.size} carrier name${lostCar.size > 1 ? 's' : ''} not in Carriers (${[...lostCar.keys()].slice(0, 4).join(', ')}${lostCar.size > 4 ? '…' : ''}); those orders were shared out over the departures.`, 'Spell them as in the Carriers sheet.', name);
+    for (const D of list) { const out = new Map(); for (const o of D.m.values()) for (const [i, c] of o.l) out.set(i, (out.get(i) || 0) + c); for (const [i, c] of out) skus[i].most = Math.max(skus[i].most || 0, c); }
     // products with no demand of their own get it from the days kept
     const D = new Float64Array(skus.length), L = new Float64Array(skus.length); for (const d of list) for (const o of d.m.values()) for (const [i, c] of o.l) { D[i] += c; L[i]++; }
     const nO = list.reduce((a, d) => a + d.m.size, 0), size = list.reduce((a, d) => a + d.cases, 0) / Math.max(1, nO);

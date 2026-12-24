@@ -48,7 +48,9 @@ const WHS_FIT = (() => {
       const full = k => U(k) / (k.role === 'wrapper' ? 0.65 : BUSY); for (const k of K) next[k.key] = clamp(Math.ceil(set[k.key] * full(k) - 0.15), Math.max(k.min, floor[k.key] || 0), k.max);
       if (short) {
         const at = r.onTime < target - 1e-9 ? null : r.lateOut ? ['shipper', 'wrapper'] : ['receiver', 'forklift'], hot = K.filter(k => (!at || at.includes(k.role)) && set[k.key] < k.max).sort((a, b) => full(b) - full(a))[0];
-        if (hot) next[hot.key] = floor[hot.key] = clamp(Math.max(next[hot.key], set[hot.key] + Math.max(1, Math.round(0.08 * set[hot.key]))), hot.min, hot.max);
+        // nobody is much over the planned share of the day, and orders still miss their truck: many trucks leave at the same time, so everyone with a hand in it gets one more
+        if (!at && K.every(k => full(k) < 1.1)) for (const k of K) { if (full(k) > 0.5) next[k.key] = floor[k.key] = clamp(set[k.key] + Math.max(1, Math.round(0.08 * set[k.key])), k.min, k.max); }
+        else if (hot) next[hot.key] = floor[hot.key] = clamp(Math.max(next[hot.key], set[hot.key] + Math.max(1, Math.round(0.08 * set[hot.key]))), hot.min, hot.max);
       }
       next.nOut = keep('nOut', r.doorsOut >= set.nOut && r.lateOut > 0 ? set.nOut + 1 : Math.min(set.nOut, r.doorsOut + 1)); next.nIn = keep('nIn', r.yarded > 1 && r.wait > 30 ? set.nIn + 1 : Math.min(set.nIn, r.doorsIn + 1));
       if (!short && Math.abs(size(next) - size(set)) <= Math.max(1, 0.03 * size(set))) break;   // near enough: another day would change one person

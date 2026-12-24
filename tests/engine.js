@@ -6,6 +6,7 @@
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
    profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
    fit      a file that does not describe the warehouse gets a building, doors and a crew that hold its stock and ship on time
+   small    a small site never gets an answer that is worse than what it does today
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
@@ -140,6 +141,14 @@ if (!isMainThread && workerData[0] === 'find') {
     }
     const huge = { ...DATA, skus: DATA.skus.map(s => ({ ...s, stock: s.stock * 40 })) }; bad(!FIT.building(FIT.need(E.makePlan(5, huge, { ...D, sf: 1 }), huge), D).held, 'stock for several buildings was put in one');
     console.log(`ok   fit: ${said.join(', ')}`);
+  }
+  if (on('small')) {
+    // a stock room with one person in every role that already ships everything: no what-if may answer with more people or a dearer day
+    const R = E.R32(8), rows = ['Order,Item,Qty,Ship Date,Carrier']; for (let d = 2; d < 7; d++) for (let i = 0; i < 60; i++) rows.push(`${d}-${i >> 2},SKU${Math.floor(50 * R() ** 2)},${1 + Math.floor(R() * 8)},2026-11-0${d},C${(i >> 2) % 4}`);
+    const data = SD.parseCsvText(rows.join('\n'), 'small.csv', { data: DATA }).data, job = { ...base({ orderDay: '2026-11-04', width: 250, depth: 180, nIn: 2, nOut: 2, pickers: 2, forklifts: 1, receivers: 1, shippers: 1 }), sf: 1 };
+    const x = await LAB.road({ base: job, target: 0.99, ks: [0, 1], volume: () => 1, autos: {}, run: async (jobs, each) => jobs.map((j, i) => { const r = LAB.run(j, data); if (each) each(i, r); return r; }) }), t = x.today.r, a = x.all.best.all;
+    bad(t.onTime >= 0.99 && x.all.held && a.people <= t.people && a.cost <= t.cost + 1, `small: ${t.people} people for $${Math.round(t.cost)} became ${a.people} for $${Math.round(a.cost)}`); bad(x.slot.r.miles <= t.miles, 'small: the slotting it picked walks further');
+    console.log(`ok   small: ${t.people} people for $${Math.round(t.cost)} a day, ${a.people} for $${Math.round(a.cost)} after the what-ifs`);
   }
   if (on('data')) {
     const X = require(SRC + 'xlsx.js'), plan = E.makePlan(SD.SAMPLE_SEED, DATA, { ...D }), rows = SD.orderRows(DATA, plan), say = (what, r) => bad(r.report.ok, `${what}: ${r.report.errors.map(e => e.text).join(' ')}`);

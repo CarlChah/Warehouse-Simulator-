@@ -14,7 +14,7 @@ const WHS_FIT = (() => {
   // what the data asks for, from one planned day
   function need(plan, data) {
     const Z = SD.season(data.monthly, 'avg'), peak = Z && Z.peakInv ? Z.peakInv : null, stock = data.skus.reduce((a, s) => a + (s.stock || 0), 0) * (peak ? peak.iInv : 1);
-    return { stock: Math.round(stock), peak: peak ? peak.label : null, products: data.skus.filter(s => s.l > 0).length, lines: plan.d.pickLines, palletsIn: plan.d.palletsIn, palletsOut: plan.units.length,
+    return { stock: Math.round(stock), peak: peak ? peak.label : null, products: data.skus.filter(s => s.l > 0).length, lines: plan.d.pickLines, palletsIn: plan.d.palletsIn, palletsOut: plan.outT.reduce((a, t) => a + t.pallets, 0), trip: plan.small ? clamp(Math.round(24 * plan.orders.length / Math.max(1, plan.d.pickLines)), 4, 36) : null,
       doorsIn: most(plan.inT.map(t => [t.appt, t.appt + 900 + t.pallets.length * 130])), doorsOut: most(plan.outT.filter(t => t.pallets).map(t => [t.appt, t.depart])) };
   }
   // the smallest building with a pick face for every product and room for the highest stock; w: what need() found
@@ -34,7 +34,7 @@ const WHS_FIT = (() => {
   }
   /* o: { base: job, data, target, run(jobs) -> Promise<results>, tell(event), stop() }. Resolves to { set, need, stats, r, held, room }. */
   async function fit(o) {
-    const { base, data, target } = o, plan = E.makePlan(base.seed >>> 0, data, { ...base.set, mult: base.vol || 1, sf: base.sf }), w = need(plan, data), hours = (base.set.shiftEnd - base.set.shiftStart) / 510, B = building(w, { ...base.set, nLanes: Math.min(6, data.carriers.length) });
+    const { data, target } = o, day0 = s => E.makePlan(o.base.seed >>> 0, data, { ...s, mult: o.base.vol || 1, sf: o.base.sf }), w0 = need(day0(o.base.set), data), trip = w0.trip && w0.trip > o.base.set.tripMax ? { tripMax: w0.trip } : {}, base = { ...o.base, set: { ...o.base.set, ...trip } }, w = trip.tripMax ? need(day0(base.set), data) : w0, hours = (base.set.shiftEnd - base.set.shiftStart) / 510, B = building(w, { ...base.set, nLanes: Math.min(6, data.carriers.length) });
     const guess = (k, n) => Math.max(w.lines < 400 ? 1 : 2, keep(k, Math.ceil(n / A_DAY[k] / hours)));
     let set = { ...base.set, ...B.set, mult: 1, wrappers: keep('wrappers', Math.ceil(w.palletsOut / 175 / hours)), pickers: guess('pickers', w.lines), forklifts: guess('forklifts', w.palletsIn), receivers: guess('receivers', w.palletsIn), shippers: guess('shippers', w.palletsOut) };
     const tell = e => o.tell && o.tell(e); tell({ type: 'building', need: w, set, stats: B.stats, held: B.held });
@@ -54,7 +54,7 @@ const WHS_FIT = (() => {
       if (!short && Math.abs(size(next) - size(set)) <= Math.max(1, 0.03 * size(set))) break;   // near enough: another day would change one person
       set = next;
     }
-    return best ? { set: { ...B.set, ...Object.fromEntries(['nIn', 'nOut', ...K.map(k => k.key)].map(k => [k, best.set[k]])) }, need: w, stats: B.stats, r: best.r, held: fine(best.r), room: B.held } : null;
+    return best ? { set: { ...B.set, ...trip, ...Object.fromEntries(['nIn', 'nOut', ...K.map(k => k.key)].map(k => [k, best.set[k]])) }, need: w, stats: B.stats, r: best.r, held: fine(best.r), room: B.held } : null;
   }
   return { need, building, fit, FULL };
 })();

@@ -350,7 +350,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     <section data-p="pick" hidden>
       <h5>How orders are picked</h5>
       <div class="scen" id="pickSeg" role="radiogroup" aria-label="Picking method"></div>
-      <div class="f" data-for="batch wave zone"><label for="tripMax">Most orders on one pallet</label><output id="o-tripMax"></output><input type="range" id="tripMax" min="1" max="12" step="1"></div>
+      <div class="f" data-for="batch wave zone"><label for="tripMax">Most orders on one pallet</label><output id="o-tripMax"></output><input type="range" id="tripMax" min="1" max="40" step="1"></div>
       <div class="f" data-for="zone"><label for="zones">Zones</label><output id="o-zones"></output><input type="range" id="zones" min="2" max="8" step="1"></div>
       <div class="f" data-for="wave"><label for="waveMin">Time between waves</label><output id="o-waveMin"></output><input type="range" id="waveMin" min="15" max="240" step="15"></div>
       <div data-for="single batch wave"><h5>Pallet jacks</h5>
@@ -2175,7 +2175,7 @@ async function findBest() {
   const X = app.road = { on: true, halt: false, key: roadKey(), base, target: app.goal, ks: days.ks, done: 0, had: 0, known: !again, of: 200, R: null, opts: [] }; renderFinder(true); if (X.known) await known.load();
   const run = (jobs, each) => pool.run(jobs, (i, r, had) => { X.done++; if (had) X.had++; if (each) each(i, r); paintFinder(); }, { stop: () => X.halt, known: X.known });
   try {
-    X.R = await LAB.road({ base, target: app.goal, ...days, ...roadAutos(), allow: app.allow, run, stop: () => X.halt, tell: e => {
+    X.R = await LAB.road({ base, target: app.goal, ...days, ...roadAutos(), allow: { ...app.allow, small: app.plan.small }, run, stop: () => X.halt, tell: e => {
       if (e.type === 'plan') { X.opts = e.options; X.of = e.runs + 120; } else if (e.type === 'ranked') Object.assign(X, { pick: e.R.pick, slot: e.R.slot });
       else if (e.type === 'all-tried') F.pts.push(e.c); else if (e.type === 'all-best') F.path.push(e.c); else if (e.type === 'all') { F.R = X.all = e.R.all; F.on = false; } F.n = e.n || F.n; paintFinder(); } });
     if (X.R.stopped && !X.R.all) X.R = null; else X.auto = X.R.auto;
@@ -2328,7 +2328,7 @@ function roomOf(K, o) {
   const S = app.road.room && app.road.room[o.key]; if (!S || S.on) return null; const P = ROOM.filter(m => S.at[m] != null), i = P.findIndex(m => S.at[m] < K.target - 1e-9); if (i <= 0) return i ? Infinity : 0;
   const [a, b] = [P[i - 1], P[i]], [u, v] = [S.at[a], S.at[b]]; return a + (b - a) * (u - K.target) / Math.max(1e-9, u - v);
 }
-const perCase = (K, o) => `$${(o.m.run / Math.max(1, o.r.dayCases * K.A.days * K.A.shifts)).toFixed(2)} a case`;
+const perCase = (K, o) => app.plan.small ? `$${(o.m.run / Math.max(1, o.r.orders * K.A.days * K.A.shifts)).toFixed(2)} an order` : `$${(o.m.run / Math.max(1, o.r.dayCases * K.A.days * K.A.shifts)).toFixed(2)} a case`;
 function roomWords(K) {
   const L = roomFor(K).map(o => [o, roomOf(K, o)]); if (L.some(x => x[1] == null)) return ''; const say = m => m === 0 ? `not even at ${100 * ROOM[0]}%` : m === Infinity ? `past ${100 * ROOM.at(-1)}%` : `up to about ${Math.round(100 * m)}%`, b = L.find(x => x[0] === K.B)[1];
   return `Today's warehouse keeps ${pc1(K.target)} on time ${say(L[0][1])} of the orders of your busiest day${L.length > 1 ? `, ${andList(L.slice(1).map(([o, m]) => `${plainName(o)} ${say(m)}`))}` : ''}. ${b > 1.05 ? 'A new customer has to fit in what is left, or bring its own people along.' : 'There is little left for a new customer, so price one with the people it needs.'}`;
@@ -2414,7 +2414,8 @@ const dockWords = r => [r.lateOut > 0 && 'some trailers leave after their time',
 // the words that open the case: the problem, the answer, and what is not in it
 function caseSay(K) {
   const { T, B, A } = K, t = pc1(K.target), late = Math.round(CASE.lateOf(T.r).orders * A.days * A.shifts), lost = T.m.total - B.m.total, run = T.m.run - B.m.run, problem = T.r.onTime >= K.target - 1e-9 ? `You already ship ${pc1(T.r.onTime)} of orders on time, against a goal of ${t}.${T.held ? '' : ` But ${dockWords(T.r)}.`}` : `You ship ${pc1(T.r.onTime)} of orders on time and need ${t}. About ${fmt(late)} orders a year miss their truck.`;
-  const none = B.key === 'today', sameCrew = Math.round(B.r.people) === Math.round(T.r.people), answer = none ? 'Leave it as it is. Nothing you could buy or change pays for itself within the limit you set.' : lost > 0 ? `${B.name} ${B.held ? `reaches ${pc1(B.r.onTime)}` : `gets closest, with ${pc1(B.r.onTime)},`} with ${sameCrew ? `the same ${Math.round(B.r.people)} people` : `${Math.round(B.r.people)} people instead of ${Math.round(T.r.people)}`}. It takes ${B.m.spent < 0.5 ? 'nothing' : money(B.m.spent)} to start and leaves you ${money(lost)} a year better off.` : `${B.name} reaches ${pc1(B.r.onTime)} with ${sameCrew ? 'the same ' : ''}${Math.round(B.r.people)} people. It costs ${money(-lost)} a year more than it saves in late charges, so the case rests on the customers you keep, which is not counted here.`;
+  const kept = (CASE.lateOf(T.r).orders - CASE.lateOf(B.r).orders) * K.A.days * K.A.shifts, each = kept >= 1 ? -lost / kept : 0;   // what one late order less costs, when the money does not come back
+  const none = B.key === 'today', sameCrew = Math.round(B.r.people) === Math.round(T.r.people), answer = none ? 'Leave it as it is. Nothing you could buy or change pays for itself within the limit you set.' : lost > 0 ? `${B.name} ${B.held ? `reaches ${pc1(B.r.onTime)}` : `gets closest, with ${pc1(B.r.onTime)},`} with ${sameCrew ? `the same ${Math.round(B.r.people)} people` : `${Math.round(B.r.people)} people instead of ${Math.round(T.r.people)}`}. It takes ${B.m.spent < 0.5 ? 'nothing' : money(B.m.spent)} to start and leaves you ${money(lost)} a year better off.` : `${B.name} reaches ${pc1(B.r.onTime)} with ${sameCrew ? 'the same ' : ''}${Math.round(B.r.people)} people. It costs ${money(-lost)} a year more than it saves in late charges, ${each > 0 ? `which is ${each < 100 ? `$${each.toFixed(2)}` : money(each)} for every late order it prevents. It is worth it once a late order costs you more than that in refunds, reshipping or customers who leave` : 'so the case rests on the customers you keep'}. That is not counted here.`;
   return { problem, answer, late, lost, run, lateSaved: T.m.late - B.m.late, none };
 }
 // [what, now, what it would have to be] for the option next in line; each one is enough by itself

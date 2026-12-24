@@ -295,6 +295,18 @@ if (!isMainThread && workerData[0] === 'find') {
     const far = await M.fit({ base: job, want: { cases: 500 }, run }); bad(!far.rows[0].ok && far.rows[0].edge === 'high' && far.paces.paceP === M.MAX, 'match: a rate nobody reaches was not called out'); bad(M.check(0.8, null) === null && M.check(0.8, 0.95).st === 'far' && M.check(0.8, 0.72).st === 'fair', 'match: the check on orders on time');
     console.log(`ok   match: paces found again from the measured rates, ${said.join(' and ')}`);
   }
+  if (on('parcel')) {
+    // an online shop's export: hundreds of orders of an item or two for three carriers. They share pallets and trailers, and the building and crew made for them ship on time under every way of picking
+    const R = E.R32(3), rows = ['Order - Number,Date - Shipped Date,Item - SKU,Item - Qty,Carrier - Carrier Selected']; for (let d = 9; d < 14; d++) for (let o = 0; o < 600 + 40 * d; o++) { const c = ['UPS', 'FedEx', 'USPS'][Math.floor(R() * 3)]; for (let l = 1 + Math.floor(R() * R() * 4); l > 0; l--) rows.push(`${d}-${o},11/${d}/2026,B${Math.floor(700 * R() ** 3)},${1 + Math.floor(R() * R() * 3)},${c}`); }
+    const read = SD.parseCsvText(rows.join('\n'), 'shipstation.csv', { data: DATA }), data = read.data, job = { ...base({ ...(data.set || {}), orderDay: '2026-11-13' }), sf: 1 }, P = E.makePlan(5, data, job.set); bad(JSON.stringify(read.report).includes('look like parcels'), 'parcel: nobody said that packing is left out');
+    bad(P.small && P.outT.length === 3 && P.outT.every(T => T.pallets > 2 && T.pallets < 20), `parcel: ${P.outT.length} trailers of ${P.outT.map(T => T.pallets).join(', ')} pallets for ${P.orders.length} orders`); bad(!E.makePlan(5, DATA, { ...D }).small, 'the sample is not a parcel site');
+    const x = await FIT.fit({ base: job, data, target: 0.99, run: async jobs => jobs.map(j => LAB.run(j, data)) }), people = x.set.pickers + x.set.forklifts + x.set.receivers + x.set.shippers; bad(x.held && people < 20 && x.set.nOut <= 3, `parcel: ${people} people and ${x.set.nOut} outbound doors, ${(100 * x.r.onTime).toFixed(0)}% on time`);
+    for (const more of [{ pickMethod: 'wave' }, { pickMethod: 'zone' }, { scenario: 'amr' }, { scenario: 'gtp' }]) {
+      const s = LAB.build({ ...job, set: { ...job.set, ...x.set, pickers: x.set.pickers + 3, ...more } }, data); while (!s.ended) s.step(0.5); const what = 'parcel ' + Object.values(more)[0], out = s.trucks.concat(s.plan.outT).length;
+      bad(E.summary(s).onTime > 0.97, `${what}: ${(100 * E.summary(s).onTime).toFixed(1)}% on time`); bad(s.k.loaded >= 3 && s.k.loaded < 60, `${what}: ${s.k.loaded} pallets loaded`); bad(s.units.every(u => ['loaded', 'held', 'late', 'wrapq', 'picking', 'ready', 'wait'].includes(u.status)), `${what}: a parcel got lost`);
+    }
+    console.log(`ok   parcel: ${P.orders.length} orders on ${P.outT.reduce((a, T) => a + T.pallets, 0)} pallets, ${people} people and ${x.set.nOut} outbound door${x.set.nOut > 1 ? 's' : ''}`);
+  }
   if (on('small')) {
     // a stock room with one person in every role that already ships everything: no what-if may answer with more people or a dearer day
     const R = E.R32(8), rows = ['Order,Item,Qty,Ship Date,Carrier']; for (let d = 2; d < 7; d++) for (let i = 0; i < 60; i++) rows.push(`${d}-${i >> 2},SKU${Math.floor(50 * R() ** 2)},${1 + Math.floor(R() * 8)},2026-11-0${d},C${(i >> 2) % 4}`);

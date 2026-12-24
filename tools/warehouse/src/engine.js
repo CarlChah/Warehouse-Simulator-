@@ -10,6 +10,8 @@ const WHS_ENGINE = (() => {
   const R32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const gauss = R => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  // Orders of less than 8 cases on average travel like parcels: they share a pallet for their carrier, up to 40 cases or 60 parcels, and it is only wrapped once it is full or has to go
+  const SMALL = 8, FULL_CASES = 40, FULL_PARCELS = 60;
   const pad2 = n => String(n).padStart(2, '0');
   const cumW = arr => { const c = new Float64Array(arr.length); let s = 0; arr.forEach((w, i) => { s += w; c[i] = s; }); return c; };
   const pickCum = (R, c) => { const r = R() * c[c.length - 1]; let lo = 0, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < r) lo = m + 1; else hi = m; } return lo; };
@@ -157,14 +159,16 @@ const WHS_ENGINE = (() => {
         }
       }
     }
+    // the pallets an order takes on a trailer: one for each of its units, or its share of one when parcels travel together
+    const small = units.length > 0 && units.reduce((a, u) => a + u.cases, 0) / units.length < SMALL, w = small ? o => o.units.reduce((a, i) => a + (units[i].cases > 24 ? 1 : Math.max(units[i].cases / FULL_CASES, 1 / FULL_PARCELS)), 0) : o => o.units.length;
     // outbound: one trailer holds maxOut pallets; a departure with more gets another trailer on the same cut-off
     const cap = clamp(set.maxOut || 26, 6, 30), byCar = carriers.map(() => []);
     for (const o of orders) byCar[o.carrier].push(o);
     for (const c of carriers.slice()) {
-      const os = byCar[c.id], n = os.reduce((a, o) => a + o.units.length, 0); if (n <= cap) continue;
+      const os = byCar[c.id], n = Math.ceil(os.reduce((a, o) => a + w(o), 0) - 1e-6); if (n <= cap) continue;
       const k = Math.ceil(n / cap), per = n / k; let acc = 0;
       const extra = []; for (let j = 1; j < k; j++) { const x = { ...c, id: carriers.length, name: `${c.name} · trailer ${j + 1}`, short: `${c.short.slice(0, 9)} #${j + 1}`, color: c.color, lane: (c.lane + j) % nL, w: 0, extraOf: c.id }; carriers.push(x); extra.push(x); }
-      for (const o of os) { const j = Math.min(k - 1, Math.floor(acc / per)); acc += o.units.length; if (j > 0) { o.carrier = extra[j - 1].id; for (const ui of o.units) units[ui].carrier = o.carrier; } }
+      for (const o of os) { const j = Math.min(k - 1, Math.floor(acc / per)); acc += w(o); if (j > 0) { o.carrier = extra[j - 1].id; for (const ui of o.units) units[ui].carrier = o.carrier; } }
     }
     // inbound: the appointments, plus extra trucks when the day's pallets do not fit
     const palletsIn = Math.max(1, Math.round(skus.reduce((a, s) => a + s.v / s.cpp, 0) * sf.in / Math.max(0.05, sf.out)));
@@ -185,8 +189,9 @@ const WHS_ENGINE = (() => {
       const pallets = []; for (let q = 0; q < L.n; q++) pallets.push(pickCum(R, palCum));
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
-    const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: units.filter(u => u.carrier === c.id).length, carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, inT, outT, cases: totCases };
+    const load = carriers.map(() => []); for (const o of orders) load[o.carrier].push(o);
+    const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: Math.ceil(load[k].reduce((a, o) => a + w(o), 0) - 1e-6), carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
+    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, small, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -1016,7 +1021,7 @@ const WHS_ENGINE = (() => {
     // pick up to `pals` pallets for the most urgent truck; small orders share a pallet, choosing those that add the fewest aisles
     makeTrip(pool, pals = 1) {
       if (!pool.length) return null;
-      const C = this.carriers, o = this.ops, single = o.pickMethod === 'single', max = single ? 1 : clamp(o.tripMax, 1, 12), trip = [];
+      const C = this.carriers, o = this.ops, single = o.pickMethod === 'single', max = single ? 1 : clamp(o.tripMax, 1, 40), trip = [];
       pool.sort((x, y) => (y.rush ? 1 : 0) - (x.rush ? 1 : 0) || C[x.carrier].depart - C[y.carrier].depart || x.release - y.release || x.i - y.i);
       const near = pool.filter(u => u.carrier === pool[0].carrier), seen = new Set();
       const extra = (u, as) => { let n = 0; for (const x of this.unitAisles(u)) if (!as.has(x)) n++; return n; };
@@ -1093,11 +1098,18 @@ const WHS_ENGINE = (() => {
       const steps = [{ t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' }];
       for (const [k, pal] of pals.entries()) {
         let spot = null;
-        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const op = this.openPal(pal); if (op) { op.join = (op.join || 0) + 1; op.p.cases += pal.cases; op.p.units.push(...pal.units); spot = op; a.qAt = null; return true; } const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
-          { t: 'work', dur: this.std.set, label: 'Drop the pallet for wrapping', done: () => { spot.p = pal; spot.res = false; pal.qt = this.t; pal.pair = null; a.carry = pals[k + 1] || null; pal.units.forEach(u => { u.status = 'wrapq'; }); this.wrapQ.push(spot); this.k.lastPick = this.t; } });
+          { t: 'work', dur: this.std.set, label: 'Drop the pallet for wrapping', done: () => { if (spot.p) spot.join--; else { spot.p = pal; spot.res = false; pal.qt = this.t; pal.pair = null; this.wrapQ.push(spot); } a.carry = pals[k + 1] || null; pal.units.forEach(u => { u.status = 'wrapq'; }); this.k.lastPick = this.t; } });
       }
       return steps;
+    }
+    // parcels: the carrier's pallet in the wrap queue that still has room for these
+    openPal(pal) { return this.plan.small && pal.cases <= 24 ? this.wrapQ.find(s => s.p.carrier === pal.carrier && !s.p.full && s.p.cases + pal.cases <= FULL_CASES && s.p.units.length + pal.units.length <= FULL_PARCELS) : null; }
+    // and whether a pallet can be wrapped: nobody is putting parcels on it, and it is full, the last of its trailer, due soon, or in the way
+    closed(s) {
+      if (!this.plan.small) return true; if (s.join) return false; const p = s.p, c = this.carriers[p.carrier];
+      return p.full || p.cases >= 0.8 * FULL_CASES || p.units.length >= 0.8 * FULL_PARCELS || c.depart - this.t < 45 * 60 || !this.wrapSpots.some(x => !x.p && !x.res) || !this.units.some(u => u.carrier === p.carrier && (u.status === 'wait' || u.status === 'ready' || u.status === 'picking'));
     }
     ready() { return this.units.filter(u => u.status === 'ready' && !u.full); }
     newPallets(trip) { const pals = trip.map(units => ({ kind: 'out', carrier: units[0].carrier, units, cases: 0, batch: ++this.seq.batch })); if (pals[1]) pals[0].pair = pals[1]; this.k.trips++; return pals; }
@@ -1170,7 +1182,7 @@ const WHS_ENGINE = (() => {
       const T = soonest(this.trucks, T => this.laneSpots.some(s => s.p && !s.lres && s.p.carrier === T.carrier));
       // wrap the pallet with the earliest cut-off that has somewhere to go: its trailer, its lane or the next-day hold
       const hand = this.wrappers.every(w => w.down), free = this.wrapQ.length && (hand ? this.agents.filter(b => b.handWrap).length < 3 : this.wrappers.some(w => !w.res && !w.down)), buf = this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : this.laneSpots.some(s => !s.p && !s.res), C = this.carriers;
-      const next = free ? this.wrapQ.filter(s => buf || this.carDeparted[s.p.carrier] || (!this.tech.amr && this.dockFor(s.p.carrier))).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || (x.p.qt || 0) - (y.p.qt || 0))[0] : null;
+      const next = free ? this.wrapQ.filter(s => this.closed(s)).filter(s => buf || this.carDeparted[s.p.carrier] || (!this.tech.amr && this.dockFor(s.p.carrier))).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || (x.p.qt || 0) - (y.p.qt || 0))[0] : null;
       const wrapReady = !!next;
       if (T && (T.depart - this.t < 25 * 60 || !wrapReady)) return this.jobLoad(a, T);
       if (wrapReady) return this.jobWrap(a, next);

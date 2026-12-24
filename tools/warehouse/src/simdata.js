@@ -33,7 +33,7 @@ const WHS_SIMDATA = (() => {
     ['lpo', 'Lines per order', 'lines', 1, 60, 30, 'num'],
     ['mult', 'Volume vs your data', 'x', 0.5, 3, 1, 'num'],
     ['pickMethod', 'Picking method', '', null, null, 'batch', 'choice', ['single', 'batch', 'zone', 'wave']],
-    ['tripMax', 'Most orders on one picked pallet', 'orders', 1, 12, 4, 'num'],
+    ['tripMax', 'Most orders on one picked pallet', 'orders', 1, 40, 4, 'num'],
     ['palTrip', 'Pallets per pick trip', 'pallets', 1, 2, 1, 'num'],
     ['zones', 'Pick zones (zone picking)', 'zones', 2, 8, 3, 'num'],
     ['waveMin', 'Time between waves (wave picking)', 'min', 15, 240, 90, 'num'],
@@ -425,6 +425,8 @@ const WHS_SIMDATA = (() => {
     if (lostCar.size) R.warn('o-car', `${name}: ${lostCar.size} carrier name${lostCar.size > 1 ? 's' : ''} not in Carriers (${[...lostCar.keys()].slice(0, 4).join(', ')}${lostCar.size > 4 ? '…' : ''}); those orders were shared out over the departures.`, 'Spell them as in the Carriers sheet.', name);
     // products with no demand of their own get it from the days kept
     const D = new Float64Array(skus.length), L = new Float64Array(skus.length); for (const d of list) for (const o of d.m.values()) for (const [i, c] of o.l) { D[i] += c; L[i]++; }
+    const nO = list.reduce((a, d) => a + d.m.size, 0), size = list.reduce((a, d) => a + d.cases, 0) / Math.max(1, nO);
+    if (size < 2 && nO / list.length >= 40) R.warn('o-small', `${name}: these look like parcels, ${size < 0.1 ? 'under 0.1' : size.toFixed(1)} cases an order. Parcels for the same carrier share a pallet, up to 60 on one.`, 'Packing stations and labels are not simulated, so plan the packers on top.', name);
     const n = list.length; let filled = 0; skus.forEach((s, i) => { if (!s.open) return; s.d = +(D[i] / n).toFixed(4); s.l = +(L[i] / n).toFixed(4); if (s.guess && s.l > 0 && s.d / s.l >= 0.75 * s.cpp) s.ptype = 'pallet'; filled++; delete s.open; delete s.guess; });
     if (filled) R.note(`Cases and lines per day of ${filled.toLocaleString('en-US')} product${filled > 1 ? 's' : ''} were worked out from ${n} day${n > 1 ? 's' : ''} of orders.`);
     return { skus: skus.slice(), days: list.map(d => ({ date: d.date, cases: Math.round(d.cases), lines: d.lines, orders: [...d.m.values()].map(o => ({ id: o.id, rel: o.rel, car: o.car, lines: [...o.l] })) })) };

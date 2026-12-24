@@ -119,6 +119,8 @@ The columns are found by name and checked by what is in them. An export of order
 | Monthly | month | month, outbound cases | lines, inbound pallets, stock, working days |
 | Settings | setting | setting, value | |
 
+Orders of an item or two, as an online shop ships them, are treated as parcels: those for one carrier share a pallet and a trailer, and the case shows the cost per order. Packing stations and labels are not simulated, so the packers come on top; the page says so.
+
 With an Orders sheet, cases and lines per day can stay blank: they are worked out from the orders. Two separate files work too: load the orders first, then your item list. On time is measured against the cut-off of each departure; when the file does not hold those times, the page says so and you type them in. Returns, blank rows and unknown items are skipped or filled in, and listed.
 
 ## Your building, from a drawing

@@ -49,6 +49,7 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .sc{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 7px 7px;display:flex;flex-direction:column;gap:3px;text-align:left;color:var(--muted)}
 .sc svg{width:100%;height:auto;display:block;border-radius:4px;background:#0e0f11}
 .sc b{font:600 13px var(--body);color:var(--ink)}.sc span{font:500 11px/1.25 var(--body)}.sc em{font:500 10.5px var(--mono);font-style:normal;color:var(--ink2)}
+.mixrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.db .mixrow{grid-template-columns:1fr;margin-top:10px}.mixrow+.hint{margin-top:7px}.mixrow input{all:unset;box-sizing:border-box;width:46px;text-align:center;font:600 16px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);padding:6px 0;border-radius:6px;-moz-appearance:textfield}.mixrow input:focus{outline:2px solid var(--acc)}.mixrow input::-webkit-inner-spin-button{appearance:none;margin:0}
 .sc:hover{border-color:var(--line2)}.sc[aria-checked=true]{border-color:var(--acc);background:rgba(75,146,241,.1)}
 .scen+.f,.scen+.hint{margin-top:10px}.db h5{margin:16px 0 7px;font:600 13px var(--body);color:var(--ink)}.db h5:first-child{margin-top:0}.db h5 small{font-weight:500;color:var(--muted);margin-left:6px}
 .scen.three{grid-template-columns:repeat(3,1fr)}.sc.dim{opacity:.5}
@@ -279,7 +280,8 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     <section data-p="storage">
       <p class="hint first">How pallets are stored. Every change replays the day straight away.</p>
       <div class="scen" id="scen" role="radiogroup" aria-label="Storage layout"></div>
-      <div class="f" id="shareBox"><label for="share" id="shareL"></label><output id="o-share"></output><input type="range" id="share" min="10" max="90" step="5"></div>
+      <div class="f" id="shareBox"><label for="share">Rows that are 3-4 deep push-back</label><output id="o-share"></output><input type="range" id="share" min="10" max="60" step="5"></div>
+      <div id="mixBox" hidden></div>
       <p class="hint" id="shareHint"></p>
       <div class="fit" id="fit"></div>
       <p class="hint" id="fitHint"></p>
@@ -424,7 +426,7 @@ const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: r
 const SCEN = [
   { k: 'single', name: 'Single-deep', sub: 'Every pallet reachable; most pick faces' },
   { k: 'double', name: 'Double-deep', sub: 'Two deep, fewer aisles; honeycomb moves' },
-  { k: 'mixed', name: 'Mixed', sub: 'Singles for picking, doubles for reserve' },
+  { k: 'rows', name: 'Your own mix', sub: 'You choose how many rows of each' },
   { k: 'dense', name: 'High density', sub: 'Adds 3- and 4-deep push-back lanes' },
 ];
 const app = {
@@ -502,13 +504,13 @@ function asrsSize(st) {   // an AS/RS is bought once, so it is sized for the yea
 }
 let restartT = 0;
 // the layout is remembered in this browser for the next visit
-const LAYOUT_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
+const LAYOUT_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut'];
 function saveLayout() { if (EMBED) return; try { localStorage.setItem('whs.layout', JSON.stringify({ v: 2, ...Object.fromEntries(LAYOUT_KEYS.map(k => [k, app.set[k]])), nLanes: nLanes(), at: Date.now() })); } catch (e) {} }
 const replay = (tech = true) => { saveLayout(); clearTimeout(restartT); restartT = setTimeout(() => { restart(false); if (tech) renderTech(); }, 120); };
 
 /* ================= step 1: storage layout ================= */
 function scenSvg(k) {
-  const types = SITE.rowTypes({ ...app.set, scenario: k }, 12), D = SITE.DEPTH, aw = 4.2;
+  const types = SITE.rowTypes({ ...layoutSet(), scenario: k }, 12), D = SITE.DEPTH, aw = 4.2;
   let w = 0; types.forEach((t, j) => { if (j > 0) w += j % 2 ? aw : 0.3; w += D[t]; });
   const s = 58 / w; let x = 1, h = '';
   const col = { S: '#8fb8f0', D: '#4b92f1', T: '#2f6fd1', Q: '#2558a8' };
@@ -564,17 +566,24 @@ function setSeason(k) { app.basis = 'day'; if (k === 'real') { if (!realDay()) s
 $('#sbars').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setSeason(b.dataset.m); });
 $('#sbars').addEventListener('keydown', e => { const Z = seasonNow(); if (!Z || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); const i = Math.max(0, Z.months.indexOf(Z.sel)), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + Z.months.length) % Z.months.length; setSeason(Z.months[j].key); $(`#sbars button[data-m="${Z.months[j].key}"]`).focus(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeason(b.dataset.s); });
+/* the person's own mix: how many single-deep and how many double-deep rows. In a full building one kind makes room for the other. */
+function mixHtml(id) {
+  const o = SITE.fitRows(layoutSet()), n = (v, w) => `${v} ${w} row${v === 1 ? '' : 's'}`;
+  const one = (k, l) => `<div class="cstep"><label for="${id}-${k}">${l}</label><div><button type="button" data-g="rows" data-k="${k}" data-d="-1" aria-label="One ${l.toLowerCase().slice(0, -1)} less" ${o[k] < 1 ? 'disabled' : ''}>−</button><input type="number" inputmode="numeric" min="0" max="120" id="${id}-${k}" data-rows="${k}" value="${o[k]}"><button type="button" data-g="rows" data-k="${k}" data-d="1" aria-label="One ${l.toLowerCase().slice(0, -1)} more">+</button></div></div>`;
+  return `<div class="mixrow">${one('rowsS', 'Single-deep rows')}${one('rowsD', 'Double-deep rows')}</div><p class="hint">${o.cut ? `<b class="bad">Only ${o.rowsS + o.rowsD} of your ${o.rowsS + o.rowsD + o.cut} rows fit in this building.</b> ` : ''}${o.moreS ? `${o.free} ft of the width is free: room for ${n(o.moreS, 'single-deep')}${o.moreD ? ` or ${n(o.moreD, 'double-deep')}` : ''} more.` : 'The racks fill the building. One more row of one kind takes the place of the other kind.'}</p>`;
+}
+// keep: which of the two was just set; without it the choice only becomes the person's own mix, starting at half and half
+function setRows(keep, n) { const s = layoutSet(); if (keep) s[keep] = n; const o = SITE.fitRows(s, keep && keep.slice(-1)); app.set.scenario = 'rows'; app.set.rowsS = o.rowsS; app.set.rowsD = o.rowsD; }
+const pickScen = k => { if (k === 'rows') setRows(); else app.set.scenario = k; };
+const scenWords = s => { if (s.scenario !== 'rows') return SCEN.find(x => x.k === s.scenario).name; const o = SITE.fitRows({ ...layoutSet(), ...s }); return `${o.rowsS} single-deep and ${o.rowsD} double-deep rows`; };
 function scenStats(k) { const G = SITE.build({ ...layoutSet(), scenario: k }); return G.stats; }
 function renderScen() {
   const el = $('#scen');
   el.innerHTML = SCEN.map(s => { const st = scenStats(s.k); return `<button type="button" class="sc" role="radio" aria-checked="${app.set.scenario === s.k}" data-k="${s.k}">${scenSvg(s.k)}<b>${s.name}</b><span>${s.sub}</span><em>${fmt(st.positions)} positions · ${fmt(st.faces)} faces</em></button>`; }).join('');
   const sc = app.set.scenario, box = $('#shareBox');
-  box.hidden = !(sc === 'mixed' || sc === 'dense');
-  const key = sc === 'dense' ? 'deepShare' : 'ddShare', sl = $('#share');
-  sl.min = sc === 'dense' ? 10 : 10; sl.max = sc === 'dense' ? 60 : 90; sl.value = app.set[key];
-  $('#shareL').textContent = sc === 'dense' ? 'Rows that are 3-4 deep push-back' : 'Rows that are double-deep';
-  $('#o-share').textContent = app.set[key] + '%';
-  $('#shareHint').innerHTML = sc === 'mixed' ? 'Double-deep rows sit on the receiving side; single-deep pick rows sit near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
+  box.hidden = sc !== 'dense'; $('#share').value = app.set.deepShare; $('#o-share').textContent = app.set.deepShare + '%';
+  $('#mixBox').hidden = sc !== 'rows'; $('#mixBox').innerHTML = sc === 'rows' ? mixHtml('mx') : '';
+  $('#shareHint').innerHTML = sc === 'rows' ? 'Double-deep rows sit on the receiving side, single-deep rows near shipping.' : sc === 'dense' ? 'Push-back lanes hold one SKU each, last in first out. The rest are double-deep, plus a few single-deep rows for the fastest movers.' : '';
 }
 function renderFit() {
   const G = app.Gm, st = G.stats, s = app.man, stock = s.resNeed, full = st.reserve ? stock / st.reserve : 0;
@@ -584,9 +593,14 @@ function renderFit() {
   const peakTxt = pk != null && Z.sel !== Z.peakInv ? ` At the ${Z.peakInv.short} stock peak (${fmt(pk)} pallets): <b class="${pf > 0.9 ? 'bad' : ''}">${pct(pf)} reserve full</b>${pf > 0.9 ? ', past the 90% working limit' : ''}.` : '';
   $('#fitHint').innerHTML = `${st.aisles} aisles · ${types} rows · ${G.levels} levels high.` + peakTxt + (s.unplaced ? ` <b class="bad">${fmt(s.unplaced)} pallets have no position</b>: try a denser layout, a bigger building or a taller clear height.` : s.nResOnly ? ` <b>${fmt(s.nResOnly)} slow SKUs have no pick face</b>, so their picks need reserve drops into the aisle.` : ' Every SKU has a pick face.');
 }
-$('#scen').addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || b.dataset.k === app.set.scenario) return; app.set.scenario = b.dataset.k; renderScen(); replay(); });
-$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const i = SCEN.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; app.set.scenario = SCEN[(i + d + SCEN.length) % SCEN.length].k; renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
-$('#share').addEventListener('input', e => { const k = app.set.scenario === 'dense' ? 'deepShare' : 'ddShare'; app.set[k] = +e.target.value; $('#o-share').textContent = app.set[k] + '%'; replay(); });
+$('#scen').addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || b.dataset.k === app.set.scenario) return; pickScen(b.dataset.k); renderScen(); replay(); });
+$('#scen').addEventListener('keydown', e => { if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); const i = SCEN.findIndex(s => s.k === app.set.scenario), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1; pickScen(SCEN[(i + d + SCEN.length) % SCEN.length].k); renderScen(); $(`.sc[data-k="${app.set.scenario}"]`).focus(); replay(); });
+$('#share').addEventListener('input', e => { app.set.deepShare = +e.target.value; $('#o-share').textContent = app.set.deepShare + '%'; replay(); });
+{
+  const go = (k, n, d) => { setRows(k, n); renderScen(); replay(); const f = $(`#mixBox ${d ? `[data-k="${k}"][data-d="${d}"]:enabled` : `[data-rows="${k}"]`}`); if (f) f.focus({ preventScroll: true }); };
+  $('#mixBox').addEventListener('click', e => { const b = e.target.closest('[data-g=rows]'); if (b) go(b.dataset.k, SITE.fitRows(layoutSet())[b.dataset.k] + +b.dataset.d, b.dataset.d); });
+  $('#mixBox').addEventListener('change', e => { const k = e.target.dataset.rows; if (k) go(k, +e.target.value || 0); });
+}
 $('#share').addEventListener('change', renderScen);
 
 /* ================= step 2: automate ================= */
@@ -1705,7 +1719,7 @@ function simBrief() {
   h += BRIEF.sec('Design basis', BRIEF.basis([
     ['Data', `${app.data.name === 'Sample distributor' ? 'Sample distributor' : app.data.name} · ${fmt(app.data.skus.length)} SKUs`],
     ['History', months],
-    ['Layout', `${sc.name}${app.set.scenario === 'mixed' ? ` · ${app.set.ddShare}% double-deep rows` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
+    ['Layout', `${sc.name}${app.set.scenario === 'rows' ? `: ${scenWords(app.set)}` : app.set.scenario === 'dense' ? ` · ${app.set.deepShare}% push-back rows` : ''}`],
     ['Building', `${fmt(G.W)} × ${fmt(G.H)} ft, ${app.set.clear} ft clear`],
     ['Doors and yard', `${app.set.nIn} inbound, ${app.set.nOut} outbound, ${app.set.stalls} yard stalls, ${app.set.wrappers || 1} stretch wrapper${(app.set.wrappers || 1) > 1 ? 's' : ''}`],
     ['Crew on the floor', [BRIEF.plural(app.set.receivers, 'receiver', 'receivers'), BRIEF.plural(app.set.forklifts, 'driver', 'drivers'), BRIEF.plural(app.set.pickers, 'picker', 'pickers'), BRIEF.plural(app.set.shippers, 'shipper', 'shippers')].join(', ')],
@@ -1815,7 +1829,7 @@ const pool = (() => {
 })();
 
 /* ================= setups: what a person chooses, apart from the day's orders ================= */
-const SETUP_KEYS = ['scenario', 'ddShare', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
+const SETUP_KEYS = ['scenario', 'rowsS', 'rowsD', 'deepShare', 'width', 'depth', 'clear', 'pitch', 'nIn', 'nOut', 'stalls', 'wrappers', 'receivers', 'forklifts', 'pickers', 'shippers', 'shiftStart', 'shiftEnd', 'breaks', 'pickMethod', 'tripMax', 'palTrip', 'zones', 'waveMin', 'route', 'placement', 'putRule', 'battery'];
 const setupNow = () => ({ set: Object.fromEntries(SETUP_KEYS.map(k => [k, app.set[k]])), mode: app.mode, tech: { ...app.tech }, fleet: { ...app.fleet, ...(asrsOn() && app.asrsN ? { cranes: app.asrsN } : {}) } });
 function jobFor(st) {   // a setup on today's orders, as plain data for the background runs
   const t = st.tech, asrs = t.asrs || t.arms, F = st.fleet, deep = st.set.scenario !== 'single';
@@ -1832,13 +1846,13 @@ function useSetup(st, why) {
 const KW = {
   pickers: ['Pickers'], forklifts: ['Reach-truck drivers'], receivers: ['Receivers'], shippers: ['Shippers'], wrappers: ['Stretch wrappers'], palTrip: ['Pallets per trip'], tripMax: ['Orders on one pallet', v => `up to ${v}`], zones: ['Pick zones'], waveMin: ['Time between waves', v => `${v} min`],
   pickMethod: ['Picking', v => PICKS.pickMethod.find(x => x.k === v).name], route: ['Walking route', v => PICKS.route.find(x => x.k === v).name], placement: ['Product placement', v => PICKS.placement.find(x => x.k === v).name], putRule: ['Putaway starts', v => v === 'pallet' ? 'pallet by pallet' : 'after the truck'],
-  battery: ['Truck batteries', v => v === 'lithium' ? 'Lithium' : 'Lead-acid'], scenario: ['Storage', v => SCEN.find(x => x.k === v).name], width: ['Building width', v => v + ' ft'], depth: ['Building depth', v => v + ' ft'], clear: ['Clear height', v => v + ' ft'], pitch: ['Beam spacing', v => v + ' in'], nIn: ['Inbound doors'], nOut: ['Outbound doors'], stalls: ['Yard stalls'],
+  battery: ['Truck batteries', v => v === 'lithium' ? 'Lithium' : 'Lead-acid'], scenario: ['Storage', v => SCEN.find(x => x.k === v).name], rowsS: ['Single-deep rows'], rowsD: ['Double-deep rows'], width: ['Building width', v => v + ' ft'], depth: ['Building depth', v => v + ' ft'], clear: ['Clear height', v => v + ' ft'], pitch: ['Beam spacing', v => v + ' in'], nIn: ['Inbound doors'], nOut: ['Outbound doors'], stalls: ['Yard stalls'],
   shiftStart: ['Shift starts', hhmm], shiftEnd: ['Shift ends', hhmm], breaks: ['Breaks', v => v ? 'yes' : 'no'], cranes: ['AS/RS cranes'], cells: ['Pick stations'], afs: ['Dock forklifts'], amrs: ['Pallet robots'], autoForks: ['Driverless reach trucks'], height: ['AS/RS height', v => v + ' ft'],
 };
 const techWords = A => !A ? 'Manual crew' : A.tech.asrs ? (A.tech.arms ? 'Cranes and robot arms' : 'Cranes and pick stations') : Object.keys(TNAME).filter(k => A.tech[k]).map(k => TNAME[k]).join(', ') || 'Automation, nothing chosen';
 // [label, from, to] for each choice that differs
 function changes(a, b) {
-  const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
+  const out = LAB.diff(a, b, SETUP_KEYS).filter(([k]) => KW[k] && !((k === 'zones' && b.set.pickMethod !== 'zone') || (k === 'waveMin' && b.set.pickMethod !== 'wave') || (k === 'tripMax' && b.set.pickMethod === 'single') || (/^rows/.test(k) && b.set.scenario !== 'rows'))).map(([k, x, y]) => { const [l, f = String] = KW[k]; return [l, f(x), f(y)]; });
   if (a.auto && b.auto && JSON.stringify(a.auto.tech) !== JSON.stringify(b.auto.tech) || !a.auto !== !b.auto) out.unshift(['Work done by', techWords(a.auto), techWords(b.auto)]); return out;
 }
 const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y} picking`, 'Walking route': / path$/.test(y) ? y + ' walking' : y + ' route', 'Truck batteries': y + ' batteries', Storage: y + ' racks', 'Product placement': 'Products ' + y.toLowerCase(), 'Work done by': y })[l] || `${l} ${x} → ${y}`).join(', ') + (L.length > 4 ? ` and ${L.length - 4} more` : '') : 'The same choices as now';
@@ -1849,7 +1863,7 @@ app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
 const FLEET = { cranes: [0, 40], height: [30, 100], cells: [1, 40], afs: [1, 40], amrs: [0, 60], autoForks: [1, 40] };
 function readSetup(st) {
   const from = st && typeof st === 'object' ? st : {}, S = from.set || {}, T = from.tech || {}, F = from.fleet || {}, now = setupNow(), num = (v, lo, hi, or) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : or;
-  const set = Object.fromEntries(SETUP_KEYS.map(k => { const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) ? v : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
+  const set = Object.fromEntries(SETUP_KEYS.map(k => { const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = k === 'scenario' && S[k] === 'mixed' ? 'rows' : S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) ? v : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
   const fleet = Object.fromEntries(Object.entries(FLEET).map(([k, [lo, hi]]) => [k, num(F[k], lo, hi, now.fleet[k])])); for (const k of ['amrsSet', 'cellsSet']) if (F[k] === true) fleet[k] = true;
   return { set, mode: from.mode === 'auto' ? 'auto' : 'manual', tech: Object.fromEntries(Object.keys(now.tech).map(k => [k, T[k] === true])), fleet };
 }
@@ -2106,7 +2120,7 @@ function renderDash(force) {
   }
   // storage
   if (tab === 'storage') h += `<section class="panel"><h4>Storage layouts · your products in this building</h4><p class="lead">Click a row to switch the layout. Denser racking fits more pallets but leaves fewer pick faces, so slow SKUs need reserve drops, and rear pallets need honeycomb moves.</p><div class="tablewrap">${scenTable()}</div>
-    <p class="note">This shift on ${esc(SCEN.find(x => x.k === app.set.scenario).name)}: ${fmt(app.man.k.drops)} reserve drops, ${fmt(app.man.k.honey)} honeycomb moves, picker waits ${((app.man.k.waitDrop + app.man.k.waitRep) / 60).toFixed(0)} min, aisles blocked ${(app.man.k.aisleBlk / 60).toFixed(0)} pallet-minutes.</p></section>`;
+    <p class="note">This shift on ${esc(scenWords(app.set))}: ${fmt(app.man.k.drops)} reserve drops, ${fmt(app.man.k.honey)} honeycomb moves, picker waits ${((app.man.k.waitDrop + app.man.k.waitRep) / 60).toFixed(0)} min, aisles blocked ${(app.man.k.aisleBlk / 60).toFixed(0)} pallet-minutes.</p></section>`;
   // dock and yard
   if (tab === 'dock') h += `<section class="panel"><h4>Dock and yard</h4><p class="lead">${ds.arrived} of ${ds.total} trucks arrived, ${ds.onTime} within 15 minutes of their appointment. ${ds.yarded ? `<b>${ds.yarded} waited in the yard</b>, ${(ds.yw / 60).toFixed(0)} min on average.` : 'None had to wait in the yard.'} Door use: ${ds.doorUse.map(d => `${d.id} ${pct(d.u)}`).join(' · ')}.</p>
     <canvas id="gantt" aria-label="Door and yard schedule"></canvas>
@@ -2117,7 +2131,7 @@ function renderDash(force) {
   ganttDraw(s);
   const ga = $('#goAuto'); if (ga) ga.addEventListener('click', () => { setMode('auto'); openPanel('tech'); renderDash(true); });
   for (const id of ['dSkip', 'dSkip2']) { const b = $('#' + id); if (b) b.addEventListener('click', () => skipToEnd(() => renderDash(true))); }
-  el.querySelectorAll('tr[data-scen]').forEach(tr => tr.addEventListener('click', () => { app.set.scenario = tr.dataset.scen; renderScen(); restart(false); renderTech(); }));
+  el.querySelectorAll('tr[data-scen]').forEach(tr => tr.addEventListener('click', () => { pickScen(tr.dataset.scen); renderScen(); restart(false); renderTech(); }));
   const goMonth = k => { app.basis = 'day'; touch('orderDay'); app.set.orderDay = null; app.set.season = k; renderSeason(); restart(false); renderTech(); };
   el.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => goMonth(b.dataset.season)));
   el.querySelectorAll('tr[data-season-row]').forEach(tr => tr.addEventListener('click', () => goMonth(tr.dataset.seasonRow)));
@@ -2353,7 +2367,7 @@ const IC = p => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" str
 const TNAME = { asrs: 'AS/RS', arms: 'robot arms', af: 'auto forklifts', amr: 'AMRs', ptl: 'pick-to-light', shuttle: 'shuttles' };
 const techOn = () => Object.keys(TNAME).filter(k => app.tech[k] && !techState(k).dis && !(k === 'asrs' && app.tech.arms));
 const PANES = [
-  { k: 'storage', name: 'Storage', ic: IC('<path d="M2.5 2v14M15.5 2v14M2.5 7h13M2.5 13h13M5 4.5h3V7H5zM10 10h3v3h-3z"/>'), v: () => [SCEN.find(x => x.k === app.set.scenario).name, `${fmt((app.Gm || SITE.build(layoutSet())).stats.positions)} pallet positions`] },
+  { k: 'storage', name: 'Storage', ic: IC('<path d="M2.5 2v14M15.5 2v14M2.5 7h13M2.5 13h13M5 4.5h3V7H5zM10 10h3v3h-3z"/>'), v: () => [app.set.scenario === 'rows' ? (o => `${o.rowsS} single, ${o.rowsD} double`)(SITE.fitRows(layoutSet())) : SCEN.find(x => x.k === app.set.scenario).name, `${fmt((app.Gm || SITE.build(layoutSet())).stats.positions)} pallet positions`] },
   { k: 'tech', name: 'Automation', ic: IC('<path d="M3 15h7M6.5 15V9.5L11 5M11 5l3.5 2M11 5l.5-3M14.5 7v3"/><circle cx="6.5" cy="9.5" r="1.3"/><circle cx="11" cy="5" r="1.3"/>'), v: () => app.mode === 'auto' ? ['Automated', techOn().map(k => TNAME[k]).join(', ') || 'nothing chosen yet'] : ['Manual crew', 'click to add robots'] },
   { k: 'building', name: 'Building and dock', ic: IC('<path d="M2 16V6l7-4 7 4v10M5 16V9.5h8V16M5 12.7h8"/>'), v: () => [`${fmt(app.set.width)} × ${fmt(app.set.depth)} ft`, `${app.set.nIn} in, ${app.set.nOut} out doors`] },
   { k: 'crew', name: 'Crew', ic: IC('<circle cx="6.5" cy="5.5" r="2.7"/><path d="M1.5 15.5c0-3 2-5 5-5s5 2 5 5M12 3.2a2.5 2.5 0 0 1 0 4.8M13.5 11c1.9.6 3 2.200 3 4.500"/>'), v: () => [`${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} on the floor`, app.set.absentP > 0 ? `${app.set.absentP}% called in sick` : `${app.set.pickers} pickers, ${app.set.forklifts} drivers`] },
@@ -2395,6 +2409,7 @@ function renderStart() {
       ${opt('src', 'sample', !mine, SAMPLE, `${fmt(SD.sampleData().skus.length)} products, 14 trailers a day. A good way to try it first`)}</div></div>
     <div class="stq" data-st="setup"><div><b>2. Your warehouse today</b><span>As it is now. You try changes later</span></div><div class="stk"><div data-fit>${fitHtml()}</div>
       <div class="opts">${OPSM.map(o => opt('op', o.k, o.on(), o.name, o.sub)).join('')}</div><div class="opts">${SCEN.map(s => opt('sc', s.k, app.set.scenario === s.k, s.name, s.sub, scenSvg(s.k))).join('')}</div>
+      ${app.set.scenario === 'rows' && !auto ? `<div>${mixHtml('ms')}</div>` : ''}
       ${auto ? '' : `<div class="crewrow">${CREW.map(([k, l]) => { const el = $('#' + k), v = app.set[k]; return `<div class="cstep"><span id="cs-${k}">${l}</span><div role="group" aria-labelledby="cs-${k}"><button type="button" data-g="crew" data-k="${k}" data-d="-1" aria-label="One less" ${v <= +el.min ? 'disabled' : ''}>−</button><b aria-live="polite">${v}</b><button type="button" data-g="crew" data-k="${k}" data-d="1" aria-label="One more" ${v >= +el.max ? 'disabled' : ''}>+</button></div></div>`; }).join('')}</div>`}</div></div>
     <div class="stq" data-st="goal"><div><b>3. Your goal</b><span>And the kind of day to run</span></div><div class="goalrow"><div><span class="lb">Orders that must leave on time</span>${goalSeg()}</div><div><span class="lb">Kind of day. ${SITS.find(s => s.k === app.sit).sub}</span><div class="seg" role="group" aria-label="Kind of day">${SITS.map(s => `<button type="button" data-g="sit" data-k="${s.k}" aria-pressed="${app.sit === s.k}" title="${esc(s.sub)}">${s.name}</button>`).join('')}</div></div></div></div>
     <div class="stfoot"><p><b>${fmt((realDay() ? realDay().cases : d.skus.reduce((a, s) => a + s.d, 0) * sf.out) * app.set.mult)}</b> cases to ship, <b>${n}</b> people on the floor, <b>${fmt(G.stats.positions)}</b> pallet positions, <b>${app.set.nIn + app.set.nOut}</b> dock doors</p><button class="btn go" data-a="tune">Fine-tune first</button><button class="btn pri go" data-a="go">Run the day</button></div>`;
@@ -2403,11 +2418,12 @@ function renderStart() {
 function openStart() { app.starting = true; app.bg = 0; setPlay(false); openPanel(null); closePop(); renderStart(); $('#start').hidden = false; $('#stbox [data-a=go]').focus({ preventScroll: true }); }
 function closeStart(panel) { app.starting = false; $('#start').hidden = true; setMode(app.mode); setPlay(!reduceMotion || !panel); if (panel) openPanel(panel); }
 $('#setupBtn').addEventListener('click', openStart);
+$('#start').addEventListener('change', e => { const k = e.target.dataset.rows; if (!k) return; setRows(k, +e.target.value || 0); renderScen(); renderStart(); $(`#stbox [data-rows="${k}"]`).focus({ preventScroll: true }); });
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
   if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
   if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
-  if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { app.set.scenario = k; renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
+  if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { pickScen(k); renderScen(); } else if (g === 'rows') { setRows(k, SITE.fitRows(layoutSet())[k] + +d); renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
   renderStart(); const f = $(`#stbox [data-g="${g}"][data-k="${k}"]${d ? `[data-d="${d}"]:enabled` : ''}`); if (f) f.focus({ preventScroll: true });
 });

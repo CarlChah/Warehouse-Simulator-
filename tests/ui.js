@@ -40,6 +40,11 @@ const CASES = {
     await p.click('#sits [data-k=short]'); assert(await p.evaluate(() => WHS.app.man.agents.filter(a => a.role === 'picker').length) < 20, 'a short crew has fewer people'); await p.click('#sits [data-k=typical]'); assert.strictEqual(await p.evaluate(() => WHS.app.man.agents.filter(a => a.role === 'picker').length), 20);
     await p.keyboard.press('Escape'); assert(!(await p.isVisible('#settings')), 'Escape closes the settings');
     await p.click('#setbar [data-p=storage]'); await p.click('#scen [data-k=dense]'); await p.waitForFunction(() => WHS.app.Gm.stats.rowsQ > 0, null, { timeout: 5000 });
+    // the person's own mix of rows: as asked when they fit, and one kind makes room for the other in a full building
+    const rows = (s, d) => p.waitForFunction(([s, d]) => WHS.app.Gm.stats.rowsS === s && WHS.app.Gm.stats.rowsD === d && !WHS.app.Gm.stats.rowsQ, [s, d], { timeout: 5000 }), set = async (k, n) => { await p.fill(`#mx-${k}`, String(n)); await p.press(`#mx-${k}`, 'Enter'); };
+    await p.click('#scen [data-k=rows]'); await p.waitForFunction(() => { const t = WHS.app.Gm.stats; return t.rowsS === t.rowsD && t.rowsS > 5; }, null, { timeout: 5000 }); await set('rowsD', 6); await set('rowsS', 8); await rows(8, 6);
+    await p.click('#mixBox [data-k=rowsD][data-d="1"]'); await rows(8, 7); assert.match(await p.textContent('#mixBox'), /room for \d+ single-deep rows/); await set('rowsD', 99); await p.waitForFunction(() => !WHS.app.Gm.stats.rowsS && WHS.app.Gm.stats.rowsD > 20, null, { timeout: 5000 }); assert.doesNotMatch(await p.textContent('#mixBox'), /Only/);
+    await set('rowsS', 10); await p.waitForFunction(() => WHS.app.Gm.stats.rowsS === 10 && WHS.app.Gm.stats.rowsD > 10, null, { timeout: 5000 }); assert.match(await p.textContent('#setbar [data-p=storage]'), /10 single, \d+ double/); await p.click('#tabs [data-t=storage]'); assert.match(await p.textContent('#v-dash'), /Your own mix/);
   },
   async picking(p) {
     await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#setbar [data-p=pick]');

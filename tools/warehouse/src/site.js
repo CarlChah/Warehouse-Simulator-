@@ -14,13 +14,27 @@ const WHS_SITE = (() => {
   function rowTypes(set, n) {
     const sc = set.scenario;
     if (sc === 'double') return Array(n).fill('D');
-    if (sc === 'mixed') { const d = clamp(Math.round(n * set.ddShare / 100), 1, n - 1); return Array.from({ length: n }, (_, i) => i < d ? 'D' : 'S'); }
+    if (sc === 'rows') { const o = fitRows(set); return [...Array(o.rowsD).fill('D'), ...Array(o.rowsS).fill('S')]; }
     if (sc === 'dense') {
       const deep = clamp(Math.round(n * set.deepShare / 100), 1, n - 2), rest = n - deep, d = rest - clamp(Math.round(rest * 0.3), 1, rest - 1);
       return Array.from({ length: n }, (_, i) => i < deep ? (i % 2 ? 'T' : 'Q') : i < deep + d ? 'D' : 'S');
     }
     return Array(n).fill('S');
   }
+  // The person's own count of single-deep and double-deep rows (scenario 'rows'), as far as the building has room for them.
+  // Nothing chosen yet: half and half, as many as fit. When they do not fit, the kind that is not named in `keep` gives way first.
+  function fitRows(set, keep) {
+    const room = roomFor(set), wide = (s, d) => { const nA = Math.ceil((s + d) / 2); return s * DEPTH.S + d * DEPTH.D + nA * AISLE + (nA - 1) * FLUE; };
+    let S = clamp(Math.round(set.rowsS || 0), 0, 120), D = clamp(Math.round(set.rowsD || 0), 0, 120);
+    if (S + D < 1) for (let a = 60; a >= 1; a--) { D = S = a; if (wide(S, D) <= room) break; }
+    if (S + D < 2) keep === 'D' || (!keep && D) ? D++ : S++;   // an aisle has racks on both sides
+    const asked = S + D, share = D / asked;
+    while (S + D > 2 && wide(S, D) > room) if (keep ? (keep === 'S' ? D > 0 : S === 0) : D / (S + D) > share || S === 0) D--; else S--;
+    if (!keep) { while (S < Math.round(set.rowsS || 0) && wide(S + 1, D) <= room) S++; while (D < Math.round(set.rowsD || 0) && wide(S, D + 1) <= room) D++; }   // one that still fits after all
+    const more = t => { let n = 0; while (wide(S + (t === 'S' ? n + 1 : 0), D + (t === 'D' ? n + 1 : 0)) <= room) n++; return n; };
+    return { rowsS: S, rowsD: D, cut: asked - S - D, moreS: more('S'), moreD: more('D'), free: Math.max(0, Math.round(room - wide(S, D))) };
+  }
+  const roomFor = set => Math.round(Math.max(set.width, dockNeed(set).need)) - 4;   // the racks keep 2 ft from both side walls
   const rackWidth = (types, nA) => types.reduce((a, t) => a + DEPTH[t], 0) + nA * AISLE + (nA - 1) * FLUE;
 
   // The dock strip: widths of each zone for the door and carrier counts.
@@ -89,8 +103,8 @@ const WHS_SITE = (() => {
   /* ---------- manual layout: rack rows, pick faces and reserve ---------- */
   function build(set) {
     const G = frame(set), NB = G.NB, Lr = G.levels - 1;
-    let nA = 1, types = rowTypes(set, 2);
-    for (let a = 60; a >= 1; a--) { const t = rowTypes(set, 2 * a); if (rackWidth(t, a) <= G.W - 4) { nA = a; types = t; break; } }
+    const own = set.scenario === 'rows' ? fitRows(set) : null; let types = rowTypes(set, 2), nA = own ? Math.ceil(types.length / 2) : 1;
+    if (!own) for (let a = 60; a >= 1; a--) { const t = rowTypes(set, 2 * a); if (rackWidth(t, a) <= G.W - 4) { nA = a; types = t; break; } }
     const wid = rackWidth(types, nA);
     let x = (G.W - wid) / 2;
     const lines = [], aisles = [];
@@ -127,7 +141,7 @@ const WHS_SITE = (() => {
     const faceDepth = pickLocs.reduce((a, l) => a + l.deep, 0);
     const count = t => lines.filter(l => l.type === t).length;
     Object.assign(G, { set: { ...set }, auto: false, lines, aisles, bays, pickLocs, slots, lanes, byAisle, posY, width: wid,
-      stats: { aisles: nA, rows: lines.length, rowsS: count('S'), rowsD: count('D'), rowsT: count('T'), rowsQ: count('Q'), faces: pickLocs.length, reserve: slots.length, positions: slots.length + faceDepth,
+      stats: { aisles: nA, rows: lines.length, rowsS: count('S'), rowsD: count('D'), rowsT: count('T'), rowsQ: count('Q'), faces: pickLocs.length, reserve: slots.length, positions: slots.length + faceDepth, cut: own ? own.cut : 0,
         sqft: G.W * G.H, levels: G.levels, bays: NB } });
     return G;
   }
@@ -188,6 +202,6 @@ const WHS_SITE = (() => {
 
   // Quick numbers for the scenario cards, without building everything twice.
   function preview(set) { const G = set.asrs ? buildAsrs(set) : build(set); return G.stats; }
-  return { build, buildAsrs, grid, preview, rowTypes, dockNeed, levelsFor, DEPTH, DEEP, BAY_W, CELL, RIG, AISLE };
+  return { build, buildAsrs, grid, preview, rowTypes, fitRows, dockNeed, levelsFor, DEPTH, DEEP, BAY_W, CELL, RIG, AISLE };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_SITE;

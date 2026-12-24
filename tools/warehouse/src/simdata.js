@@ -9,8 +9,9 @@ const WHS_SIMDATA = (() => {
   /* ---------- the levers, as they appear in the Settings sheet and on the page ---------- */
   // key, label, unit, min, max, default, kind ('num' | 'pct' | 'time' | 'bool' | 'choice'), choices
   const SETTINGS = [
-    ['scenario', 'Storage layout', '', null, null, 'single', 'choice', ['single', 'double', 'mixed', 'dense']],
-    ['ddShare', 'Double-deep share (mixed layout)', '%', 10, 90, 50, 'pct'],
+    ['scenario', 'Storage layout', '', null, null, 'single', 'choice', ['single', 'double', 'rows', 'dense']],
+    ['rowsS', 'Single-deep rack rows (your own mix)', 'rows', 0, 120, 0, 'num'],
+    ['rowsD', 'Double-deep rack rows (your own mix)', 'rows', 0, 120, 0, 'num'],
     ['deepShare', 'Push-back 3-4 deep share (high-density layout)', '%', 10, 60, 30, 'pct'],
     ['width', 'Building width', 'ft', 220, 800, 380, 'num'],
     ['depth', 'Building depth', 'ft', 180, 480, 280, 'num'],
@@ -250,7 +251,7 @@ const WHS_SIMDATA = (() => {
       { name: 'Monthly', headers: MONTHLY_COLS.map(c => c.label), widths: [12, 14, 16, 14, 16, 18], formats: { 2: 'int', 3: 'int', 4: 'int', 5: 'int' }, rows: monthlyRows(data) },
       { name: 'Settings', headers: ['Setting', 'Value', 'Unit', 'Allowed', 'Note'], widths: [44, 12, 10, 22, 60], formats: {},
         rows: SETTINGS.map(s => [s[1], setVal(s, S[s[0]]), s[2], s[6] === 'choice' ? s[7].join(' / ') : s[6] === 'bool' ? 'Yes / No' : s[6] === 'time' ? `${hhmm(s[3])} to ${hhmm(s[4])}` : s[6] === 'pct' ? `${s[3]}% to ${s[4]}%` : `${s[3]} to ${s[4]}`,
-          { scenario: 'single = all single-deep · double = all double-deep · mixed = singles and doubles · dense = singles, doubles and 3-4 deep push-back', mult: '1 = the cases and lines in Products; 1.5 = 50% more', backlog: 'Share of the day\'s orders already released when the shift starts', season: 'avg = the average day in Products · peak = the busiest outbound month on the Monthly sheet · or a month such as nov' }[s[0]] || '']) },
+          { rowsS: 'With rows as the storage layout: how many rows are single-deep. 0 and 0 = half and half, as many as fit', scenario: 'single = all single-deep · double = all double-deep · rows = your own number of each, in the next two rows · dense = singles, doubles and 3-4 deep push-back', mult: '1 = the cases and lines in Products; 1.5 = 50% more', backlog: 'Share of the day\'s orders already released when the shift starts', season: 'avg = the average day in Products · peak = the busiest outbound month on the Monthly sheet · or a month such as nov' }[s[0]] || '']) },
       { name: 'Read_me', headers: ['Sheet / column', 'What to enter'], widths: [30, 100], rows: [
         ['How to use', 'Replace the sample rows with your own data, keep the sheet names and the headers in row 1, save as .xlsx and upload it on the Warehouse Simulator. You need Products, or Orders, or best of all both. The other sheets are optional.'],
         ['Products', 'One row per SKU you store and ship.'],
@@ -516,18 +517,20 @@ const WHS_SIMDATA = (() => {
     sh.rows.forEach((r, i) => {
       if (U.blank(r[col.k])) return;
       const name = String(r[col.k]).trim(), s = SETTINGS.find(x => U.norm(x[1]) === U.norm(name) || U.norm(x[0]) === U.norm(name));
+      if (!s && /^(ddshare|double ?deep share)/.test(U.norm(name))) return;   // files from before the rows could be counted
       if (!s) { unknown.push(`"${name}"`); return; }
       const raw = r[col.v]; if (U.blank(raw)) return;
       const [key, label, unit, lo, hi, , kind, choices] = s;
       let v;
       if (kind === 'choice' && key === 'season') { const t = U.norm(raw); const mm = /^(avg|average|average day|annual average)$/.test(t) ? 'avg' : /^peak/.test(t) ? 'peak' : (readMonth(raw) ? MON[readMonth(raw).mi] : null); if (!mm) { badV.push(`${label} = "${raw}" (use average, peak or a month such as nov)`); return; } v = mm; }
-      else if (kind === 'choice') { v = String(raw).trim().toLowerCase().replace(/[^a-z]/g, ''); v = { singledeep: 'single', selective: 'single', doubledeep: 'double', highdensity: 'dense', mix: 'mixed' }[v] || v; if (!choices.includes(v)) { badV.push(`${label} = "${raw}" (use ${choices.join(', ')})`); return; } }
+      else if (kind === 'choice') { v = String(raw).trim().toLowerCase().replace(/[^a-z]/g, ''); v = { singledeep: 'single', selective: 'single', doubledeep: 'double', highdensity: 'dense', mix: 'rows', mixed: 'rows', own: 'rows', ownmix: 'rows', yourownmix: 'rows' }[v] || v; if (!choices.includes(v)) { badV.push(`${label} = "${raw}" (use ${choices.join(', ')})`); return; } }
       else if (kind === 'bool') { const t = U.norm(raw); if (/^(yes|y|true|1|on)$/.test(t)) v = true; else if (/^(no|n|false|0|off)$/.test(t)) v = false; else { badV.push(`${label} = "${raw}" (use Yes or No)`); return; } }
       else if (kind === 'time') { v = U.time(raw); if (v === null) { badV.push(`${label} = "${raw}" (use HH:MM)`); return; } }
       else { v = U.num(raw); if (!Number.isFinite(v)) { badV.push(`${label} = "${raw}" (not a number)`); return; } if (kind === 'pct' && v <= 1 && !/%/.test(String(raw)) && hi > 1) v *= 100; else if (kind === 'pct' && /%/.test(String(raw))) v *= 100; }
       if (lo !== null && typeof v === 'number' && (v < lo || v > hi)) { const c = Math.max(lo, Math.min(hi, v)); clamped.push(`${label} ${kind === 'time' ? hhmm(v) : +v.toFixed(2)} → ${kind === 'time' ? hhmm(c) : c}`); v = c; }
       out[key] = v;
     });
+    if (out.scenario == null && (out.rowsS || out.rowsD)) out.scenario = 'rows';
     if (unknown.length) R.warn('set-unknown', `Settings: ${unknown.length} name${unknown.length > 1 ? 's' : ''} not recognized and ignored: ${unknown.slice(0, 6).join(', ')}${unknown.length > 6 ? '…' : ''}.`, 'Use the setting names from the template exactly.');
     if (badV.length) R.warn('set-value', `Settings: ${badV.length} value${badV.length > 1 ? 's' : ''} could not be read and kept the default: ${badV.slice(0, 4).join('; ')}${badV.length > 4 ? '…' : ''}.`, 'Fix the value or leave it blank.');
     if (clamped.length) R.warn('set-range', `Settings outside the allowed range were clamped: ${clamped.slice(0, 5).join('; ')}${clamped.length > 5 ? '…' : ''}.`, 'See the Allowed column of the Settings sheet.');

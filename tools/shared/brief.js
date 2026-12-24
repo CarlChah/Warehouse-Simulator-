@@ -32,7 +32,7 @@ const BRIEF = (() => {
 .b-basis{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .b-basis div{display:grid;grid-template-columns:104px 1fr;gap:6px;padding:2.5px 0;border-bottom:1px solid #f0f1f2;font-size:8.8px}
 .b-basis dt{color:#6a6d72}.b-basis dd{margin:0;color:#16181b}
-.brief-sheet .b-tab{width:100%;border-collapse:collapse;font-size:9px;font-variant-numeric:tabular-nums}.brief-sheet .b-tab th{font:600 8px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#6a6d72;text-align:left;padding:3px 6px;border-bottom:1px solid #d5d8db;background:none;position:static;white-space:nowrap}.brief-sheet .b-tab td{padding:3px 6px;border-bottom:1px solid #f0f1f2;color:#16181b;white-space:nowrap}.b-tab .r{text-align:right}.b-tab tr.hl td{background:#f4f8fe;font-weight:600}.b-tab td.bad{color:#c2410c}.b-tab td.good{color:#15803d}
+.brief-sheet .b-tab{width:100%;border-collapse:collapse;font-size:9px;font-variant-numeric:tabular-nums}.brief-sheet .b-tab th{font:600 8px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#6a6d72;text-align:left;padding:3px 6px;border-bottom:1px solid #d5d8db;background:none;position:static;white-space:nowrap}.brief-sheet .b-tab td{padding:3px 6px;border-bottom:1px solid #f0f1f2;color:#16181b;white-space:nowrap}.brief-sheet .b-tab .r{text-align:right}.b-tab tr.hl td{background:#f4f8fe;font-weight:600}.b-tab td.bad{color:#c2410c}.b-tab td.good{color:#15803d}
 .b-foot{margin-top:10px;padding-top:6px;border-top:1px solid #e3e5e7;display:flex;justify-content:space-between;gap:16px;font-size:8.2px;color:#6a6d72}
 @media print{
   @page{size:letter portrait;margin:.42in .45in}

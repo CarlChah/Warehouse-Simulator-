@@ -2,7 +2,9 @@
 
 [![Tests](https://github.com/CarlChah/Warehouse-Simulator-/actions/workflows/test.yml/badge.svg)](https://github.com/CarlChah/Warehouse-Simulator-/actions/workflows/test.yml)
 
-What does a warehouse need to run efficiently and ship on time? Plug in your orders, describe the warehouse you have, and watch it run the day in 3D: every truck, person, vehicle and pallet. Then see what another picking style, better slotting or automation would change, and the smallest crew that still meets your service level. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
+**Built for a distribution center or 3PL that keeps missing its ship times and has to choose: more people, a better way of working, or automation.**
+
+Plug in your orders and your building, and watch the day run in 3D: every truck, person, vehicle and pallet. The simulator then runs the same days with each option, finds the smallest crew that meets your service level, and writes the business case: what doing nothing costs, what each option takes to start, when it pays back, and what could go wrong. **[Open the live simulator](https://carlchah.github.io/Warehouse-Simulator-/)**
 
 ![Warehouse Simulator](docs/simulator.jpg)
 
@@ -31,9 +33,34 @@ The **Improve** tab runs your days as they are, then the same days with four pic
 
 ![The Improve tab: today, then picking style, slotting, automation and what the warehouse needs](docs/improve.jpg)
 
-On the sample data, 26 people ship 76% of the orders on time today, and it would take 29 to reach 99% by working the same way. With wave picking, the shortest walking route and 311 products moved to better places, 24 people do it, for 8% less a day than today.
+On the sample data, 26 people ship 76% of the orders on time today, and it would take 29 to reach 99% by working the same way. With wave picking, the shortest walking route and 543 products moved to better places, 24 people do it, for 8% less a day than today.
 
-The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a two-page report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
+The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
+
+### 4. Take the decision to your boss
+
+The **Business case** tab turns those runs into one decision, on screen and on paper.
+
+![The Business case tab: what doing nothing costs, the options, the recommended one and when it pays back](docs/case.jpg)
+
+On the sample data:
+
+| Option | On time | People | To start | Better than today, a year | Pays back in |
+|---|---|---|---|---|---|
+| Do nothing | 76% | 26 | $0 | | |
+| More people | 100% | 29 | $48K | $53K | 1.1 years |
+| **Better picking and slotting** | **99.7%** | **24** | **$11K** | **$435K** | **2 months** |
+| Crew with robots | 100% | 24 | $1.19M | $377K | 3.6 years |
+| Better picking, then robots | 100% | 21 | $1.18M | $613K | 2.4 years |
+| Crane storage and robot arms | 99.2% | 3 | $40.57M | $423K | never |
+
+Robots look good next to today. Next to better picking, their extra $1.17M takes over seven years to come back, so the advice is to change the way of working first. The tab also shows:
+
+- **If the numbers are off:** whether the same option still wins when late orders cost nothing or twice as much, equipment costs 30% more, or only half of the labor saving comes true.
+- **If the day is harder:** each option on the busiest day with 10% and 20% more orders, and with people off sick or a crane down, plus the crew that 20% growth would take.
+- **What to do first:** steps by week or month, and the risks with a way to handle each one.
+
+Every price is either published or marked as an assumption, and can be replaced with your own: [Walmart's 3% fine](https://www.supplychaindive.com/news/walmart-on-time-in-full-87-suppliers/550083/) for late cases, [SHRM's $5,475](https://www.shrm.org/mena/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat) to hire one person, [12 to 36 months](https://www.cisco-eagle.com/vector/3210/asrs-faqs) to build crane storage. Lost customers are not counted.
 
 It opens with generated sample data for a generic consumer-goods distributor. Results are model estimates for comparing options, not quotes or achieved savings.
 
@@ -96,6 +123,7 @@ The page shows the drawing with everything it found in color, and lists what it 
 | `tools/warehouse/src/simdata.js` | Sample data, templates, file reader and seasonality |
 | `tools/warehouse/src/slot.js` | Slotting: where products are today, and better pick locations worked out from past orders |
 | `tools/warehouse/src/lab.js` | Whole days in the background: averages over several days, the what-ifs, and the search for the smallest crew that meets the service level |
+| `tools/warehouse/src/case.js` | The business case: what each option costs, when it pays back, which one to choose, and how sure that is |
 | `tools/warehouse/src/reality.js` | The published warehouse figures, their sources, and how a simulated day compares |
 | `tools/warehouse/src/fit.js` | Sizes a building, doors and crew from the data when the file does not describe the warehouse |
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |

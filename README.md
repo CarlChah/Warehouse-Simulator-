@@ -23,7 +23,7 @@ New to it? **Show me around** is a six-stop walkthrough on the real screen that 
 - **In 3D or as a floor plan:** follow a picker or a truck, or color the floor by storage fill or traffic. On a slow computer the 3D picture lowers its own detail to stay smooth; the Key has the setting.
 - **A dashboard with only what matters:** progress and projected finish by area, every departure against its cut-off, orders at risk, crew load, and one recommendation you can apply with a click.
 - **Break something:** a reach truck fails, the wrapper jams, a rush order lands, a carrier comes early. Then call temps, move people or ask a trailer to wait, and see if the shift copes.
-- **Change anything:** racks, doors, crew, picking method, walking route, pallet jacks, robots, labor standards. The same orders run again, so any difference comes from the change.
+- **Change anything:** how many rows of single-deep and double-deep racks, doors, crew, picking method, walking route, pallet jacks, robots, labor standards. The same orders run again, so any difference comes from the change.
 
 ### 3. See what your warehouse needs
 

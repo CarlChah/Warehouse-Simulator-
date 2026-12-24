@@ -1,6 +1,7 @@
 /* Checks the simulation itself, without a browser: node tests/engine.js [group...]
    routes   every walking policy visits each stop once, and the shortest path is never longer than the others
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
+   racks    the person's own number of rack rows: as asked when they fit, never wider than the building
    odd      extreme and random settings must still finish the day
    find     the search for a better setup only changes what it may, and never ends on something worse
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
@@ -56,7 +57,7 @@ const DAYS = {
   'second wrapper and shortest path': [{ wrappers: 2, route: 'best' }, r => bad(r.onTime > 0.98, `${(100 * r.onTime).toFixed(0)}% on time`)],
   'random placement': [{ placement: 'random', route: 'best' }], 'by category': [{ placement: 'family', route: 'best' }],
   'sick calls and new hires': [{ absentP: 30, newP: 40 }], 'lithium, long shift': [{ battery: 'lithium', shiftEnd: 1320, forklifts: 2, mult: 1.5 }], 'lead-acid, long shift': [{ shiftEnd: 1320, forklifts: 2, mult: 1.5 }, r => bad(r.k.swaps > 0, 'no battery was swapped')],
-  'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'mixed': [{ scenario: 'mixed' }], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
+  'putaway by pallet': [{ putRule: 'pallet' }], 'double-deep': [{ scenario: 'double' }], 'half and half': [{ scenario: 'rows' }], 'own mix': [{ scenario: 'rows', rowsS: 9, rowsD: 16 }], 'a few racks': [{ scenario: 'rows', rowsS: 4, rowsD: 3 }], 'high density': [{ scenario: 'dense' }], 'peak': [{ season: 'peak' }],
   'rough day': [{ trouble: 'rough' }, r => bad(r.happened >= 5, `only ${r.happened} surprises`)], 'rough day, zones': [{ trouble: 'rough', pickMethod: 'zone' }], 'rough day, robots': [{ trouble: 'rough' }, null, true], 'rough day, automated': [{ trouble: 'rough' }, null, 'asrs'],
   'every event': [{ events: 1 }, r => bad(r.happened >= 10, `only ${r.happened} events`)], 'every event, later': [{ events: 6, pickMethod: 'zone', route: 'best' }], 'every event, automated': [{ events: 3 }, null, 'asrs'],
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
@@ -107,6 +108,20 @@ if (!isMainThread && workerData[0] === 'find') {
     is('busy for a while', run((l, t) => t > 10 && t < 16 ? v(6 + 50 * px(l)) : 16.7), r => r.end === 0); is('slow last time, quick now', run(() => 16.7, { level: 3 }), r => r.end === 0);
     is('sharpest', run(() => 400, { mode: 'best' }), r => r.seen.join() === '0'); is('smoother', run(() => 16.7, { mode: 'smooth', level: 0 }), r => r.end >= 2);
     console.log('ok   detail: 13 made-up computers');
+  }
+  if (on('racks')) {
+    const R = E.R32(5), wid = G => G.lines.at(-1).x1 - G.lines[0].x0, own = o => SITE.build({ ...D, scenario: 'rows', ...o });
+    for (let i = 0; i < 300; i++) {
+      const o = { width: 220 + 10 * Math.floor(R() * 59), rowsS: Math.floor(R() * 60), rowsD: Math.floor(R() * 60) }, G = own(o), s = G.stats, f = SITE.fitRows({ ...D, ...o }), say = JSON.stringify([o, f]);
+      bad(G.lines[0].x0 >= 1.9 && G.lines.at(-1).x1 <= G.W - 1.9 && wid(G) <= G.W - 4, 'racks through the wall ' + say); bad(s.rowsS === f.rowsS && s.rowsD === f.rowsD && s.rows >= 2, 'other rows than asked ' + say);
+      if (o.rowsS + o.rowsD > 1) bad(f.cut === o.rowsS + o.rowsD - s.rows && f.rowsS <= o.rowsS && f.rowsD <= o.rowsD, 'rows nobody asked for ' + say);
+      if (f.cut) bad(!f.moreS, 'rows were cut although one fits ' + say); for (const [k, t] of [['moreS', 'rowsS'], ['moreD', 'rowsD']]) if (f[k]) bad(!own({ ...o, ...{ rowsS: f.rowsS, rowsD: f.rowsD }, [t]: f[t] + f[k] }).stats.cut && own({ ...o, ...{ rowsS: f.rowsS, rowsD: f.rowsD }, [t]: f[t] + f[k] + 1 }).stats.cut, 'the room left is wrong ' + say);
+      for (const a of G.aisles) bad(a.x1 - a.x0 > 10.4, 'an aisle too narrow ' + say); const k = SITE.fitRows({ ...D, ...o }, 'D'); bad(k.rowsD === Math.min(Math.max(o.rowsD, 0), k.rowsD) && (k.rowsD === o.rowsD || k.rowsS < 2 || o.rowsS + o.rowsD < 2), 'the kind just set should stay ' + say);
+    }
+    const h = own({}).stats; bad(h.rowsS === h.rowsD && h.rowsS > 5, 'nothing chosen is half and half'); const all = own({ rowsS: 0, rowsD: 99 }).stats, dd = SITE.build({ ...D, scenario: 'double' }).stats; bad(all.rowsD >= dd.rowsD && !all.rowsS, 'only double-deep rows fill the building');
+    const read = rows => SD.parse({ Products: { headers: ['SKU', 'Cases per day', 'Order lines per day', 'Cases per pallet'], rows: [{ SKU: 'a', 'Cases per day': 5, 'Order lines per day': 2, 'Cases per pallet': 40 }] }, Settings: { headers: ['Setting', 'Value'], rows: rows.map(([a, b]) => ({ Setting: a, Value: b })) } }, 'x.xlsx');
+    const S1 = read([['Single-deep rack rows (your own mix)', 6], ['Double-deep rack rows (your own mix)', 12]]), S2 = read([['Storage layout', 'Mixed'], ['Double-deep share (mixed layout)', 60]]); bad(S1.data.settings.scenario === 'rows' && S1.data.settings.rowsD === 12 && S2.data.settings.scenario === 'rows' && !JSON.stringify(S2.report).includes('not recognized'), 'the rows in a file: ' + JSON.stringify([S1.data.settings, S2.data.settings]));
+    console.log(`ok   racks: 300 mixes; half and half is ${h.rowsS} single-deep and ${h.rowsD} double-deep rows in ${D.width} ft`);
   }
   if (on('routes')) {
     const G = SITE.build(D), R = E.R32(99), H = { x: G.EMPTY_STACK.x, y: G.RACK_Y1 + 20 }, f = G.RACK_Y1 + 5, r = Math.max(3, G.RACK_Y0 - 5), sum = {};

@@ -82,6 +82,11 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .rtop{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin:0 0 10px}.rkey{display:flex;gap:16px;font-size:12.5px;color:var(--muted)}.rkey span::before{content:"";display:inline-block;width:16px;height:6px;margin-right:7px;border-radius:3px;background:#3b74c4;vertical-align:2px}.rkey span+span::before{width:4px;height:14px;background:#fff;vertical-align:-2px}
 .rval{text-align:right}.rval b{font:700 24px/1 var(--display);font-variant-numeric:tabular-nums}.rval small{white-space:nowrap}.rval small.in{color:#6ee26e}.rval small.near{color:#f3c56b}.rval small.out{color:#ff9d85}
 .mt{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.mt h2{margin:0 0 4px;font:600 17px/1.2 var(--display)}.mt>p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink2);max-width:80ch}.mt .casen{grid-template-columns:repeat(2,minmax(0,1fr))}.mt .btns{align-items:center}.mtout{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2);max-width:80ch}.mtout:empty{display:none}.mtout ul{list-style:none;margin:0 0 8px;padding:0}.mtout li{padding:3px 0}.mtout b{color:var(--ink);font-weight:600}.mtout .good{color:#6ee26e}.mtout .warnc{color:#f3c56b}
+.duob{display:inline-flex;align-items:center;gap:8px;margin-top:10px}.floorhint:has(+ .endbar:not([hidden])){visibility:hidden}.stbox.duo{width:min(1720px,100%);height:calc(100vh - 40px);display:flex;flex-direction:column;padding:18px 22px 14px}.duh{display:flex;align-items:center;gap:14px;margin-bottom:12px}.duh h1{font-size:27px}.duh .sp{flex:1}.duh .sub{margin:2px 0 0;font-size:13.5px}.duh label{font-size:13px;color:var(--ink2)}.duh select{margin-left:6px;font:600 13.5px var(--body);color:var(--ink);background:#1b1c20;border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
+.dug{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.dug section{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#0e0f11}.dug section+section{border-color:var(--acc)}.dut{display:flex;align-items:baseline;gap:10px;padding:11px 15px 0}.dut h2{margin:0;font:700 20px/1.15 var(--display);white-space:nowrap}.dut span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dun{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:6px 14px;padding:7px 15px 10px}.dun b{display:block;font:700 34px/1 var(--display);font-variant-numeric:tabular-nums}.dun b.bad{color:#ff8a7c}.dun div:first-child b{color:#6ee29a}.dun span{font-size:12px;color:var(--muted)}.duc{position:relative;flex:1;min-height:150px}.duc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dud{list-style:none;margin:0;padding:9px 12px 11px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:6px;max-height:140px;overflow:auto;border-top:1px solid var(--line)}.dud li{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;border-radius:7px;background:rgba(255,255,255,.05);padding:4px 7px 5px;font-size:11.5px;line-height:1.3;color:var(--muted);transition:background .3s}.dud time{font:500 12px var(--mono);color:var(--ink2)}.dud i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}.dud .good{background:rgba(46,160,92,.2);color:#8fe0ae}.dud .good i{background:#3fb872}.dud .bad{background:rgba(208,59,59,.26);color:#ffb0a6}.dud .bad i{background:#e0564a}
+.dub{display:flex;align-items:center;gap:14px;margin-top:12px}.dub .track{flex:1}.due{margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--ink2);min-height:21px}.due b{color:var(--ink)}
 .rnote{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--ink2);max-width:80ch}.real .stfoot{margin-top:16px}
 .dneed h2{margin:0 0 2px;font:600 17px/1.2 var(--display)}.dneed>p{margin:0 0 8px;font-size:13px;color:var(--ink2)}
 .dneed details{border-top:1px solid var(--line)}.dneed details:last-child{border-bottom:1px solid var(--line)}.dneed summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr) auto 12px;gap:4px 12px;align-items:center;padding:9px 4px}.dneed summary::-webkit-details-marker{display:none}.dneed summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}.dneed details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.dneed summary:hover b{color:#9cc3f7}
@@ -272,6 +277,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
   .legend.float{top:auto;bottom:92px;left:8px;right:8px}.card.float{bottom:auto;top:56px;left:8px;width:min(272px,calc(100% - 16px))}.toast{bottom:auto;top:58px;left:8px;max-width:calc(100% - 16px)}.cap3{top:58px}
   .transport{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}.transport .track{order:9;flex:1 0 100%;margin:0}.transport .seg{margin-left:auto}.transport .btn,.transport .seg button{padding:9px 10px}
   .tabs .tools{margin-left:8px}.live{padding:10px 12px 20px}.dash{padding:12px}
+  .stbox.duo{height:auto;padding:16px 14px}.duh{flex-wrap:wrap;gap:10px}.duh>div{flex:1 1 100%}.duh .sp{display:none}.duh label{flex:1}.dug{grid-template-columns:minmax(0,1fr)}.duc{flex:none;height:260px}.dun b{font-size:26px}.dun{grid-template-columns:repeat(3,auto)}.dud{max-height:none}.dub{flex-wrap:wrap;position:sticky;bottom:0;background:#131417;padding:10px 0}.dub .track{flex:1 1 90px}
   .start{padding:0;place-items:start stretch}.stbox{border-radius:0;border:0;padding:20px 16px;min-height:100%}.stbox h1{font-size:30px}.stq{grid-template-columns:1fr}.opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}.stfoot{position:sticky;bottom:0;background:#131417;padding:12px 0}.dgrid{grid-template-columns:minmax(0,1fr);gap:20px}.dneed summary{grid-template-columns:minmax(0,1fr) auto 12px}.dneed summary span{grid-column:1/-1;grid-row:2}.stfoot p{display:none}.stfoot .btn{flex:1;justify-content:center;padding:12px}
   .btn{padding:9px 12px}
   input[type=number],input[type=time],input[type=text],input[type=search],select{font-size:16px!important}}
@@ -426,6 +432,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
 <div class="start" id="cadBox" hidden role="dialog" aria-modal="true" aria-labelledby="cbTitle"><div class="stbox cad" id="cbox"></div><input type="file" id="cadFile" accept=".dxf,.dwg" hidden></div>
 <div class="start" id="dataBox" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle"><div class="stbox" id="dbox"></div></div>
 <div class="start" id="realBox" hidden role="dialog" aria-modal="true" aria-labelledby="rbTitle"><div class="stbox real" id="rbox"></div></div>
+<div class="start" id="duoBox" hidden role="dialog" aria-modal="true" aria-labelledby="duT"><div class="stbox duo" id="dubox"></div></div>
 <input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.xls" hidden>
 <script>/*@@THREE@@*/</script>
 <script id="core">
@@ -1093,7 +1100,8 @@ $('#mode').addEventListener('click', e => { const b = e.target.closest('button')
 $('#show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.show = b.dataset.v; $$('#show button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; app.sel = null; renderLegend(); updateCard(); fitView(true); });
 $('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.view = b.dataset.v; $$('#view button').forEach(x => x.setAttribute('aria-pressed', x === b)); rend.key = ''; });
 $('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; app.speed = +b.dataset.s; $$('#spd button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-function setPlay(on) { app.playing = on; const b = $('#play'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="${on ? 'M2 1h3.600v12H2zM8.400 1H12v12H8.400z' : 'M3 .8 13 7 3 13.200z'}"/></svg>`; }
+const playIcon = on => `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="${on ? 'M2 1h3.600v12H2zM8.400 1H12v12H8.400z' : 'M3 .8 13 7 3 13.200z'}"/></svg>`;
+function setPlay(on) { app.playing = on; const b = $('#play'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.innerHTML = playIcon(on); }
 $('#play').addEventListener('click', () => { if (!app.playing && cur().ended) restart(false); setPlay(!app.playing); });
 $('#restart').addEventListener('click', () => { restart(false); setPlay(true); });
 $('#skip').addEventListener('click', () => skipToEnd());
@@ -1308,6 +1316,7 @@ function drawStatic(sim) {
   g.beginPath(); let x0 = 0; for (const [a, b] of gaps) { g.moveTo(x0, G.H); g.lineTo(a, G.H); x0 = b; } g.moveTo(x0, G.H); g.lineTo(G.W, G.H); g.stroke(); g.lineCap = 'butt';
   const apart = kind => { const D = G.DOORS.filter(d => d.kind === kind); return D.length > 1 ? D[1].x - D[0].x : 40; }, gapIn = apart('in'), gapOut = apart('out');
   for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5', max: (d.kind === 'in' ? gapIn : gapOut) - px(5), alt: [d.id] }); }
+  if (duo.on) return;   // no scale bar on the two small floors
   const sy = G.WY1 - 3.5, SX = 64; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
   g.beginPath(); g.moveTo(SX, sy); g.lineTo(SX + 40, sy); for (const xx of [SX, SX + 20, SX + 40]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
   for (const [xx, l] of [[SX, '0'], [SX + 20, '20'], [SX + 40, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500, max: xx === SX + 20 ? 9 : 26 });
@@ -1520,7 +1529,7 @@ $('#zdock').addEventListener('click', () => { const G = W0(); viewArea(0, G.RACK
 new ResizeObserver(() => { resize(); view3.size(); }).observe($('#box'));
 
 /* ================= 3D floor ================= */
-const COVERS = ['#dataBox', '#cadBox', '#realBox'];
+const COVERS = ['#dataBox', '#cadBox', '#realBox', '#duoBox'];
 const view3 = {
   on: false, v: null, labels: true, ok: null, mode: 'auto', level: null,   // mode and level: see detail.js
   can() { if (this.ok == null) this.ok = WHS_VIEW3D.supported(); return this.ok; },
@@ -2118,7 +2127,7 @@ $('#v-dash').addEventListener('click', e => {
   else if (d.i != null && b.closest('#ideas')) { const st = JSON.parse(JSON.stringify(setupNow())); IDEAS[+d.i][2](st); addSetup(st, IDEAS[+d.i][0]); }
   else if (d.use) { const x = app.setups.find(s => s.id === +d.use); app.setups = app.setups.filter(s => s !== x); useSetup(x.st, x.name); } else if (d.del) { app.setups = app.setups.filter(s => s.id !== +d.del); saveSetups(); renderCompare(true); }
   else if (b.id === 'findGo') { findBest(); if (app.tab === 'case') renderCase(true); } else if (b.id === 'findStop') { if (app.road && app.road.on) app.road.halt = true; b.disabled = true; } else if (d.goal) { setGoal(+d.goal); if (app.tab === 'case') { if (app.road) findBest(); renderCase(true); } else { renderFinder(true); if (app.road) findBest(); } }
-  else if (d.step) { app.step = d.step; paintNow(); $(`#steps [data-step=${d.step}]`).focus({ preventScroll: true }); } else if (b.id === 'slotCsv') slotCsv(d.place); else if (d.own != null) openData();
+  else if (d.step) { app.step = d.step; paintNow(); $(`#steps [data-step=${d.step}]`).focus({ preventScroll: true }); } else if (b.id === 'slotCsv') slotCsv(d.place); else if (d.duo != null) openDuo(d.duo); else if (d.own != null) openData();
   else if (d.useStep) { const S = d.useStep === 'same' ? { job: stepOf('today').x.need.job } : d.useStep === 'early' ? { job: earlyOf(app.road).need.job } : d.useStep === 'later' ? { job: laterOf(app.road).need.job } : stepOf(d.useStep); useSetup(setupOf(S.job), STEPS.find(x => x[0] === d.useStep)?.[1] || ({ early: 'overtime', later: 'later pickups' }[d.useStep] || 'a bigger crew')); } else if (d.keepStep) { const S = stepOf(d.keepStep); keepSetup(setupOf(S.job), stepName(d.keepStep, S)); setTab('cmp'); }
 });
 $('#v-dash').addEventListener('change', e => { const t = e.target; if (t.classList.contains('nm')) { const x = app.setups.find(s => s.id === +t.dataset.id); if (x) { x.name = t.value.trim() || x.name; t.value = x.name; saveSetups(); } } else if (t.dataset.allow) { app.allow[t.dataset.allow] = t.checked; renderFinder(true); } });
@@ -2284,8 +2293,9 @@ function offSick(j, r) {
   const L = Object.entries(out).map(([k, n]) => `${n} ${ROLE1[k]}${n > 1 ? 's' : ''}`); return L.length ? L.join(' and ') + ' off sick' : '';
 }
 const copyJob = j => ({ ...j, slots: undefined, set: { ...j.set }, auto: j.auto && { ...j.auto } });
+const busyDay = X => { const vol = X.volume || (k => SD.dayVar(k)); return X.ks.reduce((a, k) => vol(k) > vol(a) ? k : a, X.ks[0]); };
 function runHard() {
-  const X = app.road, L = caseList(); if (!L || X.hard) return; const HARD = hardDays(), H = X.hard = { on: true, r: {}, days: HARD, peak: peakMonth() }, vol = X.volume || (k => SD.dayVar(k)), busy = X.ks.reduce((a, k) => vol(k) > vol(a) ? k : a, X.ks[0]), jobs = L.flatMap(o => HARD.map(([, , f]) => { const j = copyJob(o.job); f(j, o.r); return LAB.onDays(j, [busy])[0]; }));
+  const X = app.road, L = caseList(); if (!L || X.hard) return; const HARD = hardDays(), H = X.hard = { on: true, r: {}, days: HARD, peak: peakMonth() }, busy = busyDay(X), jobs = L.flatMap(o => HARD.map(([, , f]) => { const j = copyJob(o.job); f(j, o.r); return LAB.onDays(j, [busy])[0]; }));
   pool.run(jobs).then(R => { L.forEach((o, i) => { H.r[o.key] = Object.fromEntries(HARD.map(([k], q) => [k, R[i * HARD.length + q] ? R[i * HARD.length + q].onTime : null])); }); H.on = false; if (app.road === X && app.tab === 'case') renderCase(true); }).catch(e => { console.error(e); H.on = false; });
 }
 // the crew the chosen option needs once there are 20% more orders, and in the busiest month
@@ -2390,7 +2400,7 @@ function renderCase(force) {
     ${K.stale ? '<p class="lead"><b>The setup or the day has changed since this was worked out.</b> Run it again.</p>' : ''}
     <p class="caseq">${esc(S.problem)} <b>${esc(S.answer)}</b></p>
     <div class="case3"><div><small>Doing nothing costs</small><b class="${S.lost > 0 ? 'bad' : ''}">${S.lost > 0 ? money(S.lost) + ' a year' : 'Nothing extra'}</b><span>${S.none ? 'No option does better.' : S.lost > 0 ? `${money(S.lateSaved)} in late charges${S.run > 0 ? ` and ${money(S.run)} more to run than needed` : S.run < 0 ? `, less the ${money(-S.run)} a year the change costs to run` : ''}. That is ${money(S.lost / 12)} for every month of waiting.` : 'As far as late charges go. Lost customers are not counted.'}</span></div>
-      <div><small>${B.held ? 'Recommended' : 'Closest to the goal'}</small><b>${esc(B.name)}</b><span>${S.none ? esc(B.how) : `${esc(B.how)}. ${money(B.m.spent)} to start: ${startWords(B)}.`}</span></div>
+      <div><small>${B.held ? 'Recommended' : 'Closest to the goal'}</small><b>${esc(B.name)}</b><span>${S.none ? esc(B.how) : `${esc(B.how)}. ${money(B.m.spent)} to start: ${startWords(B)}.`}</span>${S.none || K.stale ? '' : '<button class="btn duob" data-duo><svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 .8 13 7 3 13.200z"/></svg>Watch it next to today</button>'}</div>
       <div><small>Pays back in</small><b>${S.none ? '—' : B.m.pay == null ? 'It does not' : monthsWord(B.m.pay)}</b><span>${S.none ? '' : `Worth ${money(B.m.npv)} over ${A.years} years in today's money, at ${A.disc}% a year.`}</span></div></div>
     <div class="tablewrap tall"><table class="opt3 caset"><thead><tr><th>Option</th><th class="r">On time</th><th class="r">People</th><th class="r">To start</th><th class="r">Running cost a year</th><th class="r">Late charges a year</th><th class="r">Better than today, a year</th><th class="r">Pays back in</th></tr></thead><tbody>${L.map(o => rowOf([`<b>${esc(o.name)}</b><small>${esc(o.how)}</small>`, `<span class="${o.held ? 'good' : 'bad'}">${pc1(o.r.onTime)}</span>`, Math.round(o.r.people), o === T ? '$0' : money(o.m.spent), money(o.m.run), money(o.m.late), o === T ? '' : signed(o.m.gain), o === T ? '' : monthsWord(o.m.pay)], o === B)).join('')}</tbody></table></div>
     <p class="note">${officeWords()}</p>${[askWords(K), bridgeWords(K)].filter(Boolean).map(w => `<p class="note">${esc(w)}</p>`).join('')}${K.up ? `<p class="note">${esc(upWords(K))}</p>` : ''}
@@ -2399,7 +2409,7 @@ function renderCase(force) {
       ${turnRows(K).length ? `<h5 style="margin-top:18px">When would automation win?</h5><div class="tablewrap"><table class="opt3"><thead><tr><th>One of these is enough</th><th class="r">Now</th><th class="r">It wins at</th></tr></thead><tbody>${turnRows(K).map(r => rowOf([r[0], r[1], `<b>${r[2]}</b>`])).join('')}</tbody></table></div><p class="note">For ${esc(plainName(K.turn.b))}, against ${esc(K.turn.a.name.toLowerCase())}. The first line is the price to ask vendors for.</p>` : turnRoom(K) ? `<p class="note">${esc(turnRoom(K))}</p>` : ''}
 </div></div>
     <div class="sdet case2"><div><h5>What if the day is harder?</h5><div class="tablewrap tall"><table class="opt3"><thead><tr><th>Orders on time on the busiest day</th>${HARD.map(h => `<th class="r">${h[1]}</th>`).join('')}</tr></thead><tbody>${L.map(o => rowOf([esc(o.name), ...HARD.map(([k]) => hard && hard[o.key] && hard[o.key][k] != null ? `<span class="${cls(hard[o.key][k])}">${pc1(hard[o.key][k])}</span>` : '<small>running</small>')], o === B)).join('')}</tbody></table></div><p class="note">Short of hands: one in ten people off sick, pickers first. For crane storage, one crane out of service.</p></div><div><h5>Risks, and what to do about them</h5><ul class="casel">${ri.map(([w, x]) => `<li><b>${esc(w)}</b><span>${esc(x)}</span></li>`).join('')}</ul></div></div>
-    <div class="sdet"><h5>First steps</h5><ol class="caset2" style="--n:${sy.length}">${sy.map(([w, x]) => `<li><b>${esc(w)}</b><span>${esc(x)}</span></li>`).join('')}</ol>${S.none ? '' : `<div class="btns"><button class="btn pri" data-case-use="${B.key}">See it on the floor</button>${B.moves ? '<button class="btn" id="slotCsv" data-place="${B.job.set.placement}">Product moves (.csv)</button>' : ''}</div>`}</div>
+    <div class="sdet"><h5>First steps</h5><ol class="caset2" style="--n:${sy.length}">${sy.map(([w, x]) => `<li><b>${esc(w)}</b><span>${esc(x)}</span></li>`).join('')}</ol>${S.none ? '' : `<div class="btns"><button class="btn pri" data-case-use="${B.key}">See it on the floor</button>${K.stale ? '' : '<button class="btn" data-duo>Watch it next to today</button>'}${B.moves ? '<button class="btn" id="slotCsv" data-place="${B.job.set.placement}">Product moves (.csv)</button>' : ''}</div>`}</div>
     <details class="sdet" id="caseNums" ${open ? 'open' : ''}><summary>The numbers behind it, ${CASE.META.filter(([k]) => app.kase[k] != null).length} of ${CASE.META.length} changed by you</summary><p class="note">Labor, racks and equipment prices are under Manual vs automated. Not counted: lost customers and used equipment you could sell.</p><div class="casen">${CASE.META.map(([k, l, u, , lo, hi, st, src, why, see]) => `<label><span>${esc(l)}<small>${app.kase[k] != null ? '<em class="own">yours</em>' : k === 'value' && valueOfCases() != null ? '<em class="own">from your products</em>' : src ? `<a href="${CASE.SOURCES[src][1]}" target="_blank" rel="noopener" title="${esc(CASE.SOURCES[src][0])}">published</a>` : 'assumption'}${why ? ` · ${see ? `<a href="${CASE.SOURCES[see][1]}" target="_blank" rel="noopener" title="${esc(CASE.SOURCES[see][0])}">${esc(why)}</a>` : esc(why)}` : ''}</small></span><i><input type="number" data-kase="${k}" value="${A[k]}" min="${lo}" max="${hi}" step="${st}"> ${esc(u)}</i></label>`).join('')}</div>${Object.keys(app.kase).length ? '<button class="btn" id="caseReset">Back to the starting numbers</button>' : ''}</details></section>`;
   $('#v-dash').scrollTop = oldTop;
 }
@@ -2759,7 +2769,8 @@ function openCustomize(btn) {
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
   if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
-  if (e.key === 'Escape') { if (!$('#realBox').hidden) return closeReal(); if (!$('#cadBox').hidden) return closeCad(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === 'Escape') { if (duo.on) return closeDuo(); if (!$('#realBox').hidden) return closeReal(); if (!$('#cadBox').hidden) return closeCad(); if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
+  if (e.key === ' ' && duo.on && !e.target.closest('button,select')) { e.preventDefault(); return duoPlay(!duo.playing); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
 function toggleKey(on) { if (on) renderLegend(); $('#legend').hidden = !on; $('#keyBtn').setAttribute('aria-expanded', on); }
@@ -2869,7 +2880,7 @@ const STOPS = [
   { at: '#v-floor', clear: '.transport', go: () => onFloor('live'), t: 'Watch the day run', p: 'Every truck, person and pallet moves through a whole shift. Drag to turn, scroll to zoom, and click anyone to follow them. The bar below sets the speed.', y: 'Press What if to break a reach truck or call in help, and see if the shift copes.' },
   { at: '#dashp', go: () => onFloor('live'), t: 'Read how it is going', p: 'The line on top says whether orders will make their trailers and what holds the day back. When it has a fix, the button applies it and replays the same day.', y: 'Green is on target, red is off. Floor, Dock and Manager show different numbers. Is this realistic? puts the day next to published figures, and matches the crew to the rates in your own reports.' },
   { at: () => app.panel ? '#settings' : '#setbar', go: () => onFloor('live'), t: 'Change anything', p: 'Racks, automation, building, crew, picking, orders and shift each open from here. The same orders run again with your change, so any difference comes from the change.', y: 'Open Picking and choose the shortest walking route.' },
-  { at: '#dashp', go: () => onFloor('best'), t: 'See what you really need', p: 'Run the what-ifs. Your days run again with four picking styles, better slotting and three levels of automation, each with the smallest crew that meets your goal. The last card is the answer.', y: 'Business case, the next tab, turns the answer into money for the person who decides: what it costs, when it pays back and what could go wrong.' },
+  { at: '#dashp', go: () => onFloor('best'), t: 'See what you really need', p: 'Run the what-ifs. Your days run again with four picking styles, better slotting and three levels of automation, each with the smallest crew that meets your goal. The last card is the answer.', y: 'Business case, the next tab, turns the answer into money for the person who decides: what it costs, when it pays back and what could go wrong. It also plays the answer next to today, on the same orders.' },
 ];
 let tour = null; const stopEl = S => $(typeof S.at === 'function' ? S.at() : S.at);
 function showAround(i = 0) {
@@ -2906,6 +2917,7 @@ function frame(now) {
     const pace = paceNow(); app.owed = Math.min(pace, (app.owed || 0) + dt * pace); const t0 = performance.now();
     while (app.owed >= 0.5 && performance.now() - t0 < 26) { if (view3.on && view3.v && (app.owed < 1 || performance.now() - t0 > 18)) view3.v.mark(cur()); for (const s of sims) if (!s.ended) stepSim(s, 0.5); app.owed -= 0.5; }
   }
+  if (duo.on) { duoFrame(now, dt); requestAnimationFrame(frame); return; }
   if (!app.starting || app.bg++ < 60 || (view3.on && view3.v && !view3.v.S.sim)) { if (view3.on) view3.frame(now); else drawFrame(now); } else if (view3.v) view3.v.rest();   // behind the start screen the floor holds still
   if (now - uiT > 250 && app.man && !app.starting) {
     uiT = now; const s = cur();
@@ -2918,6 +2930,60 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 // what the late orders of this day cost, with the numbers of the business case
+/* ---------- side by side: today's warehouse next to one of the options, on the same day ----------
+   Both run the same orders and trucks by the same clock, drawn with the code of the floor. It shows what a row of the business case looks like. */
+const duo = { on: false, W: [], playing: false, speed: 600, t: 0, owed: 0, ui: 0 };
+// the floor's drawing code works with one view at a time, so each of the two takes its turn
+function inView(V, f) {
+  const keep = { ...rend }, was = [app.sel, app.ping, app.view]; Object.assign(rend, V.r); app.sel = app.ping = null; app.view = 'pick';
+  try { f(); } finally { V.r = { ...rend }; Object.assign(rend, keep); [app.sel, app.ping, app.view] = was; }
+}
+function openDuo(key) {
+  const K = caseNow(); if (!K || K.stale) return; const X = app.road, k = busyDay(X), o = K.L.find(x => x.key === key && x !== K.T) || (K.B !== K.T ? K.B : K.L[1]); if (!o) return;
+  if (!duo.on) { duo.back = document.activeElement; duo.play = app.playing; setPlay(false); }
+  const side = x => { const s = LAB.build(LAB.onDays(x.job, [k])[0], app.data), st = document.createElement('canvas'); return { o: x, s, start: s.plan.shift.start, r: { base: 1, z: 1, top: 0, vx: 0, vy: 0, cssW: 0, cssH: 0, dpr: 1, st, sctx: st.getContext('2d'), key: '', resT: 0 } }; };
+  duo.W = [side(K.T), side(o)]; duo.from = Math.min(...duo.W.map(w => w.start)); duo.to = Math.max(...duo.W.map(w => w.start + w.s.plan.shift.len)); duo.t = duo.from + 300; duo.owed = 0; duo.ended = false; duo.ui = 0; duo.on = true; duoRun();
+  const P = duo.W[0].s, wait = Math.round((o.job.set.later || 0) - (K.T.job.set.later || 0)), day = realDay() ? dayText(app.data.orders.days[(app.data.orders.days.indexOf(realDay()) + k) % app.data.orders.days.length], true) : `The busiest of the ${X.ks.length} days`;
+  $('#dubox').innerHTML = `<div class="duh"><div><h1 id="duT">Same orders, ${wait > 0 ? 'later' : 'same'} trucks</h1><p class="sub">${esc(day)}: ${fmt(P.ordersS.length)} orders on ${P.carriers.filter(c => c.extraOf == null).length} departures.${wait > 0 ? ` On the right each one leaves ${wait} minutes later.` : ''}${duo.W[1].start < P.plan.shift.start ? ` The overtime starts at ${hhmm(duo.W[1].start / 60)}.` : ''}</p></div><span class="sp"></span><label>Next to today <select id="duPick">${K.L.slice(1).map(x => `<option value="${x.key}"${x === o ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><button type="button" class="btn" data-a="done">Close</button></div>
+    <div class="dug">${duo.W.map((w, i) => `<section aria-label="${esc(i ? w.o.name : 'Today')}"><div class="dut"><h2>${esc(i ? w.o.name : 'Today')}</h2><span>${esc(w.o.how)}</span></div><div class="dun">${[['ok', 'orders left on time'], ['miss', 'missed their truck'], ['cost', 'late charges'], ['people', 'people'], ['miles', 'miles walked to pick']].map(([n, l]) => `<div><b data-n="${n}">0</b><span>${l}</span></div>`).join('')}</div><div class="duc"><canvas aria-hidden="true"></canvas></div><ol class="dud" aria-label="Departures"></ol></section>`).join('')}</div>
+    <div class="dub"><button type="button" class="playbtn" id="duPlay"></button><div class="clock" id="duClock"></div><div class="track" aria-hidden="true"><div class="rail"></div><div class="fill"></div></div><div class="seg" role="group" aria-label="Speed" id="duSpd">${[180, 600, 1800].map(v => `<button type="button" data-s="${v}" aria-pressed="${v === duo.speed}">${v}×</button>`).join('')}</div><button type="button" class="btn" data-a="end">Skip to end</button></div><p class="due" id="duEnd" aria-live="polite"></p>`;
+  duo.W.forEach((w, i) => { const s = $$('#dubox section')[i]; w.el = s; w.cv = s.querySelector('canvas'); w.g = w.cv.getContext('2d'); w.n = Object.fromEntries([...s.querySelectorAll('[data-n]')].map(e => [e.dataset.n, e])); w.n.people.textContent = Math.round(w.o.r.people); });
+  $('#duoBox').hidden = false; duoPlay(!reduceMotion); duoUi(); (key ? $('#duPick') : $('#duPlay')).focus({ preventScroll: true });
+}
+function closeDuo() { duo.on = false; duo.W = []; $('#duoBox').hidden = true; $('#dubox').innerHTML = ''; if (duo.play) setPlay(true); if (duo.back && duo.back.isConnected) duo.back.focus({ preventScroll: true }); }
+function duoPlay(on) { if (on && duo.ended) return openDuo(duo.W[1].o.key); duo.playing = on; const b = $('#duPlay'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.innerHTML = playIcon(on); }
+// both up to the time on the clock, in the same whole steps as every other run
+function duoRun(ms = 1e9) { const t0 = performance.now(); for (;;) { const L = duo.W.filter(w => !w.s.ended && w.start + w.s.t < duo.t); if (!L.length) return true; const w = L.sort((a, b) => a.start + a.s.t - b.start - b.s.t)[0]; stepSim(w.s, 0.5); if (performance.now() - t0 > ms) return false; } }
+function duoFrame(now, dt) {
+  if (duo.playing) { if (duoRun(26)) duo.t = Math.min(duo.to, duo.t + dt * duo.speed); if (duo.W.every(w => w.s.ended)) duoEnd(); }
+  for (const w of duo.W) {
+    const G = w.s.G, W = w.cv.clientWidth, H = w.cv.clientHeight, r = w.r; if (W < 40 || H < 40) continue;
+    if (r.cssW !== W || r.cssH !== H) { const ww = G.WX1 - G.WX0, wh = G.WY1 - G.WY0; r.cssW = W; r.cssH = H; r.dpr = Math.min(2, window.devicePixelRatio || 1); r.base = Math.min(W / ww, H / wh); r.vx = G.WX0 - (W / r.base - ww) / 2; r.vy = G.WY0 - (H / r.base - wh) / 2; r.key = ''; for (const c of [w.cv, r.st]) { c.width = Math.round(W * r.dpr); c.height = Math.round(H * r.dpr); } }
+    inView(w, () => { if (!rend.key || (w.s.dirtyRes && now - rend.resT > 1200)) { drawStatic(w.s); rend.key = 'on'; w.s.dirtyRes = false; rend.resT = now; } const g = w.g; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(rend.st, 0, 0); setT(g); g.save(); g.beginPath(); g.rect(G.WX0, G.WY0, G.WX1 - G.WX0, G.WY1 - G.WY0); g.clip(); drawDyn(g, w.s, now); g.restore(); });
+  }
+  if (now - duo.ui > 200) { duo.ui = now; duoUi(); }
+}
+function duoUi() {
+  $('#duClock').textContent = hhmm(duo.t / 60); $('#dubox .fill').style.width = `${100 * (duo.t - duo.from) / (duo.to - duo.from)}%`;
+  for (const w of duo.W) {
+    const D = OPS.departures(w.s), gone = D.filter(d => d.left), miss = gone.reduce((a, d) => a + d.missed, 0); w.n.ok.textContent = fmt(gone.reduce((a, d) => a + d.orders - d.missed, 0)); w.n.miss.textContent = fmt(miss); w.n.miss.className = w.n.cost.className = miss ? 'bad' : ''; w.n.cost.textContent = money0(duoLate(w, miss)); w.n.miles.textContent = fmt(w.s.agents.filter(a => a.role === 'picker' || w.s.auto).reduce((a, x) => a + (x.stats ? x.stats.travel : 0), 0) / 5280);
+    const h = D.map(d => `<li class="${d.left ? d.missed ? 'bad' : 'good' : d.here ? 'here' : ''}" title="${esc(d.name)}"><time>${w.s.clock(d.cutoff)}</time><i style="width:${d.left ? 100 : Math.round(100 * d.loaded / Math.max(1, d.units))}%"></i><span>${d.left ? d.missed ? `${d.missed} missed` : 'all on it' : d.here ? 'loading' : `${d.orders} to go`}</span></li>`).join(''); if (h !== w.h) { w.h = h; w.el.querySelector('.dud').innerHTML = h; }
+  }
+}
+// late charges for the orders that missed their truck so far, by the prices of the case
+const duoLate = (w, miss) => CASE.lateCost({ onTime: 1 - miss / Math.max(1, w.s.ordersS.length), orders: w.s.ordersS.length, dayCases: w.s.plan.d.day }, caseNums());
+function duoEnd() {
+  duo.ended = true; duo.t = duo.to; duo.playing = false; $('#duPlay').innerHTML = playIcon(false); $('#duPlay').setAttribute('aria-label', 'Play again'); $('#dubox [data-a=end]').disabled = true; duoUi();
+  const [a, b] = duo.W.map(w => { const m = E.summary(w.s); return { ...m, people: Math.round(w.o.r.people), cost: duoLate(w, m.late), left: m.d2sLeft || 0 }; }), less = a.cost - b.cost, P = a.people - b.people, name = esc(duo.W[1].o.name);
+  $('#duEnd').innerHTML = `<b>End of the day.</b> Today ${a.late ? `${fmt(a.late)} of ${fmt(a.orders)} orders missed their truck` : 'every order made its truck'}. ${name}: ${b.late ? fmt(b.late) : a.late ? 'none' : 'the same'}, with ${P ? `${Math.abs(P)} ${P > 0 ? 'fewer' : 'more'} ${Math.abs(P) === 1 ? 'person' : 'people'}` : 'the same number of people'}${Math.abs(less) >= 5 ? ` and about ${money0(Math.round(Math.abs(less) / 10) * 10)} ${less > 0 ? 'less' : 'more'} in late charges for this day` : ''}.${Math.max(a.left, b.left) >= 5 ? ` Received and not put away yet: ${fmt(a.left)} pallets today, ${fmt(b.left)} with ${esc(plainName(duo.W[1].o))}.` : ''}`;
+}
+$('#duoBox').addEventListener('click', e => {
+  const b = e.target.closest('button'), d = b && b.dataset; if (e.target.id === 'duoBox' || (b && d.a === 'done')) return closeDuo(); if (!b) return;
+  if (b.id === 'duPlay') duoPlay(!duo.playing); else if (d.s) { duo.speed = +d.s; for (const x of $$('#duSpd button')) x.setAttribute('aria-pressed', x === b); }
+  else if (d.a === 'end') { b.disabled = true; duo.playing = false; const go = () => { if (!duo.on || !b.isConnected) return; duo.t = Math.min(duo.to, duo.t + 900); if (!duoRun(1e9) || duo.W.some(w => !w.s.ended)) { duoUi(); return setTimeout(go, 0); } duoEnd(); }; go(); }
+});
+$('#duoBox').addEventListener('change', e => { if (e.target.id === 'duPick') openDuo(e.target.value); });
+
 function lateMoney(s, m) { const c = m.onTime == null ? 0 : CASE.lateCost({ onTime: m.onTime, orders: m.orders, dayCases: s.plan.d.day }, caseNums()); return c >= 5 ? `, about ${money0(c < 1000 ? Math.round(c / 10) * 10 : Math.round(c / 100) * 100)} in late charges` : ''; }
 function showEnd() {
   app.endShown = true; updateKpis(); setPlay(false); const s = cur(), m = E.summary(s), bar = $('#endbar'); toast.classList.add('off');
@@ -2935,7 +3001,7 @@ restart(false); renderHints(); renderDataHint(); renderTech();
 { const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
   if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 requestAnimationFrame(frame);
-window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, scoreOf, pool, LAB, todayJob, findBest, caseNow, caseNums, caseBrief, addSetup, useSetup, SD, E, SITE, CO };
+window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, duo, openDuo, scoreOf, pool, LAB, todayJob, findBest, caseNow, caseNums, caseBrief, addSetup, useSetup, SD, E, SITE, CO };
 })();
 </script>
 </body>

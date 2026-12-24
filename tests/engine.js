@@ -6,13 +6,14 @@
    slot     better pick locations: every product keeps one face of its own, nobody else's, and the day gets shorter on foot
    profile  what the data says: shares add up, slow stock and rising products are found, and chance is not taken for a trend
    fit      a file that does not describe the warehouse gets a building, doors and a crew that hold its stock and ship on time
+   real     people and machines work at the pace published warehouse figures describe
    small    a small site never gets an answer that is worse than what it does today
    data     order files, good and messy, are read right and a real day replays exactly its own orders
    Days run in parallel, one worker per CPU. */
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -131,6 +132,13 @@ if (!isMainThread && workerData[0] === 'find') {
     const moved = days.map((d, i) => ({ ...d, orders: d.orders.map((o, j) => ({ ...o, lines: [...o.lines.filter(l => (l.sku ?? l[0]) !== 0 || i < 10), ...(i >= 10 && j < 20 ? [[700, 3]] : [])] })) })), t = PROFILE.trend(moved, DATA.skus.length); bad(t.up[0] && t.up[0].i === 700 && t.down[0] && t.down[0].i === 0, 'the trends that were put in were not found');
     const o = PROFILE.orders([{ lines: [{ sku: 0, cases: 100 }] }, { lines: [{ sku: 0, cases: 1 }, { sku: 1, cases: 1 }] }], DATA.skus); bad(o.single === 0.5 && o.lines === 3 && Math.abs(o.cpl - 34) < 1e-9 && Math.abs(o.full - 1 / 3) < 1e-9, 'order shape: ' + JSON.stringify(o));
     console.log(`ok   profile: top 10% of the products make ${(100 * p.top10).toFixed(0)}% of the picks, stock lasts ${p.cover.toFixed(0)} days, ${p.slow.pallets} slow pallets`);
+  }
+  // the sample day works at the pace published figures describe, and a day that does not is told so
+  if (on('real')) {
+    const at = o => REAL.rows(LAB.run({ ...base(o), k: 0 }, DATA).rates), get = (R, k) => R.find(x => x.k === k), now = at({}), jam = at({ nIn: 1, receivers: 1 }), hand = E.rates(day({ wrappers: 1, trouble: 'rough' })), auto = REAL.rows(E.rates(day({}, 'asrs')));
+    bad(now.length === 6 && now.every(x => x.st !== 'out'), 'the sample day is off the published figures: ' + now.map(x => `${x.k} ${x.text}`).join(', ')); bad(REAL.FIGS.every(f => f.src.length && f.src.every(([l, u]) => l && /^https:\/\//.test(u))), 'every figure needs a source');
+    bad(get(jam, 'held').st === 'out' && /not\.$/.test(REAL.verdict(jam)), 'one receiver on one door should keep trucks waiting'); bad(Object.values(hand).every(v => v == null || isFinite(v)), 'rates on a rough day'); bad(!get(auto, 'cases') && !get(auto, 'wraps'), 'nobody picks on a fully automated floor');
+    console.log(`ok   real: ${now.map(x => `${x.k} ${x.text}`).join(', ')}. ${REAL.verdict(now)}`);
   }
   if (on('fit')) {
     // files that do not describe the warehouse, from a stock room to a large distribution center: each gets a building, doors and a crew that ship on time

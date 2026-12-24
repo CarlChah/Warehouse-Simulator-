@@ -48,6 +48,7 @@ On the sample data:
 | Option | On time | People | To start | Better than today, a year | Pays back in |
 |---|---|---|---|---|---|
 | Do nothing | 76% | 26 | $0 | | |
+| Overtime, starting an hour and a half earlier | 100% | 26 | $0 | −$130K | never |
 | More people | 100% | 28 | $35K | $130K | 6 months |
 | **Better picking and slotting** | **99.7%** | **24** | **$11K** | **$435K** | **2 months** |
 | Crew with robots | 100% | 23 | $1.20M | $453K | 3.1 years |
@@ -56,11 +57,12 @@ On the sample data:
 
 Robots look good next to today. Next to better picking, their extra $1.17M takes over seven years to come back, so the advice is to change the way of working first. The tab also shows:
 
+- **Until it runs:** what overtime would do from next week. In the sample, the same 26 people starting an hour and a half earlier ship 100% on time, but that costs $34K a month in extra pay and saves $23K in late charges. It is a stopgap, and the case says so.
 - **If the numbers are off:** whether the same option still wins when late orders cost nothing or twice as much, equipment costs 30% more, or only half of the labor saving comes true.
 - **If the day is harder:** each option on the busiest day with 10% and 20% more orders, and with people off sick or a crane down, plus the crew that 20% growth would take.
 - **What to do first:** steps by week or month, and the risks with a way to handle each one.
 
-Every price is either published or marked as an assumption, and can be replaced with your own: [Walmart's 3% fine](https://www.supplychaindive.com/news/walmart-on-time-in-full-87-suppliers/550083/) for late cases, [SHRM's $5,475](https://www.shrm.org/mena/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat) to hire one person, [12 to 36 months](https://www.cisco-eagle.com/vector/3210/asrs-faqs) to build crane storage. Lost customers are not counted.
+Every price is either published or marked as an assumption, and can be replaced with your own: [Walmart's 3% fine](https://www.supplychaindive.com/news/walmart-on-time-in-full-87-suppliers/550083/) for late cases, [SHRM's $5,475](https://www.shrm.org/mena/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat) to hire one person, [time and a half](https://www.dol.gov/agencies/whd/overtime) for overtime, [12 to 36 months](https://www.cisco-eagle.com/vector/3210/asrs-faqs) to build crane storage. Lost customers are not counted.
 
 It opens with generated sample data for a generic consumer-goods distributor. Results are model estimates for comparing options, not quotes or achieved savings.
 

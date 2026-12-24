@@ -27,6 +27,7 @@ const WHS_SIMDATA = (() => {
     ['shippers', 'Shippers / loaders', 'people', 1, 16, 4, 'num'],
     ['shiftStart', 'Shift start', 'HH:MM', 240, 720, 360, 'time'],
     ['shiftEnd', 'Shift end', 'HH:MM', 600, 1439, 870, 'time'],
+    ['early', 'Overtime before the shift', 'min', 0, 120, 0, 'num'],
     ['breaks', 'Breaks and lunch', 'yes/no', null, null, true, 'bool'],
     ['lpo', 'Lines per order', 'lines', 1, 60, 30, 'num'],
     ['mult', 'Volume vs your data', 'x', 0.5, 3, 1, 'num'],
@@ -237,7 +238,7 @@ const WHS_SIMDATA = (() => {
   function orderRows(data, plan) {
     const out = [], q = (i, c, u) => data.skus[i].ptype === 'each' || data.skus[i].ptype === 'Each' ? [u ?? Math.max(1, Math.round(c * (data.skus[i].upc || 12))), 'each'] : [Math.round(c * 100) / 100, 'case'];
     if (data.orders) for (const d of data.orders.days) for (const o of d.orders) for (const [i, c] of o.lines) out.push([o.id, data.skus[i].id, ...q(i, c), d.date === 'one' ? '' : d.date, o.rel == null ? '' : hhmm(o.rel), o.car || '']);
-    else if (plan) for (const o of plan.orders) for (const l of o.lines) out.push([o.no, data.skus[l.sku].id, ...q(l.sku, l.cases, l.units), plan.date || '2026-11-16', hhmm(plan.set.shiftStart + o.release / 60), plan.carriers[o.carrier].name.replace(/ · trailer \d+$/, '')]);
+    else if (plan) for (const o of plan.orders) for (const l of o.lines) out.push([o.no, data.skus[l.sku].id, ...q(l.sku, l.cases, l.units), plan.date || '2026-11-16', hhmm(plan.shift.start / 60 + o.release / 60), plan.carriers[o.carrier].name.replace(/ · trailer \d+$/, '')]);
     return out;
   }
   function sheets(data, set, orders = []) {

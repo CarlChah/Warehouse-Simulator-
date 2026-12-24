@@ -1,6 +1,7 @@
 /* Checks the simulation itself, without a browser: node tests/engine.js [group...]
    routes   every walking policy visits each stop once, and the shortest path is never longer than the others
    days     whole days with every picking method, layout and crew setting; stock, pallets and time must add up
+   overtime starting the shift earlier moves the crew and not the orders or the trucks, and the early hours cost the overtime rate
    racks    the person's own number of rack rows: as asked when they fit, never wider than the building
    cad      buildings read from drawings: walls, racks, doors and units as drawn, and files that are no drawing are refused with a way out
    case     the business case: money adds up by hand, only what is missing is bought, and the choice follows the payback the company accepts
@@ -17,7 +18,7 @@
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), path = require('path');
 const SRC = path.join(__dirname, '../tools/warehouse/src/');
 global.WHS_SITE = require(SRC + 'site.js');
-const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), CASE = require(SRC + 'case.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
+const E = require(SRC + 'engine.js'), SD = require(SRC + 'simdata.js'), SITE = global.WHS_SITE, SLOT = require(SRC + 'slot.js'), PROFILE = require(SRC + 'profile.js'), FIT = require(SRC + 'fit.js'), OPS = require(SRC + 'ops.js'), LAB = require(SRC + 'lab.js'), CAD = require(SRC + 'cad.js'), CASE = require(SRC + 'case.js'), CO = require(SRC + 'costs.js'), { make } = require('./drawings.js'), REAL = require(SRC + 'reality.js'), DATA = SD.sampleData();
 const D = SD.DEFAULTS, bad = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 function day(over, auto) {
@@ -64,6 +65,7 @@ const DAYS = {
   'every event': [{ events: 1 }, r => bad(r.happened >= 10, `only ${r.happened} events`)], 'every event, later': [{ events: 6, pickMethod: 'zone', route: 'best' }], 'every event, automated': [{ events: 3 }, null, 'asrs'],
   // enough people for 40% more orders: nobody's trailer may leave empty while a later one is being loaded
   'growth, enough people': [{ mult: 1.4, pickers: 24, forklifts: 5, shippers: 6, wrappers: 4, route: 'best', pickMethod: 'wave', placement: 'smart' }, r => bad(r.onTime > 0.99, `${(100 * r.onTime).toFixed(1)}% on time`)],
+  'overtime before the shift': [{ early: 90 }, r => bad(r.onTime > 0.95, `${(100 * r.onTime).toFixed(1)}% on time`)],
   'crew with robots': [{}, null, true], 'fully automated': [{}, null, 'asrs'],
 };
 // extremes, then random settings inside the allowed ranges (the same ones every time)
@@ -112,6 +114,19 @@ if (!isMainThread && workerData[0] === 'find') {
     is('busy for a while', run((l, t) => t > 10 && t < 16 ? v(6 + 50 * px(l)) : 16.7), r => r.end === 0); is('slow last time, quick now', run(() => 16.7, { level: 3 }), r => r.end === 0);
     is('sharpest', run(() => 400, { mode: 'best' }), r => r.seen.join() === '0'); is('smoother', run(() => 16.7, { mode: 'smooth', level: 0 }), r => r.end >= 2);
     console.log('ok   detail: 13 made-up computers');
+  }
+  if (on('overtime')) {
+    // starting earlier moves the crew, not the customers and the trucks: they keep the times they had, and only the early hours cost the overtime rate
+    for (const o of [{}, { shiftEnd: 1320 }, { breaks: false }, { backlog: 0 }]) for (const early of [15, 90, 120]) {
+      const a = E.makePlan(77, DATA, { ...D, ...o }), b = E.makePlan(77, DATA, { ...D, ...o, early }), at = (P, t) => Math.round(P.shift.start + t), say = JSON.stringify({ ...o, early }), S = a.shift, T = b.shift;
+      bad(S.start - T.start === early * 60 && at(a, S.len) === at(b, T.len) && T.shifts === S.shifts && Math.abs(T.paid - S.paid - early / 60) < 1e-9 && T.over === early * 60, 'the shift itself ' + say);
+      const key = P => P.orders.map(x => `${x.lines.map(l => l.sku + ':' + l.cases)}|${P.carriers[x.carrier].name}|${x.release ? at(P, x.release) : 'waiting'}`).sort().join('/'); bad(key(a) === key(b), 'other orders, or at other times ' + say);
+      bad(a.carriers.map(c => at(a, c.depart)).join() === b.carriers.map(c => at(b, c.depart)).join() && a.inT.map(t => at(a, t.appt)).join() === b.inT.map(t => at(b, t.appt)).join(), 'the trucks moved ' + say);
+      bad(T.wins.length >= S.wins.length && T.wins.every((w, i) => w.start + w.len <= T.len && (!i || w.start >= T.wins[i - 1].start + T.wins[i - 1].len)), 'breaks ' + say);
+    }
+    const hour = CO.overHour(CO.COST0); bad(Math.abs(hour - 26.02 * 1.5 * 1.0765) < 1e-9 && hour > 26.02 * 1.46 && hour < 1.5 * 26.02 * 1.46, `an overtime hour costs ${hour}`);
+    const pay = early => { const s = LAB.build({ ...base({ early }), rate: 26.02 * 1.46 }, DATA); while (!s.ended) s.step(0.5); return E.score(s, { loaded: 26.02 * 1.46, over: hour }); }, n = pay(0), m = pay(60); bad(Math.abs(m.labor - n.labor - m.people * hour) < 1 && m.over === 1 && !n.over, `an hour for ${m.people} people costs ${m.labor - n.labor}`);
+    console.log(`ok   overtime: orders and trucks keep their times in 12 cases, and an hour of it costs $${hour.toFixed(2)}`);
   }
   if (on('racks')) {
     const R = E.R32(5), wid = G => G.lines.at(-1).x1 - G.lines[0].x0, own = o => SITE.build({ ...D, scenario: 'rows', ...o });

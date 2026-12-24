@@ -68,16 +68,17 @@ const WHS_ENGINE = (() => {
     ord.forEach((i, r) => { skus[i].cls = r < n * 0.1 ? 'A' : r < n * 0.3 ? 'B' : r < n * 0.6 ? 'C' : 'D'; });
   }
   function shiftFrom(set) {
-    const start = set.shiftStart * 60, len = Math.max(4 * 3600, (set.shiftEnd - set.shiftStart) * 60);
+    // overtime: the first crew starts this much before the shift. Trucks and new orders keep their own times
+    const over = clamp(Math.round(set.early || 0), 0, 120) * 60, start = set.shiftStart * 60 - over, base = Math.max(4 * 3600, (set.shiftEnd - set.shiftStart) * 60), len = base + over;
     // a window over 10 h runs as two shifts with the same crew size; each shift has its breaks and an unpaid 30-min lunch
-    const n = len > 10 * 3600 ? 2 : 1, blk = len / n, wins = [];
+    const n = base > 10 * 3600 ? 2 : 1, wins = [], from = k => k ? over + k * base / n : 0;
     if (set.breaks) for (let k = 0; k < n; k++) wins.push(...[
-      { id: k ? 'b3' : 'b1', name: k ? 'Evening break' : 'Morning break', start: k * blk + 2.5 * 3600, len: 15 * 60 },
-      { id: k ? 'l2' : 'l', name: k ? 'Supper' : 'Lunch', start: k * blk + 4.5 * 3600, len: 30 * 60, wave: 30 * 60 },
-      { id: k ? 'b4' : 'b2', name: k ? 'Late break' : 'Afternoon break', start: k * blk + 7 * 3600, len: 15 * 60 },
-    ].filter(w => w.start + w.len + (w.wave || 0) < (k + 1) * blk - 15 * 60));
+      { id: k ? 'b3' : 'b1', name: k ? 'Evening break' : 'Morning break', start: from(k) + 2.5 * 3600, len: 15 * 60 },
+      { id: k ? 'l2' : 'l', name: k ? 'Supper' : 'Lunch', start: from(k) + 4.5 * 3600, len: 30 * 60, wave: 30 * 60 },
+      { id: k ? 'b4' : 'b2', name: k ? 'Late break' : 'Afternoon break', start: from(k) + 7 * 3600, len: 15 * 60 },
+    ].filter(w => w.start + w.len + (w.wave || 0) < from(k + 1) - 15 * 60));
     const paid = len / 3600 - (set.breaks ? 0.5 * n : 0);
-    return { start, len, wins, shifts: n, paid };
+    return { start, len, wins, shifts: n, paid, over };
   }
   // data: { skus: [{id, desc, cat, d, l, cpp, stock, ptype}], carriers, inbound }, set: the levers
   // a day's pallets to pick, truck by truck in the order they are released: small ones will share a trip, so the slotting can work out which
@@ -92,10 +93,10 @@ const WHS_ENGINE = (() => {
   }
   function makePlan(seed, data, set) {
     // sf: the simulated month against the average day (1 = average): outbound cases, order lines, inbound pallets, stock
-    const R = R32(seed), mult = set.mult || 1, sf = { out: 1, lines: 1, in: 1, inv: 1, label: 'Average day', ...(set.sf || {}) }, sh = shiftFrom(set), LEN = sh.len;
+    const R = R32(seed), mult = set.mult || 1, sf = { out: 1, lines: 1, in: 1, inv: 1, label: 'Average day', ...(set.sf || {}) }, sh = shiftFrom(set), LEN = sh.len, T0 = sh.start / 60;
     const nL = clamp(set.nLanes || Math.min(6, data.carriers.length), 1, 6), shortName = n => n.replace(/^store route /i, 'Route ').toUpperCase().slice(0, 14);
     const carriers = data.carriers.slice(0, 40).slice().sort((a, b) => a.cutoff - b.cutoff).map((c, i) => ({ id: i, name: c.name, type: c.type, short: shortName(c.name), color: CAR_COLORS[i % CAR_COLORS.length], lane: i % nL, w: c.share, arriveMin: c.arrive || 75, cutoff: c.cutoff,
-      depart: clamp((c.cutoff - set.shiftStart) * 60, 75 * 60, LEN - 5 * 60) }));
+      depart: clamp((c.cutoff - T0) * 60, 75 * 60, LEN - 5 * 60) }));
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
@@ -116,9 +117,9 @@ const WHS_ENGINE = (() => {
       for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
       if (o && o.car) car = carriers.find(c => c.name === o.car) || car;
       got[car.id] += cases; totCases += cases;
-      const latest = Math.min(0.65 * LEN, car.depart - 110 * 60);
-      let release = R() < (set.backlog ?? 40) / 100 ? 0 : Math.floor(R() * Math.max(0, latest));
-      if (o && o.rel != null) release = clamp((o.rel - set.shiftStart) * 60, 0, Math.max(0, car.depart - 60 * 60));
+      const latest = Math.min(0.65 * (LEN - sh.over), car.depart - sh.over - 110 * 60);
+      let release = R() < (set.backlog ?? 40) / 100 ? 0 : sh.over + Math.floor(R() * Math.max(0, latest));   // starting earlier does not make customers order earlier
+      if (o && o.rel != null) release = clamp((o.rel - T0) * 60, 0, Math.max(0, car.depart - 60 * 60));
       orders.push({ no: 0, ref: o ? o.id : null, carrier: car.id, release, lines: ls, cases });
     };
     if (real) {
@@ -167,7 +168,7 @@ const WHS_ENGINE = (() => {
     // inbound: the appointments, plus extra trucks when the day's pallets do not fit
     const palletsIn = Math.max(1, Math.round(skus.reduce((a, s) => a + s.v / s.cpp, 0) * sf.in / Math.max(0.05, sf.out)));
     const maxPal = clamp(set.maxPal || 26, 4, 30);
-    const appts = (data.inbound && data.inbound.length ? data.inbound : [{ time: set.shiftStart + 30 }]).map(x => ({ t: (x.time - set.shiftStart) * 60, vendor: x.vendor, pallets: x.pallets > 0 ? x.pallets : null, mode: x.mode === 'drop' ? 'drop' : 'live' }));
+    const appts = (data.inbound && data.inbound.length ? data.inbound : [{ time: set.shiftStart + 30 }]).map(x => ({ t: (x.time - T0) * 60, vendor: x.vendor, pallets: x.pallets > 0 ? x.pallets : null, mode: x.mode === 'drop' ? 'drop' : 'live' }));
     // pallets on each truck: the appointment's own count when given, scaled so the day adds up to the pallets received
     const given = appts.reduce((a, x) => a + (x.pallets || palletsIn / appts.length), 0), scale = palletsIn / Math.max(1, given);
     const loads = []; appts.forEach((a, k) => { let n = Math.max(1, Math.round((a.pallets || palletsIn / appts.length) * scale)); let j = 0; while (n > 0) { const take = Math.min(maxPal, n); loads.push({ a, j, n: take }); n -= take; j++; } });
@@ -1651,11 +1652,11 @@ const WHS_ENGINE = (() => {
     const dwell = x => ((x.tl.out ?? now) - x.tl.gate), held = gated.filter(x => dwell(x) > free), det = gated.reduce((a, x) => a + Math.max(0, dwell(x) - free), 0) / 3600 * detRate;
     const outs = T.filter(x => x.kind === 'out' && x.tl.out != null), lateOut = outs.filter(x => x.tl.out > (x.depart0 ?? x.depart) + 15 * 60).length;
     const m = summary(s), roles = FLOOR_ROLES ? [...FLOOR_ROLES] : [], crewU = Math.max(0, ...roles.map(r => util(s, r) || 0));
-    const people = crew(s).filter(c => c.human).reduce((a, c) => a + c.n, 0), paidH = s.plan.shift.paid ?? s.plan.shift.len / 3600, loaded = o.loaded ?? 38;
+    const people = crew(s).filter(c => c.human).reduce((a, c) => a + c.n, 0), paidH = s.plan.shift.paid ?? s.plan.shift.len / 3600, loaded = o.loaded ?? 38, over = (s.plan.shift.over || 0) / 3600;
     const came = s.agents.reduce((n, a) => n + (a.since || 0), 0) / Math.max(1, s.plan.shift.len);   // people called in are paid from when they arrive
-    const labor = Math.max(0, people * Math.min(1, now / Math.max(1, s.plan.shift.len)) - came) * paidH * loaded;
+    const labor = Math.max(0, people * Math.min(1, now / Math.max(1, s.plan.shift.len)) - came) * paidH * loaded + people * Math.min(over, now / 3600) * ((o.over ?? loaded) - loaded);   // hours before the shift cost the overtime rate
     return { wait: avg(waits), maxWait: waits.length ? Math.max(...waits) : null, turn: avg(turns), held: held.length, live: gated.length, heldPct: gated.length ? held.length / gated.length : 0, detCost: det,
-      lateOut, outs: outs.length, outsAll: T.filter(x => x.kind === 'out').length, onTime: m.onTime, late: m.late, d2s: m.d2s != null ? m.d2s / 3600 : null, d2sOpen: m.d2sOpen, crewU, people, paidH, labor, loaded, cases: m.cases,
+      lateOut, outs: outs.length, outsAll: T.filter(x => x.kind === 'out').length, onTime: m.onTime, late: m.late, d2s: m.d2s != null ? m.d2s / 3600 : null, d2sOpen: m.d2sOpen, crewU, people, paidH, over, labor, loaded, cases: m.cases,
       wrapU: s.wrappers && now ? (s.k.wrapBusy || 0) / now : null, wrappers: s.wrappers ? s.wrappers.length : 0 };
   }
   // the benchmarked items, in the order both tools show them

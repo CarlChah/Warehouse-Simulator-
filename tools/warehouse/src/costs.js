@@ -2,7 +2,7 @@
    the manual baseline. Unit costs are industry rules of thumb (USD); SOURCES lists where each comes from. */
 const WHS_COSTS = (() => {
   const COST0 = {
-    wage: 26.02, burden: 46, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
+    wage: 26.02, burden: 46, ot: 150, techWage: 38, days: 250, shifts: 1, years: 10, disc: 8, wageG: 3, counts: 4,
     rackS: 105, rackD: 125, rackT: 200, rackQ: 235,   // installed, with wire decks: steel per the rules of thumb, plus decking and 15-25% installation
     reach: 55000, liIon: 9000, jack: 8000, jack2: 12000, wrapper: 15000,
     crane: 1000000, asrsPos: 300, cell: 450000, station: 60000, af: 150000, fork: 40000, amr: 60000, conveyor: 1000, qa: 150000, inline: 180000, disp: 40000,
@@ -12,6 +12,7 @@ const WHS_COSTS = (() => {
   const SOURCES = {
     wage: ['BLS: warehousing and storage, average hourly earnings of production and nonsupervisory employees, $26.02 (Sep 2026, preliminary)', 'https://www.bls.gov/iag/tgs/iag493.htm'],
     burden: ['BLS Employer Costs for Employee Compensation: transportation and material moving, benefits $11.59 an hour on $25.06 of wages (46%)', 'https://www.bls.gov/news.release/ecec.t02.htm'],
+    ot: ['US Department of Labor: hours over 40 in a workweek are paid at least one and a half times the regular rate', 'https://www.dol.gov/agencies/whd/overtime'],
     rack: ['MMH / TranSystems "Rules of Thumb": selective rack steel $50–75, double-deep $65–90 per position; plus wire decks about $40 a deck (Uline) and 15–25% installation (MH-USA)', 'https://www.mmh.com/article/pallet_rack_basics_behind_the_backbone/Equipment_101'],
     deck: ['Uline: pallet rack wire decking 46 × 42 in, $41–45 a deck', 'https://www.uline.com/BL_1487/Pallet-Rack-Wire-Decking'],
     install: ['MH-USA: professional installation typically adds 15–25% to the material cost', 'https://mh-usa.com/pallet-rack/cost-pricing/'],
@@ -33,11 +34,13 @@ const WHS_COSTS = (() => {
   // [key, label, unit, step, source key or 'assumed']
   const META = [
     ['Operating model', 'shifts', 'Shifts a day like the simulated one', '', 1, 'assumed'], ['Operating model', 'days', 'Operating days per year', 'days', 1, 'assumed'], ['Operating model', 'years', 'Horizon', 'years', 1, 'assumed'], ['Operating model', 'disc', 'Discount rate', '%', 0.5, 'assumed'], ['Operating model', 'wageG', 'Wage growth', '%/yr', 0.5, 'assumed'], ['Operating model', 'counts', 'Full cycle counts per year', '', 1, 'assumed'],
-    ['Labor', 'wage', 'Warehouse wage', '$/h', 0.5, 'wage'], ['Labor', 'burden', 'Benefits and payroll burden', '%', 1, 'burden'], ['Labor', 'techWage', 'Controls technician wage', '$/h', 0.5, 'assumed'],
+    ['Labor', 'wage', 'Warehouse wage', '$/h', 0.5, 'wage'], ['Labor', 'burden', 'Benefits and payroll burden', '%', 1, 'burden'], ['Labor', 'ot', 'Pay for an overtime hour', '% of the wage', 5, 'ot'], ['Labor', 'techWage', 'Controls technician wage', '$/h', 0.5, 'assumed'],
     ['Racking and manual equipment', 'rackS', 'Selective rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackD', 'Double-deep rack, installed, per position', '$', 1, 'rack'], ['Racking and manual equipment', 'rackT', 'Push-back 3 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'rackQ', 'Push-back 4 deep, installed, per position', '$', 1, 'push'], ['Racking and manual equipment', 'reach', 'Reach truck, each', '$', 1000, 'assumed'], ['Racking and manual equipment', 'jack', 'Electric pallet jack, each', '$', 500, 'assumed'], ['Racking and manual equipment', 'wrapper', 'Turntable stretch wrapper', '$', 500, 'assumed'],
     ['Automation', 'crane', 'AS/RS crane, each', '$', 10000, 'crane'], ['Automation', 'asrsPos', 'AS/RS rack, per position', '$', 10, 'assumed'], ['Automation', 'cell', 'Robot picking cell, each', '$', 10000, 'cell'], ['Automation', 'station', 'Goods-to-person station, each', '$', 1000, 'assumed'], ['Automation', 'af', 'Autonomous forklift, each', '$', 5000, 'af'], ['Automation', 'amr', 'Pallet AMR, each', '$', 1000, 'amr'], ['Automation', 'ptlFace', 'Pick-to-light, per pick face', '$', 10, 'ptlCost'], ['Automation', 'shuttlePos', 'Pallet shuttle lanes, per deep position', '$', 50, 'shuttle'],
     ['Project and running costs', 'ctrl', 'Controls and WCS software (AS/RS)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'integ', 'Engineering and integration (AS/RS)', '% of equipment', 1, 'integ'], ['Project and running costs', 'integAssist', 'Integration (robots added to a manual floor)', '% of equipment', 1, 'assumed'], ['Project and running costs', 'cont', 'Contingency', '%', 1, 'assumed'], ['Project and running costs', 'maint', 'Maintenance and support', '% of equipment/yr', 0.5, 'maint'], ['Project and running costs', 'energy', 'AS/RS energy and spares', '$/yr', 1000, 'assumed'],
   ];
+  // an hour of overtime: the wage at the overtime rate and the employer's payroll taxes on it (6.2% Social Security, 1.45% Medicare). Insurance and paid leave do not grow with it
+  const overHour = C => C.wage * C.ot / 100 * 1.0765;
   const RACK_KEY = { S: 'rackS', D: 'rackD', T: 'rackT', Q: 'rackQ' };
   // positions per rack type (floor-level pick lanes included)
   function positionsByType(G) {
@@ -101,6 +104,6 @@ const WHS_COSTS = (() => {
     if (delta <= 0 && rows[0] && rows[0].save >= 0) pay = 0;
     return { delta, cfs, rows, npv, pay, save1: rows[0] ? rows[0].save : 0 };
   }
-  return { COST0, SOURCES, META, positionsByType, rackCapex, manualCapex, autoCapex, labor, countHours, roi };
+  return { COST0, SOURCES, META, overHour, positionsByType, rackCapex, manualCapex, autoCapex, labor, countHours, roi };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_COSTS;

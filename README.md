@@ -63,6 +63,8 @@ Robots look good next to today. Next to better picking, their extra $1.17M takes
 - **If the day is harder:** each option on the busiest day of your peak month, with 20% more orders, and with people off sick or a crane down. In the sample, November needs 4 more people for the month, about $26K.
 - **What to do first:** steps by week or month, and the risks with a way to handle each one.
 
+It prints on a few pages, and **Excel with formulas** saves the same case as a workbook: type a vendor's quote or another wage over the blue cells and the payback follows.
+
 Every price is either published or marked as an assumption, and can be replaced with your own: [Walmart's 3% fine](https://www.supplychaindive.com/news/walmart-on-time-in-full-87-suppliers/550083/) for late cases, [SHRM's $5,475](https://www.shrm.org/mena/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat) to hire one person, [time and a half](https://www.dol.gov/agencies/whd/overtime) for overtime, [12 to 36 months](https://www.cisco-eagle.com/vector/3210/asrs-faqs) to build crane storage. Lost customers are not counted.
 
 It opens with generated sample data for a generic consumer-goods distributor. Results are model estimates for comparing options, not quotes or achieved savings.
@@ -130,6 +132,7 @@ The page shows the drawing with everything it found in color, and lists what it 
 | `tools/warehouse/src/reality.js` | The published warehouse figures, their sources, and how a simulated day compares |
 | `tools/warehouse/src/fit.js` | Sizes a building, doors and crew from the data when the file does not describe the warehouse |
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
+| `tools/warehouse/src/casebook.js` | The same case as an Excel workbook with live formulas |
 | `tools/warehouse/src/costs.js` | Capital, labor and payback |
 | `tools/warehouse/src/view3d.js` | The 3D floor, drawn with three.js |
 | `tools/warehouse/src/detail.js` | How much detail the 3D floor draws, from the measured time per picture |

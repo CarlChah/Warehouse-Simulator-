@@ -7819,7 +7819,7 @@ const WHS_LAB = (() => {
     const walkers = s.agents.filter(a => HUMANS.has(a.role)), busyH = walkers.reduce((a, x) => a + x.stats.busy, 0) / 3600;
     // the most trucks at the doors at one time: how many doors the day really uses
     const most = kind => { const E1 = []; for (const T of s.trucks) if (T.kind === kind && T.tl.dock != null) E1.push([T.tl.dock, 1], [T.tl.out ?? s.t, -1]); let n = 0, mx = 0; for (const [, d] of E1.sort((a, b) => a[0] - b[0] || a[1] - b[1])) mx = Math.max(mx, n += d); return mx; };
-    return { doorsIn: most('in'), doorsOut: most('out'), yarded: s.trucks.filter(T => T.tl.yardIn != null).length, stock: s.plan.skus.reduce((a, x) => a + x.stock, 0), positions: s.G.stats.positions, ...(job.slots ? { slots: slotMoves(s) } : {}), onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, lph: m.lines / Math.max(1, k.people * k.paidH),
+    return { doorsIn: most('in'), doorsOut: most('out'), yarded: s.trucks.filter(T => T.tl.yardIn != null).length, stock: s.plan.skus.reduce((a, x) => a + x.stock, 0), positions: s.G.stats.positions, ...(job.slots ? { slots: slotMoves(s) } : {}), onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, paidH: k.paidH, over: k.over, lph: m.lines / Math.max(1, k.people * k.paidH),
       util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
       lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, rates: E.rates(s), k, m };
   }
@@ -7837,7 +7837,7 @@ const WHS_LAB = (() => {
     const n = R.length, avg = f => R.reduce((a, r) => a + (f(r) || 0), 0) / n, util = {}; for (const r in R[0].util) util[r] = avg(x => x.util[r]);
     const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
     const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
-    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'dayCases', 'people', 'labor', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
+    for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'dayCases', 'people', 'labor', 'paidH', 'over', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
     for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
@@ -8195,13 +8195,13 @@ const XLSX_MIN = (() => {
     for (const p of all) { outb.set(p, q); q += p.length; }
     return outb;
   }
-  // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]
+  // sheets: [{name, headers:[...], rows:[[...]], widths:[...], formats:{colIndex:'int'|'dec'|'pct'|'dec2'}}]; a cell is a value, or { v: value, f: formula, s: style }; wide: prints on landscape pages as wide as the sheet
   function parts(sheets) {
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-    const FMT = { int: 2, dec: 3, pct: 4, dec2: 5 };
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0;\-&quot;$&quot;#,##0"/></numFmts><fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FF0B57D0"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="17"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="166" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="3" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="164" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="4" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="166" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const FMT = { int: 2, dec: 3, pct: 4, dec2: 5, money: 6, moneyB: 7, bold: 8, wrap: 9, in: 10, inInt: 11, inDec: 12, inPct: 13, in2: 14, inMoney: 15, years: 16 };
     const entries = [];
     const ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
-    let wbs = '', wrels = '';
+    let wbs = '', wrels = '', live = false;
     sheets.forEach((sh, i) => {
       ct.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
       wbs += `<sheet name="${esc(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`;
@@ -8215,19 +8215,23 @@ const XLSX_MIN = (() => {
           if (v === null || v === undefined || v === '') return;
           const ref = colName(ci) + (ri + 1);
           if (ri === 0) { cx += `<c r="${ref}" t="inlineStr" s="1"><is><t>${esc(v)}</t></is></c>`; return; }
+          if (typeof v === 'object') {   // a cell with its own style, and a formula next to the value it has now
+            const st = v.s ? ` s="${FMT[v.s]}"` : '', num = typeof v.v === 'number'; if (num && !isFinite(v.v)) return; const body = `${v.f ? `<f>${esc(v.f)}</f>` : ''}${num || v.f ? `<v>${esc(v.v)}</v>` : `<is><t xml:space="preserve">${esc(v.v)}</t></is>`}`;
+            cx += `<c r="${ref}"${st}${num ? '' : v.f ? ' t="str"' : ' t="inlineStr"'}>${body}</c>`; live = live || !!v.f; return;
+          }
           if (typeof v === 'number' && isFinite(v)) { const f = sh.formats && sh.formats[ci]; cx += `<c r="${ref}"${f ? ` s="${FMT[f]}"` : ''}><v>${v}</v></c>`; }
           else cx += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
         });
-        rowsXml += `<row r="${ri + 1}"${ri === 0 ? ' ht="30" customHeight="1"' : ''}>${cx}</row>`;
+        rowsXml += `<row r="${ri + 1}"${ri === 0 ? ` ht="${sh.wide ? 45 : 30}" customHeight="1"` : ''}>${cx}</row>`;
       });
-      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="13"/><cols>${cols}</cols><sheetData>${rowsXml}</sheetData></worksheet>`;
+      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${sh.wide ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ''}<sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="13"/><cols>${cols}</cols><sheetData>${rowsXml}</sheetData>${sh.wide ? '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' : ''}</worksheet>`;
       entries.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: te.encode(xml) });
     });
     ct.push('</Types>');
     entries.unshift(
       { name: '[Content_Types].xml', data: te.encode(ct.join('')) },
       { name: '_rels/.rels', data: te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
-      { name: 'xl/workbook.xml', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbs}</sheets></workbook>`) },
+      { name: 'xl/workbook.xml', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbs}</sheets>${live ? '<calcPr calcId="191029" fullCalcOnLoad="1"/>' : ''}</workbook>`) },
       { name: 'xl/_rels/workbook.xml.rels', data: te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wrels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
       { name: 'xl/styles.xml', data: te.encode(styles) },
     );
@@ -8720,6 +8724,65 @@ const WHS_CASE = (() => {
     return { price: !price(0) ? null : price(1) ? price(10) ? 10 : edge(1, 10, price) : edge(0, 1, price), pay: pay(1) ? 1 : pay(5) ? edge(5, 1, pay) : null, shifts: [A.shifts, 2, 3].find(s => s >= A.shifts && win({ ...A, shifts: s })) ?? null };
   }
   return { SOURCES, META, A0, read, buy, turn, lateOf, lateCost, money, catches, choose, work, test, WHAT_IFS };
+})();
+
+/* The business case as an Excel workbook for the people who check the numbers. Only what they may want to change is typed in: prices, assumptions
+   and what the simulated days came to. Everything else is a formula on those cells, the same arithmetic as case.js, so a vendor's quote or another
+   wage can be typed over and the payback follows. */
+const WHS_CASEBOOK = (() => {
+  const CASE = typeof WHS_CASE !== 'undefined' ? WHS_CASE : require('./case.js');
+  const MONTHS = 240, MBM = "'Month by month'!", letter = i => String.fromCharCode(65 + i);
+  // K: { A, L, B, rate } as in case.js; o: { over: an overtime hour, about: lines for the first sheet, links: false }
+  function sheets(K, o) {
+    const { A, L, B, rate } = K, T = L[0], round = Math.round, inp = (v, s = 'in') => ({ v, s }), f = (formula, v, s) => ({ f: formula, v, s });
+    const title = L.map((x, i) => L.findIndex(y => y.name === x.name) === i ? x.name : `${x.name} (${i + 1})`);   // the equipment is added up by name, so no two may be the same
+    // the assumptions: one row each, so every formula can point at them
+    const at = {}, N = CASE.META.map(([k, label, unit, , , , , src, why], i) => { at[k] = `Numbers!$B$${i + 2}`; return [label, inp(A[k], 'in2'), unit, src ? 'Published' : 'Assumption', src ? CASE.SOURCES[src][0] : why, src ? CASE.SOURCES[src][1] : '']; });
+    for (const [k, label, v, why] of [['rate', 'An hour of work, with benefits', rate, 'The wage plus benefits and payroll taxes'], ['over', 'An hour of overtime', o.over, 'The overtime rate on the wage, plus payroll taxes']]) { N.push([label, inp(v, 'in2'), '$', 'Set in the tool', why, '']); at[k] = `Numbers!$B$${N.length + 1}`; }
+    const D = `${at.days}*${at.shifts}`, monthsOf = { more: 'mPeople', way: 'mWay', robots: 'mRobots', both: 'mRobots', stations: 'mCranes', arms: 'mCranes' };
+    // what has to be bought, for vendors' prices
+    const buys = L.flatMap((x, i) => x.buy.rows.map(r => { const q = r.qty > 0 ? r.qty : 1; return [title[i], r.qty > 0 ? r.label : `${r.label}, better ones`, q, r.total / q, r.total]; }));
+    const E = buys.map(([name, item, q, each, total], i) => [name, item, inp(q, 'inInt'), inp(each, 'inMoney'), f(`C${i + 2}*D${i + 2}`, total, 'money')]);
+    // one row for each option: what the simulated days say, then what it costs to start and to run
+    const P = L.map((x, i) => {
+      const r = i + 2, R = x.r, m = x.m, reg = (R.paidH ?? 8) - (R.over || 0), ot = R.over || 0, day = R.people * (reg * rate + ot * o.over), exact = Math.abs(day - R.labor) < 1, late = Math.max(0, 1 - R.onTime), k = monthsOf[x.key], mo = k && round(x.months) === round(A[k]);
+      return [title[i], x.how || '', inp(R.onTime, 'inPct'), inp(R.orders, 'inDec'), inp(R.dayCases, 'inInt'), inp(R.people, 'inInt'), inp(exact ? reg : R.labor / Math.max(1e-9, R.people * rate), 'in2'), inp(exact ? ot : 0, 'in2'), inp(x.area || 0, 'inInt'), inp(x.keep, 'inMoney'), inp(x.newWay ? 1 : 0, 'inInt'), inp(x.moves || 0, 'inInt'),
+        i === 0 ? 0 : mo ? f(at[k], round(x.months), 'int') : inp(round(x.months), 'inInt'),
+        f(`SUMIF(Equipment!$A:$A,A${r},Equipment!$E:$E)`, m.once.buy, 'money'), f(`I${r}*${at.build}`, m.once.build, 'money'), f(`MAX(0,ROUND(F${r},0)-ROUND($F$2,0))*${at.shifts}*${at.hire}`, m.once.hire, 'money'), f(`(K${r}*ROUND(F${r},0)*${at.shifts}*${at.train}+L${r})*${at.rate}`, m.once.train, 'money'), f(`SUM(N${r}:Q${r})`, m.spent, 'moneyB'),
+        f(`F${r}*(G${r}*${at.rate}+H${r}*${at.over})*${D}`, m.work, 'money'), f(`MAX(0,1-C${r})*(E${r}*${at.value}*${at.fine}/100+D${r}*${at.resend})*${at.share}/100*${D}`, late ? m.late : 0, 'money')];
+    });
+    // the money month by month: what is spent first, then a twelfth of the year's gain for every month it runs; pay goes up once a year
+    const rest = L.slice(1), row = x => L.indexOf(x) + 2, full = rest.map(x => CASE.money(x, T, { ...A, years: MONTHS / 12 }, rate).line), M = [];
+    const gain = (r, m) => `(Options!$S$2-Options!$S$${r})*(1+${at.wageG}/100)^(ROUNDUP($A${m}/12,0)-1)+Options!$J$2-Options!$J$${r}+Options!$T$2-Options!$T$${r}`;
+    for (let m = 0; m <= MONTHS; m++) M.push([m, ...rest.map((x, j) => {
+      const c = letter(j + 1), r = row(x), way = x.first && rest.find(y => y.key === 'way'), then = way ? `IF($A${m + 2}>Options!$M$${row(way)},${gain(row(way), m + 2)},0)` : '0';
+      return f(m ? `${c}${m + 1}+IF($A${m + 2}>Options!$M$${r},${gain(r, m + 2)},${then})/12` : `-Options!$R$${r}`, full[j][m], 'money');
+    })]);
+    // the decision: when each line of money is back above zero for good, and above the recommended one
+    const h = `(${at.years}*12)`, m0 = `${MBM}$A$2:$A$${MONTHS + 2}`, rng = (x, a = 2, b = MONTHS + 2) => { const c = letter(rest.indexOf(x) + 1); return `${MBM}$${c}$${a}:$${c}$${b}`; }, years = v => v == null ? 'never' : v;
+    const last = line => { let k = 0; line.slice(0, A.years * 12 + 1).forEach((v, i) => { if (v < 0) k = i; }); return k; }, minus = (a, b) => a.map((v, i) => v - b[i]);
+    const back = (v, k) => `IF(${v(h)}<0,"never",(${k}+IF(${v(k)}<0,${v(k)}/(${v(k)}-${v(k + '+1')}),0))/12)`;
+    const S = L.map((x, i) => {
+      const r = i + 2, m = x.m, cells = [x === B ? `${title[i]} (recommended)` : title[i], f(`Options!C${r}`, x.r.onTime, 'pct'), f(`Options!F${r}`, x.r.people, 'int'), f(`Options!R${r}`, m.spent, 'moneyB'), f(`Options!S${r}+Options!J${r}`, m.run, 'money'), f(`Options!T${r}`, m.late, 'money')]; if (!i) return cells;
+      const j = rest.indexOf(x), one = n => `INDEX(${rng(x)},${n}+1)`, more = x !== B && B !== T && m.spent > B.m.spent, two = n => `(INDEX(${rng(x)},${n}+1)-INDEX(${rng(B)},${n}+1))`, d = more && minus(full[j], full[rest.indexOf(B)]), A3 = `${MBM}$A$3:$A$${MONTHS + 2}`;
+      cells.push(f(`Options!S$2-Options!S${r}+Options!J$2-Options!J${r}+Options!T$2-Options!T${r}`, m.gain, 'money'), f(back(one, `K${r}`), years(m.pay), 'years'),
+        f(`INDEX(${rng(x)},1)+SUMPRODUCT((${rng(x, 3)}-${rng(x, 2, MONTHS + 1)})*(${A3}<=${h})/(1+${at.disc}/100)^(${A3}/12))`, m.npv, 'money'),
+        more ? f(back(two, `L${r}`), years(CASE.catches(m.line, B.m.line)), 'years') : '', f(`SUMPRODUCT(MAX((${rng(x)}<0)*(${m0}<=${h})*${m0}))`, last(full[j]), 'int'), more ? f(`SUMPRODUCT(MAX(((${rng(x)}-${rng(B)})<0)*(${m0}<=${h})*${m0}))`, last(d), 'int') : '');
+      return cells;
+    });
+    const lines = [...o.about, '', 'How to use this workbook', 'Blue numbers can be typed over: assumptions on "Numbers", vendors\' prices on "Equipment", the crew and the results of the simulated days on "Options". Black numbers are formulas and follow. Integration and contingency are lump sums, so change them along with a quote.',
+      'The recommendation was made with the numbers as they were when this file was saved. If "Decision" looks different after your changes, put the same numbers in the tool and run it again: it can then size the crew anew.',
+      'On time, people and hours come from whole simulated days. A different crew ships a different share on time, and this workbook cannot work that out.', '', 'Not counted: lost customers and used equipment you could sell.'];
+    return [
+      { name: 'Read me', headers: ['The business case, with its formulas'], rows: lines.map(t => [{ v: t, s: /^How to/.test(t) ? 'bold' : 'wrap' }]), widths: [120] },
+      { name: 'Decision', headers: ['Option', 'On time', 'People', 'To start', 'Running cost a year', 'Late charges a year', 'Better than today, first full year', 'Pays back in, years', `Worth over the years ahead, in today's money`, `Extra money over the recommended option comes back in, years`, 'Last month behind doing nothing', 'Last month behind the recommended option'], rows: S, widths: [44, 10, 9, 14, 15, 15, 17, 13, 18, 22, 17, 20] },
+      { name: 'Options', headers: ['Option', 'How it works', 'On time', 'Orders a day', 'Cases a day', 'People', 'Normal hours a person', 'Overtime hours a person', 'New building, sq ft', 'Upkeep and energy a year', 'New way of working (1 = yes)', 'Hours to move products', 'Months until it runs', 'Equipment', 'Building', 'Hiring', 'Training and moves', 'To start', 'Labor a year', 'Late charges a year'], rows: P, widths: [30, 52, 9, 9, 9, 9, 10, 10, 11, 13, 13, 11, 10, 14, 14, 12, 12, 14, 14, 14] },
+      { name: 'Numbers', headers: ['Number', 'Value', 'Unit', 'Where from', 'What it is', 'Link'], rows: N, widths: [44, 12, 14, 16, 80, 70] },
+      { name: 'Equipment', headers: ['Option', 'Item', 'Quantity', 'Price each', 'Total'], rows: E, widths: [30, 44, 10, 14, 16] },
+      { name: 'Month by month', headers: ['Month', ...title.slice(1)], rows: M, widths: [9, ...rest.map(() => 18)] },
+    ].map(s => ({ ...s, wide: true }));
+  }
+  return { sheets };
 })();
 
 /* One-page design brief shared by the tools: a Letter-size sheet (key numbers, small charts, takeaways, design basis)
@@ -11705,7 +11768,7 @@ function renderCase(force) {
   if (!X.hard) setTimeout(runHard, 30); else if (!X.hard.on) setTimeout(runGrowth, 30, K);
   const key = JSON.stringify([X.key, app.kase, app.cost.days, K.stale, X.hard && X.hard.on, X.grow && X.grow[K.B.key] && X.grow[K.B.key].on, X.busy && X.busy[K.B.key] && X.busy[K.B.key].on, app.road.done]); if (!force && key === caseKey && $('#caseTab')) return; caseKey = key;
   const { A, T, B, L } = K, S = caseSay(K), sy = caseSteps(K), ri = caseRisks(K), oldTop = $('#v-dash').scrollTop, open = !!$('#caseNums[open]'), hard = K.hard && !K.hard.on ? K.hard.r : null, HARD = K.hard ? K.hard.days : hardDays(), cls = v => v == null ? '' : v >= K.target - 0.005 ? 'good' : v < K.target - 0.05 ? 'bad' : 'warnc';
-  $('#v-dash').innerHTML = `<section class="panel" id="caseTab"><div class="ctop"><h4>The case for your boss</h4><span class="sp"></span><span class="msg">Orders that must leave on time</span>${goalSeg()}<button class="btn${K.stale ? ' pri' : ''}" id="findGo">Run again</button><button class="btn pri" id="casePrint">Print the case</button></div>
+  $('#v-dash').innerHTML = `<section class="panel" id="caseTab"><div class="ctop"><h4>The case for your boss</h4><span class="sp"></span><span class="msg">Orders that must leave on time</span>${goalSeg()}<button class="btn${K.stale ? ' pri' : ''}" id="findGo">Run again</button><button class="btn" id="caseXlsx" title="Every result as a formula, so prices and assumptions can be typed over">Excel with formulas</button><button class="btn pri" id="casePrint">Print the case</button></div>
     ${K.stale ? '<p class="lead"><b>The setup or the day has changed since this was worked out.</b> Run it again.</p>' : ''}
     <p class="caseq">${esc(S.problem)} <b>${esc(S.answer)}</b></p>
     <div class="case3"><div><small>Doing nothing costs</small><b class="${S.lost > 0 ? 'bad' : ''}">${S.lost > 0 ? money(S.lost) + ' a year' : 'Nothing extra'}</b><span>${S.none ? 'No option does better.' : S.lost > 0 ? `${money(S.lateSaved)} in late charges${S.run > 0 ? ` and ${money(S.run)} more to run than needed` : S.run < 0 ? `, less the ${money(-S.run)} a year the change costs to run` : ''}. That is ${money(S.lost / 12)} for every month of waiting.` : 'As far as late charges go. Lost customers are not counted.'}</span></div>
@@ -11725,7 +11788,7 @@ function renderCase(force) {
 function paintCaseRun() { const X = app.road, el = $('#caseRun'); if (!el) return; if (!X) el.textContent = 'Runs your days as they are and with every option, then puts the results in money. About a minute.'; else if (X.err) el.textContent = 'Something went wrong while running the days. Try again.'; else if (X.on) { el.textContent = `Simulated ${fmt(X.done)} days so far. The floor keeps running meanwhile.`; $('#caseBar i').style.width = Math.round(100 * Math.min(0.97, X.done / Math.max(X.of, X.done + 12))) + '%'; } else el.textContent = 'Stopped before every option had run.'; }
 $('#v-dash').addEventListener('change', e => { const k = e.target.dataset.kase; if (!k) return; const M = CASE.META.find(m => m[0] === k), v = +e.target.value; if (e.target.value === '' || !isFinite(v)) delete app.kase[k]; else app.kase[k] = clamp(v, M[4], M[5]); if (app.kase[k] === caseBase()[k]) delete app.kase[k]; saveCase(); renderCase(true); const f = $(`[data-kase="${k}"]`); if (f) f.focus({ preventScroll: true }); });
 function saveCase() { try { localStorage.setItem('whs.case', JSON.stringify(app.kase)); } catch (e) {} }
-$('#v-dash').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.goCase != null) setTab('case'); else if (b.id === 'casePrint') openCase(); else if (b.id === 'caseReset') { app.kase = {}; saveCase(); renderCase(true); } else if (b.dataset.caseUse) { const K = caseNow(), o = K && K.L.find(o => o.key === b.dataset.caseUse); if (o) useSetup(setupOf(o.job), o.name.toLowerCase()); } });
+$('#v-dash').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.goCase != null) setTab('case'); else if (b.id === 'casePrint') openCase(); else if (b.id === 'caseXlsx') caseBook(); else if (b.id === 'caseReset') { app.kase = {}; saveCase(); renderCase(true); } else if (b.dataset.caseUse) { const K = caseNow(), o = K && K.L.find(o => o.key === b.dataset.caseUse); if (o) useSetup(setupOf(o.job), o.name.toLowerCase()); } });
 // two pages for the person who signs: problem, options, recommendation, what could change it, first steps, and where every number comes from
 function caseBrief() {
   const K = caseNow(), { A, T, B, L } = K, S = caseSay(K), H = K.hard && !K.hard.on ? K.hard.r : null, HARD = K.hard ? K.hard.days : hardDays(), G = app.Gm, name = isSample() ? 'Sample consumer-goods distributor' : app.data.name, li = L => `<ol class="b-take">${L.map(([w, x]) => `<li><span><b>${esc(w)}.</b> ${esc(x)}</span></li>`).join('')}</ol>`;
@@ -11742,7 +11805,12 @@ function caseBrief() {
   h += BRIEF.sec('Where the numbers come from', BRIEF.basis([['Results', `Whole simulated days of ${isSample() ? 'the sample data' : 'your data'}: ${daysText()}`], ['People', `$${(+K.rate).toFixed(2)} an hour with benefits (BLS US averages unless changed)${L.some(o => o.key === 'early') ? `, and $${CO.overHour(app.cost).toFixed(2)} for an hour of overtime` : ''}`], ['Equipment', 'Industry rules of thumb; vendor quotes replace them'], ...CASE.META.map(([k, l, u, , , , , src]) => [l, `${/^\$/.test(u) ? `$${fmt(A[k])}${u.slice(1)}` : `${A[k]}${u[0] === '%' ? u : u ? ' ' + (A[k] === 1 ? u.replace(/s$/, '') : u) : ''}`} · ${app.kase[k] != null ? 'set by you' : k === 'value' && valueOfCases() != null ? 'average of your products' : src ? CASE.SOURCES[src][0].split(':')[0].replace(/ fines.*/, '\'s published fine') : 'assumption'}`])]));
   return h + BRIEF.foot('Model estimates for comparing options, not quotes or achieved savings. Not counted: lost customers and used equipment that could be sold.', `Warehouse Simulator · ${BRIEF.today()}`);
 }
-function openCase() { if (caseNow()) BRIEF.open(caseBrief(), { file: `Business case - ${isSample() ? 'sample' : dataName()} - ${BRIEF.stamp()}` }); }
+const caseFile = () => `Business case - ${isSample() ? 'sample' : dataName()} - ${BRIEF.stamp()}`;
+async function caseBook() {   // the same case for whoever checks the numbers
+  const K = caseNow(); if (!K) return; const S = caseSay(K);
+  dl(await XLSX_MIN.save(WHS_CASEBOOK.sheets(K, { over: CO.overHour(app.cost), about: [`${isSample() ? 'Sample consumer-goods distributor' : app.data.name}. Goal: ${pc1(K.target)} of orders on time. ${BRIEF.today()}.`, S.problem, S.answer] })), caseFile() + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function openCase() { if (caseNow()) BRIEF.open(caseBrief(), { file: caseFile() }); }
 // what an option changes for the same crew
 function gain(t, r) { const m = 1 - r.miles / Math.max(0.1, t.miles), d = r.onTime - t.onTime, w = m > 0.02 ? `<b>${Math.round(100 * m)}% less walking</b>` : m < -0.02 ? `${Math.round(-100 * m)}% more walking` : 'About the same walking'; return `${w} and ${Math.abs(d) < 0.005 ? `still ${pc1(r.onTime)} on time` : `${pc1(r.onTime)} on time instead of ${pc1(t.onTime)}`} with today's crew.${r.wrapU > 0.8 && d < 0.05 && r.onTime < app.road.target ? ' The stretch wrapper is now the limit, not the pickers.' : ''}`; }
 // the layout the slotting step shows: the one that won, or the optimized one when today's is as good as any

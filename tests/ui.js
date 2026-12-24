@@ -100,6 +100,12 @@ const CASES = {
     await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForFunction(() => /Following/.test(document.querySelector('#cap3').textContent)); await p.click('#unfollow');
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
   },
+  // fewer pixels when frames take long, and back again once they are quick
+  async quality(p) {
+    await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 });
+    const r = await p.evaluate(() => { const A = WHS.app, v = WHS.view3.v, S = v.S, w = () => v.renderer.domElement.width; A.starting = true; A.bg = 1e9; v.renderer.render = () => {}; let T = performance.now() + 1e6; const run = (n, d) => { for (let i = 0; i < n; i++) v.draw(A.man, T += d); return [S.pr, w()]; }; S.pr = 1; S.slow = S.good = S.ups = 0; run(1, 16); return [run(5, 16), run(60, 60), run(60, 60), run(400, 16), run(400, 16)]; });
+    assert.deepStrictEqual(r.map(q => q[0]), [1, 0.75, 0.5, 0.75, 1]); assert(r[2][1] < r[0][1] * 0.6 && r[4][1] === r[0][1], JSON.stringify(r));
+  },
   // the opening shot: once per visit, it starts with the first trailer, any key or click ends it, and it never plays for people who asked for less motion
   async opening(p) {
     const ready = () => p.waitForFunction(() => window.WHS && WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 }), on = () => p.evaluate(() => WHS.view3.v.opening());

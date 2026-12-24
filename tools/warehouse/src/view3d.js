@@ -184,7 +184,8 @@ const WHS_VIEW3D = (() => {
       veh: role === 'amr' ? VG.amr : ['forklift', 'autofork', 'agv', 'driver'].includes(role) ? VG.reach(col, role === 'autofork' || role === 'agv') : VG.jack(col), rider: VG.rider(col) });
     const fx = new T.Group(); scene.add(fx);
 
-    const S = { sim: null, key: '', stat: null, w: 0, h: 0, stock: null, agents: new Map(), trucks: new Map(), doors: [], walls: [], dyn: null, tags: null, last: 0, fps: 60, slow: 0, pr: 1, fly: null, follow: null, tour: null, user: false, cells: [], cranes: [], wrap: [], lift: new Map() };
+    const TEX = Math.min(renderer.capabilities.maxTextureSize, Math.min(screen.width, screen.height) < 700 ? 2048 : 4096);   // phones get smaller floor pictures
+    const S = { sim: null, key: '', stat: null, w: 0, h: 0, stock: null, agents: new Map(), trucks: new Map(), doors: [], walls: [], dyn: null, tags: null, last: 0, slow: 0, good: 0, ups: 0, pr: 1, fly: null, follow: null, tour: null, user: false, cells: [], cranes: [], wrap: [], lift: new Map() };
     const m4 = new T.Matrix4(), q4 = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(), col = new T.Color(), UP = new T.Vector3(0, 1, 0), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 
     /* pallets that move: staged, carried, on conveyors and in trailers */
@@ -235,7 +236,7 @@ const WHS_VIEW3D = (() => {
 
     /* ---------- the floor, painted once per layout ---------- */
     function floorTex(G, sim) {
-      const k = Math.min(4096 / G.W, 4096 / G.H, 11), c = document.createElement('canvas'); c.width = Math.round(G.W * k); c.height = Math.round(G.H * k);
+      const k = Math.min(TEX / G.W, TEX / G.H, 11), c = document.createElement('canvas'); c.width = Math.round(G.W * k); c.height = Math.round(G.H * k);
       const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = PAL.floor; g.fillRect(0, 0, G.W, G.H);
       for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${hash(i) > 0.5 ? '255,255,255' : '0,0,0'},${0.004 + 0.01 * hash(i + 3)})`; const r = 3 + 16 * hash(i + 9); g.beginPath(); g.ellipse(G.W * hash(i * 3 + 1), G.H * hash(i * 5 + 2), r, r * 0.6, 3 * hash(i), 0, 7); g.fill(); }
       g.strokeStyle = 'rgba(30,32,36,.2)'; g.lineWidth = 0.14; g.beginPath(); for (let x = 20; x < G.W; x += 20) { g.moveTo(x, 0); g.lineTo(x, G.H); } for (let y = 20; y < G.H; y += 20) { g.moveTo(0, y); g.lineTo(G.W, y); } g.stroke();
@@ -276,7 +277,7 @@ const WHS_VIEW3D = (() => {
 
       /* the site and what is around it */
       const siteKey = JSON.stringify([W, H, clear, G.ROAD_Y, G.GATE_X, G.STALLS, G.DOORS.map(d => [d.x, d.id]), G.aisles.map(a => a.cx), !!G.auto]);   // the same building again keeps its surroundings
-      if (S.siteKey !== siteKey) { if (S.site) dispose(S.site.g); S.siteKey = siteKey; S.site = SC.build(sim, clear); scene.add(S.site.g); }
+      if (S.siteKey !== siteKey) { if (S.site) dispose(S.site.g); S.siteKey = siteKey; S.site = SC.build(sim, clear, TEX); scene.add(S.site.g); }
       /* gate */
       const gx = G.GATE_X, gz = G.ROAD_Y; b.box(gx + 1, YARD, gz - 20, gx + 10, YARD + 9, gz - 11, '#d5d9dd'); b.box(gx + 0.8, YARD + 3.6, gz - 19, gx + 10.2, YARD + 7, gz - 12, PAL.glass); b.box(gx, YARD + 9, gz - 21, gx + 11, YARD + 9.7, gz - 10, PAL.wallBand); b.box(gx - 0.5, YARD, gz - 9.6, gx + 0.5, YARD + 4, gz - 8.6, '#e8a90c'); b.box(gx - 1, YARD, gz - 22, gx + 12, YARD + 0.5, gz - 9.8, PAL.curb);
       const arm = new T.Group(), ab = new Builder(); for (let k = 0; k < 8; k++) ab.box(-0.2, -0.25, k * 2.1, 0.2, 0.25, k * 2.1 + 2.1, k % 2 ? '#f3f3f3' : '#d03b3b'); arm.add(new T.Mesh(ab.geo(), M.vc)); arm.position.set(gx, YARD + 3.6, gz - 9); R.add(arm); S.arm = arm;
@@ -599,13 +600,17 @@ const WHS_VIEW3D = (() => {
     }
 
     function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.intro) { S.intro.end = shot('overview'); S.intro.P[3] = S.intro.end.p; } else if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
+    function quality(pr) {
+      S.pr = clamp(pr, 0.5, 1); S.slow = S.good = 0; const n = S.pr <= 0.75 ? 1024 : 2048; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr);
+    }
     // mix: how far the picture is between the last two steps of the day (1 = at the last one), so slow speeds stay smooth
     function draw(sim, now, mix = 1) {
       const dt = Math.min(0.1, Math.max(0.001, (now - S.last) / 1000 || 0.016)), first = !S.sim; S.last = now;
       if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; endIntro(true); buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
       S.mix = mix; if (S.wantIntro) startIntro();
-      // slower machines get fewer pixels instead of fewer frames
-      if (dt > 0.045 && !document.hidden) S.slow++; else S.slow = Math.max(0, S.slow - 0.5); if (S.slow > 40 && S.pr > 0.5) { S.pr = Math.max(0.5, S.pr - 0.25); S.slow = 0; if (S.pr <= 0.75) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr); }
+      // slower machines get fewer pixels instead of fewer frames; when it runs well again for a while the pixels come back, three times at most
+      if (dt > 0.045 && !document.hidden) { S.slow++; S.good = 0; } else { S.slow = Math.max(0, S.slow - 0.5); if (dt < 0.024) S.good++; }
+      if (S.slow > 40 && S.pr > 0.5) quality(S.pr - 0.25); else if (S.good > 300 && S.pr < 1 && S.ups < 3) { S.ups++; quality(S.pr + 0.25); }
       nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim, now);
       if (now - S.stock.at > 280 || S.stock.view !== api.view()) { S.stock.at = now; syncStock(sim); }
       if (sim.auto) drawAuto(sim, dt); else drawManual(sim);

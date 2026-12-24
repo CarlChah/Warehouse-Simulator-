@@ -22,7 +22,8 @@ function day(over, auto) {
     : new E.Sim(SITE.build(set), plan, auto ? { ...crew, tech: { af: true, amr: true, ptl: true }, amrs: 3 } : crew);
   // every kind of event, one every 25 min, starting with a different one each time
   const kinds = Object.keys(E.EVENTS.KINDS); let ev = over.events ? over.events - 1 : 0, nx = over.events ? 2400 : Infinity;
-  let n = 0; while (!s.ended) { s.step(0.5); if (s.t >= nx) { nx += 1500; E.EVENTS.trigger(s, kinds[ev++ % kinds.length]); } if (++n % 60 === 0) OPS.tick(s); if (n % 3600 === 0) for (const a of s.agents) bad(isFinite(a.x) && isFinite(a.y) && isFinite(a.stats.travel), `${a.name} left the map at ${s.clock(s.t)}`); bad(n < 2e6, 'the day never ended'); }
+  const was = new Map(), stuck = () => { for (const a of s.agents) { const w = was.get(a); if (a.mode !== 'move' || !w || Math.hypot(a.x - w.x, a.y - w.y) > 6) { was.set(a, { x: a.x, y: a.y, t: s.t }); continue; } bad(s.t - w.t < 240, `${a.name} is stuck at ${s.clock(s.t)}: ${a.job && a.job.steps[a.si].label}`); } };   // people get past each other
+  let n = 0; while (!s.ended) { s.step(0.5); if (n % 40 === 0) stuck(); if (s.t >= nx) { nx += 1500; E.EVENTS.trigger(s, kinds[ev++ % kinds.length]); } if (++n % 60 === 0) OPS.tick(s); if (n % 3600 === 0) for (const a of s.agents) bad(isFinite(a.x) && isFinite(a.y) && isFinite(a.stats.travel), `${a.name} left the map at ${s.clock(s.t)}`); bad(n < 2e6, 'the day never ended'); }
   return s;
 }
 // everything that must hold at the end of any day
@@ -49,6 +50,7 @@ const DAYS = {
   'typical day': [{}, r => bad(r.picked > 0.97 && r.onTime > 0.7, `${(100 * r.picked).toFixed(0)}% picked, ${(100 * r.onTime).toFixed(0)}% on time`)],
   'single order': [{ pickMethod: 'single' }], 'wave': [{ pickMethod: 'wave' }], 'zone, 3': [{ pickMethod: 'zone' }, r => bad(r.k.handoffs > 50, `${r.k.handoffs} pallets passed between zones`)], 'zone, 8': [{ pickMethod: 'zone', zones: 8, lpo: 8 }],
   'return route': [{ route: 'return' }], 'largest gap': [{ route: 'gap' }], 'two pallets a trip': [{ palTrip: 2, route: 'best', wrappers: 2 }, r => bad(r.picked > 0.97, 'did not finish picking')],
+  'crowded wrap area': [{ palTrip: 2, route: 'best', pickMethod: 'batch', placement: 'smart', receivers: 2, forklifts: 2, shippers: 4, pickers: 13, wrappers: 1 }],
   'second wrapper and shortest path': [{ wrappers: 2, route: 'best' }, r => bad(r.onTime > 0.98, `${(100 * r.onTime).toFixed(0)}% on time`)],
   'random placement': [{ placement: 'random', route: 'best' }], 'by category': [{ placement: 'family', route: 'best' }],
   'sick calls and new hires': [{ absentP: 30, newP: 40 }], 'lithium, long shift': [{ battery: 'lithium', shiftEnd: 1320, forklifts: 2, mult: 1.5 }], 'lead-acid, long shift': [{ shiftEnd: 1320, forklifts: 2, mult: 1.5 }, r => bad(r.k.swaps > 0, 'no battery was swapped')],
@@ -64,8 +66,8 @@ const ODD = { 'one of everyone': [{ receivers: 1, forklifts: 1, pickers: 1, ship
 // the search for a better setup, small ones: the job it starts from, what may change, and what must come out
 const base = (o = {}, auto = null) => ({ set: { ...SD.DEFAULTS, ...o }, seed: SD.SAMPLE_SEED, sf: SD.dayFactors(DATA.monthly, 'avg', 1.15), rate: 38, auto });
 const FIND = {
-  'equipment': [base(), { crew: false, how: false }, 2, r => bad(r.best.job.set.wrappers === 2, 'a second wrapper pays here')],
-  'crew': [base({ route: 'best', wrappers: 2, pickers: 20, receivers: 6, forklifts: 8, shippers: 7 }), { how: false, gear: false }, 1, r => bad(r.held && r.best.r.people < 35 && r.best.r.cost < r.first.r.cost - 800, `an oversized crew stays at ${r.best.r.people} people`)],
+  'equipment': [base({ wrappers: 1 }), { crew: false, how: false }, 2, r => bad(r.best.job.set.wrappers >= 2, 'a second wrapper pays here')],
+  'crew': [base({ route: 'best', wrappers: 3, pickers: 20, receivers: 6, forklifts: 8, shippers: 7 }), { how: false, gear: false }, 1, r => bad(r.held && r.best.r.people < 35 && r.best.r.cost < r.first.r.cost - 800, `an oversized crew stays at ${r.best.r.people} people`)],
   'crew with robots': [base({}, { tech: { af: true, amr: true, ptl: true }, amrs: 2, autoForks: 3 }), { crew: false, how: false }, 1, r => bad(r.best.job.auto.amrs >= 1)],
   'automated': [base({}, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 12, cells: 6, afs: 2, amrs: 3, height: 60 }), {}, 1, r => bad(r.best.r.onTime > 0.9, 'the automated floor should ship on time')],
 };

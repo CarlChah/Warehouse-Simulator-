@@ -21,13 +21,13 @@ const WHS_ENGINE = (() => {
   const plen = (a, p) => { let s = 0, x = a.x, y = a.y; for (const q of p) { s += Math.hypot(q.x - x, q.y - y); x = q.x; y = q.y; } return s; };
 
   /* ---------- labor standards (seconds unless noted) ---------- */
-  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 12, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 62, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
+  const STD0 = { gate: 180, back: 70, pull: 35, unload: 20, set: 7, qa: 28, qaDet: 85, qaShare: .12, lpn: 14, sealIn: 60, receipt: 900, sealOut: 75, pickLine: 18, pickCase: 10, pickHeavy: 3, pickEach: 5, emptyPal: 10, wrap: 120, load: 20, handle: 7, honey: 58, push: 6, vFork: 6, liftUp: 1.1, liftDown: 1.4, pitch: 4.3, vPick: 5, vRecv: 4.4, vShip: 4.6, vWalk: 4.2 };
   const STD_META = [
     ['Trucks', 'gate', 'Gate check-in', 's'], ['Trucks', 'back', 'Back trailer into a door', 's'], ['Trucks', 'pull', 'Pull trailer out', 's'],
     ['Receiving', 'unload', 'Unload a pallet', 's'], ['Receiving', 'set', 'Set a pallet down', 's'], ['Receiving', 'qa', 'QA check, standard', 's'], ['Receiving', 'qaDet', 'QA check, detailed', 's'], ['Receiving', 'qaShare', 'Pallets that get the detailed check', '%'], ['Receiving', 'lpn', 'Print and apply LPN label', 's'],
     ['Dock office', 'sealIn', 'Verify seal, BOL and POs (inbound)', 's'], ['Dock office', 'receipt', 'Close a receipt: reconcile counts with the PO and ASN, per truck with one PO', 's'], ['Dock office', 'sealOut', 'Seal trailer, hand BOL (outbound)', 's'],
     ['Picking', 'pickLine', 'Pick time per line', 's'], ['Picking', 'pickCase', 'Pick time per case', 's'], ['Picking', 'pickHeavy', 'Extra time per case of 35 lb or more', 's'], ['Picking', 'pickEach', 'Pick time per unit (each-picked items)', 's'], ['Picking', 'emptyPal', 'Take empty pallet, print labels', 's'],
-    ['Shipping', 'wrap', 'Stretch-wrap cycle', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
+    ['Shipping', 'wrap', 'Stretch-wrap a pallet: film on, cycle, cut', 's'], ['Shipping', 'load', 'Scan and load a pallet', 's'], ['Shipping', 'handle', 'Pick up or stage a pallet', 's'],
     ['Reach trucks', 'honey', 'Honeycomb move (double-deep)', 's'], ['Reach trucks', 'push', 'Push a pallet back (push-back lane)', 's'], ['Reach trucks', 'vFork', 'Reach-truck travel speed', 'ft/s'], ['Reach trucks', 'liftUp', 'Mast raise speed', 'ft/s'], ['Reach trucks', 'liftDown', 'Mast lower speed', 'ft/s'],
     ['Walking', 'vPick', 'Picker speed with pallet jack', 'ft/s'], ['Walking', 'vRecv', 'Receiver speed', 'ft/s'], ['Walking', 'vShip', 'Shipper speed', 'ft/s'], ['Walking', 'vWalk', 'Office staff walking speed', 'ft/s'],
   ];
@@ -258,6 +258,7 @@ const WHS_ENGINE = (() => {
   /* ---------- people and machines ---------- */
   const ROLE_NAME = { receiver: 'Receiver / QA', forklift: 'Reach-truck driver', autofork: 'Autonomous reach truck', picker: 'Picker', shipper: 'Shipper / loader', clerk: 'Dock clerk', supervisor: 'Ops supervisor', amr: 'AMR · pallet mover', agv: 'Autonomous forklift', driver: 'Forklift driver', mover: 'Pallet mover', tech: 'Controls technician', station: 'Station picker' };
   const FLOOR_ROLES = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
+  const ASIDE = 99;   // waiting beside the wrap lanes with the next pallet, not in the numbered line
   const PEDS = new Set(['clerk', 'supervisor', 'tech', 'station']);
   const ROBOTS = new Set(['autofork', 'amr', 'agv']);
   class Agent {
@@ -792,7 +793,7 @@ const WHS_ENGINE = (() => {
             if (p && plen(a, p) < plen(a, a.path.slice(a.pi)) + 140) { a.path = p; a.pi = 0; a.exitLen = 0; }
           }
           if (a.blockT > 18) f = 0.5;
-        } else if (f === 1) { a.blockT = 0; a.rer = false; }
+        } else if (f === 1 && a.blockT > 0) { a.blockT = Math.max(0, a.blockT - 2 * dt); if (!a.blockT) a.rer = false; }   // one free step is not a way out: two people turning around each other must still get past
       }
       const v = (a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2) * (a.skill ? 0.92 : 1);
       let rem = v * dt * f * (a.carry && a.role !== 'forklift' && a.role !== 'autofork' ? 0.9 : 1);
@@ -970,7 +971,7 @@ const WHS_ENGINE = (() => {
           ...this.retrieveSteps(a, src),
           { t: 'call', fn: () => { a.carry = pal; } },
           { t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' },
-          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+          { t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
           { t: 'work', dur: this.std.set, label: 'Set the full pallet down for wrapping', done: () => { spot.p = pal; spot.res = false; a.carry = null; u.status = 'wrapq'; this.wrapQ.push(spot); this.rmTask(t); this.k.fullPal++; this.k.lines++; this.k.cases += pal.cases; } },
         ] };
@@ -1087,7 +1088,7 @@ const WHS_ENGINE = (() => {
       const steps = [{ t: 'go', to: () => this.lineUp(a), label: 'To the wrap queue' }];
       for (const [k, pal] of pals.entries()) {
         let spot = null;
-        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
+        steps.push({ t: 'wait', kind: 'queue', label: 'Waiting for wrap-queue space', onStart: () => { if (a.qAt == null) a.qAt = ASIDE; }, until: () => { if (spot) return true; const sp = this.wrapSpots.find(x => !x.p && !x.res); if (sp) { sp.res = true; spot = sp; a.qAt = null; return true; } return false; } },
           { t: 'go', to: () => spot, label: 'To the wrap queue' },
           { t: 'work', dur: this.std.set, label: 'Drop the pallet for wrapping', done: () => { spot.p = pal; spot.res = false; pal.qt = this.t; pal.pair = null; a.carry = pals[k + 1] || null; pal.units.forEach(u => { u.status = 'wrapq'; }); this.wrapQ.push(spot); this.k.lastPick = this.t; } });
       }

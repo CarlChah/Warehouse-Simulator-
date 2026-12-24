@@ -98,6 +98,9 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stagel .seg button[aria-pressed=true]{color:var(--ink)}.stagel .seg.dim button[aria-pressed=true]{color:#0b1018}
 .floorhint{transition:opacity .4s;position:absolute;right:12px;bottom:10px;margin:0;z-index:1;font-size:12px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}.cvbox.wide #cv:not([hidden])~.floorhint{display:none}
 .cap3{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
+.opener{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(16px,5vh,40px);z-index:3;max-width:calc(100% - 32px);text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6);pointer-events:none}.opener b{display:block;font:700 clamp(30px,4.4vw,54px)/1 var(--display);letter-spacing:.2px;color:#fff}.opener span{display:block;margin-top:8px;font:500 clamp(14px,1.3vw,17px)/1.35 var(--body);color:#f1f3f5}
+.opener>div{animation:opin .7s ease-out}@keyframes opin{from{opacity:0;transform:translateY(8px)}}.opener button{all:unset;pointer-events:auto;cursor:pointer;margin-top:12px;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.8);border:1px solid var(--line2);font:600 13px var(--body);color:#fff;text-shadow:none}.opener button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opening .mapctl,.opening .stagel,.opening .floorhint,.opening .toast,.opening .issues{opacity:0;pointer-events:none}.mapctl,.stagel{transition:opacity .5s}
 .cap3 button{all:unset;cursor:pointer;margin-left:10px;color:#8fb8f0;text-decoration:underline;font-weight:500}.cap3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);z-index:2}
 .mapctl{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
@@ -362,6 +365,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
         </div>
         <div class="issues" id="issues" aria-live="polite"></div>
         <div class="cap3" id="cap3" hidden></div>
+        <div class="opener" id="opener" hidden></div>
         <div class="load3" id="load3" hidden>Building the 3D warehouse…</div>
         <div class="tip" id="tip" hidden></div>
         <div class="card float" id="card" hidden></div>
@@ -8628,7 +8632,8 @@ const WHS_SCENERY = (() => {
       { const x = EX - 30, z = RY + 24; b.box(x - 9, y, z - 0.8, x + 9, y + 1.6, z + 0.8, '#8f8a80'); b.box(x - 8, y + 1.6, z - 0.5, x + 8, y + 7.6, z + 0.5, '#23344d'); const [c, g] = canvas(512, 192); g.fillStyle = '#23344d'; g.fillRect(0, 0, 512, 192); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `700 62px ${FD}`; g.fillText('DISTRIBUTION CENTER', 256, 80); g.font = `600 44px ${FD}`; g.fillStyle = '#f0c419'; g.fillText('TRUCKS: SHIPPING & RECEIVING', 256, 146); const m = new T.MeshLambertMaterial({ map: tex(c) }); for (const s of [1, -1]) { const p = new T.Mesh(new T.PlaneGeometry(16, 6), m); p.userData.own = true; p.position.set(x, y + 4.6, z + s * 0.56); if (s < 0) p.rotation.y = Math.PI; R.add(p); } }
       /* lamp posts; their light shows in the dark */
       const lamps = [], heads = new Builder(), post = (x, z, h, dz) => { b.cyl(x, y, y + h, z, 0.3, '#5c636b'); b.box(x - 0.2, y + h - 0.4, Math.min(z, z + dz), x + 0.2, y + h, Math.max(z, z + dz), '#5c636b'); heads.box(x - 0.8, y + h - 0.65, z + dz - 1, x + 0.8, y + h - 0.4, z + dz + 1, '#fff3d6'); lamps.push([x, z + dz * 1.6, 34]); };
-      for (let x = 20; x < X1 - 20; x += 92) post(x, RY + 13, 32, -6); for (let z = 40; z < H - 20; z += 90) post(W + 49, z, 24, 0.1); for (let x = WX + 80; x < EX; x += 150) post(x, SZ - 30, 28, 6);
+      for (let x = 20; x < X1 - 20; x += 92) if (Math.abs(x - G.GATE_X + 170) > 60) post(x, RY + 13, 32, -6);   // none right in front of the opening shot
+      for (let z = 40; z < H - 20; z += 90) post(W + 49, z, 24, 0.1); for (let x = WX + 80; x < EX; x += 150) post(x, SZ - 30, 28, 6);
       for (const d of G.DOORS) { heads.box(d.x - 1, 13.6, H + 0.1, d.x + 1, 14, H + 1.2, '#fff3d6'); lamps.push([d.x, H + 11, 15]); }
       { const [c, g] = canvas(128, 128), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,226,170,.8)'); q.addColorStop(0.45, 'rgba(255,214,150,.3)'); q.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
         const LP = [], LU = [], LI = []; lamps.forEach(([x, z, r], k) => { LP.push(x - r, y + 0.16, z - r, x + r, y + 0.16, z - r, x + r, y + 0.16, z + r, x - r, y + 0.16, z + r); LU.push(0, 1, 1, 1, 1, 0, 0, 0); const v = k * 4; LI.push(v, v + 3, v + 2, v, v + 2, v + 1); }); const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(LP, 3)); lg.setAttribute('uv', new T.Float32BufferAttribute(LU, 2)); lg.setIndex(LI);
@@ -8649,6 +8654,15 @@ const WHS_SCENERY = (() => {
       for (let x = 10; x < W; x += 25) { k.box(x - 0.25, clear - 2.2, 0, x + 0.25, clear - 1.9, H, '#8d949b'); k.box(x - 0.2, clear + 0.2, 0, x + 0.2, clear + 0.6, H, '#8d949b'); } for (let z = 8; z < H; z += 25) k.box(0, clear - 1.4, z - 0.3, W, clear + 0.4, z + 0.3, '#7f868d');
       const cols = G.auto ? [] : G.aisles.map(a => a.cx); if (!cols.length) for (let x = 14; x < W; x += 26) cols.push(x); for (const x of cols) for (let z = 12; z < H - 6; z += 22) lt.box(x - 0.9, clear - 2.9, z - 2.4, x + 0.9, clear - 2.5, z + 2.4, '#ffffff');
       const lid = new T.Group(), km = new T.Mesh(k.geo(), new T.MeshBasicMaterial({ vertexColors: true })), lm = new T.Mesh(lt.geo(), new T.MeshBasicMaterial({ color: '#fdfcf4', toneMapped: false })); lm.userData.own = km.userData.own = true; lid.add(km, lm); lid.visible = false; R.add(lid); out.ceiling = lid;
+      /* the closed building, for the opening shot: roof and outer walls that fade away together */
+      const e = new Builder(), wl = '#d5d9dd', bd = '#3b74c4', jt = '#b9bec3', o = 0.95, up = clear + 1.6;
+      e.box(-o, clear, -o, W + o, clear + 1, H + 0.1, '#c9ccc9'); for (const [x0, z0, x1, z1] of [[-o, -o, W + o, -o + 0.8], [-o, H - 0.7, W + o, H + 0.12], [-o, -o, -o + 0.8, H + 0.1], [W + o - 0.8, -o, W + o, H + 0.1]]) e.box(x0, clear, z0, x1, up, z1, '#8f959c');
+      e.box(-o, 15, H - 0.8, W + o, clear, H + 0.1, wl); e.box(W, 0, 0, W + o, clear, H, wl); e.box(-o, 0, 0, 0, clear, H, wl); e.box(-o - 0.06, clear - 5, -o, W + o + 0.06, clear - 3, H + 0.16, bd);
+      for (let x = 25; x < W - 6; x += 25) e.box(x, 15, H + 0.1, x + 0.3, clear - 5, H + 0.15, jt); for (let z = 25; z < H - 6; z += 25) { e.box(W + o, 0, z, W + o + 0.05, clear - 5, z + 0.3, jt); e.box(-o - 0.05, 0, z, -o, clear - 5, z + 0.3, jt); }
+      for (let i = 0, n = Math.round(W * H / 9000); i < n; i++) { const x = 16 + (W - 50) * hash(i * 2.7 + 4), z = 16 + (H - 40) * hash(i * 4.1 + 2); e.box(x, clear + 1, z, x + 11, clear + 5, z + 7, '#b8bcbf'); e.box(x + 1, clear + 5, z + 1, x + 5, clear + 5.5, z + 6, '#7b8085'); } for (let x = 18; x < W - 14; x += 42) for (let z = 20; z < H - 14; z += 36) e.box(x, clear + 1, z, x + 8, clear + 1.6, z + 4, '#e9f0f4');
+      const em = new T.Mesh(e.geo(), new T.MeshLambertMaterial({ vertexColors: true, transparent: true })), sw = Math.min(W * 0.5, 170), [sc, sg] = canvas(1024, 96); sg.font = `700 92px ${FD}`; sg.fillStyle = '#2b5fa8'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('DISTRIBUTION CENTER', 512, 52, 1000);
+      const letters = new T.Mesh(new T.PlaneGeometry(sw, sw * 96 / 1024), new T.MeshLambertMaterial({ map: tex(sc, { aniso: 16 }), transparent: true, depthWrite: false })); letters.position.set(W / 2, Math.min(clear - 5 - sw * 0.047 - 0.6, 15 + (clear - 20) / 2 + 1), H + 0.24); letters.renderOrder = 1; em.userData.own = letters.userData.own = true;
+      const shut = new T.Group(); shut.add(em, letters); shut.visible = false; R.add(shut); out.closed = v => { shut.visible = v > 0.01; em.material.opacity = letters.material.opacity = v; em.material.depthWrite = v > 0.6; };
       const all = new T.Mesh(b.geo(), M.vc); all.receiveShadow = true; R.add(all);
       return out;
     }
@@ -9084,6 +9098,7 @@ const WHS_VIEW3D = (() => {
       const c = Math.cos(h), s = Math.sin(h), fk = FORK.has(role), d = role === 'amr' ? 0 : fk ? 3.5 : -3.85, up = role === 'amr' ? 1.1 : fk ? fy + 0.26 : 0.42;
       pallet(p, x + d * c, up, y + d * s, -h, carriers); if (p.pair) pallet(p.pair, x + (d - 3.9) * c, up, y + (d - 3.9) * s, -h, carriers);
     }
+    function between(o, t, x, y) { if (o.st !== t) { o.lx = o.st == null || Math.hypot(x - o.cx, y - o.cy) > 24 ? x : o.cx; o.ly = o.lx === x ? y : o.cy; o.cx = x; o.cy = y; o.st = t; } o.mx = S.mix < 1 ? lerp(o.lx, o.cx, S.mix) : x; o.my = S.mix < 1 ? lerp(o.ly, o.cy, S.mix) : y; }
     function drawAgents(sim, dt, now, sel) {
       const G = sim.G, far = cam.position.distanceTo(ctl.target); let nA = 0;
       if (S.agents.size !== sim.agents.length) for (const [a, o] of S.agents) if (!sim.agents.includes(a)) { scene.remove(o.g); S.agents.delete(a); }
@@ -9095,16 +9110,16 @@ const WHS_VIEW3D = (() => {
           const H1 = (st.lvl || 0) * G.pitch, lb = st.label || ''; fy = /^Raise/.test(lb) ? H1 * fr : /^Lower/.test(lb) ? H1 * (1 - fr) : H1;
         }
         o.h += angTo(o.h, hd) * Math.min(1, dt * 9); o.fy = lifting ? lerp(o.fy, fy, Math.min(1, dt * 14)) : lerp(o.fy, 0, Math.min(1, dt * 8));
-        o.g.position.set(a.x, 0, a.y);
+        between(o, sim.t, a.x, a.y); const X = o.mx, Y = o.my; o.g.position.set(X, 0, Y);
         const moved = o.px != null ? Math.hypot(a.x - o.px, a.y - o.py) : 0; o.px = a.x; o.py = a.y; o.walk += Math.min(moved, 1.2);
         if (a.onFoot) {
-          const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - a.x, 0, pk.y - a.y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } if (pk.carry) loadOn(a.role, pk.carry, pk.x, pk.y, pk.h, 0, sim.carriers); }
+          const pk = a.parkAt; o.veh.visible = !!pk; if (pk) { o.veh.position.set(pk.x - X, 0, pk.y - Y); o.veh.rotation.y = -pk.h; if (o.fork) { o.fork.position.y = 0; o.mast.visible = false; } if (pk.carry) loadOn(a.role, pk.carry, pk.x, pk.y, pk.h, 0, sim.carriers); }
           if (o.rider) { o.rider.position.set(0, Math.abs(Math.sin(o.walk * 1.3)) * 0.22, 0); o.rider.rotation.y = -o.h; }
         } else {
           o.veh.visible = true; o.veh.position.set(0, 0, 0); o.veh.rotation.y = -o.h; const c = Math.cos(o.h), s = Math.sin(o.h);
           if (o.fork) { o.fork.position.y = o.fy; o.mast.visible = o.fy > 2; o.mast.scale.y = o.fy + 4; }
           if (o.rider) { const rx = FORK.has(a.role) ? -2.4 : 0.1, ry = FORK.has(a.role) ? 1.5 : 1.1; o.rider.position.set(rx * c, ry, rx * s); o.rider.rotation.y = -o.h; }
-          if (a.carry) loadOn(a.role, a.carry, a.x, a.y, o.h, o.fy, sim.carriers);
+          if (a.carry) loadOn(a.role, a.carry, X, Y, o.h, o.fy, sim.carriers);
         }
         const bad = !!a.down || (a.mode === 'wait' && st && (st.kind === 'drop' || st.kind === 'replen')); if (bad) alertAt(nA++, a.x, a.y, 0.5 + 0.5 * Math.sin(now / 160));
         const show = a === sel || bad || far < 230; o.lab.visible = show && api.labels();
@@ -9129,7 +9144,7 @@ const WHS_VIEW3D = (() => {
     function drawTrucks(sim, sel, night) {
       for (const t of sim.trucks) {
         const on = t.ph !== 'sched' && t.ph !== 'gone'; if (!on) { const e = S.trucks.get(t); if (e) { scene.remove(e.g); S.trucks.delete(t); } continue; }
-        const o = truckObj(t, sim), dock = t.ph === 'docked', moving = !dock && t.ph !== 'yard'; o.g.position.set(t.rx, 0, t.ry); o.g.rotation.y = -t.phi;
+        const o = truckObj(t, sim), dock = t.ph === 'docked', moving = !dock && t.ph !== 'yard'; between(o, sim.t, t.rx, t.ry); o.g.position.set(o.mx, 0, o.my); if (o.pt !== sim.t) { o.lp = o.pt == null || S.mix >= 1 ? t.phi : o.cp; o.cp = t.phi; o.pt = sim.t; } o.g.rotation.y = -(S.mix < 1 ? lerp(o.lp, o.cp, S.mix) : t.phi);
         o.shell.material = dock ? M.ghost : M.shell; o.shell.castShadow = !dock; o.roof.visible = !dock; o.doors.visible = !dock; o.band.visible = !dock; o.lights.material = night > 0.35 && moving ? M.lamp : M.lampOff;
         const list = t.kind === 'in' ? t.pallets : t.loaded, c = Math.cos(t.phi), s = Math.sin(t.phi);
         if (dock) for (let k = 0; k < Math.min(list.length, 26); k++) { const lx = 42.4 - Math.floor(k / 2) * 3.45, lz = k % 2 ? 1.95 : -1.95, it = list[k]; pallet(typeof it === 'object' && it ? it : { kind: t.kind === 'in' ? 'in' : 'out', sku: it, carrier: t.carrier, cases: 36, wrapped: t.kind === 'out' }, t.rx + lx * c - lz * s, 0.05, t.ry + lx * s + lz * c, -t.phi, sim.carriers); }
@@ -9199,7 +9214,7 @@ const WHS_VIEW3D = (() => {
       return cam.aspect > 1.9 ? frameBox(0, 24, W, H + 40, 0.36, 0.56, 6, 1.02) : frameBox(0, 0, W, H + 66, 0.42, 0.66, 8);   // a wide stage gets a lower, closer view
     }
     function flyTo(s, ms = 1100) { S.fly = { p0: cam.position.clone(), t0: ctl.target.clone(), p1: s.p, t1: s.t, at: performance.now(), ms }; }
-    const stopAuto = () => { if (S.tour) { S.tour = null; api.onTour(false); } };
+    const stopAuto = () => { endIntro(); if (S.tour) { S.tour = null; api.onTour(false); } };
     ctl.addEventListener('start', () => { S.fly = null; S.user = true; stopAuto(); });
     function preset(name, instant) { stopAuto(); S.follow = null; const s = shot(name); if (instant) { cam.position.copy(s.p); ctl.target.copy(s.t); S.fly = null; ctl.update(); } else flyTo(s); }
     const TOUR = [['overview', 'The whole site'], ['yard', 'Truck court and yard'], ['dock', 'Receiving, wrapping and staging'], ['aisle', 'Inside the racks'], ['cells', 'Pick cells'], ['follow', 'Following the crew']];
@@ -9212,13 +9227,32 @@ const WHS_VIEW3D = (() => {
       if (!S.fly && !S.follow) { const o = cam.position.clone().sub(ctl.target).applyAxisAngle(UP, dt * 0.05); cam.position.copy(ctl.target).add(o); }
     }
     function chase(a) { S.follow = a; const c = Math.cos(a.hd || 0), s = Math.sin(a.hd || 0); flyTo({ p: new T.Vector3(a.x - c * 34 + s * 12, 30, a.y - s * 34 + 14), t: new T.Vector3(a.x, 4, a.y) }, 900); }
-    const pos = o => o.ph != null && o.rx != null ? { x: o.rx + Math.cos(o.phi) * 24, y: o.ry + Math.sin(o.phi) * 24 } : o;
+    const pos = o => { const m = S.mix < 1 && (S.trucks.get(o) || S.agents.get(o)); return o.ph != null && o.rx != null ? { x: (m && m.mx != null ? m.mx : o.rx) + Math.cos(o.phi) * 24, y: (m && m.my != null ? m.my : o.ry) + Math.sin(o.phi) * 24 } : m && m.mx != null ? { x: m.mx, y: m.my } : o; };
     function follow(o) { stopAuto(); if (!o) { S.follow = null; return; } if (o.rx != null) { S.follow = o; const p = pos(o); flyTo({ p: new T.Vector3(p.x + 50, 40, p.y + 62), t: new T.Vector3(p.x, 2, p.y) }, 900); } else chase(o); }
+    /* ---------- the opening shot: a truck passes along the court at first light, then up and over while the roof fades away ---------- */
+    function intro(ms = 10500) { S.wantIntro = ms; }   // it starts with the next picture, when the day on screen is built
+    function startIntro() {
+      const ms = S.wantIntro; S.wantIntro = 0; stopAuto(); S.follow = null; S.fly = null; const G = S.sim.G, W = G.W, H = G.H, RY = G.ROAD_Y, V = (x, y, z) => new T.Vector3(x, y, z), end = shot('overview'), t = S.sim.trucks.find(q => q.ph === 'drive') || S.sim.trucks.find(q => q.ph === 'docked'), mid = V(W * 0.62, 105, H + 250);
+      const P = t && t.ph === 'drive' ? [V(G.GATE_X - 150, 1.4, RY + 12), V(G.GATE_X - 195, 5, RY + 12.5), mid, end.p] : [V((t ? t.rx : G.DOORS[0].x) - 40, 4.5, H + 92), V((t ? t.rx : G.DOORS[0].x) + 34, 7, H + 104), mid, end.p];
+      S.intro = { ms, u: 0, step: -1, end, P, t, T0: t ? null : V(W * 0.3, 5, H + 6) };
+    }
+    function endIntro(jump) { const I = S.intro; if (!I) return; S.intro = null; S.site.closed(0); if (jump) { cam.position.copy(I.end.p); ctl.target.copy(I.end.t); } ctl.update(); api.onIntro(null); }
+    const bez = (P, u, out) => { const q = 1 - u; return out.set(0, 0, 0).addScaledVector(P[0], q * q * q).addScaledVector(P[1], 3 * q * q * u).addScaledVector(P[2], 3 * q * u * u).addScaledVector(P[3], u * u * u); };
+    const eye = new T.Vector3();
+    function introStep(dt) {
+      const I = S.intro; I.u = Math.min(1, I.u + dt * 1000 / I.ms); const u = I.u, k = Math.pow(smooth(-0.12, 1, u), 1.25);
+      bez(I.P, k, cam.position); if (cam.position.y < -1.5) cam.position.y = -1.5;
+      // the eye stays on the truck, then moves to the building
+      if (I.t) { const o = S.trucks.get(I.t), c = Math.cos(I.t.phi), s = Math.sin(I.t.phi), d = I.t.ph === 'docked' ? 24 : 46; eye.set((o ? o.mx : I.t.rx) + c * d, 3, (o ? o.my : I.t.ry) + s * d); } else eye.copy(I.T0);
+      ctl.target.copy(eye).lerp(I.end.t, smooth(0.34, 0.86, u)); cam.lookAt(ctl.target); S.site.closed(1 - smooth(0.5, 0.74, u)); const step = u < 0.46 ? 0 : 1; if (step !== I.step) { I.step = step; api.onIntro(step); }
+      if (I.u >= 1) endIntro(true);
+    }
+    canvas.addEventListener('pointerdown', () => endIntro()); canvas.addEventListener('wheel', () => endIntro(), { passive: true });
     function camera(now, dt) {
       if (S.tour) tourStep(now, dt);
       if (S.follow) { const p = pos(S.follow), l = S.fl; if (l && l.o === S.follow) { const dx = p.x - l.x, dz = p.y - l.y; if (S.fly) { S.fly.p1.x += dx; S.fly.p1.z += dz; S.fly.t1.x += dx; S.fly.t1.z += dz; } else { cam.position.x += dx; cam.position.z += dz; ctl.target.x += dx; ctl.target.z += dz; } } S.fl = { o: S.follow, x: p.x, y: p.y }; } else S.fl = null;
       if (S.fly) { const f = S.fly, u = clamp((now - f.at) / f.ms, 0, 1), e = u * u * (3 - 2 * u); cam.position.lerpVectors(f.p0, f.p1, e); ctl.target.lerpVectors(f.t0, f.t1, e); if (u >= 1) S.fly = null; }
-      ctl.update(); if (cam.position.y < 3) cam.position.y = 3;
+      if (S.intro) introStep(dt); else ctl.update(); if (cam.position.y < 3 && !S.intro) cam.position.y = 3;
       // the ceiling closes over anyone who goes inside; the near plane moves out with the distance, which keeps far lines steady
       const G = S.sim.G, p = cam.position; S.inside = p.x > 0 && p.x < G.W && p.z > 0 && p.z < G.H && p.y < S.clear - 4; S.site.ceiling.visible = S.inside;
       const near = clamp(p.distanceTo(ctl.target) / 60, 0.8, 14); if (Math.abs(near - cam.near) > cam.near * 0.15) { cam.near = near; cam.updateProjectionMatrix(); }
@@ -9237,10 +9271,12 @@ const WHS_VIEW3D = (() => {
       return best;
     }
 
-    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
-    function draw(sim, now) {
+    function resize(w, h, dpr) { S.w = w; S.h = h; S.dpr = dpr; renderer.setPixelRatio(Math.min(dpr, 2) * S.pr); renderer.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.intro) { S.intro.end = shot('overview'); S.intro.P[3] = S.intro.end.p; } else if (S.sim && !S.user && !S.follow && !S.tour && Math.abs(was - cam.aspect) > 0.02) preset(S.shot || 'overview', true); for (const o of [...S.agents.values(), ...S.trucks.values()]) sizeLabel(o.lab); }
+    // mix: how far the picture is between the last two steps of the day (1 = at the last one), so slow speeds stay smooth
+    function draw(sim, now, mix = 1) {
       const dt = Math.min(0.1, Math.max(0.001, (now - S.last) / 1000 || 0.016)), first = !S.sim; S.last = now;
-      if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
+      if (S.sim !== sim) { const old = S.sim && S.sim.G, same = old && old.W === sim.G.W && old.H === sim.G.H && !!old.auto === !!sim.G.auto; S.sim = sim; S.follow = null; endIntro(true); buildStatic(sim); if (first || !same || !S.user) preset(first || !S.shot ? 'overview' : S.shot, true); }
+      S.mix = mix; if (S.wantIntro) startIntro();
       // slower machines get fewer pixels instead of fewer frames
       if (dt > 0.045 && !document.hidden) S.slow++; else S.slow = Math.max(0, S.slow - 0.5); if (S.slow > 40 && S.pr > 0.5) { S.pr = Math.max(0.5, S.pr - 0.25); S.slow = 0; if (S.pr <= 0.75) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(S.w, S.h, S.dpr); }
       nDyn = 0; nTag = 0; const sel = api.selected(), night = daylight(sim, now);
@@ -9265,7 +9301,7 @@ const WHS_VIEW3D = (() => {
     const dolly = k => { S.fly = null; S.user = true; const o = cam.position.clone().sub(ctl.target); o.setLength(clamp(o.length() * k, ctl.minDistance, ctl.maxDistance)); cam.position.copy(ctl.target).add(o); };
     const look = (x, y, down) => { stopAuto(); S.follow = null; S.user = true; flyTo({ p: down ? new T.Vector3(x, 50, y + 48) : new T.Vector3(x + 34, 62, y + 74),   // down: along an aisle, between the racks
        t: new T.Vector3(x, 0, y) }); };
-    return { draw, resize, pick, dolly, follow, look, tour, preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
+    return { draw, resize, pick, dolly, follow, look, tour, intro, endIntro, opening: () => !!(S.intro || S.wantIntro), preset: (n, i) => { S.shot = n; S.user = false; preset(n, i); }, following: () => S.follow, touring: () => !!S.tour, cam, ctl, S, renderer, info: () => renderer.info.render };
   }
   return { create, supported };
 })();
@@ -9344,7 +9380,8 @@ function restart(newSeed) {
       app.auto = new E.AutoSim(app.Ga, app.plan, cfg);
     } else { app.Ga = SITE.build(layoutSet()); app.auto = new E.Sim(app.Ga, app.plan, cfg); }
   }
-  for (let t = 0; t < (EMBED ? 2400 : 300); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
+  const film = app.film && app.man.trucks.some(t => t.arrive < 420);   // the opening shot starts as the first trailer leaves the gate
+  for (let t = 0; t < (EMBED ? 2400 : film ? 900 : 300) && !(film && app.man.trucks.some(q => q.ph === 'drive')); t += 0.5) { stepSim(app.man, 0.5); if (app.auto) stepSim(app.auto, 0.5); }
   app.endShown = false; $('#endbar').hidden = true; app.sel = null; rend.key = '';
   buildMarkers(); renderFit(); renderSeason(); renderLegend(); updateCard(); fitView(true);
   renderSetbar(); if (app.tab === 'live') renderLive(); else renderDash(true);
@@ -10189,7 +10226,7 @@ const view3 = {
     $('#load3').hidden = false;
     setTimeout(() => {
       try {
-        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels, zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
+        this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels && !this.v.opening(), onIntro: step => this.caps(step), zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
           onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Fly through'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } });
         $('#cv3').addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
         this.size();
@@ -10197,9 +10234,18 @@ const view3 = {
       requestAnimationFrame(() => { $('#load3').hidden = true; });
     }, 30);
   },
-  frame(now) { if (!this.v || !cur()) return; $('#pCells').hidden = !cur().auto; this.v.draw(cur(), now); this.caption(); },
+  // the first run of the day opens with a short camera move; any click, key or camera button ends it
+  canOpen() { return !this.seen && this.on && !!this.v && !reduceMotion; },
+  opening() { this.seen = true; this.v.intro(); },
+  caps(step) {
+    const o = $('#opener'), s = cur(); $('#box').classList.toggle('opening', step != null); o.hidden = step == null; if (step == null) { o.innerHTML = ''; return; }
+    const cases = s.plan.orders.reduce((a, q) => a + q.lines.reduce((b, l) => b + l.cases, 0), 0), n = k => s.trucks.filter(t => t.kind === k).length, crew = s.auto ? '' : `${app.set.receivers + app.set.forklifts + app.set.pickers + app.set.shippers} people, `;
+    o.innerHTML = `<div>${step ? `<b>${fmt(cases)} cases to ship today</b><span>${crew}${n('in')} trailers coming in, ${n('out')} going out</span>` : `<b>${s.clock(s.t)}, ${s.trucks.some(t => t.ph === 'drive') ? 'the first trailer pulls in' : 'the shift starts'}</b><span>${app.set.width} × ${app.set.depth} ft, ${s.G.DOORS.length} dock doors, ${fmt(s.G.stats.positions)} pallet positions</span>`}</div><button type="button">Skip</button>`;
+  },
+  frame(now) { if (!this.v || !cur()) return; $('#pCells').hidden = !cur().auto; this.v.draw(cur(), now, app.playing && paceNow() <= 15 ? Math.min(1, (app.owed || 0) / 0.5) : 1); this.caption(); },
   caption() { const f = this.v.following(), c = $('#cap3'); if (this.v.touring()) return; const k = f ? f.name || f.label : ''; if (c.dataset.k === k && c.hidden === !f) return; c.dataset.k = k; c.hidden = !f; if (f) c.innerHTML = `Following ${esc(k)} <button type="button" id="unfollow">Stop</button>`; },
 };
+$('#opener').addEventListener('click', e => { if (e.target.closest('button')) view3.v.endIntro(true); });
 $('#cap3').addEventListener('click', e => { if (e.target.id === 'unfollow') view3.v.follow(null); });
 $('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view3.set(b.dataset.d === '3d'); try { localStorage.setItem('whs.dim', b.dataset.d); } catch (e) {} } });
 $('#ctl3').addEventListener('click', e => {
@@ -11126,6 +11172,7 @@ function openCustomize(btn) {
 }
 document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('#custBtn,#evBtn,#actBtn')) closePop(); if (!$('#legend').hidden && !e.target.closest('#legend,#keyBtn')) toggleKey(false); });
 document.addEventListener('keydown', e => {
+  if (view3.v && view3.v.opening() && !e.target.closest('#opener')) view3.v.endIntro(true);
   if (e.key === 'Escape') { if (!$('#dataBox').hidden) return closeData(); if (pop) return closePop(); if (!$('#legend').hidden) return toggleKey(false); if (app.panel) return openPanel(null); }
   if (e.key === ' ' && !app.starting && !e.target.closest('button,input,select,a,summary,[role=dialog]')) { e.preventDefault(); setPlay(!app.playing); }
 });
@@ -11217,7 +11264,7 @@ $('#setupBtn').addEventListener('click', openStart);
 $('#start').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const { g, k, a, d, goal } = b.dataset;
   if (a === 'tour') return showAround(); if (goal) { setGoal(+goal); renderStart(); return $(`#stbox [data-goal="${goal}"]`).focus({ preventScroll: true }); }
-  if (a === 'go') return closeStart(); if (a === 'tune') return closeStart('building');
+  if (a === 'go') { const film = app.film = view3.canOpen(); closeStart(); app.film = false; if (film) view3.opening(); return; } if (a === 'tune') return closeStart('building');
   if (g === 'op') OPSM.find(o => o.k === k).go(); else if (g === 'sc') { app.set.scenario = k; renderScen(); } else if (g === 'sit') setSit(k, false); else if (g === 'crew') { app.set[k] = clamp(app.set[k] + +d, +$('#' + k).min, +$('#' + k).max); touch(k); syncSliders(); }
   else if (g === 'src') { if (k === 'mine') return openData(); setSrc('sample'); }
   renderStart(); const f = $(`#stbox [data-g="${g}"][data-k="${k}"]${d ? `[data-d="${d}"]:enabled` : ''}`); if (f) f.focus({ preventScroll: true });
@@ -11261,12 +11308,13 @@ document.addEventListener('keydown', e => { if (!tour) return; const to = { Arro
 
 /* ================= loop ================= */
 let last = performance.now(), uiT = 0;
+const paceNow = () => view3.on && view3.v && view3.v.opening() ? 5 : app.speed;   // the opening shot plays close to real speed
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const sims = [app.man, app.auto].filter(Boolean);
   if (app.playing && !app.skipping && sims.length) {
     // always whole half-second steps, so the day on screen ends exactly like the same day run in the background
-    app.owed = Math.min(app.speed, (app.owed || 0) + dt * app.speed); const t0 = performance.now();
+    const pace = paceNow(); app.owed = Math.min(pace, (app.owed || 0) + dt * pace); const t0 = performance.now();
     while (app.owed >= 0.5 && performance.now() - t0 < 26) { for (const s of sims) if (!s.ended) stepSim(s, 0.5); app.owed -= 0.5; }
   }
   if (!app.starting || app.bg++ < 60) { if (view3.on) view3.frame(now); else drawFrame(now); }   // behind the start screen the floor holds still

@@ -100,6 +100,15 @@ const CASES = {
     await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForFunction(() => /Following/.test(document.querySelector('#cap3').textContent)); await p.click('#unfollow');
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
   },
+  // the opening shot: once per visit, it starts with the first trailer, any key or click ends it, and it never plays for people who asked for less motion
+  async opening(p) {
+    const ready = () => p.waitForFunction(() => window.WHS && WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 }), on = () => p.evaluate(() => WHS.view3.v.opening());
+    await p.goto(URL_ + '?view=3d'); await ready(); await p.click('#start [data-a=go]'); await p.waitForSelector('#opener b'); assert.match(await p.textContent('#opener'), /first trailer pulls in[\s\S]*dock doors/); assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.stagel')).pointerEvents), 'none');
+    await p.evaluate(() => { WHS.view3.v.S.intro.u = 0.6; }); await p.waitForFunction(() => /cases to ship today/.test(document.querySelector('#opener').textContent)); await p.click('#opener button'); assert(!(await on())); assert(!(await p.isVisible('#opener'))); assert.strictEqual(await p.evaluate(() => WHS.app.playing), true, 'the day runs on');
+    await p.click('#setupBtn'); await p.click('#start [data-a=go]'); await p.waitForTimeout(300); assert(!(await on()), 'it plays once');
+    await p.goto(URL_ + '?view=3d'); await ready(); await p.click('#start [data-a=go]'); await p.waitForSelector('#opener b'); await p.keyboard.press('Escape'); assert(!(await on()), 'a key ends it');
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(URL_ + '?view=3d'); await ready(); await p.click('#start [data-a=go]'); await p.waitForTimeout(300); assert(!(await on())); await p.emulateMedia({ reducedMotion: null });
+  },
   async upload(p) {
     const said = re => p.waitForFunction(r => new RegExp(r).test(document.querySelector('#dbox [data-filemsg]').textContent), re, { timeout: 15000 }), file = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
     await go(p, '?view=2d'); await p.click('#start [data-k=mine]'); assert(await p.isVisible('#dataBox')); for (const n of ['Products', 'Orders', 'Carriers', 'Inbound', 'Monthly', 'Settings']) assert.match(await p.textContent('.dneed'), new RegExp(n));

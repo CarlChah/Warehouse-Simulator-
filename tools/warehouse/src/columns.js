@@ -33,13 +33,15 @@ const WHS_COLUMNS = (() => {
      still open. Returns { key: header }. */
   function guess(t, spec) {
     const hs = t.headers.filter(h => U.norm(h)), map = {}, used = new Set(), take = (k, h) => { map[k] = h; used.add(h); }, hit = a => hs.find(h => !used.has(h) && (a instanceof RegExp ? a.test(U.norm(h)) : U.norm(h) === U.norm(a)));
-    for (const c of spec) { let h = hit(c.label); if (!h) for (const a of c.aliases || []) { h = hit(a); if (h) break; } if (h) take(c.key, h); }
-    for (const c of spec) { if (map[c.key]) continue; for (const w of wordsOf(c.key, hs)) { const h = hs.find(h => !used.has(h) && w.test(key(h)) && LOOKS[c.key](t.rows, h)); if (h) { take(c.key, h); break; } } }
+    const byName = c => { let h = hit(c.label); if (!h) for (const a of c.aliases || []) { h = hit(a); if (h) break; } if (h) take(c.key, h); };
+    for (const c of spec) if (!c.extra) byName(c);
+    for (const c of spec) { if (map[c.key] || c.extra) continue; for (const w of wordsOf(c.key, hs)) { const h = hs.find(h => !used.has(h) && w.test(key(h)) && LOOKS[c.key](t.rows, h)); if (h) { take(c.key, h); break; } } }
     // no name says "ship date", but a column is full of dates: the one with the latest days, because an order ships after it is placed
     if (!map.date && spec.some(c => c.key === 'date')) {
       const late = h => { let n = 0, s = 0; for (const r of t.rows.slice(0, 200)) { const d = U.date(r[h]); if (d) { n++; s += Date.parse(d); } } return s / n; }, L = hs.filter(h => !used.has(h) && some(t.rows, h, v => typeof v === 'string' && /[-\/. ]/.test(v.trim()) && U.date(v))).sort((a, b) => late(b) - late(a));
       if (L.length) take('date', L[0]);
     }
+    for (const c of spec) if (c.extra) byName(c);   // what is left over: names that could also have been the item's code
     return map;
   }
   /* A file in the European style writes 12,000 for twelve. Nobody orders whole thousands on nearly every line, so a column full of them is that. */

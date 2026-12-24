@@ -113,7 +113,7 @@ The columns are found by name and checked by what is in them. An export of order
 | Sheet | One row per | Needed columns | Optional columns |
 |---|---|---|---|
 | Products | item | SKU, cases per day, order lines per day, cases per pallet | stock, pick location, pick type, units per case, case weight, value per case, pallet height |
-| Orders | order line | order number, SKU, quantity | unit, ship date, release time, carrier |
+| Orders | order line | order number, SKU, quantity | unit, ship date, release time, carrier, description, category |
 | Carriers | departure | carrier, cut-off time | type, share of orders, trailer arrival |
 | Inbound | truck appointment | time | supplier, pallets, live or drop |
 | Monthly | month | month, outbound cases | lines, inbound pallets, stock, working days |

@@ -30,13 +30,15 @@ const WHS_OPS = (() => {
     const near = Math.max(0, now - h[i][key]) / worked(s, h[i].t, s.t), all = now / worked(s, 0, s.t);
     return (near + 2 * all) / 3 * 3600;
   }
+  // work that waits for trucks says little about how fast the crew is: the best 45 minutes so far, less a third, tell what it does when there is enough to do
+  function best(s, key) { const h = s.hist || [], n = Math.round(LOOK / STEP); let m = 0; for (let i = n; i < h.length; i++) m = Math.max(m, (h[i][key] - h[i - n][key]) / worked(s, h[i - n].t, h[i].t)); return m * 3600; }
   const status = (eta, due) => eta == null ? 'wait' : eta > due ? 'late' : eta > due - 20 * 60 ? 'risk' : 'ok';
 
   function areas(s) {
     const p = point(s), lastOut = Math.max(0, ...s.trucks.filter(T => T.kind === 'out').map(T => T.depart)), pallets = inTotal(s), out = [];
     const lastIn = Math.max(0, ...s.trucks.filter(T => T.kind === 'in').map(T => T.tl.gate != null ? 0 : Math.max(T.arrive, s.t) + 40 * 60));   // work that has not arrived yet cannot be done yet
     const add = (key, name, unit, done, total, field, due, floor, waiting) => {
-      const left = Math.max(0, total - done), rate = pace(s, field, done);
+      const left = Math.max(0, total - done), p0 = pace(s, field, done), rate = p0 && (key === 'put' || key === 'receive') ? Math.max(p0, 0.7 * best(s, field)) : p0;
       const eta = left === 0 ? s.t : s.ended || (s.t < 4500 && key === 'put') ? null : rate > 0 ? Math.max(after(s, left / rate * 3600), floor || 0) : null;
       out.push({ key, name, unit, done, total, left, rate, eta, due, waiting, status: left === 0 ? 'done' : s.ended ? 'late' : status(eta, due) });
     };

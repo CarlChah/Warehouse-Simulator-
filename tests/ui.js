@@ -148,6 +148,7 @@ const CASES = {
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
     // the graphics card takes the picture away: it comes back in 3D from the same spot, and stays in 2D only when that keeps happening
     const lose = () => p.evaluate(() => { window.was = WHS.view3.v; const c = document.querySelector('#cv3'); (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext(); }), eye = () => p.evaluate(() => WHS.view3.v.cam.position.toArray().map(Math.round));
+    await p.waitForFunction(() => !WHS.view3.v.S.fly);   // on a slow machine the camera is still on its way from the last step
     const spot = await eye(); for (let i = 0; i < 2; i++) { await lose(); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v !== window.was && WHS.view3.v.S.sim, null, { timeout: 60000 }); assert(await p.isVisible('#cv3')); } assert.deepStrictEqual(await eye(), spot, 'the 3D picture came back from another spot');
     await lose(); await p.waitForFunction(() => !WHS.view3.on); assert(await p.isVisible('#cv'));
   },

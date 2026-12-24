@@ -29,11 +29,11 @@ New to it? **Show me around** is a six-stop walkthrough on the real screen that 
 
 ### 3. See what your warehouse needs
 
-The **Improve** tab runs your days as they are, then the same days with four picking styles, better slotting and three levels of automation. For each one, and for all of them together, it finds the smallest crew and the equipment that still meet your service level. About 160 whole shifts run in the background, in a minute or two.
+The **Improve** tab runs your days as they are, then the same days with four picking styles, better slotting and three levels of automation. For each one, and for all of them together, it finds the smallest crew and the equipment that still meet your service level and get the day's pallets into the racks. About 160 whole shifts run in the background, in a minute or two.
 
 ![The Improve tab: today, then picking style, slotting, automation and what the warehouse needs](docs/improve.jpg)
 
-On the sample data, 26 people ship 76% of the orders on time today, and it would take 28 to reach 99% by working the same way. With wave picking, the shortest walking route and 543 products moved to better places, 24 people do it, for 8% less a day than today.
+On the sample data, 26 people ship 76% of the orders on time today, and it would take 28 to reach 99% by working the same way. With wave picking, the shortest walking route, longer pallet jacks and 543 products moved to better places, 23 people do it, for 11% less a day than today.
 
 The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
 
@@ -51,18 +51,19 @@ On the sample data:
 | Later pickups, every truck leaving half an hour later | 89% | 26 | $0 | $153K | at once |
 | Overtime, starting an hour and a half earlier | 100% | 26 | $0 | −$130K | never |
 | More people | 100% | 28 | $35K | $130K | 6 months |
-| **Better picking and slotting** | **99.7%** | **24** | **$11K** | **$435K** | **2 months** |
+| Better picking only, products where they are | 100% | 25 | $23K | $358K | 2 months |
+| **Better picking and slotting** | **100%** | **23** | **$170K** | **$508K** | **5 months** |
 | Crew with robots | 100% | 23 | $1.20M | $453K | 3.1 years |
-| Better picking, then robots | 100% | 21 | $1.18M | $613K | 2.1 years |
+| Better picking, then robots | 100% | 19 | $1.32M | $759K | 1.9 years |
 | Crane storage and robot arms | 99.7% | 3 | $39.72M | $462K | never |
 
-Robots look good next to today. Next to better picking, their extra $1.17M takes over six years to come back, so the advice is to change the way of working first. The tab also shows:
+Robots look good next to today. Next to better picking and slotting, their extra $1.15M takes almost five years to come back, so the advice is to change the way of working first. A crew only counts as enough when it also puts the day's pallets away: one that ships every order and leaves the dock full is not a saving. The tab also shows:
 
 - **What to ask the carriers:** what later pickups are worth. In the sample, half an hour takes orders on time from 76% to 89% for free, and an hour to 93%. That is not the goal, but it is a phone call.
 - **Until it runs:** what overtime would do from next week. In the sample, the same 26 people starting an hour and a half earlier ship 100% on time, but that costs $34K a month in extra pay and saves $23K in late charges. It is a stopgap, and the case says so.
 - **If the numbers are off:** whether the same option still wins when late orders cost nothing or twice as much, equipment costs 30% more, or only half of the labor saving comes true.
-- **When automation would win:** the price, the hourly pay or the number of shifts at which robots become the better choice. In the sample that is $530K for equipment priced at $1.17M, which is a number to take to a vendor.
-- **If the day is harder:** each option on the busiest day of your peak month, with 20% more orders, and with people off sick or a crane down. In the sample, November needs 4 more people for the month, about $26K.
+- **When automation would win:** the price, the hourly pay or the number of shifts at which robots become the better choice. In the sample that is $860K for equipment priced at $1.31M, which is a number to take to a vendor.
+- **If the day is harder:** each option on the busiest day of your peak month, with 20% more orders, and with people off sick or a crane down. In the sample, November needs 3 more people for the month, about $19K.
 - **What to do first:** steps by week or month, and the risks with a way to handle each one.
 
 It prints on a few pages, and **Excel with formulas** saves the same case as a workbook: type a vendor's quote or another wage over the blue cells and the payback follows.

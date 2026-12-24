@@ -189,8 +189,11 @@ if (!isMainThread && workerData[0] === 'find') {
     // extremes add up to numbers too
     for (const [k, , , , lo, hi] of CASE.META) for (const v of [lo, hi]) for (const o of CASE.work([today, more, way, gear], { ...A, [k]: v }, 40).L) bad([o.m.spent, o.m.gain, o.m.npv, o.m.total, ...o.m.line].every(isFinite) && (o.m.pay === null || o.m.pay >= 0), `${k} at ${v}`);
     // sizing the crew never ends on something worse than the setup it started from
-    const run = async jobs => jobs.map(j => LAB.run(j, DATA)), from = base({ clear: 32 }, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 14, cells: 6, afs: 2, amrs: 3, height: 32 }), ks = [0, 3], seen = await run(LAB.onDays(from, ks)), S = await LAB.crewFor({ base: from, target: 0.99, ks, seen, run, lim: { cranes: 14, cells: 8 } }), was = LAB.mean(seen);
+    const run = async (jobs, each) => jobs.map((j, i) => { const r = LAB.run(j, DATA); if (each) each(i, r); return r; }), from = base({ clear: 32 }, { tech: { asrs: true, arms: true, af: true, amr: true }, cranes: 14, cells: 6, afs: 2, amrs: 3, height: 32 }), ks = [0, 3], seen = await run(LAB.onDays(from, ks)), S = await LAB.crewFor({ base: from, target: 0.99, ks, seen, run, lim: { cranes: 14, cells: 8 } }), was = LAB.mean(seen);
     bad(LAB.goal(S.best.all, 0.99) <= LAB.goal(was, 0.99) + 1 && (S.held || was.onTime < 0.99), `cranes: ${was.onTime.toFixed(3)} on time became ${S.best.all.onTime.toFixed(3)}`); bad(S.best.all.dayCases > 1000, 'a day says how many cases were ordered');
+    // a crew that leaves pallets at the dock for tomorrow has not done the day's work, however cheap it looks
+    const thin = base({ pickMethod: 'wave', route: 'best', placement: 'smart', pickers: 14, forklifts: 2, receivers: 2 }), day3 = await run(LAB.onDays(thin, [3])), F = await LAB.search({ base: thin, target: 0.99, ks: [0, 3], allow: { how: false }, budget: 20, finalists: 2, run, lim: {} });
+    bad(day3[0].leftIn > 0.05 && day3[0].d2s < 4 && LAB.misses(day3[0]) === 1, `two reach-truck drivers leave ${(100 * day3[0].leftIn).toFixed(0)}% of the pallets at the dock`); bad(F.held && F.best.all.leftIn <= 0.05 && F.best.all.cost < day3[0].cost, `the crew it finds leaves ${(100 * F.best.all.leftIn).toFixed(0)}% and costs ${F.best.all.cost.toFixed(0)}`);
     console.log(`ok   case: worked out by hand, ${CASE.META.length * 2} extremes, and crane storage sized from ${(100 * was.onTime).toFixed(1)}% to ${(100 * S.best.all.onTime).toFixed(1)}% on time`);
   }
   if (on('cad')) {

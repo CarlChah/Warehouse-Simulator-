@@ -11,7 +11,7 @@ const WHS_CASEBOOK = (() => {
     // the assumptions: one row each, so every formula can point at them
     const at = {}, N = CASE.META.map(([k, label, unit, , , , , src, why], i) => { at[k] = `Numbers!$B$${i + 2}`; return [label, inp(A[k], 'in2'), unit, src ? 'Published' : 'Assumption', src ? CASE.SOURCES[src][0] : why, src ? CASE.SOURCES[src][1] : '']; });
     for (const [k, label, v, why] of [['rate', 'An hour of work, with benefits', rate, 'The wage plus benefits and payroll taxes'], ['over', 'An hour of overtime', o.over, 'The overtime rate on the wage, plus payroll taxes']]) { N.push([label, inp(v, 'in2'), '$', 'Set in the tool', why, '']); at[k] = `Numbers!$B$${N.length + 1}`; }
-    const D = `${at.days}*${at.shifts}`, monthsOf = { later: 'mLater', more: 'mPeople', way: 'mWay', robots: 'mRobots', both: 'mRobots', stations: 'mCranes', arms: 'mCranes' };
+    const D = `${at.days}*${at.shifts}`, monthsOf = { later: 'mLater', more: 'mPeople', quick: 'mWay', way: 'mWay', robots: 'mRobots', both: 'mRobots', stations: 'mCranes', arms: 'mCranes' };
     // what has to be bought, for vendors' prices
     const buys = L.flatMap((x, i) => x.buy.rows.map(r => { const q = r.qty > 0 ? r.qty : 1; return [title[i], r.qty > 0 ? r.label : `${r.label}, better ones`, q, r.total / q, r.total]; }));
     const E = buys.map(([name, item, q, each, total], i) => [name, item, inp(q, 'inInt'), inp(each, 'inMoney'), f(`C${i + 2}*D${i + 2}`, total, 'money')]);

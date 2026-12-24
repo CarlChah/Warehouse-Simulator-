@@ -96,7 +96,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .stagebar{position:absolute;left:12px;right:12px;top:12px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.stagebar button{pointer-events:auto}
 .stagel{display:flex;gap:8px;flex-wrap:wrap}.stagel .seg{flex:none}.stagel .seg{background:rgba(16,17,20,.88)}.stagel .seg button{padding:7px 12px;font-weight:600;color:var(--ink2)}
 .stagel .seg button[aria-pressed=true]{color:var(--ink)}.stagel .seg.dim button[aria-pressed=true]{color:#0b1018}
-.floorhint{transition:opacity .4s;position:absolute;right:12px;bottom:10px;margin:0;z-index:1;font-size:12px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
+.floorhint{transition:opacity .4s;position:absolute;right:12px;bottom:10px;margin:0;z-index:1;font-size:12px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}.cvbox.wide #cv:not([hidden])~.floorhint{display:none}
 .cap3{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(12,13,15,.88);border:1px solid var(--line2);font:600 14px var(--body);white-space:nowrap}
 .cap3 button{all:unset;cursor:pointer;margin-left:10px;color:#8fb8f0;text-decoration:underline;font-weight:500}.cap3 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .load3{position:absolute;inset:0;display:grid;place-items:center;background:#0e0f11;color:var(--muted);font:600 18px var(--display);z-index:2}
@@ -159,7 +159,7 @@ canvas#cv,canvas#cv3{position:absolute;left:0;top:0;display:block;cursor:grab}ca
 .pop{position:fixed;z-index:30;width:min(440px,calc(100vw - 24px));padding:14px 16px;background:#1a1b1f;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px}.pop h4{margin:0 0 6px;font:600 13px var(--body);color:var(--ink)}.pop h4+p{margin:0 0 8px;color:var(--muted);font-size:12.5px}.pop .cols{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-bottom:12px}.pop label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer;color:var(--ink2)}.pop input{accent-color:var(--acc)}.pop label:has(input:disabled){opacity:.45}
 .card .who{display:flex;align-items:center;gap:8px;font:600 19px/1.1 var(--display);padding-right:22px}.card .who small{font:500 12.5px var(--body);color:var(--muted)}
 .card .now{margin-top:6px;font-weight:600;font-size:13px}.card .job{color:var(--muted);font-size:12.5px}
-.card dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 0}.card dl div{min-width:0}
+.card dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px 14px;margin:9px 0 0}.card dl div{min-width:0}
 .card dt{font-size:11.5px;color:var(--muted)}.card dd{margin:1px 0 0;font:600 14px var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dash{display:flex;flex-direction:column;gap:12px;padding:12px 16px 20px}
 .dash h4{margin:0 0 8px;font:600 17px/1.2 var(--display);color:var(--ink)}
@@ -896,25 +896,28 @@ const C = {
 };
 const FD = "'Barlow Condensed','Arial Narrow',sans-serif", FM = "'IBM Plex Mono',ui-monospace,monospace";
 const cv = $('#cv'), ctx = cv.getContext('2d');
-const rend = { base: 3, z: 1, vx: 0, vy: 0, cssW: 0, cssH: 0, dpr: 1, st: document.createElement('canvas'), key: '' };
+const rend = { base: 3, z: 1, top: 0, vx: 0, vy: 0, cssW: 0, cssH: 0, dpr: 1, st: document.createElement('canvas'), key: '' };
 rend.sctx = rend.st.getContext('2d');
 const SC = () => rend.base * rend.z, px = n => n / SC();
 const W0 = () => cur().G;
 function clampView() {
   const G = W0(), s = SC(), vw = rend.cssW / s, vh = rend.cssH / s, ww = G.WX1 - G.WX0, wh = G.WY1 - G.WY0;
   rend.vx = vw >= ww ? G.WX0 - (vw - ww) / 2 : clamp(rend.vx, G.WX0, G.WX1 - vw);
-  rend.vy = vh >= wh ? G.WY0 - (vh - wh) / 2 : clamp(rend.vy, G.WY0, G.WY1 - vh);
+  const top = rend.top / s; rend.vy = vh >= wh + top ? G.WY0 - top - (vh - top - wh) / 2 : clamp(rend.vy, G.WY0 - top, Math.max(G.WY0 - top, G.WY1 - vh));
 }
 function resize() {
   const box = $('#box'), cw = box.clientWidth, ch = box.clientHeight; if (cw < 50 || !app.man) return;
   const G = W0(), ww = G.WX1 - G.WX0, wh = G.WY1 - G.WY0;
-  rend.base = Math.min(cw / ww, ch / wh); rend.cssW = cw; rend.cssH = ch; rend.dpr = Math.min(2, window.devicePixelRatio || 1);
+  rend.base = Math.min(cw / ww, ch / wh); rend.top = 0;
+  if (cw > 760 && !EMBED && (cw - ww * rend.base) / 2 < 336) { rend.top = 52; rend.base = Math.min(cw / ww, (ch - 52) / wh); }
+ box.classList.toggle('wide', (cw - ww * rend.base) / 2 < 320); rend.cssW = cw; rend.cssH = ch; rend.dpr = Math.min(2, window.devicePixelRatio || 1);
   for (const c of [cv, rend.st]) { c.width = Math.round(cw * rend.dpr); c.height = Math.round(ch * rend.dpr); }
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; clampView(); rend.key = '';
 }
 function fitView(reset) { resize(); if (reset) { rend.z = 1; const G = W0(); rend.vx = G.WX0; rend.vy = G.WY0; clampView(); if (EMBED) viewArea(-2, -2, G.W + 6, G.H + 30); } rend.key = ''; }
 function zoomTo(z, mx, my) { const s0 = SC(), wx = rend.vx + mx / s0, wy = rend.vy + my / s0; rend.z = clamp(z, 1, 8); const s1 = SC(); rend.vx = wx - mx / s1; rend.vy = wy - my / s1; clampView(); rend.key = ''; }
 function viewArea(x0, y0, x1, y1) { rend.z = clamp(Math.min(rend.cssW / ((x1 - x0) * rend.base), rend.cssH / ((y1 - y0) * rend.base)), 1, 8); const s = SC(); rend.vx = (x0 + x1) / 2 - rend.cssW / s / 2; rend.vy = (y0 + y1) / 2 - rend.cssH / s / 2; clampView(); rend.key = ''; }
+const near = () => SC() >= 1.9;   // close enough for the small labels: type keeps its size on screen, the building doesn't
 const setT = g => { const s = SC() * rend.dpr; g.setTransform(s, 0, 0, s, -rend.vx * s, -rend.vy * s); };
 // a label that knows its room (max, in feet): a shorter wording, then smaller type, and nothing at all rather than one label over another
 function fitT(g, s, size, o) { if (o.min && SC() < o.min) return null; if (!o.max) return [s, size]; for (const z of [size, size * 0.86]) for (const t of [s, ...(o.alt || [])]) { g.font = `${o.w || 600} ${z / SC()}px ${o.f || FD}`; if (g.measureText(t).width <= o.max) return [t, z]; } return null; }
@@ -940,10 +943,10 @@ function drawSite(g, G, sim) {
   g.setLineDash([px(6), px(4)]); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = px(1);
   for (const d of G.DOORS) for (const xx of [d.x - 5.5, d.x + 5.5]) line(g, xx, G.H + 1, xx, G.H + 60);
   g.setLineDash([]);
-  G.STALLS.forEach((x, i) => { g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = px(1.1); g.strokeRect(x - 5, G.H + 2, 10, 57); txt(g, `Y${i + 1}`, x, G.H + 61.5, 8.5, { a: 'center', c: C.dim }); });
-  if (G.STALLS.length) tag(g, 'YARD · DROP STALLS', G.STALLS[0] - 5, G.H + 66, 9, { min: 1.05, c: C.muted, bg: C.road, max: G.WX1 - G.STALLS[0], alt: ['DROP YARD'] });
-  tag(g, 'TRUCK COURT', 31, G.H + 6.4, 9, { min: 1.05, c: C.dim, bg: C.asphalt, max: 60 });
-  tag(g, '◀ EXIT', 2, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road }); tag(g, 'ENTRY ◀', G.WX1 - 20, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road });
+  G.STALLS.forEach((x, i) => { g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = px(1.1); g.strokeRect(x - 5, G.H + 2, 10, 57); txt(g, `Y${i + 1}`, x, G.H + 56, 8.5, { a: 'center', c: C.dim, max: 9.4 }); });
+  if (G.STALLS.length) tag(g, 'YARD · DROP STALLS', G.STALLS[0] - 5, G.H + 62.5 + 7.4 / SC(), 9, { min: 1.05, c: C.muted, bg: C.road, max: G.GATE_X - 8 - 34 / SC() - G.STALLS[0], alt: ['DROP YARD'] });
+  { const I = G.DOORS.filter(d => d.kind === 'in').map(d => d.x), O = G.DOORS.filter(d => d.kind !== 'in').map(d => d.x), a = Math.max(...I) + 7, b = Math.min(...O) - 7; if (b > a) tag(g, 'TRUCK COURT', (a + b) / 2, G.H + 32, 9, { a: 'center', c: C.dim, bg: C.asphalt, max: b - a }); }
+  tag(g, '◀ EXIT', 2, G.ROAD_Y + 3, 9, { c: C.muted, bg: C.road }); tag(g, 'ENTRY ◀', G.GATE_X - 3, G.ROAD_Y + 3, 9, { a: 'right', c: C.muted, bg: C.road });
   g.fillStyle = '#2a2c31'; g.fillRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8); g.strokeStyle = C.wall; g.lineWidth = px(1); g.strokeRect(G.GATE_X + 1, G.ROAD_Y - 19, 8, 8);
   txt(g, 'GATE', G.GATE_X + 5, G.ROAD_Y - 20.6, 8.5, { a: 'center', c: C.muted });
 }
@@ -955,7 +958,7 @@ function drawOffices(g, G) {
   g.strokeStyle = C.wall; g.lineCap = 'square';
   for (const [x0, y0, x1, y1] of G.OWALLS) { const outer = (x0 === x1 && (x0 === O.x0 || x0 === O.x1)) || (y0 === y1 && y0 === O.y0); g.lineWidth = px(outer ? 2 : 1.2); line(g, x0, y0, x1, y1); }
   g.lineCap = 'butt';
-  if (SC() < 4.2) { txt(g, 'OFFICES', (O.x0 + O.x1) / 2, O.y0 + 10.5, 9, { a: 'center', c: C.muted }); return; }
+  if (SC() < 4.2) { tag(g, 'OFFICES', (O.x0 + O.x1) / 2, O.y0 + 9 + 3.2 / SC(), 9, { a: 'center', c: C.muted, bg: '#1c2230', max: O.x1 - O.x0 - 4 }); return; }
   const R = G.ROOMS;
   txt(g, 'SHIP / RECEIVE', (R.ship.x0 + R.ship.x1) / 2, R.ship.y1 - 2.4, 7.5, { a: 'center', c: C.muted });
   txt(g, 'OPS MANAGER', (R.mgr.x0 + R.mgr.x1) / 2, R.mgr.y1 - 2.4, 7.5, { a: 'center', c: C.muted });
@@ -990,10 +993,14 @@ function drawRacks(g, G, sim) {
     if (ln.deep > 1) { g.lineWidth = px(.7); g.setLineDash([px(3), px(2)]); for (let k = 1; k < ln.deep; k++) { const x = ln.x0 + (ln.x1 - ln.x0) * k / ln.deep; line(g, x, G.RACK_Y0, x, G.RACK_Y1); } g.setLineDash([]); }
     if (ln.deep > 2 && SC() > 2.2) { g.save(); g.translate((ln.x0 + ln.x1) / 2, (G.RACK_Y0 + G.RACK_Y1) / 2); g.rotate(-Math.PI / 2); g.fillStyle = 'rgba(12,13,15,.85)'; g.fillRect(-19, -2, 38, 4); txt(g, `PUSH-BACK · ${ln.deep} DEEP`, 0, 0.2, 8.5, { a: 'center', b: 'middle', c: '#8fb8f0' }); g.restore(); }
   }
-  for (const a of G.aisles) { g.fillStyle = C.tape; rr(g, a.cx - 3.1, G.RACK_Y1 + 2.4, 6.2, 4.6, 0.6); g.fill(); txt(g, pad2(a.n), a.cx, G.RACK_Y1 + 4.85, 10.5, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
+  const wide = (G.aisles.length > 1 ? G.aisles[1].cx - G.aisles[0].cx : 20) * SC();   // from afar the aisle signs become plain numbers, every other one if they would touch
+  for (const a of G.aisles) {
+    if (near()) { g.fillStyle = C.tape; rr(g, a.cx - 3.1, G.RACK_Y1 + 2.4, 6.2, 4.6, 0.6); g.fill(); txt(g, pad2(a.n), a.cx, G.RACK_Y1 + 4.85, Math.min(10.5, 4.4 * SC()), { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
+    else if (wide >= 15 || a.n % 2) txt(g, pad2(a.n), a.cx, G.RACK_Y1 + 1.4 + 4 / SC(), 9.5, { a: 'center', b: 'middle', c: C.tape, w: 700 });
+  }
   if (sim.tech.amr) for (const arr of G.pd) for (const p of arr) { g.strokeStyle = 'rgba(25,158,112,.5)'; g.lineWidth = px(1); g.setLineDash([px(2), px(2)]); g.strokeRect(p.x - 1.9, p.y - 1.9, 3.8, 3.8); g.setLineDash([]); }
-  txt(g, 'REAR CROSS-AISLE', 6, 6.2, 9, { min: 1.05, c: C.dim, max: 90 });
-  tag(g, 'FRONT CROSS-AISLE · MAIN TRAVEL', 3, (G.RACK_Y1 + G.DOCK_Y0) / 2 + 3.6, 9, { min: 1.05, c: C.dim });
+  txt(g, 'REAR CROSS-AISLE', 6, 6.2, 9, { min: 1.3, c: C.dim, max: 90 });
+  tag(g, 'FRONT CROSS-AISLE · MAIN TRAVEL', 3, (G.RACK_Y1 + G.DOCK_Y0) / 2 + 3.6, 9, { min: 2.6, c: C.dim });
 }
 function convLine(g, pts, w = 2.6) {
   g.strokeStyle = '#2b2e35'; g.lineWidth = w; g.lineCap = 'square'; g.lineJoin = 'miter';
@@ -1056,7 +1063,7 @@ function drawStatic(sim) {
   g.strokeStyle = 'rgba(232,169,12,.55)'; g.lineWidth = px(1.6); line(g, 1, G.RACK_Y1 + 1, G.W - 1, G.RACK_Y1 + 1); line(g, 1, G.DOCK_Y0 + 1, G.W - 1, G.DOCK_Y0 + 1);
   const Z = G.ZONES, zone = (z, fill, stroke) => { g.fillStyle = fill; g.fillRect(z.x, z.y, z.w, z.h); g.strokeStyle = stroke || 'rgba(255,255,255,.14)'; g.lineWidth = px(1); g.setLineDash([px(4), px(3)]); g.strokeRect(z.x, z.y, z.w, z.h); g.setLineDash([]); };
   zone(Z.mhe, 'rgba(201,133,0,.07)', 'rgba(201,133,0,.35)');
-  g.save(); g.translate(Z.mhe.x + Z.mhe.w - 1.6, Z.mhe.y + 2); g.rotate(Math.PI / 2); txt(g, sim.auto ? 'FORKLIFT CHARGING' : sim.tech.af ? 'AUTONOMOUS TRUCK CHARGING' : 'MHE · CHARGING', 0, 0, 9, { min: 1.05, c: '#c98500', max: Z.mhe.h - 3, alt: ['CHARGING'] }); g.restore();
+  g.save(); g.translate(Z.mhe.x + Z.mhe.w - Math.max(1.6, 7 / SC()), Z.mhe.y + 2); g.rotate(Math.PI / 2); txt(g, sim.auto ? 'FORKLIFT CHARGING' : sim.tech.af ? 'AUTONOMOUS TRUCK CHARGING' : 'MHE · CHARGING', 0, 0, 9, { min: 1.05, c: '#c98500', max: Z.mhe.h - 3, alt: ['CHARGING'] }); g.restore();
   drawOffices(g, G);
   if (sim.auto) drawAsrs(g, G, sim);
   else {
@@ -1065,11 +1072,11 @@ function drawStatic(sim) {
     tag(g, 'INBOUND STAGING · QA', Z.inb.x + 1.2, Z.inb.y - 1.2, 10, { c: '#c5bdf7', max: Z.inb.w, alt: ['INBOUND'] });
     g.strokeStyle = 'rgba(255,255,255,.14)'; for (const s of sim.wrapSpots) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8);
     tag(g, 'WRAP', Z.wrap.x + 1.2, Z.wrap.y - 1.2, 10, { c: C.muted, max: Z.wrap.w });
-    txt(g, 'WRAP QUEUE', Z.wrap.x + 1.2, G.DOCK_Y0 + 21.8, 8, { min: 1.05, c: C.dim, max: Z.wrap.w - 2, alt: ['QUEUE'] });
+    txt(g, 'WRAP QUEUE', Z.wrap.x + 1.2, G.DOCK_Y0 + 21.8, 8, { min: 1.9, c: C.dim, max: Z.wrap.w - 2, alt: ['QUEUE'] });
     if (sim.tech.amr) { g.strokeStyle = 'rgba(25,158,112,.45)'; for (const s of sim.outBuf) g.strokeRect(s.x - 1.9, s.y - 1.9, 3.8, 3.8); }
     const nL = Math.min(G.LANES.length, sim.carriers.length), laneTag = L => { const cs = sim.carriers.filter(c => c.lane === L); return cs.length > 1 ? `${cs[0].short} +${cs.length - 1}` : cs[0] ? cs[0].short : ''; };
     sim.carriers.slice(0, nL).forEach((c, ci) => { const lx = G.LANES[ci]; g.fillStyle = c.color + '14'; g.fillRect(lx, G.DOCK_Y0 + 5, 9.4, 31); g.strokeStyle = c.color; g.lineWidth = px(1.1); g.strokeRect(lx, G.DOCK_Y0 + 5, 9.4, 31); tag(g, laneTag(ci), lx + 4.7, G.DOCK_Y0 + 3.4, 9, { a: 'center', c: C.ink, max: (G.LANES[1] - G.LANES[0] || 40) - 2, alt: [c.short, c.short.split(' ').pop()] }); });
-    txt(g, 'OUTBOUND STAGING BY CARRIER', Z.outb.x + Z.outb.w, Z.outb.y + Z.outb.h + 3.6, 9.5, { min: 1.05, a: 'right', c: '#8fb8f0', max: Z.outb.w, alt: ['OUTBOUND STAGING', 'OUTBOUND'] });
+    txt(g, 'OUTBOUND STAGING BY CARRIER', Z.outb.x + Z.outb.w, Z.outb.y + Z.outb.h + 3.6, 9.5, { min: 1.9, a: 'right', c: '#8fb8f0', max: Z.outb.w, alt: ['OUTBOUND STAGING', 'OUTBOUND'] });
     drawRacks(g, G, sim);
   }
   g.strokeStyle = C.wall; g.lineWidth = px(2.6); g.lineCap = 'square';
@@ -1078,9 +1085,9 @@ function drawStatic(sim) {
   g.beginPath(); let x0 = 0; for (const [a, b] of gaps) { g.moveTo(x0, G.H); g.lineTo(a, G.H); x0 = b; } g.moveTo(x0, G.H); g.lineTo(G.W, G.H); g.stroke(); g.lineCap = 'butt';
   const apart = kind => { const D = G.DOORS.filter(d => d.kind === kind); return D.length > 1 ? D[1].x - D[0].x : 40; }, gapIn = apart('in'), gapOut = apart('out');
   for (const d of G.DOORS) { g.fillStyle = d.kind === 'in' ? C.inb : '#3987e5'; g.fillRect(d.x - 4.5, G.H - 0.6, 9, 1.2); txt(g, `${d.id} ${d.kind === 'in' ? 'IN' : 'OUT'}`, d.x, G.H - 2.2, 9, { a: 'center', c: d.kind === 'in' ? '#c5bdf7' : '#9cc3f5', max: (d.kind === 'in' ? gapIn : gapOut) - px(5), alt: [d.id] }); }
-  const sy = G.WY1 - 3.5; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
-  g.beginPath(); g.moveTo(2, sy); g.lineTo(42, sy); for (const xx of [2, 22, 42]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
-  for (const [xx, l] of [[2, '0'], [22, '20'], [42, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500, max: xx === 22 ? 9 : 26 });
+  const sy = G.WY1 - 3.5, SX = 64; g.strokeStyle = C.ink; g.lineWidth = px(1.2);
+  g.beginPath(); g.moveTo(SX, sy); g.lineTo(SX + 40, sy); for (const xx of [SX, SX + 20, SX + 40]) { g.moveTo(xx, sy - 1.2); g.lineTo(xx, sy + 1.2); } g.stroke();
+  for (const [xx, l] of [[SX, '0'], [SX + 20, '20'], [SX + 40, '40 ft']]) txt(g, l, xx, sy - 2, 8, { a: 'center', c: C.ink2 || C.ink, f: FM, w: 500, max: xx === SX + 20 ? 9 : 26 });
 }
 function drawPallet(g, x, y, p, sz = 3.6, carriers) {
   const h = sz / 2;
@@ -1126,11 +1133,11 @@ function drawAgent(g, a, now, sel) {
     const fr = clamp(a.stepT / st.d, 0, 1), r = a.onFoot ? 2.6 : 4.1;
     g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = px(2); g.beginPath(); g.arc(a.x, a.y, r, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = st.kind === 'lift' ? '#e8a90c' : '#ecebe8'; g.beginPath(); g.arc(a.x, a.y, r, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); g.stroke();
-    if (st.kind === 'lift' && st.lvl > 0) { g.fillStyle = '#0c0d0f'; rr(g, a.x + 3.4, a.y - 5.6, 3.6, 2.6, 0.5); g.fill(); txt(g, '↑' + LV[st.lvl], a.x + 5.2, a.y - 4.25, 9, { a: 'center', b: 'middle', c: '#ffd34d', w: 700 }); }
+    if (st.kind === 'lift' && st.lvl > 0 && SC() >= 2.6) { g.fillStyle = '#0c0d0f'; rr(g, a.x + 3.4, a.y - 5.6, 3.6, 2.6, 0.5); g.fill(); txt(g, '↑' + LV[st.lvl], a.x + 5.2, a.y - 4.25, 9, { a: 'center', b: 'middle', c: '#ffd34d', w: 700 }); }
   } else if (a.cong) { g.fillStyle = '#e08a00'; g.beginPath(); g.arc(a.x + 2.6, a.y - 2.6, 0.9, 0, Math.PI * 2); g.fill(); }
   const w = a.name.length > 2 ? 5.2 : 4.4, lx = a.x - w / 2, ly = a.y + (a.onFoot ? 1.8 : 3.4);
-  g.fillStyle = col; rr(g, lx, ly, w, 2.8, 0.6); g.fill();
-  txt(g, a.name, a.x, ly + 1.45, 9, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 });
+  if (SC() >= 2.6) { g.fillStyle = col; rr(g, lx, ly, w, 2.8, 0.6); g.fill(); txt(g, a.name, a.x, ly + 1.45, Math.min(9, 2.8 * SC()), { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
+  else if (sel) { const bw = px(6 + 5.5 * a.name.length), bh = px(12), y0 = a.y + (a.onFoot ? 4 : 6.4) + px(3); g.fillStyle = col; rr(g, a.x - bw / 2, y0, bw, bh, px(2)); g.fill(); txt(g, a.name, a.x, y0 + bh / 2 + px(0.5), 9.5, { a: 'center', b: 'middle', c: '#0c0d0f', w: 700 }); }
   if (sel) { g.strokeStyle = '#ecebe8'; g.lineWidth = px(1.5); g.beginPath(); g.arc(a.x, a.y, a.onFoot ? 4 : 6.4, 0, Math.PI * 2); g.stroke(); }
 }
 function drawTruck(g, T, sim, sel) {
@@ -1144,8 +1151,9 @@ function drawTruck(g, T, sim, sel) {
   for (let k = 0; k < Math.min(n, 26); k++) { const cx = 37 - Math.floor(k / 2) * 2.75, cy = k % 2 ? 1.95 : -1.95; g.fillRect(cx - 1.2, cy - 1.6, 2.4, 3.2); }
   g.fillStyle = '#3a3d44'; rr(g, 46, -4, 11, 8, 1.2); g.fill(); g.fillStyle = '#6f8fb0'; g.fillRect(55, -3.2, 1.1, 6.4);
   g.restore();
-  const cx = T.rx + Math.cos(T.phi) * 22, cy = T.ry + Math.sin(T.phi) * 22;
+  const cx = T.rx + Math.cos(T.phi) * 22; let cy = T.ry + Math.sin(T.phi) * 22;
   g.font = `700 ${8.5 / SC()}px ${FD}`; const w = g.measureText(T.label).width;
+  if (T.door) { const D = sim.G.DOORS.filter(d => d.kind === T.door.kind), i = D.findIndex(d => d.id === T.door.id), gap = D.length > 1 ? Math.abs(D[1].x - D[0].x) : 99, rows = Math.min(3, Math.ceil((w + px(7)) / gap)); if (rows > 1) cy += (i % rows - (rows - 1) / 2) * px(14); }
   g.fillStyle = 'rgba(12,13,15,.9)'; g.fillRect(cx - w / 2 - px(3), cy - px(6), w + px(6), px(12));
   txt(g, T.label, cx, cy + px(0.5), 8.5, { a: 'center', b: 'middle', c: C.ink, w: 700 });
 }
@@ -1195,7 +1203,7 @@ function drawDyn(g, sim, now) {
     g.fillStyle = '#2a2c31'; g.beginPath(); g.arc(WR.x, WR.y, WR.r, 0, Math.PI * 2); g.fill(); g.strokeStyle = C.wall; g.lineWidth = px(1); g.stroke();
     if (w.p) { g.save(); g.translate(WR.x, WR.y); g.rotate(w.spin ? sim.t * 2.2 : 0); drawPallet(g, 0, 0, w.p, 3.4, sim.carriers); g.restore(); if (w.spin) { g.strokeStyle = 'rgba(143,184,240,.85)'; g.lineWidth = px(1.6); g.beginPath(); g.arc(WR.x, WR.y, WR.r + 0.5, sim.t * 2.2, sim.t * 2.2 + 1.6); g.stroke(); } }
     }
-    const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { a: 'center', c: C.muted, max: G.ZONES.wrap.w });
+    const W0 = sim.wrappers[0]; txt(g, sim.wrappers.length > 1 ? 'WRAPPERS' : 'WRAPPER', G.WRAP_C ?? W0.x, W0.y - W0.r - 1.2, 8.5, { min: 1.9, a: 'center', c: C.muted, max: G.ZONES.wrap.w });
   }
   for (const r of sim.issues) {
     if (r.agent || r.x == null) continue; const z = r.zone;

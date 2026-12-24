@@ -95,9 +95,9 @@ const WHS_ENGINE = (() => {
   function makePlan(seed, data, set) {
     // sf: the simulated month against the average day (1 = average): outbound cases, order lines, inbound pallets, stock
     const R = R32(seed), mult = set.mult || 1, sf = { out: 1, lines: 1, in: 1, inv: 1, label: 'Average day', ...(set.sf || {}) }, sh = shiftFrom(set), LEN = sh.len, T0 = sh.start / 60;
-    const nL = clamp(set.nLanes || Math.min(6, data.carriers.length), 1, 6), shortName = n => n.replace(/^store route /i, 'Route ').toUpperCase().slice(0, 14);
-    const carriers = data.carriers.slice(0, 40).slice().sort((a, b) => a.cutoff - b.cutoff).map((c, i) => ({ id: i, name: c.name, type: c.type, short: shortName(c.name), color: CAR_COLORS[i % CAR_COLORS.length], lane: i % nL, w: c.share, arriveMin: c.arrive || 75, cutoff: c.cutoff,
-      depart: clamp((c.cutoff - T0) * 60, 75 * 60, LEN - 5 * 60) }));
+    const nL = clamp(set.nLanes || Math.min(6, data.carriers.length), 1, 6), later = clamp(Math.round(set.later || 0), 0, 120), shortName = n => n.replace(/^store route /i, 'Route ').toUpperCase().slice(0, 14);
+    const carriers = data.carriers.slice(0, 40).slice().sort((a, b) => a.cutoff - b.cutoff).map((c, i) => ({ id: i, name: c.name, type: c.type, short: shortName(c.name), color: CAR_COLORS[i % CAR_COLORS.length], lane: i % nL, w: c.share, arriveMin: c.arrive || 75, cutoff: c.cutoff + later,
+      due: clamp((c.cutoff - T0) * 60, 75 * 60, LEN - 5 * 60), depart: clamp((c.cutoff + later - T0) * 60, 75 * 60, LEN - 5 * 60) }));   // later: minutes the carriers agreed to come later. Customers do not order later for it, so orders still come in by the old time (due)
     const skus = data.skus.map((s, i) => {
       const v = s.d * mult * sf.out, l = s.l * mult * sf.lines, cpp = Math.max(1, s.cpp);
       const pu = pickUnit(s.ptype);
@@ -118,9 +118,9 @@ const WHS_ENGINE = (() => {
       for (const c of carriers) { const g = (c.w > 0 ? c.w : 0) / wSum * (totCases + cases) - got[c.id] + R() * 1e-6; if (g > gap) { gap = g; car = c; } }
       if (o && o.car) car = carriers.find(c => c.name === o.car) || car;
       got[car.id] += cases; totCases += cases;
-      const latest = Math.min(0.65 * (LEN - sh.over), car.depart - sh.over - 110 * 60);
+      const latest = Math.min(0.65 * (LEN - sh.over), car.due - sh.over - 110 * 60);
       let release = R() < (set.backlog ?? 40) / 100 ? 0 : sh.over + Math.floor(R() * Math.max(0, latest));   // starting earlier does not make customers order earlier
-      if (o && o.rel != null) release = clamp((o.rel - T0) * 60, 0, Math.max(0, car.depart - 60 * 60));
+      if (o && o.rel != null) release = clamp((o.rel - T0) * 60, 0, Math.max(0, car.due - 60 * 60));
       orders.push({ no: 0, ref: o ? o.id : null, carrier: car.id, release, lines: ls, cases });
     };
     if (real) {

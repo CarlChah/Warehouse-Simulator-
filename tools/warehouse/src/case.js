@@ -20,6 +20,7 @@ const WHS_CASE = (() => {
     ['resend', 'Extra freight to send a late order after all', '$', 0, 0, 100000, 10, null, 'Left at zero until you know it'],
     ['hire', 'Finding and starting one new person', '$', 5475, 0, 100000, 100, 'hire', 'Recruiting, screening, paperwork'],
     ['train', 'Training for a new way of working', 'h a person', 8, 0, 400, 1, null, 'Paid hours away from the floor'],
+    ['mLater', 'Until carriers come later', 'months', 1, 0, 24, 1, null, 'Agree it with them and with the customers they deliver to'],
     ['mPeople', 'Until new people are up to speed', 'months', 2, 0, 24, 1, null, 'APQC finds 9 months to full skill', 'skill'],
     ['mWay', 'Until a new way of working runs', 'months', 1, 0, 24, 1, null, ''],
     ['mRobots', 'Until robots run', 'months', 6, 0, 48, 1, null, 'Order, install and test'],

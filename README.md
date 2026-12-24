@@ -48,6 +48,7 @@ On the sample data:
 | Option | On time | People | To start | Better than today, a year | Pays back in |
 |---|---|---|---|---|---|
 | Do nothing | 76% | 26 | $0 | | |
+| Later pickups, every truck leaving half an hour later | 89% | 26 | $0 | $153K | at once |
 | Overtime, starting an hour and a half earlier | 100% | 26 | $0 | −$130K | never |
 | More people | 100% | 28 | $35K | $130K | 6 months |
 | **Better picking and slotting** | **99.7%** | **24** | **$11K** | **$435K** | **2 months** |
@@ -57,6 +58,7 @@ On the sample data:
 
 Robots look good next to today. Next to better picking, their extra $1.17M takes over six years to come back, so the advice is to change the way of working first. The tab also shows:
 
+- **What to ask the carriers:** what later pickups are worth. In the sample, half an hour takes orders on time from 76% to 89% for free, and an hour to 93%. That is not the goal, but it is a phone call.
 - **Until it runs:** what overtime would do from next week. In the sample, the same 26 people starting an hour and a half earlier ship 100% on time, but that costs $34K a month in extra pay and saves $23K in late charges. It is a stopgap, and the case says so.
 - **If the numbers are off:** whether the same option still wins when late orders cost nothing or twice as much, equipment costs 30% more, or only half of the labor saving comes true.
 - **When automation would win:** the price, the hourly pay or the number of shifts at which robots become the better choice. In the sample that is $530K for equipment priced at $1.17M, which is a number to take to a vendor.

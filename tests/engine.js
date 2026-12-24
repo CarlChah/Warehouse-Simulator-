@@ -127,7 +127,15 @@ if (!isMainThread && workerData[0] === 'find') {
     }
     const hour = CO.overHour(CO.COST0); bad(Math.abs(hour - 26.02 * 1.5 * 1.0765) < 1e-9 && hour > 26.02 * 1.46 && hour < 1.5 * 26.02 * 1.46, `an overtime hour costs ${hour}`);
     const pay = early => { const s = LAB.build({ ...base({ early }), rate: 26.02 * 1.46 }, DATA); while (!s.ended) s.step(0.5); return E.score(s, { loaded: 26.02 * 1.46, over: hour }); }, n = pay(0), m = pay(60); bad(Math.abs(m.labor - n.labor - m.people * hour) < 1 && m.over === 1 && !n.over, `an hour for ${m.people} people costs ${m.labor - n.labor}`);
-    console.log(`ok   overtime: orders and trucks keep their times in 12 cases, and an hour of it costs $${hour.toFixed(2)}`);
+    // later pickups move the outbound trucks and nothing else, and no truck leaves after the shift
+    let moved = 0; for (const o of [{}, { shiftEnd: 1320 }, { backlog: 0 }, { early: 60 }]) for (const later of [15, 30, 60]) {
+      const a = E.makePlan(77, DATA, { ...D, ...o }), b = E.makePlan(77, DATA, { ...D, ...o, later }), key = P => P.orders.map(x => `${x.lines.map(l => l.sku + ':' + l.cases)}|${P.carriers[x.carrier].name}|${x.release}`).join('/'), say = JSON.stringify({ ...o, later });
+      bad(key(a) === key(b), 'other orders, or at other times ' + say); bad(JSON.stringify(a.shift) === JSON.stringify(b.shift) && a.inT.map(t => t.appt).join() === b.inT.map(t => t.appt).join(), 'the shift or the suppliers moved ' + say);
+      a.carriers.forEach((c, i) => { const d = b.carriers[i].depart, end = a.shift.len - 5 * 60; bad(d === Math.min(end, Math.max(c.depart, c.depart + later * 60)) || c.depart === 75 * 60, `${c.name} leaves ${(d - c.depart) / 60} min later ` + say); if (d > c.depart) moved++; });
+    }
+    bad(E.makePlan(77, DATA, { ...D, later: 0 }).carriers.every((c, i) => c.depart === E.makePlan(77, DATA, D).carriers[i].depart), 'zero changes nothing');
+    const share = later => LAB.mean([0, 1, 3].map(k => LAB.run({ ...base({ later }), ...LAB.day(k, SD.SAMPLE_SEED) }, DATA))).onTime, now = share(0), half = share(30); bad(half > now + 0.05 && moved > 100, `half an hour later: ${now} became ${half}`);
+    console.log(`ok   overtime: orders and trucks keep their times in 12 cases, and an hour of it costs $${hour.toFixed(2)}. Later trucks: ${(100 * now).toFixed(1)}% becomes ${(100 * half).toFixed(1)}% with half an hour more`);
   }
   if (on('racks')) {
     const R = E.R32(5), wid = G => G.lines.at(-1).x1 - G.lines[0].x0, own = o => SITE.build({ ...D, scenario: 'rows', ...o });

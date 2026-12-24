@@ -217,13 +217,20 @@ const WHS_LAB = (() => {
       R.all = await search({ base: s ? s.best.job : from, target, allow: { ...o.allow }, lim: o.lim, ks, volume: o.volume, budget: 45, finalists: 3, run: o.run, stop: o.stop, tell: e => tell({ ...e, type: 'all-' + e.type }) }); tell({ type: 'all', R });
     };
     // the quickest fix there is: the same people and way of working, starting earlier on overtime. The shortest that ships on time; when none does, the shortest that comes within a point of the best
+    const ok = t => !!t && t.all.onTime >= target - 1e-9, quick = k => { const T = []; return { T, go: async m => { const job = at({ [k]: m }), L = (await o.run(ks.map(d => ({ ...job, ...day(d, base.seed) })))).filter(Boolean); if (L.length === ks.length) T.push({ m, job, all: mean(L) }); return T.find(t => t.m === m); } }; };
     const early = async () => {
-      if (halt() || today.r.onTime >= target - 1e-9 || base.set.early) return; const T = [], ok = t => !!t && t.all.onTime >= target - 1e-9, go = async m => { const job = at({ early: m }), L = (await o.run(ks.map(k => ({ ...job, ...day(k, base.seed) })))).filter(Boolean); if (L.length === ks.length) T.push({ m, job, all: mean(L) }); return T.find(t => t.m === m); };
+      if (halt() || today.r.onTime >= target - 1e-9 || base.set.early) return; const { T, go } = quick('early');
       if (ok(await go(60))) await go(30); else if (!halt() && !ok(await go(90)) && !halt()) await go(120);
       const top = Math.max(0, ...T.map(t => t.all.onTime)), b = T.sort((x, y) => x.m - y.m).find(t => t.all.onTime >= Math.min(target, top - 0.01) - 1e-9); if (!b || b.all.onTime < today.r.onTime + 0.02) return;
       const x = add('early', 'early', b.job, { min: b.m }); x.r = b.all; x.held = ok(b); x.need = { job: { ...b.job, seed: base.seed, vol: base.vol, k: 0 }, all: b.all }; tell({ type: 'sized', x });
     };
-    await Promise.all([all(), early(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);
+    // and the one that costs nothing: the same shift, with the trucks leaving later. Half an hour, or the quarter or the hour when that is what it takes to ship on time
+    const later = async () => {
+      if (halt() || today.r.onTime >= target - 1e-9 || base.set.later) return; const { T, go } = quick('later'), a = await go(30); if (!a || halt()) return;
+      const c = await go(ok(a) ? 15 : 60), b = ok(c) ? c : a; if (b.all.onTime < today.r.onTime + 0.02) return; const hour = T.find(t => t.m === 60);
+      const x = add('later', 'later', b.job, { min: b.m, hour: hour && hour.all.onTime }); x.r = b.all; x.held = ok(b); x.need = { job: { ...b.job, seed: base.seed, vol: base.vol, k: 0 }, all: b.all }; tell({ type: 'sized', x });
+    };
+    await Promise.all([all(), later(), early(), size(today), size(R.pick), size(R.slot), ...O.filter(x => x.stage === 'auto').map(size)]);
     // the answer is never worse than one of the steps on the way to it
     if (R.all) for (const x of [today, R.pick, R.slot]) if (x.need && goal(x.need.all, target) < goal(R.all.best.all, target) - 1) { R.all.best = { ...x.need, key: same(x.need.job) }; R.all.held = x.held; }
     // robots on top of the better way of working, not only on top of today's

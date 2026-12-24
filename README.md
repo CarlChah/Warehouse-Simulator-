@@ -70,6 +70,7 @@ With an Orders sheet, cases and lines per day can stay blank: they are worked ou
 | `tools/warehouse/src/profile.js` | What the data says: fast and slow products, stock cover, product types, order shape and trends |
 | `tools/warehouse/src/costs.js` | Capital, labor and payback |
 | `tools/warehouse/src/view3d.js` | The 3D floor, drawn with three.js |
+| `tools/warehouse/src/scenery3d.js` | What surrounds the 3D floor (sky, streets, truck court, trees, lamps) and the look of the pallet loads, all drawn from code |
 | `tools/warehouse/src/xlsx.js` | Small Excel reader and writer |
 | `tools/shared/` | Scorecard, one-page report and file checks |
 | `tests/engine.js` | Runs whole simulated days with many setups and checks that stock, pallets and time add up |

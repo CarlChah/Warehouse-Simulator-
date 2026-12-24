@@ -1349,7 +1349,7 @@ function renderLegend() {
   let h = roles.map(r => sw(C.role[r], E.ROLE_NAME[r])).join('');
   if (sim.auto) h += sw('#d95926', 'AS/RS crane');
   h += sw(C.inb, 'Inbound') + (sim.carriers.length <= 6 ? sim.carriers.map(c => sw(c.color, esc(c.name))).join('') : sim.carriers.slice(0, 6).map(c => sw(c.color, esc(c.name))).join('') + `<span>+${sim.carriers.length - 6} later departures share these ${Math.min(6, sim.carriers.length)} staging lanes</span>`);
-  if (!sim.auto) h += `<span><i class="sw" style="background:${C.A}"></i>Pick face, class A → D darker</span><span><i class="sw" style="border:1px dashed rgba(255,255,255,.4)"></i>Empty face</span>`;
+  if (!sim.auto) h += `<span><i class="sw" style="background:${C.A}"></i>Pick face, class A to D (darker is slower)</span><span><i class="sw" style="border:1px dashed rgba(255,255,255,.4)"></i>Empty face</span>`;
   $('#legend').innerHTML = h;
 }
 function buildMarkers() {

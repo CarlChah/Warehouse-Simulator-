@@ -163,25 +163,33 @@ const WHS_LAB = (() => {
   /* the smallest crew (and wrappers, robots or cranes) that reaches the service level, with everything else left as it is.
      It starts from how busy everyone was, then adds where it falls short or takes one away, on the busiest day; the others confirm it. */
   async function crewFor(o) {
-    const { base, target, ks } = o, vol = o.volume || (k => SD.dayVar(k)), busy = ks.reduce((a, k) => vol(k) > vol(a) ? k : a, ks[0]), K = knobs(base, { how: false, trip: false }, o.lim), halt = () => o.stop && o.stop(), tried = new Map(), jobs = new Map();
-    const one = async job => { const key = same(job); if (tried.has(key)) return tried.get(key); const r = (await o.run([{ ...job, ...day(busy, base.seed) }]))[0]; tried.set(key, r); jobs.set(key, { job, r }); return r; }, U = (r, k) => k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0;
+    const { base, target, ks } = o, vol = o.volume || (k => SD.dayVar(k)), busy = ks.reduce((a, k) => vol(k) > vol(a) ? k : a, ks[0]), K = knobs(base, { how: false, trip: false }, o.lim), halt = () => o.stop && o.stop(), tried = new Map();
+    const one = async job => { const key = same(job); if (tried.has(key)) return tried.get(key); const r = (await o.run([{ ...job, ...day(busy, base.seed) }]))[0]; tried.set(key, r); return r; }, U = (r, k) => k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0;
     const fine = r => r.onTime >= target - 1e-9 && !misses(r) && strain(r) < 0.02 * r.cost, set = (job, k, v) => put(job, [[k, clamp(v, k.min, k.max)]]);
     let job = { ...base }, r = (o.seen && o.seen[ks.indexOf(busy)]) || await one(job), best = null; if (!r) return null;
     const first = r, rightSize = () => put(job, K.map(k => [k, k.role === 'wrapper' ? Math.min(k.max, get(job, k) + (r.wrapU > 0.75 && !fine(r) ? 1 : 0)) : clamp(Math.ceil(get(job, k) * U(r, k) / 0.86), k.min, k.max)]));
-    job = rightSize(); const floor = new Set(); let cut = [], bulk = true;
-    // who could do with one less: everybody with time to spare at once, and when that is too much, one role at a time
-    const trim = () => { const can = K.filter(k => !floor.has(k.key) && get(best.job, k) > k.min).map(k => ({ k, u: U(best.r, k) * get(best.job, k) / (get(best.job, k) - 1) })).filter(x => x.u < 0.95).sort((a, b) => a.u - b.u); cut = bulk ? can : can.slice(0, 1); if (cut.length < 2) bulk = false; if (!cut.length) return false; job = put(best.job, cut.map(({ k }) => [k, get(best.job, k) - 1])); return true; };
-    for (let i = 0; i < 14 && !halt(); i++) {
-      r = await one(job); if (!r) break;
-      if (fine(r) && (!best || r.cost < best.r.cost - 1)) { best = { job, r }; if (!trim()) break; }
-      else if (best) { if (bulk) bulk = false; else floor.add(cut[0].k.key); if (!trim()) break; }
-      else { const hot = K.filter(k => get(job, k) < k.max).sort((a, b) => U(r, b) - U(r, a)).slice(0, i < 2 ? 2 : 1); if (!hot.length) break; job = put(job, hot.map(k => [k, Math.min(k.max, get(job, k) + Math.max(1, k.role === 'wrapper' ? 1 : Math.round(get(job, k) * 0.07)))])); }
+    job = rightSize(); const better = (a, b) => goal(a, target) < goal(b, target) - 1;
+    // short of the goal: more of everyone at the limit, and next to it more of one role at a time, because whoever looks busiest may only be waiting for someone else
+    const up = (from, L, f) => put(from, L.map(k => [k, Math.min(k.max, get(from, k) + (k.role === 'wrapper' ? 1 : Math.max(1, Math.round(get(from, k) * f))))]));
+    let c = { job, r: await one(job) }, wide = false; if (!c.r) return null;
+    for (let i = 0; i < 9 && !fine(c.r) && !halt(); i++) {
+      const gap = target - c.r.onTime, f = gap > 0.3 || wide ? 0.25 : gap > 0.1 ? 0.15 : 0.07, can = K.filter(k => get(c.job, k) < k.max && (wide || U(c.r, k) > 0.5)).sort((a, b) => U(c.r, b) - U(c.r, a)); if (!can.length) break;
+      const L = [can.filter(k => U(c.r, k) > 0.85), can.slice(0, 2), can, ...can.slice(0, 4).map(k => [k])].filter(x => x.length), J = [...new Map(L.map(x => up(c.job, x, f)).map(j => [same(j), j])).values()];
+      const T = (await Promise.all(J.map(async j => ({ job: j, r: await one(j) })))).filter(x => x.r).sort((a, b) => goal(a.r, target) - goal(b.r, target)); if (T[0] && better(T[0].r, c.r)) { c = T[0]; wide = false; } else if (wide) break; else wide = true;
     }
-    const near = [...tried].filter(([, r]) => r).map(([, r]) => r).sort((a, b) => goal(a, target) - goal(b, target))[0];   // none was enough: the closest one, not the last one tried
-    if (!best) best = [...jobs.values()].find(x => x.r === near) || { job, r };
+    best = c; const floor = new Set(); let cut = [], bulk = true;
+    // who could do with less: everybody with time to spare at once, and when that is too much, one person at a time
+    const trim = () => { const can = K.filter(k => !floor.has(k.key) && get(best.job, k) > k.min).map(k => { const v = get(best.job, k), u = U(best.r, k); return { k, u: u * v / (v - 1), to: Math.max(k.min, bulk ? Math.min(v - 1, Math.ceil(v * u / 0.88)) : v - 1) }; }).filter(x => x.u < 0.95).sort((a, b) => a.u - b.u); cut = bulk ? can : can.slice(0, 1); if (cut.length < 2) bulk = false; if (!cut.length) return false; job = put(best.job, cut.map(({ k, to }) => [k, to])); return true; };
+    if (fine(best.r) && trim()) for (let i = 0; i < 14 && !halt(); i++) {
+      r = await one(job); if (!r) break;
+      if (fine(r) && r.cost < best.r.cost - 1) best = { job, r }; else if (bulk) bulk = false; else floor.add(cut[0].k.key); if (!trim()) break;
+    }
     const rest = ks.filter(k => k !== busy), days = async c => { const R = await o.run(rest.map(k => ({ ...c.job, ...day(k, base.seed) }))); c.all = mean([c.r, ...R.filter(Boolean)]); return c; };
     await days(best);
-    for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) { const k = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a))[0]; if (!k) break; const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); if (!q) break; const c = await days({ job: j, r: q }); if (goal(c.all, target) >= goal(best.all, target)) break; best = c; }
+    for (let i = 0; i < 2 && best.all.onTime < target - 1e-9 && !halt(); i++) {   // enough on the busiest day and not on the others: one more, of whoever helps most
+      const can = K.filter(k => get(best.job, k) < k.max).sort((a, b) => U(best.all, b) - U(best.all, a)).slice(0, 3), T = (await Promise.all(can.map(async k => { const j = set(best.job, k, get(best.job, k) + 1), q = await one(j); return q && days({ job: j, r: q }); }))).filter(Boolean).sort((a, b) => goal(a.all, target) - goal(b.all, target));
+      if (!T[0] || !better(T[0].all, best.all)) break; best = T[0];
+    }
     // the setup it started from stays in the running, over the same days
     const start = o.seen && o.seen.length === ks.length && o.seen.every(Boolean) ? { job: base, r: first, all: mean(o.seen) } : null; if (start && goal(start.all, target) < goal(best.all, target) - 1) best = start;
     return { first, best: { ...best, job: { ...best.job, seed: base.seed, vol: base.vol, k: 0 } }, held: best.all.onTime >= target - 1e-9 };

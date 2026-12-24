@@ -33,7 +33,7 @@ The **Improve** tab runs your days as they are, then the same days with four pic
 
 ![The Improve tab: today, then picking style, slotting, automation and what the warehouse needs](docs/improve.jpg)
 
-On the sample data, 26 people ship 76% of the orders on time today, and it would take 29 to reach 99% by working the same way. With wave picking, the shortest walking route and 543 products moved to better places, 24 people do it, for 8% less a day than today.
+On the sample data, 26 people ship 76% of the orders on time today, and it would take 28 to reach 99% by working the same way. With wave picking, the shortest walking route and 543 products moved to better places, 24 people do it, for 8% less a day than today.
 
 The list of moves can be downloaded, setups can be compared side by side over 1, 5 or 10 days, and a report prints the result. Other tabs go deeper into the dock, storage layouts, twelve months of seasonality, and the payback of automation.
 
@@ -48,11 +48,11 @@ On the sample data:
 | Option | On time | People | To start | Better than today, a year | Pays back in |
 |---|---|---|---|---|---|
 | Do nothing | 76% | 26 | $0 | | |
-| More people | 100% | 29 | $48K | $53K | 1.1 years |
+| More people | 100% | 28 | $35K | $130K | 6 months |
 | **Better picking and slotting** | **99.7%** | **24** | **$11K** | **$435K** | **2 months** |
-| Crew with robots | 100% | 24 | $1.19M | $377K | 3.6 years |
+| Crew with robots | 100% | 23 | $1.20M | $453K | 3.1 years |
 | Better picking, then robots | 100% | 21 | $1.18M | $613K | 2.4 years |
-| Crane storage and robot arms | 99.2% | 3 | $40.57M | $423K | never |
+| Crane storage and robot arms | 99.7% | 3 | $39.72M | $462K | never |
 
 Robots look good next to today. Next to better picking, their extra $1.17M takes over seven years to come back, so the advice is to change the way of working first. The tab also shows:
 
@@ -85,7 +85,7 @@ Products or Orders is enough to start. Ready-made files are in `templates/`, and
 
 | Sheet | One row per | Needed columns | Optional columns |
 |---|---|---|---|
-| Products | item | SKU, cases per day, order lines per day, cases per pallet | stock, pick location, pick type, units per case, case weight, pallet height |
+| Products | item | SKU, cases per day, order lines per day, cases per pallet | stock, pick location, pick type, units per case, case weight, value per case, pallet height |
 | Orders | order line | order number, SKU, quantity | unit, ship date, release time, carrier |
 | Carriers | departure | carrier, cut-off time | type, share of orders, trailer arrival |
 | Inbound | truck appointment | time | supplier, pallets, live or drop |

@@ -259,6 +259,8 @@ const WHS_ENGINE = (() => {
   const ROLE_NAME = { receiver: 'Receiver / QA', forklift: 'Reach-truck driver', autofork: 'Autonomous reach truck', picker: 'Picker', shipper: 'Shipper / loader', clerk: 'Dock clerk', supervisor: 'Ops supervisor', amr: 'AMR · pallet mover', agv: 'Autonomous forklift', driver: 'Forklift driver', mover: 'Pallet mover', tech: 'Controls technician', station: 'Station picker' };
   const FLOOR_ROLES = new Set(['receiver', 'forklift', 'picker', 'shipper', 'driver', 'mover', 'station']);
   const ASIDE = 99;   // waiting beside the wrap lanes with the next pallet, not in the numbered line
+  // of the outbound trailers at a door, the one that leaves first among those with something to load
+  function soonest(trucks, ok) { let best = null; for (const T of trucks) if (T.kind === 'out' && T.ph === 'docked' && !T.closing && (!best || T.depart < best.depart) && ok(T)) best = T; return best; }
   const PEDS = new Set(['clerk', 'supervisor', 'tech', 'station']);
   const ROBOTS = new Set(['autofork', 'amr', 'agv']);
   class Agent {
@@ -508,9 +510,9 @@ const WHS_ENGINE = (() => {
 
     /* --- office routes --- */
     officeVia(room, D) { const R = this.G.ROOMS[room], O = this.G.OFF; return [D.in, { x: R.door.x, y: O.corrY }, { x: R.door.x, y: R.door.y }, { x: R.door.x, y: R.door.y - 3.5 }, { x: R.seat.x, y: R.seat.y }]; }
-    // one dock clerk checks trucks in and seals them out; past about 50 trucks a day a second or third one shares the desk work
+    // one dock clerk checks trucks in and seals them out; past about 40 trucks a day a second or third one shares the desk work
     officeCrew() {
-      const G = this.G, P = this.plan, trucks = P.inT.length + P.outT.filter(t => t.pallets).length, n = clamp(Math.round(trucks / 36), 1, 3);
+      const G = this.G, P = this.plan, trucks = P.inT.length + P.outT.filter(t => t.pallets).length, n = clamp(Math.ceil(trucks / 42), 1, 3);
       for (const [role, name, room, k] of [...Array.from({ length: n }, (_, i) => ['clerk', `C${i + 1}`, 'ship', i]), ['supervisor', 'SV', 'mgr', 0]]) {
         const s = G.ROOMS[room].seat, a = new Agent(role, name, { x: s.x + [0, 8, -4][k], y: s.y }); a.seat = { x: a.x, y: a.y }; a.inOffice = true; a.exitVia = this.officeExit(room); this.agents.push(a);
       }
@@ -634,7 +636,7 @@ const WHS_ENGINE = (() => {
           }
           break;
         case 'yard': {
-          const first = this.trucks.find(o => o.kind === T.kind && o.ph === 'yard');
+          const first = this.trucks.reduce((b, o) => o.kind === T.kind && o.ph === 'yard' && (!b || (o.kind === 'out' && o.depart < b.depart)) ? o : b, null);   // the next door goes to the one that leaves first
           const d = first === T ? this.freeDoor(T.kind) : null;
           if (d) { d.truck = T; T.door = d; T.tl.yardOut = t; const sx = T.stall.x; T.mv = this.pullMv(sx, H + 3, Math.max(sx - 12, d.x + 25)); T.after = 'toDoor'; T.ph = 'pull'; }
           break;
@@ -1162,7 +1164,7 @@ const WHS_ENGINE = (() => {
     freeLaneSpot(c) { const L = this.carriers[c].lane; return this.laneSpots.find(s => s.lane === L && !s.p && !s.res) || this.laneSpots.find(s => !s.p && !s.res); }
     dockFor(c) { return this.trucks.find(T => T.kind === 'out' && T.carrier === c && T.ph === 'docked' && !T.closing); }
     jobShipper(a) {
-      const T = this.trucks.find(T => T.kind === 'out' && T.ph === 'docked' && !T.closing && this.laneSpots.some(s => s.p && !s.lres && s.p.carrier === T.carrier));
+      const T = soonest(this.trucks, T => this.laneSpots.some(s => s.p && !s.lres && s.p.carrier === T.carrier));
       // wrap the pallet with the earliest cut-off that has somewhere to go: its trailer, its lane or the next-day hold
       const hand = this.wrappers.every(w => w.down), free = this.wrapQ.length && (hand ? this.agents.filter(b => b.handWrap).length < 3 : this.wrappers.some(w => !w.res && !w.down)), buf = this.tech.amr ? this.outBuf.some(s => !s.p && !s.res) : this.laneSpots.some(s => !s.p && !s.res), C = this.carriers;
       const next = free ? this.wrapQ.filter(s => buf || this.carDeparted[s.p.carrier] || (!this.tech.amr && this.dockFor(s.p.carrier))).sort((x, y) => C[x.p.carrier].depart - C[y.p.carrier].depart || (x.p.qt || 0) - (y.p.qt || 0))[0] : null;
@@ -1559,7 +1561,7 @@ const WHS_ENGINE = (() => {
       return dist(a, a.home) < 1.2 ? { name: label, busy: a.role === 'station' && !!(a.cell && a.cell.arm), steps: [{ t: 'work', dur: 6, kind: 'idle', label }] } : { name: label, busy: false, steps: [{ t: 'go', to: a.home, label: ROBOTS.has(a.role) ? 'Back to the charger' : 'Back to standby' }, { t: 'work', dur: 4, kind: 'idle', label }] };
     }
     jobAF(a) {
-      const out = this.trucks.find(T => T.kind === 'out' && T.ph === 'docked' && !T.closing && this.lanes[T.carrier].length > (T.claimN || 0));
+      const out = soonest(this.trucks, T => this.lanes[T.carrier].length > (T.claimN || 0));
       const inT = this.trucks.find(T => T.kind === 'in' && T.ph === 'docked' && T.remaining > 0);
       const infeedBusy = this.items.filter(it => it.key === 'inf').length >= 3 || this.agents.filter(x => x.job && x.job.infeed).length >= 2;
       if (out && (!inT || infeedBusy || out.depart - this.t < 40 * 60 || this.lanes[out.carrier].length >= 4)) return this.jobAFLoad(a, out);

@@ -196,6 +196,7 @@ const WHS_SIMDATA = (() => {
     { key: 'ptype', label: 'Pick type', what: 'Case, Each or Full pallet', aliases: ['pick location type', 'pick from', 'pick unit', 'pick uom', 'unit of measure', 'uom'] },
     { key: 'upc', label: 'Units per case', what: 'units in a case, for items picked by the each', aliases: ['units per case', 'eaches per case', 'each per case', 'inner pack', 'pack size', 'case pack', 'units case', 'qty per case'] },
     { key: 'wt', label: 'Case weight (lb)', what: 'weight of one case, pounds', aliases: ['case weight', 'weight', 'case weight lb', 'weight lb', 'gross weight', 'case wt', 'unit weight'] },
+    { key: 'val', label: 'Value per case ($)', what: 'what a case sells for; turns late orders into money in the business case', aliases: ['value per case', 'case value', 'case price', 'price per case', 'sales price per case', 'selling price per case', 'case cost', 'cost per case', 'value case'] },
     { key: 'ph', label: 'Pallet height (in)', what: 'full pallet height including the pallet, inches', aliases: ['pallet height', 'load height', 'pallet height in', 'full pallet height', 'unit load height', 'height of full pallet', 'load height in', 'pallet load height'] },
   ];
   const CARRIER_COLS = [
@@ -242,8 +243,8 @@ const WHS_SIMDATA = (() => {
   function sheets(data, set, orders = []) {
     const S = { ...DEFAULTS, ...(set || {}) };
     return [
-      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 14, 13, 14, 15, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 9: 'int', 10: 'int', 11: 'int' },
-        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? '']) },
+      { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 14, 13, 14, 15, 17, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 9: 'int', 10: 'int', 11: 'dec2', 12: 'int' },
+        rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.val ?? '', s.ph ?? '']) },
       { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
@@ -265,6 +266,7 @@ const WHS_SIMDATA = (() => {
         ['Pick type', 'Optional. "Case" (cases picked from a pick face), "Each" (units picked out of a case) or "Full pallet" (shipped as whole pallets). Blank = decided from the order size.'],
         ['Units per case', 'For Each items: how many units a case holds (12 for 12 × 750 mL). Cases per day stays in cases, so 0.5 means half a case of units a day. Picking time follows the units: about 5 s a unit against 12 s a case.'],
         ['Case weight (lb)', 'Optional. The weight of one case. A case of 35 lb or more takes a few seconds longer to lift and place.'],
+        ['Value per case ($)', 'Optional. What a case sells for. The business case uses the average of the cases you ship to work out what late orders cost. Blank = you can type one average there.'],
         ['Pallet height (in)', 'Optional. Height of a full pallet of the SKU, wooden pallet included, in inches. Used to warn about pallets too tall for a rack level. Blank = 48 in.'],
         ['Orders', 'Optional but the most telling: your order lines, one row per line. Each ship date becomes a real day you can replay, order by order. Two to eight weeks is plenty; the latest 60 days are kept.'],
         ['Order number, SKU, Quantity', 'Required on Orders. Repeat the order number on every line of an order. A SKU that is not in Products is added with the typical cases per pallet.'],
@@ -289,7 +291,7 @@ const WHS_SIMDATA = (() => {
   // one cell of a CSV file. Text that a spreadsheet would run as a formula gets an apostrophe, because names come from files other people wrote
   const cell = v => { const s = (typeof v === 'string' && /^(?:[=+@\t\r]|-(?!\d))/.test(v) ? "'" : '') + String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   function csv(data) {
-    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(cell).join(','))].join('\n');
+    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.val ?? '', s.ph ?? ''].map(cell).join(','))].join('\n');
   }
   function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(cell).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
@@ -304,7 +306,7 @@ const WHS_SIMDATA = (() => {
     const spec = hasOrders ? PRODUCT_COLS.map(c => c.key === 'd' || c.key === 'l' ? { ...c, required: false } : c) : PRODUCT_COLS;
     const { col, missing } = U.columns(R, sheetName, sh.headers, spec, { extraOk: sheetName === 'Slotting_Plan' });
     if (missing.length === spec.filter(c => c.required).length) return null;   // nothing to check row by row
-    const bad = { d: [], l: [], cpp: [], stock: [], neg: [] }, noId = [], dup = [], linesHigh = [], zeroL = [], ptypeOdd = [], phOdd = [], upcOdd = [], eachNoUpc = [], wtOdd = [], seen = new Map(), skus = [];
+    const bad = { d: [], l: [], cpp: [], stock: [], neg: [] }, noId = [], dup = [], linesHigh = [], zeroL = [], ptypeOdd = [], phOdd = [], upcOdd = [], eachNoUpc = [], wtOdd = [], valOdd = [], seen = new Map(), skus = [];
     sh.rows.forEach((r, i) => {
       const row = i + 2, id = U.blank(r[col.id]) ? '' : String(r[col.id]).trim();
       if (!id) { if (Object.values(r).some(v => !U.blank(v))) noId.push(row); return; }
@@ -327,10 +329,11 @@ const WHS_SIMDATA = (() => {
       let upc = col.upc && !U.blank(r[col.upc]) ? U.num(r[col.upc]) : null; if (upc !== null && (!Number.isFinite(upc) || upc < 1)) { upcOdd.push(row); upc = null; }
       if (ptype === 'each' && upc === null) eachNoUpc.push(row);
       let wt = col.wt && !U.blank(r[col.wt]) ? U.num(r[col.wt]) : null; if (wt !== null && (!Number.isFinite(wt) || wt <= 0 || wt > 2500)) { wtOdd.push(row); wt = null; }
+      let worth = col.val && !U.blank(r[col.val]) ? U.num(r[col.val]) : null; if (worth !== null && (!Number.isFinite(worth) || worth <= 0 || worth > 100000)) { valOdd.push(row); worth = null; }
       const guess = !ptype; if (!ptype) ptype = l > 0 && d / l >= 0.75 * cpp ? 'pallet' : 'case';
       let ph = col.ph && !U.blank(r[col.ph]) ? U.num(r[col.ph]) : null;
       if (ph !== null && (!Number.isFinite(ph) || ph < 6 || ph > 120)) { phOdd.push(row); ph = null; }
-      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), loc: col.loc && !U.blank(r[col.loc]) ? String(r[col.loc]).trim().slice(0, 24) : null, ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
+      skus.push({ id, desc: col.desc && !U.blank(r[col.desc]) ? String(r[col.desc]).trim() : '', cat: col.cat && !U.blank(r[col.cat]) ? String(r[col.cat]).trim() : '', d, l, cpp, stock: stock === null ? null : Math.round(stock), loc: col.loc && !U.blank(r[col.loc]) ? String(r[col.loc]).trim().slice(0, 24) : null, ptype, upc: ptype === 'each' ? Math.round(upc ?? 12) : null, wt: wt === null ? null : +wt.toFixed(1), ...(worth === null ? {} : { val: +worth.toFixed(2) }), ph: ph === null ? null : Math.round(ph), ...(open ? { open, guess } : {}) });
     });
     R.rows('error', 'num', sheetName, col.d, bad.d, 'not a number', 'Enter a number such as 12 or 3.5, or leave the cell blank for 0.');
     R.rows('error', 'num', sheetName, col.l, bad.l, 'not a number', 'Enter a number such as 4 or 0.25, or leave the cell blank for 0.');
@@ -344,6 +347,7 @@ const WHS_SIMDATA = (() => {
     R.rows('warn', 'ptype', sheetName, col.ptype, ptypeOdd, 'not "Case", "Each" or "Full pallet" (decided from the order size instead)', 'Use Case, Each or Full pallet.');
     R.rows('warn', 'upc', sheetName, col.upc, upcOdd, 'not a number of 1 or more (ignored)', 'Enter the units in one case, for example 12.');
     R.rows('warn', 'wt', sheetName, col.wt, wtOdd, 'not a weight in pounds (ignored)', 'Enter the case weight in lb, for example 24.');
+    R.rows('warn', 'val', sheetName, col.val, valOdd, 'not a value in dollars (ignored)', 'Enter what one case sells for, for example 24.50.');
     R.rows('warn', 'each-upc', sheetName, col.ptype, eachNoUpc, 'picked by the each with no Units per case (12 assumed)', 'Add the Units per case column for each-picked items.');
     R.rows('warn', 'ph', sheetName, col.ph, phOdd, 'not a pallet height from 6 to 120 in (48 in assumed)', 'Enter the full pallet height in inches, pallet included, for example 52.');
     if (!R.ok) return null;

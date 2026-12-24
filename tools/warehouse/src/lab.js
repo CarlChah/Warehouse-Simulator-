@@ -50,7 +50,7 @@ const WHS_LAB = (() => {
     // the most trucks at the doors at one time: how many doors the day really uses
     const most = kind => { const E1 = []; for (const T of s.trucks) if (T.kind === kind && T.tl.dock != null) E1.push([T.tl.dock, 1], [T.tl.out ?? s.t, -1]); let n = 0, mx = 0; for (const [, d] of E1.sort((a, b) => a[0] - b[0] || a[1] - b[1])) mx = Math.max(mx, n += d); return mx; };
     return { doorsIn: most('in'), doorsOut: most('out'), yarded: s.trucks.filter(T => T.tl.yardIn != null).length, stock: s.plan.skus.reduce((a, x) => a + x.stock, 0), positions: s.G.stats.positions, ...(job.slots ? { slots: slotMoves(s) } : {}), onTime: k.onTime ?? 1, late: k.late, orders: m.orders, loaded: m.loadedOrders, lines: m.lines, linesOf: s.plan.d.pickLines + (s.addLines || 0), cases: m.cases, dayCases: s.plan.d.day, short: m.short, people: k.people, labor: k.labor, paidH: k.paidH, over: k.over, lph: m.lines / Math.max(1, k.people * k.paidH),
-      util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
+      util, count, busiest: who[0], busiestU: who[1], wrapU: k.wrapU ?? 0, wrapN: k.wrappers, d2s: k.d2s, leftIn: k.leftIn, lateOut: k.lateOut, outs: k.outs, wait: k.wait, turn: k.turn, heldPct: k.heldPct, miles: walkers.filter(a => a.role === 'picker' || s.auto).reduce((a, x) => a + x.stats.travel, 0) / 5280,
       lastPick: s.k.lastPick || 0, capex: cap.total, equip, cost: k.labor + equip, busyCost: busyH * k.loaded, full: s.G.stats.reserve ? s.resNeed / s.G.stats.reserve : 0, trouble: (s.happened || []).length, rates: E.rates(s), k, m };
   }
   // today's pick faces against the ones worked out from past orders: what moves, how far, and what each move is worth
@@ -68,7 +68,7 @@ const WHS_LAB = (() => {
     const o = { n, util, count: R[0].count, busiest: Object.entries({ ...util, wrapper: avg(r => r.wrapU) }).filter(([r]) => HUMANS.has(r) || ['cranes', 'cells', 'wrapper'].includes(r)).sort((a, b) => b[1] - a[1])[0][0], worst: Math.min(...R.map(r => r.onTime)), days: R.map(r => r.onTime) };
     const orders = R.reduce((a, r) => a + r.orders, 0); o.onTime = R.reduce((a, r) => a + r.onTime * r.orders, 0) / Math.max(1, orders);
     for (const f of ['late', 'orders', 'loaded', 'lines', 'linesOf', 'cases', 'dayCases', 'people', 'labor', 'paidH', 'over', 'lph', 'busiestU', 'wrapU', 'wrapN', 'd2s', 'lateOut', 'outs', 'wait', 'turn', 'heldPct', 'miles', 'lastPick', 'capex', 'equip', 'cost', 'busyCost', 'full']) o[f] = avg(r => r[f]);
-    for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
+    for (const f of ['doorsIn', 'doorsOut', 'yarded', 'stock', 'leftIn']) o[f] = Math.max(...R.map(r => r[f] || 0)); o.positions = R[0].positions; if (R[0].slots) o.slots = R[0].slots;
     o.perCase = o.cost / Math.max(1, o.cases); return o;
   }
   // day 0 is the day on screen; the others have their own orders and arrivals and about 7% more or less volume
@@ -95,8 +95,8 @@ const WHS_LAB = (() => {
     return K;
   }
   // lower is better: first reach the target, then the cost of the day. Spare time counts a little, because it lets the next step remove a person.
-  // The dock keeps to its limits too: pallets put away within 4 h, trucks turned in 2 h, trailers out by their cut-off.
-  const misses = r => (r.d2s > 4) + (r.turn > 120) + (r.heldPct > 0.1) + (r.lateOut > 0);
+  // The dock keeps to its limits too: pallets put away within 4 h and no more than one in twenty left for tomorrow, trucks turned in 2 h, trailers out by their cut-off.
+  const misses = r => (r.d2s > 4 || r.leftIn > 0.05) + (r.turn > 120) + (r.heldPct > 0.1) + (r.lateOut > 0);
   // Nobody can work every minute: above 90% busy, a crew that is too thin costs more than the person it saves.
   const strain = r => Object.entries(r.util).reduce((a, [k, u]) => a + (HUMANS.has(k) ? 8 * Math.max(0, u - 0.9) * r.count[k] * r.labor / Math.max(1, r.people) : 0), 0);
   const goal = (r, target) => (r.onTime < target - 1e-9 ? 1e7 + (target - r.onTime) * 1e8 : 0) + 3e5 * misses(r) + r.cost + 0.4 * r.busyCost + strain(r);
@@ -115,12 +115,14 @@ const WHS_LAB = (() => {
     };
     let best = (await tryAll({ job: base }, [[]]))[0]; if (!best) return null; const first = best; best.path = []; tell({ type: 'best', c: best });
     for (let round = 0; round < 14 && n < (o.budget || 90) && !(o.stop && o.stop()); round++) {
-      const r = best.r, moves = [], hot = K.filter(k => k.kind === 'crew').map(k => ({ k, u: k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0 })).sort((a, b) => b.u - a.u), short = r.onTime < target - 1e-9;
+      const r = best.r, moves = [], hot = K.filter(k => k.kind === 'crew').map(k => ({ k, u: k.role === 'wrapper' ? r.wrapU : r.util[k.role] || 0 })).sort((a, b) => b.u - a.u), short = r.onTime < target - 1e-9 || misses(r) > 0;
       hot.forEach(({ k, u }, i) => {
         const v = get(best.job, k), big = Math.max(1, Math.round(v * 0.15));
         if (short ? u > 0.6 || i < 2 : u > 0.9) { if (v < k.max) moves.push([[k, v + 1]]); if (short && big > 1 && v + big <= k.max) moves.push([[k, v + big]]); }
         if ((!short || u < 0.55) && u < 0.9 && v > k.min) { moves.push([[k, v - 1]]); if (big > 1 && u < 0.8 && v - big >= k.min) moves.push([[k, v - big]]); }
       });
+      // one person less and one wrapper more: with less waiting at the wrapper, the same work takes fewer hands
+      const wr = hot.find(({ k }) => k.role === 'wrapper'); if (!short && wr && wr.u > 0.6 && get(best.job, wr.k) < wr.k.max) for (const { k, u } of hot) if (k !== wr.k && u > 0.7 && u < 0.95 && get(best.job, k) > k.min) moves.push([[k, get(best.job, k) - 1], [wr.k, get(best.job, wr.k) + 1]]);
       // the whole crew at once, to where everyone is about 85% busy: a big step first, then one person at a time
       if (round < 2) { const jump = hot.filter(({ k }) => k.kind === 'crew').map(({ k, u }) => { const v = get(best.job, k), w = k.role === 'wrapper' ? v + (short && u > 0.75) : clamp(Math.ceil(v * u / 0.86) + (short && u > 0.85 ? 1 : 0), k.min, k.max); return [k, Math.min(w, k.max)]; }).filter(([k, w]) => w !== get(best.job, k)); if (jump.length > 1) moves.unshift(jump); }
       for (const k of K) if (k.kind === 'how') for (const v of k.opts) if (v !== get(best.job, k) && !dropped.has(k.key + v)) moves.push([[k, v]]);
@@ -128,7 +130,8 @@ const WHS_LAB = (() => {
       // a faster way of working only pays once the crew is trimmed to match, so those are tried together
       const trims = T.filter(t => t.ch.length === 1 && t.ch[0][0].kind === 'how' && t.r.onTime >= target - 1e-9).map(t => [...t.ch, ...K.filter(k => k.kind === 'crew' && k.role !== 'wrapper').map(k => [k, get(best.job, k), Math.max(k.min, Math.ceil(get(best.job, k) * (t.r.util[k.role] || 0) / 0.89))]).filter(([, v, w]) => w < v).map(([k, , w]) => [k, w])]).filter(c => c.length > 1);
       if (trims.length && !(o.stop && o.stop())) T.push(...await tryAll(best, trims.sort((a, b) => b.length - a.length).slice(0, 5)));
-      let good = T.filter(t => G(t) < g0 - 1).sort((a, b) => G(a) - G(b)); if (!good.length) break;
+      // moving products is work too, so another placement has to gain more than a rounding error
+      let good = T.filter(t => G(t) < g0 - (t.ch.some(([k]) => k.key === 'placement') ? 0.005 * r.cost : 1)).sort((a, b) => G(a) - G(b)); if (!good.length) break;
       // changes that each help are also tried together: the best two, three, and all of them
       const uniq = []; for (const t of good) if (t.ch.length === 1 && !uniq.some(u => u.ch[0][0].key === t.ch[0][0].key)) uniq.push(t);
       if (uniq.length > 1 && !(o.stop && o.stop())) good = good.concat(await tryAll(best, [2, 3, 5, uniq.length].filter((x, i, a) => x <= uniq.length && a.indexOf(x) === i).map(x => uniq.slice(0, x).flatMap(u => u.ch)))).sort((a, b) => G(a) - G(b));
@@ -139,14 +142,14 @@ const WHS_LAB = (() => {
     const pool = [...seen.values()].filter(c => c !== first).sort((a, b) => G(a) - G(b)).slice(0, o.finalists || 4), done = win => ({ first, best: { ...win, job: { ...win.job, seed: at0.seed, vol: at0.vol, k: 0 } }, tested: n, held: ok(win), days: all.length });
     const check = async L => { const jobs = L.flatMap(c => rest.map(k => ({ ...c.job, ...day(k, at0.seed) }))), R = rest.length ? await o.run(jobs, () => tell({ type: 'checked' })) : []; L.forEach((c, i) => { c.all = mean([c.r, ...R.slice(i * rest.length, (i + 1) * rest.length).filter(Boolean)]); }); };
     tell({ type: 'check', k: pool.length + 1 }); await check([first, ...pool]);
-    const ok = c => c.all.onTime >= target - 1e-9, rank = (a, b) => (ok(b) - ok(a)) || (ok(a) ? a.all.cost - b.all.cost : b.all.onTime - a.all.onTime);
+    const ok = c => c.all.onTime >= target - 1e-9, clean = c => ok(c) && !misses(c.all), price = c => c.all.cost * (c.job.set.placement === best.job.set.placement ? 1 : 1.005), rank = (a, b) => (ok(b) - ok(a)) || (clean(b) - clean(a)) || (ok(a) ? price(a) - price(b) : b.all.onTime - a.all.onTime);   // a cheaper crew that leaves pallets at the dock is not cheaper
     let win = pool.slice().sort(rank)[0] || first;
     // not enough on the other days: one more of whoever is busiest, twice at most
     for (let i = 0; i < 2 && win !== first && !ok(win) && !(o.stop && o.stop()); i++) {
       const u = win.all, k = K.filter(k => k.kind === 'crew' && get(win.job, k) < k.max).sort((a, b) => (b.role === 'wrapper' ? u.wrapU : u.util[b.role] || 0) - (a.role === 'wrapper' ? u.wrapU : u.util[a.role] || 0))[0]; if (!k) break;
       const v = get(win.job, k), add = Math.max(1, Math.round(v * 0.08)), t = seen.get(same(put(win.job, [[k, v + add]]))) || (await tryAll(win, [[[k, Math.min(k.max, v + add)]]]))[0]; if (!t) break; await check([t]); if (rank(t, win) < 0) win = t; else break;
     }
-    if (win !== first && ok(first) && first.all.cost <= win.all.cost) win = first;   // nothing beats the setup it started from
+    if (win !== first && ok(first) && clean(first) >= clean(win) && first.all.cost <= win.all.cost) win = first;   // nothing beats the setup it started from
     return done(win);
   }
   // the difference between two setups as [key, from, to]

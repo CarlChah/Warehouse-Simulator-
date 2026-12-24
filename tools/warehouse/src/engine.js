@@ -1658,7 +1658,7 @@ const WHS_ENGINE = (() => {
     const came = s.agents.reduce((n, a) => n + (a.since || 0), 0) / Math.max(1, s.plan.shift.len);   // people called in are paid from when they arrive
     const labor = Math.max(0, people * Math.min(1, now / Math.max(1, s.plan.shift.len)) - came) * paidH * loaded + people * Math.min(over, now / 3600) * ((o.over ?? loaded) - loaded);   // hours before the shift cost the overtime rate
     return { wait: avg(waits), maxWait: waits.length ? Math.max(...waits) : null, turn: avg(turns), held: held.length, live: gated.length, heldPct: gated.length ? held.length / gated.length : 0, detCost: det,
-      lateOut, outs: outs.length, outsAll: T.filter(x => x.kind === 'out').length, onTime: m.onTime, late: m.late, d2s: m.d2s != null ? m.d2s / 3600 : null, d2sOpen: m.d2sOpen, crewU, people, paidH, over, labor, loaded, cases: m.cases,
+      lateOut, outs: outs.length, outsAll: T.filter(x => x.kind === 'out').length, onTime: m.onTime, late: m.late, d2s: m.d2s != null ? m.d2s / 3600 : null, d2sOpen: m.d2sOpen, leftIn: m.d2sN ? m.d2sLeft / m.d2sN : 0, crewU, people, paidH, over, labor, loaded, cases: m.cases,
       wrapU: s.wrappers && now ? (s.k.wrapBusy || 0) / now : null, wrappers: s.wrappers ? s.wrappers.length : 0 };
   }
   // the benchmarked items, in the order both tools show them
@@ -1693,15 +1693,15 @@ const WHS_ENGINE = (() => {
   }
   // dock-to-stock, the industry definition: from the truck's arrival to the putaway scan; pallets not yet put away count up to now
   function d2sAll(s) {
-    const P = s.rcv || []; if (!P.length) return { avg: null, max: null, open: 0 };
-    let sum = 0, max = 0, open = 0; for (const p of P) { const d = (p.tPut ?? s.t) - p.t0; sum += d; max = Math.max(max, d); if (p.tPut == null) open++; }
-    return { avg: sum / P.length, max, open };
+    const P = s.rcv || []; if (!P.length) return { avg: null, max: null, open: 0, left: 0 };
+    let sum = 0, max = 0, open = 0, left = 0; for (const p of P) { const d = (p.tPut ?? s.t) - p.t0; sum += d; max = Math.max(max, d); if (p.tPut == null) { open++; if (d > 7200) left++; } }   // left: here for more than two hours and still at the dock
+    return { avg: sum / P.length, max, open, left };
   }
   function summary(s) {
     const k = s.k, ord = s.ordersS, due = ord.filter(o => s.carDeparted[o.carrier] || o.done), done = ord.filter(o => o.done && !o.late).length;
     const occ = s.auto ? s.G.slots.filter(x => x.pal).length : s.G.slots.filter(x => x.sku >= 0).length;
     return { t: s.t, lines: k.lines, cases: k.cases, orders: ord.length, loadedOrders: k.loadedOrders, onTime: due.length ? done / due.length : null, late: k.late, short: k.short,
-      drops: k.drops, honey: k.honey, replen: k.replen, putaway: k.putaway, received: k.received, fullPal: k.fullPal, d2s: d2sAll(s).avg, d2sMax: d2sAll(s).max, d2sOpen: d2sAll(s).open, d2sN: (s.rcv || []).length,
+      drops: k.drops, honey: k.honey, replen: k.replen, putaway: k.putaway, received: k.received, fullPal: k.fullPal, d2s: d2sAll(s).avg, d2sMax: d2sAll(s).max, d2sOpen: d2sAll(s).open, d2sLeft: d2sAll(s).left, d2sN: (s.rcv || []).length,
       lph: s.t > 600 ? k.lines / (s.t / 3600) : 0, cph: s.t > 600 ? k.cases / (s.t / 3600) : 0, unplaced: s.unplaced, positions: s.G.stats.positions, reserve: s.G.stats.reserve, occ, resNeed: s.resNeed,
       faces: s.G.stats.faces, faced: s.nFaced, resOnly: s.nResOnly, scanned: k.scanned, aisleBlk: k.aisleBlk, cong: k.cong, waitDrop: k.waitDrop, waitRep: k.waitRep, cycles: k.craneCycles || 0, robotLines: k.robotLines || 0, lateDep: k.lateDep, held: k.held || 0 };
   }

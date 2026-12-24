@@ -81,6 +81,8 @@ const CASES = {
     await p.click('[data-case-use]'); assert(await p.isVisible('#v-live'), 'the chosen option runs on the floor'); await p.click('#tabs [data-t=case]'); assert.match(await txt(), /has changed since this was worked out/);
     await go(p); assert.strictEqual(await p.evaluate(() => WHS.app.kase.value), 50, 'kept for next time'); await p.click('#tabs [data-t=case]'); assert.match(await txt(), /Work out the case/);
     for (const w of [1440, 760, 390]) { await p.setViewportSize({ width: w, height: 844 }); await noOverflow(p, 'business case at ' + w); }
+    // a file with a value for each product: the late charges come from there, weighted by what ships
+    const v = await p.evaluate(() => { WHS.app.kase = {}; const d = WHS.app.data, was = d.skus.map(s => s.val); d.skus.forEach((s, i) => { s.val = i ? 10 : null; }); const a = WHS.caseNums().value; d.skus.forEach(s => { s.val = null; }); const b = WHS.caseNums().value; d.skus.forEach((s, i) => { s.val = was[i]; }); return [a, b]; }); assert.deepStrictEqual(v, [10, 25], 'the value of a case');
   },
   async best(p) {
     await go(p); await p.evaluate(() => document.querySelector('#play').click()); await p.click('#tabs [data-t=best]'); assert.strictEqual(await p.locator('#steps .step').count(), 5); await p.click('[data-goal="0.95"]');

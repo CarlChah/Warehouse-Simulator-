@@ -59,7 +59,7 @@ const UPLOAD_CHECK = (() => {
   // spec: [{ key, label, required, aliases: [string|RegExp] }]. Returns { col: key -> header, missing: [] }.
   function columns(R, sheetName, headers, spec, { extraOk = false } = {}) {
     const hs = (headers || []).map(h => String(h ?? '').trim());
-    const col = {}, used = new Set(), seen = {};
+    const col = {}, used = new Set(), seen = Object.create(null);
     hs.forEach((h, i) => { const k = norm(h); if (!k) return; if (seen[k] != null) R.warn('col-dup', `${sheetName}: the column "${h}" appears twice (columns ${seen[k] + 1} and ${i + 1}). The first one is used.`, 'Delete or rename the second copy.', sheetName); else seen[k] = i; });
     const hit = test => hs.find(h => !used.has(h) && (test instanceof RegExp ? test.test(norm(h)) : norm(h) === norm(test)));
     for (const c of spec) {

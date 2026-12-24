@@ -1973,7 +1973,7 @@ function drawSlots() {
     const M = Z[c.dataset.heat]; for (const l of G.pickLocs) { const v = M[l.i], u = v ? Math.min(1, Math.sqrt(v / top)) : 0; g.fillStyle = u ? `rgba(${Math.round(47 + 130 * u)},${Math.round(92 + 120 * u)},${Math.round(153 + 102 * u)},${(0.35 + 0.65 * u).toFixed(2)})` : 'rgba(255,255,255,.055)'; g.fillRect(l.bay.x0 + 0.2, l.y - 1.9, l.bay.x1 - l.bay.x0 - 0.4, 3.8); }
     g.fillStyle = 'rgba(246,183,60,.9)'; g.beginPath(); g.arc(G.EMPTY_STACK.x, G.RACK_Y1 + 6, 3.2, 0, 7); g.fill(); });
 }
-function slotCsv() { const Z = slotShown(app.road).r.slots, L = SITE.build(layoutSet()).pickLocs, q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v; dl([['Order of work', 'SKU', 'Description', 'Picks a day', 'From', 'To'].join(','), ...Z.moves.map((m, i) => [i + 1, app.data.skus[m.i].id, app.data.skus[m.i].desc || '', m.lines, app.data.skus[m.i].loc || L[m.from].code, L[m.to].code].map(q).join(','))].join('\n'), 'slotting_moves.csv', 'text/csv'); }
+function slotCsv() { const Z = slotShown(app.road).r.slots, L = SITE.build(layoutSet()).pickLocs; dl([['Order of work', 'SKU', 'Description', 'Picks a day', 'From', 'To'].join(','), ...Z.moves.map((m, i) => [i + 1, app.data.skus[m.i].id, app.data.skus[m.i].desc || '', m.lines, app.data.skus[m.i].loc || L[m.from].code, L[m.to].code].map(SD.cell).join(','))].join('\n'), 'slotting_moves.csv', 'text/csv'); }
 const money0 = v => '$' + fmt(v);
 function drawSearch() {
   const box = $('#srch'), F = app.find; if (!box) return; if (!F || !F.pts.length) { box.innerHTML = `<div class="empty">Each setup it tries shows up here: cost of the day across, orders on time up. The best ones sit top left.</div>`; return; }

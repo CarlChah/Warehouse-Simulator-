@@ -285,11 +285,12 @@ const WHS_SIMDATA = (() => {
       ] },
     ];
   }
+  // one cell of a CSV file. Text that a spreadsheet would run as a formula gets an apostrophe, because names come from files other people wrote
+  const cell = v => { const s = (typeof v === 'string' && /^(?:[=+@\t\r]|-(?!\d))/.test(v) ? "'" : '') + String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   function csv(data) {
-    const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(q).join(','))].join('\n');
+    return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.ph ?? ''].map(cell).join(','))].join('\n');
   }
-  function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','))].join('\n'); }
+  function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(cell).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
   function sampleData() {
     const skus = sample();
@@ -593,6 +594,6 @@ const WHS_SIMDATA = (() => {
     R.note('A CSV holds Products only: the sample carriers, inbound times and settings were kept, and every month runs the average day. Upload a Monthly CSV (or the .xlsx template) to add the last 12 months.');
     return { report: R, data: { name, skus, carriers: S.carriers, inbound: S.inbound, monthly: null, settings: {}, own: {} } };
   }
-  return { SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
+  return { cell, SETTINGS, DEFAULTS, PRODUCT_COLS, ORDER_COLS, CARRIER_COLS, INBOUND_COLS, MONTHLY_COLS, orderRows, ordersCsv, MON, MONL, SAMPLE_SEED, sampleData, sheets, csv, monthlyCsv, parse, parseCsvText, season, factors, dayFactors, dayVar, readMonth, weekdays, hhmm };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_SIMDATA;

@@ -118,6 +118,39 @@ const CASES = {
     await p.click('#sits [data-k=peak]'); assert.match(await p.textContent('#seasonHint'), /busiest one/); await p.click('#seasonSeg [data-s=avg]'); await p.waitForFunction(() => WHS.app.plan.date === null);
     await p.click('#sampleBtn'); await p.waitForFunction(() => WHS.app.src === 'sample' && !WHS.app.data.orders);
   },
+  // names in someone else's file are only ever text: every name, ID and wrong value carries a snippet that would run if it reached the page as markup
+  async hostile(p) {
+    const X = require('../tools/warehouse/src/xlsx.js'), hit = [], evil = (v, tag) => `${v} "'><img src=x class=evil onerror="console.log('RAN ${tag}')"><b class=evil>${tag}</b>`;
+    p.on('console', m => { if (/^RAN /.test(m.text())) hit.push(m.text()); });
+    await p.addInitScript(() => { window.EVIL = []; new MutationObserver(() => { for (const e of document.querySelectorAll('.evil:not([data-seen])')) { e.dataset.seen = 1; const at = e.parentElement.closest('[id],[class]'); window.EVIL.push(`${e.textContent || e.getAttribute('onerror')} in ${at && (at.id || at.className)}`); } }).observe(document, { childList: true, subtree: true }); });
+    const clean = async where => { await p.waitForTimeout(120); const e = await p.evaluate(() => window.EVIL.splice(0)); assert.deepStrictEqual([...new Set(e), ...hit.splice(0)], [], `${where}: text from the file became part of the page`); };
+    const sku = i => evil('K' + i, 'sku'), car = i => evil('C' + i, 'carrier'), sh = rows => ({ headers: Object.keys(rows[0]), rows: rows.map(r => Object.values(r)) }), pack = b => X.save(Object.entries(b).map(([name, x]) => ({ name, ...x }))).then(Buffer.from), range = n => [...Array(n).keys()];
+    const book = wrong => { const w = (v, tag) => wrong ? evil(v, tag) : v; return {
+      Products: sh(range(60).map(i => ({ SKU: sku(i), Description: evil('Item ' + i, 'desc'), Category: evil('Cat' + i % 4, 'cat'), 'Cases per day': i === 3 ? w(5, 'cases') : 60 - i, 'Order lines per day': i === 4 ? w(5, 'lines') : 12 - i / 6, 'Cases per pallet': 48, 'Pallets in stock': 5, 'Pick location': evil(`0${1 + i % 4}-0${1 + i % 9}-A1`, 'loc'), 'Pick type': w('Case', 'ptype'), [evil('Extra', 'header')]: evil('x', 'extra') }))),
+      Orders: sh(range(300).map(i => ({ 'Order number': evil(Math.floor(i / 3), 'order'), SKU: i === 9 && wrong ? evil('nope', 'unknown') : sku((i * 7) % 60), Quantity: i === 5 ? w(2, 'qty') : 1 + i % 5, Unit: w('case', 'unit'), 'Ship date': i === 6 ? w('2026-11-02', 'date') : `2026-11-0${2 + Math.floor(i / 60)}`, 'Released (HH:MM)': i === 7 ? w('06:00', 'time') : '06:00', Carrier: i === 8 && wrong ? evil('none', 'nocarrier') : car(Math.floor(i / 3) % 4) }))),
+      Carriers: sh(range(4).map(i => ({ Carrier: car(i), Type: evil('Fleet', 'ctype'), 'Cut-off (HH:MM)': i === 1 ? w('11:00', 'cutoff') : `1${i}:00`, 'Share of orders': 0.25 }))),
+      Inbound: sh(range(4).map(i => ({ 'Appointment (HH:MM)': i === 1 ? w('07:00', 'appt') : `0${6 + i}:00`, Supplier: evil('V' + i, 'vendor'), Pallets: i === 2 ? w(9, 'pallets') : 12, 'Live / drop': w('live', 'mode') }))),
+      Monthly: sh(range(12).map(i => ({ Month: i === 1 ? w('2026-02', 'month') : `2026-${String(i + 1).padStart(2, '0')}`, 'Outbound cases': i === 2 ? w(9, 'out') : 30000 + 900 * i, 'Inventory pallets': 300 }))),
+      Settings: sh([{ Setting: w('Pickers', 'setting'), Value: w(4, 'value') }, { Setting: 'Storage layout', Value: w('single', 'layout') }]),
+      ...(wrong ? { [evil('Tab', 'sheet').replace(/[\[\]:*?/\\]/g, '').slice(0, 200)]: sh([{ a: evil(1, 'cell') }]) } : {}) }; };
+    const up = async (name, buffer) => { await p.evaluate(() => { document.querySelector('#dbox [data-filemsg]').innerHTML = '<i id="old"></i>'; }); await p.setInputFiles('#file', { name, mimeType: '', buffer }); await p.waitForFunction(() => { const m = document.querySelector('#dbox [data-filemsg]'); return m && !m.querySelector('#old') && !/Reading/.test(m.textContent) && m.textContent.length > 10; }); await clean('the message after ' + name.slice(0, 12)); return p.textContent('#dbox [data-filemsg]'); };
+    await go(p, '?view=2d'); await p.click('#start [data-k=mine]');
+    await up(evil('notes', 'file') + '.txt', Buffer.from('x')); await up(evil('bad', 'file') + '.xlsx', Buffer.from('x')); await up(evil('odd', 'file') + '.csv', Buffer.from(`${evil('a', 'h1').replace(/"/g, '')},${evil('b', 'h2').replace(/"/g, '')}\n1,2\n`));
+    await up(evil('wrong', 'file') + '.xlsx', await pack(book(true))); assert.match(await up(evil('good', 'file') + '.xlsx', await pack(book(false))), /is loaded/);
+    await p.click('#dbox [data-a=done]'); await clean('the start screen'); await p.click('#start [data-a=go]'); await clean('the live day');
+    await p.evaluate(() => { WHS.app.playing = false; for (let i = 0; i < 120 * 150; i++) WHS.stepSim(WHS.app.man, 0.5); });
+    // point at everything on the floor, then click everyone, a truck and a pick face
+    const box = await p.locator('#box').boundingBox(); for (let x = 0.3; x < 0.72; x += 0.03) for (let y = 0.05; y < 0.98; y += 0.08) await p.mouse.move(box.x + box.width * x, box.y + box.height * y); await clean('the floor tips');
+    const n = await p.evaluate(() => WHS.app.man.agents.length); for (let i = 0; i < n; i++) { await p.evaluate(i => { WHS.app.sel = { agent: WHS.app.man.agents[i] }; }, i); await p.waitForTimeout(40); }
+    for (const i of [0, 1, 5]) { await p.evaluate(i => { const T = WHS.app.man.trucks[i]; if (T) WHS.app.sel = { truck: T }; }, i); await p.waitForTimeout(300); } await clean('the details card');
+    for (const k of ['storage', 'tech', 'building', 'crew', 'pick', 'data', 'shift']) { await p.click(`#setbar [data-p=${k}]`); await clean(`the ${k} settings`); } await p.keyboard.press('Escape');
+    for (const v of ['floor', 'dock', 'manager']) { await p.click(`#dviews [data-v=${v}]`); await clean(`the ${v} dashboard`); } await p.click('#evBtn'); await clean('the what-if list'); await p.click('.pop.ev [data-ev=late]'); await p.click('#evBtn'); await p.click('.pop.ev [data-ev=cutoff]'); await clean('an event');
+    for (const t of ['cmp', 'data', 'dock', 'storage', 'year', 'auto', 'best']) { await p.click(`#tabs [data-t=${t}]`); await p.waitForTimeout(400); await clean(`the ${t} tab`); }
+    await p.click('#findGo'); await p.waitForSelector('#findStop'); await clean('the progress line'); await p.waitForSelector('#findGo', { timeout: 200000 }); assert(await p.evaluate(() => !!WHS.app.road.R && !WHS.app.road.err)); await clean('the answer');
+    for (const k of ['today', 'pick', 'slot', 'auto', 'need']) { await p.click(`#steps [data-step=${k}]`); await p.waitForTimeout(150); await clean(`the ${k} step`); }
+    await p.click('#tabs [data-t=cmp]'); await p.click('#ideas button >> nth=1'); await p.fill('.cmp .nm', evil('Mine', 'setup')); await p.press('.cmp .nm', 'Enter'); await p.waitForTimeout(300); await clean('a named setup'); await p.click('#nDays [data-n="1"]'); await clean('the comparison');
+    await p.click('#briefBtn'); await p.waitForSelector('.brief-bar', { timeout: 60000 }); await clean('the report'); assert.match(await p.textContent('body'), /class=evil/, 'the names still show, as text');
+  },
   async shift(p) {
     await go(p); await p.waitForFunction(() => WHS.app.man.t > 420); await p.click('#skip'); await p.waitForSelector('#endbar:not([hidden])', { timeout: 60000 }); assert.match(await p.textContent('#endbar'), /lines picked/);
     const [live, lab] = await p.evaluate(() => { const pick = r => [r.lines, r.cases, r.late, Math.round(r.miles * 100), r.stops]; return [pick(WHS.LAB.result(WHS.app.man, WHS.todayJob())), pick(WHS.LAB.run(WHS.todayJob(), WHS.app.data))]; }); assert.deepStrictEqual(live, lab, 'the day on screen and the same day in the background end the same');

@@ -85,7 +85,7 @@ const WHS_SCENERY = (() => {
     const SKY = { low: { night: new T.Color('#182233'), dawn: new T.Color('#e2b08c'), day: new T.Color('#c2d1dc') }, top: { night: new T.Color('#090e18'), dawn: new T.Color('#5d7ca8'), day: new T.Color('#3f78ba') } };
     const uni = { low: { value: new T.Color() }, top: { value: new T.Color() }, glow: { value: new T.Color() }, sun: { value: new T.Vector3(0, 1, 0) }, day: { value: 1 }, at: { value: 0 } };
     const dome = new T.Mesh(new T.SphereGeometry(100, 32, 20), new T.ShaderMaterial({
-      uniforms: uni, side: T.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false,
+      uniforms: uni, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }',
       fragmentShader: `varying vec3 d; uniform vec3 low, top, glow, sun; uniform float day, at;
         float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -96,7 +96,7 @@ const WHS_SCENERY = (() => {
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }` }));
-    dome.frustumCulled = false; dome.renderOrder = -20;
+    dome.frustumCulled = false; dome.renderOrder = 20;   // last, so only the sky that shows is painted
     // up: 0 night to 1 day; low: 1 at sunrise and sunset; side: -1 morning to 1 evening. Returns the horizon color, which the fog shares.
     function sky(up, low, side, now) {
       uni.low.value.copy(SKY.low.night).lerp(SKY.low.day, up).lerp(SKY.low.dawn, low * 0.72); uni.top.value.copy(SKY.top.night).lerp(SKY.top.day, up).lerp(SKY.top.dawn, low * 0.6);

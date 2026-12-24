@@ -100,7 +100,6 @@ const CASES = {
     await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForFunction(() => /Following/.test(document.querySelector('#cap3').textContent)); await p.click('#unfollow');
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
   },
-  // fewer pixels when frames take long, and back again once they are quick
   async realistic(p) {
     await go(p, '?go&view=2d'); await p.click('#realBtn'); await p.waitForSelector('#rbox .rfig li', { timeout: 60000 }); assert.strictEqual(await p.locator('#rbox .rfig li').count(), 6); assert.match(await p.textContent('#rbox .sub'), /of 6 are where published figures/);
     assert(await p.locator('#rbox a[href^="https://"]').count() >= 8, 'the figures have sources'); const t = await clock(p); await p.waitForTimeout(400); assert.strictEqual(await clock(p), t, 'the day waits behind it');
@@ -109,10 +108,26 @@ const CASES = {
     await p.click('#rbox [data-a=times]'); assert(await p.isVisible('#stdgrid #std-wrap'), 'the times can be changed'); await p.fill('#std-wrap', '60'); await p.locator('#std-wrap').dispatchEvent('change'); await p.keyboard.press('Escape');
     await p.click('#realBtn'); await p.waitForFunction(() => { const x = [...document.querySelectorAll('#rbox .rfig li')].find(e => /stretch wrapper/.test(e.textContent)); return x && /Above/.test(x.textContent); }, null, { timeout: 60000 });   // a wrapper twice as quick as the real ones is called out
   },
+  // less detail only when pictures take long, and back again once they are quick; on a slow computer the part that stands still is kept, not drawn again
   async quality(p) {
-    await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 });
-    const r = await p.evaluate(() => { const A = WHS.app, v = WHS.view3.v, S = v.S, w = () => v.renderer.domElement.width; A.starting = true; A.bg = 1e9; v.renderer.render = () => {}; let T = performance.now() + 1e6; const run = (n, d) => { for (let i = 0; i < n; i++) v.draw(A.man, T += d); return [S.pr, w()]; }; S.pr = 1; S.slow = S.good = S.ups = 0; run(1, 16); return [run(5, 16), run(60, 60), run(60, 60), run(400, 16), run(400, 16)]; });
-    assert.deepStrictEqual(r.map(q => q[0]), [1, 0.75, 0.5, 0.75, 1]); assert(r[2][1] < r[0][1] * 0.6 && r[4][1] === r[0][1], JSON.stringify(r));
+    await go(p, '?go&view=3d'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.S.sim, null, { timeout: 60000 }); assert.deepStrictEqual(await p.evaluate(() => [WHS.view3.v.soft, WHS.view3.v.pace.level]), [true, 3], 'this browser has no graphics card, which the page notices');
+    const r = await p.evaluate(() => {
+      const A = WHS.app, v = WHS.view3.v, S = v.S, R = v.renderer, w = () => R.domElement.width, real = R.render.bind(R); A.starting = true; A.bg = 1e9; A.playing = false; v.endIntro(); v.preset('overview', true); let T = performance.now() + 1e6;
+      const run = (n, d) => { for (let i = 0; i < n; i++) v.draw(A.man, T += d); return [v.pace.level, w()]; }; R.render = () => {};
+      v.pace.setMode('auto'); v.pace.set(0); const out = { start: run(4, 16), slow: run(60, 45) }; for (let i = 0; i < 200; i++) run(1, v.pace.level > 1 ? 16.7 : 45); out.settled = [v.pace.level, w()]; run(2500, 16); out.back = [v.pace.level, w()];
+      v.pace.set(3); run(5, 16); R.render = real; let n = 0; const rt = R.setRenderTarget.bind(R); R.setRenderTarget = (...a) => { if (a[0]) n++; rt(...a); };
+      const kept = f => { n = 0; f(); return n; }; run(3, 16); out.rest = kept(() => run(6, 16)); out.turn = kept(() => { for (let i = 0; i < 3; i++) { v.cam.position.x += 2; v.ctl.target.x += 2; run(1, 16); } });
+      // the kept part and what moves over it make the same picture as drawing it all at once
+      const shot = () => { const c = document.createElement('canvas'); c.width = 400; c.height = 150; const g = c.getContext('2d'); g.drawImage(R.domElement, 0, 0, 400, 150); return g.getImageData(0, 0, 400, 150).data; };
+      v.pace.set(2); run(3, 3000); const a = shot(); v.pace.set(1); run(3, 3000); const b = shot(); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); out.diff = d / a.length; out.err = R.getContext().getError(); return out;
+    });
+    assert(r.start[0] === 0 && r.slow[0] > 0 && r.settled[0] > 1 && r.settled[1] < r.start[1] && r.back[0] === 0 && r.back[1] === r.start[1], JSON.stringify(r)); assert(r.rest === 0 && r.turn === 3, 'drawn again only when the camera turns ' + JSON.stringify(r)); assert(r.diff < 6 && r.err === 0, 'same picture ' + JSON.stringify(r));
+    // a paused day with the camera at rest is not drawn at all; a turn of the camera wakes it
+    await p.evaluate(() => { WHS.app.starting = false; WHS.app.sel = null; document.querySelector('#play').getAttribute('aria-label') === 'Pause' && document.querySelector('#play').click(); WHS.app.playing = false; const v = WHS.view3.v, d = v.draw; window.N = 0; v.draw = (...a) => { window.N++; d(...a); }; });
+    await p.waitForTimeout(3000); const n0 = await p.evaluate(() => window.N); await p.waitForTimeout(600); assert.strictEqual(await p.evaluate(() => window.N), n0, 'nothing changes, nothing is drawn'); await p.click('#zin'); await p.waitForFunction(n => window.N > n, n0);
+    // the choice in the key; Sharpest makes a new picture with smooth edges, seen from the same spot
+    const at = await p.evaluate(() => WHS.view3.v.cam.position.toArray().map(Math.round)); await p.click('#keyBtn'); await p.click('#pic [data-m=best]'); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v.edges && WHS.view3.v.S.sim, null, { timeout: 60000 });
+    const z = await p.evaluate(() => [WHS.view3.v.pace.level, WHS.view3.v.cam.position.toArray().map(Math.round), document.querySelectorAll('#cv3').length]); assert(z[0] === 0 && z[2] === 1 && z[1].every((q, i) => Math.abs(q - at[i]) <= 3), JSON.stringify([at, z])); await p.click('#pic [data-m=auto]');
   },
   // the opening shot: once per visit, it starts with the first trailer, any key or click ends it, and it never plays for people who asked for less motion
   async opening(p) {

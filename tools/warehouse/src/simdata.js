@@ -28,6 +28,7 @@ const WHS_SIMDATA = (() => {
     ['shiftStart', 'Shift start', 'HH:MM', 240, 720, 360, 'time'],
     ['shiftEnd', 'Shift end', 'HH:MM', 600, 1439, 870, 'time'],
     ['early', 'Overtime before the shift', 'min', 0, 120, 0, 'num'],
+    ['later', 'Outbound trucks leave later by', 'min', 0, 60, 0, 'num'],
     ['breaks', 'Breaks and lunch', 'yes/no', null, null, true, 'bool'],
     ['lpo', 'Lines per order', 'lines', 1, 60, 30, 'num'],
     ['mult', 'Volume vs your data', 'x', 0.5, 3, 1, 'num'],

@@ -146,6 +146,10 @@ const CASES = {
     await p.click('#tour'); await p.waitForFunction(() => document.querySelector('#cap3').textContent.length > 3); await p.click('#tour');   // the flight names what it shows
     await p.evaluate(() => { WHS.app.sel = { agent: WHS.app.man.agents[4] }; WHS.view3.v.follow(WHS.app.sel.agent); }); await p.waitForFunction(() => /Following/.test(document.querySelector('#cap3').textContent)); await p.click('#unfollow');
     await p.click('#dim [data-d="2d"]'); await p.click('#dim [data-d="3d"]'); await p.setViewportSize({ width: 1100, height: 700 }); await p.waitForFunction(() => { const c = document.querySelector('#cv3'), b = document.querySelector('#box'); return c.clientWidth === b.clientWidth && c.clientHeight === b.clientHeight; });
+    // the graphics card takes the picture away: it comes back in 3D from the same spot, and stays in 2D only when that keeps happening
+    const lose = () => p.evaluate(() => { window.was = WHS.view3.v; const c = document.querySelector('#cv3'); (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext(); }), eye = () => p.evaluate(() => WHS.view3.v.cam.position.toArray().map(Math.round));
+    const spot = await eye(); for (let i = 0; i < 2; i++) { await lose(); await p.waitForFunction(() => WHS.view3.v && WHS.view3.v !== window.was && WHS.view3.v.S.sim, null, { timeout: 60000 }); assert(await p.isVisible('#cv3')); } assert.deepStrictEqual(await eye(), spot, 'the 3D picture came back from another spot');
+    await lose(); await p.waitForFunction(() => !WHS.view3.on); assert(await p.isVisible('#cv'));
   },
   async realistic(p) {
     await go(p, '?go&view=2d'); await p.click('#realBtn'); await p.waitForSelector('#rbox .rfig li', { timeout: 60000 }); assert.strictEqual(await p.locator('#rbox .rfig li').count(), 6); assert.match(await p.textContent('#rbox .sub'), /of 6 are where published figures/);
@@ -188,6 +192,8 @@ const CASES = {
     await p.evaluate(() => { WHS.view3.v.S.intro.u = 0.6; }); await p.waitForFunction(() => /cases to ship today/.test(document.querySelector('#opener').textContent)); await p.click('#opener button'); assert(!(await on())); assert(!(await p.isVisible('#opener'))); assert.strictEqual(await p.evaluate(() => WHS.app.playing), true, 'the day runs on');
     await p.click('#setupBtn'); await p.click('#start [data-a=go]'); await p.waitForTimeout(300); assert(!(await on()), 'it plays once');
     await p.goto(URL_ + '?view=3d'); await ready(); await p.click('#start [data-a=go]'); await p.waitForSelector('#opener b'); await p.keyboard.press('Escape'); assert(!(await on()), 'a key ends it');
+    // 2D lasts until the page is closed; the next visit opens in 3D again, also for those whose browser still holds an older choice
+    await p.click('#dim [data-d="2d"]'); assert(await p.isVisible('#cv')); await p.evaluate(() => localStorage.setItem('whs.dim', '2d')); await p.goto(URL_); await ready(); assert.strictEqual(await p.getAttribute('#dim button >> nth=0', 'aria-pressed'), 'true', 'the page opens in 3D'); assert(!(await p.isVisible('#cv')));
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(URL_ + '?view=3d'); await ready(); await p.click('#start [data-a=go]'); await p.waitForTimeout(300); assert(!(await on())); await p.emulateMedia({ reducedMotion: null });
   },
   async upload(p) {

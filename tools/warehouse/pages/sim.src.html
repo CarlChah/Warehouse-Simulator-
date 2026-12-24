@@ -397,7 +397,7 @@ html.embed,html.embed body{overflow:hidden}.embed .top,.embed .setbar,.embed .dr
     <section class="floor" id="v-floor" aria-label="Live warehouse">
       <div class="cvbox" id="box"><canvas id="cv" aria-label="Live warehouse floor"></canvas><canvas id="cv3" aria-label="Live warehouse floor in 3D" hidden></canvas>
         <div class="stagebar"><div class="stagel">
-          <div class="seg dim" role="group" aria-label="2D or 3D floor" id="dim"><button data-d="2d" aria-pressed="true">2D</button><button data-d="3d" aria-pressed="false">3D</button></div>
+          <div class="seg dim" role="group" aria-label="3D or 2D floor" id="dim"><button data-d="3d" aria-pressed="false">3D</button><button data-d="2d" aria-pressed="true">2D</button></div>
           <div class="seg" role="group" aria-label="Show" id="show" hidden><button data-v="auto" aria-pressed="true">Automated</button><button data-v="man" aria-pressed="false">Manual</button></div>
           <div class="seg" role="group" aria-label="Color the floor by" id="view"><button data-v="pick" aria-pressed="true">Products</button><button data-v="res" aria-pressed="false" title="How full the reserve storage is">Storage fill</button><button data-v="heat" aria-pressed="false" title="Where people and vehicles have traveled so far this shift">Traffic</button></div>
         </div>
@@ -1553,11 +1553,16 @@ const view3 = {
         const v = this.v = WHS_VIEW3D.create($('#cv3'), { view: () => app.view, selected: () => app.sel, labels: () => this.labels && !this.v.opening(), onIntro: step => this.caps(step), zoneColor: k => ZC[k], roleColor: r => C.role[r] || '#999999', heat: s => heatCanvas(s),
           onDetail: l => { this.level = l; try { if (l) localStorage.setItem('whs.gfx', l); else localStorage.removeItem('whs.gfx'); } catch (e) {} },
           onTour: (on, name) => { $('#tour').setAttribute('aria-pressed', on); $('#tour').textContent = on ? '■ Stop' : '▶ Fly through'; const c = $('#cap3'); c.hidden = !on; if (on) c.textContent = name; } }, { mode: this.mode, level: this.level, eye });
-        $('#cv3').addEventListener('webglcontextlost', e => { if (this.v !== v) return; e.preventDefault(); this.ok = false; this.v = null; this.set(false); });
+        $('#cv3').addEventListener('webglcontextlost', e => { if (this.v !== v) return; e.preventDefault(); this.lost(); });
         this.size();
       } catch (e) { console.error(e); this.ok = false; this.v = null; this.set(false); }
       requestAnimationFrame(() => { $('#load3').hidden = true; });
     }, 30);
+  },
+  // the graphics card can take the picture away, after sleep or when it is short of memory: it is made again from the same spot, and only a third time leaves the floor in 2D
+  lost() {
+    const v = this.v; this.v = null; if ((this.losses = (this.losses || 0) + 1) > 2) { this.ok = false; return this.set(false); }
+    const eye = { p: v.cam.position.clone(), t: v.ctl.target.clone() }, old = $('#cv3'), nu = old.cloneNode(false); try { v.close(); } catch (e) {} old.replaceWith(nu); wire3(nu); if (this.on) this.make(eye);
   },
   // Auto, Smooth or Sharp, from the Key. Smooth edges are fixed when the picture is created, so Sharp may need a new one, seen from the same spot.
   picture(m) {
@@ -1582,7 +1587,7 @@ const view3 = {
 };
 $('#opener').addEventListener('click', e => { if (e.target.closest('button')) view3.v.endIntro(true); });
 $('#cap3').addEventListener('click', e => { if (e.target.id === 'unfollow') view3.v.follow(null); });
-$('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view3.set(b.dataset.d === '3d'); try { localStorage.setItem('whs.dim', b.dataset.d); } catch (e) {} } });
+$('#dim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) view3.set(b.dataset.d === '3d'); });
 $('#ctl3').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !view3.v) return;
   if (b.dataset.p) view3.v.preset(b.dataset.p); else if (b.id === 'tour') view3.v.tour(!view3.v.touring()); else { view3.labels = !view3.labels; b.setAttribute('aria-pressed', view3.labels); }
@@ -3049,9 +3054,9 @@ if (EMBED) { document.documentElement.classList.add('embed'); app.speed = 30; }
 syncSliders(); renderLabor(); renderScen(); renderStd(); setSrc('sample');
 renderSits(); renderTabs(); setPlay(app.playing);
 restart(false); renderHints(); renderDataHint(); renderTech();
-// 3D unless the browser cannot draw it or the person chose 2D before. ?go opens straight on the running floor, ?view=2d or 3d picks the view.
-{ const q = new URLSearchParams(location.search), v = q.get('view'); let d = null; try { d = localStorage.getItem('whs.dim'); } catch (e) {}
-  if (!EMBED && (v ? v === '3d' : d !== '2d')) view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
+// It always opens in 3D, unless the browser cannot draw it; 2D is a click away and lasts until the page is closed. ?go opens straight on the running floor, ?view=2d opens in 2D.
+{ const q = new URLSearchParams(location.search), v = q.get('view'); try { localStorage.removeItem('whs.dim'); } catch (e) {}   // older versions kept the choice of 2D
+  if (!EMBED && v !== '2d') view3.set(true); if (!EMBED && !q.has('go')) openStart(); }
 if (!EMBED) known.load().then(() => { if (app.tab === 'case') paintCaseRun(); if (!app.starting) return; const a = document.activeElement && document.activeElement.dataset.a; renderStart(); if (a) $(`#stbox [data-a="${a}"]`).focus({ preventScroll: true }); });
 requestAnimationFrame(frame);
 window.WHS = { EV, happen, openEvents, OPS, openStart, closeStart, openPanel, setSit, advice, view3, stepSim, app, rend, restart, setMode, setTab, applyData, skipToEnd, renderDash, openBrief, simBrief, known, duo, openDuo, scoreOf, pool, LAB, todayJob, findBest, caseNow, caseNums, caseBrief, addSetup, useSetup, SD, E, SITE, CO };

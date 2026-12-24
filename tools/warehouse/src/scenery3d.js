@@ -115,8 +115,8 @@ const WHS_SCENERY = (() => {
     }
 
     /* ---------- the truck court, painted once per layout: concrete at the doors, asphalt lane, joints, tire marks, lines ---------- */
-    function courtTex(G, x0, x1, z0, z1) {
-      const w = x1 - x0, h = z1 - z0, k = Math.min(4096 / w, 9), [c, g] = canvas(Math.round(w * k), Math.round(h * k)); g.scale(k, k); g.translate(-x0, -z0);
+    function courtTex(G, x0, x1, z0, z1, px) {
+      const w = x1 - x0, h = z1 - z0, k = Math.min(px / w, 9), [c, g] = canvas(Math.round(w * k), Math.round(h * k)); g.scale(k, k); g.translate(-x0, -z0);
       const pad = z0 + 62; g.fillStyle = '#4b4e53'; g.fillRect(x0, z0, w, h);
       for (let i = 0; i < 2600; i++) { g.fillStyle = hash(i) > 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.08)'; const r = 0.12 + 0.2 * hash(i + 2); g.fillRect(x0 + w * hash(i * 1.9), z0 + h * hash(i * 3.1), r, r); }
       g.fillStyle = '#8f908d'; g.fillRect(x0, z0, w, pad - z0);
@@ -164,7 +164,7 @@ const WHS_SCENERY = (() => {
     }
     const STREET = '#5a5d61', DRIVE = '#54575b', CARS = ['#7a8088', '#c9cdd1', '#2f3a4a', '#8b3a34', '#e2e4e6', '#40586e', '#4b4f54'];
     /* ---------- everything outside the walls, and the ceiling ---------- */
-    function build(sim, clear) {
+    function build(sim, clear, px) {
       const R = new T.Group(), b = new Builder(), G = sim.G, W = G.W, H = G.H, M = mats(), RY = G.ROAD_Y, EX = G.GATE_X + 192, WX = -118, NZ = -150, SZ = RY + 176, out = { g: R, trees: 0 };
       const cx = W / 2, cz = H / 2, F = 2700;
       /* grass that varies: mown lawn on the site, fields and rough ground further out */
@@ -186,7 +186,7 @@ const WHS_SCENERY = (() => {
         if (!side) { S.push([x1 - 2, z0 - 12, x1 + 40, z1 + 8, y - 0.1, DRIVE]); for (let q = z0 + 8, n = 0; q < z1 - 6; q += 9.5, n++) if (hash(i * 9 + n) > 0.4) car(b, x1 + 16, q, CARS[n % 7], n % 2); } });
       R.add(slabs(S, 22, M.road), slabs(L, 22, M.road));
       /* the truck court */
-      const X0 = -12, X1 = G.WX1 + 14, court = new T.Mesh(new T.PlaneGeometry(X1 - X0, RY + 9 - H), new T.MeshLambertMaterial({ map: courtTex(G, X0, X1, H, RY + 9) })); court.userData.own = true; court.rotation.x = -Math.PI / 2; court.position.set((X0 + X1) / 2, y + 0.02, (H + RY + 9) / 2); court.receiveShadow = true; R.add(court);
+      const X0 = -12, X1 = G.WX1 + 14, court = new T.Mesh(new T.PlaneGeometry(X1 - X0, RY + 9 - H), new T.MeshLambertMaterial({ map: courtTex(G, X0, X1, H, RY + 9, px) })); court.userData.own = true; court.rotation.x = -Math.PI / 2; court.position.set((X0 + X1) / 2, y + 0.02, (H + RY + 9) / 2); court.receiveShadow = true; R.add(court);
       // staff parking along the east wall
       const lot = [[W + 0.6, 4, W + 46, H + 0.5, y - 0.04, DRIVE], [W + 0.8, 4, W + 5, H - 16, y - 0.02, walk]];
       for (let r = 0, z = 14; z < H - 22; r++, z += 9.4) { for (const x of [W + 6, W + 28]) lot.push([x, z, x + 17, z + 0.35, y + 0.02, '#dfe2e4']); if (hash(r * 3.3) > 0.28) car(b, W + 14.5, z + 4.9, CARS[r % 7], r % 3 === 0); if (hash(r * 5.9 + 2) > 0.36) car(b, W + 36.5, z + 4.9, CARS[(r * 3 + 2) % 7], r % 2); }

@@ -43,15 +43,17 @@ const WHS_CASE = (() => {
   }
   const lateOf = r => { const orders = Math.max(0, 1 - r.onTime) * r.orders; return { orders, cases: orders * r.dayCases / Math.max(1, r.orders) }; };
   const lateCost = (r, A) => { const L = lateOf(r); return (L.cases * A.value * A.fine / 100 + L.orders * A.resend) * A.share / 100; };
+  // first: what already runs while the rest is being installed, { r, keep, months }, for an option that comes in two steps
   // option: { key, name, r: a simulated day, keep: upkeep and energy a year, buy: { total }, area: sq ft of new building, months: until it runs, newWay, moves: hours, held }
   // rate: what an hour of work costs. f: what-if factors, { gear, time, labor }
   function money(o, today, A, rate, f = {}) {
     const now = o === today, D = A.days * A.shifts, more = Math.max(0, Math.round(o.r.people) - Math.round(today.r.people)) * A.shifts, gear = f.gear ?? 1, M = now ? 0 : Math.round(o.months * (f.time ?? 1));
     const once = now ? { buy: 0, build: 0, hire: 0, train: 0 } : { buy: o.buy.total * gear, build: (o.area || 0) * A.build * gear, hire: more * A.hire, train: ((o.newWay ? Math.round(o.r.people) * A.shifts * A.train : 0) + (o.moves || 0)) * rate };
-    const late = lateCost(o.r, A) * D, late0 = lateCost(today.r, A) * D, work = o.r.labor * D, work0 = today.r.labor * D, spent = sum(Object.values(once));
-    const year = y => { const w = Math.pow(1 + A.wageG / 100, y - 1), d = (work0 - work) * w; return (d > 0 ? d * (f.labor ?? 1) : d) + today.keep - o.keep + (late0 - late); };   // better off than today, in year y
+    const late = lateCost(o.r, A) * D, late0 = lateCost(today.r, A) * D, work = o.r.labor * D, spent = sum(Object.values(once));
+    const year = (y, x = o) => { const w = Math.pow(1 + A.wageG / 100, y - 1), d = (today.r.labor - x.r.labor) * D * w; return (d > 0 ? d * (f.labor ?? 1) : d) + today.keep - x.keep + (late0 - lateCost(x.r, A) * D); };   // better off than today, in year y
+    const M1 = o.first && !now ? Math.round(o.first.months * (f.time ?? 1)) : M;
     let cum = -spent, npv = -spent; const line = [cum];   // month by month: the money is spent first, and nothing comes back until it runs
-    for (let m = 1; m <= A.years * 12; m++) { const g = m > M ? year(Math.ceil(m / 12)) / 12 : 0; cum += g; npv += g / Math.pow(1 + A.disc / 100, m / 12); line.push(cum); }
+    for (let m = 1; m <= A.years * 12; m++) { const g = m > M ? year(Math.ceil(m / 12)) / 12 : m > M1 ? year(Math.ceil(m / 12), o.first) / 12 : 0; cum += g; npv += g / Math.pow(1 + A.disc / 100, m / 12); line.push(cum); }
     return { once, spent, work, keep: o.keep, late, run: work + o.keep, total: work + o.keep + late, gain: year(1), line, npv, pay: now ? 0 : catches(line, null), live: M };
   }
   // years until one line of money overtakes another for good (or zero, when there is no other); null when it never does
@@ -75,6 +77,18 @@ const WHS_CASE = (() => {
     ['Only half of the labor saving comes true', A => A, { labor: 0.5 }],
   ];
   function test(list, A, rate, key) { return WHAT_IFS.map(([name, fA, f]) => { const W = work(list, fA(A), rate, f), mine = W.L.find(o => o.key === key); return { name, same: W.best.key === key, best: W.best, pay: mine.m.pay, npv: mine.m.npv, gain: mine.m.gain }; }); }
-  return { SOURCES, META, A0, read, buy, lateOf, lateCost, money, catches, choose, work, test, WHAT_IFS };
+  /* What would one number have to be for option b to be the better choice than option a? The extra money of b has to come back within the payback the
+     company accepts, and be worth more in the end. price: b's equipment and building as a share of what they cost now (under 1: the price to ask for,
+     over 1: how much dearer they may get); upkeep follows the price. pay: an hour of work against now. shifts: how many like this one a day. null when no value will do. */
+  function turn(today, a, b, A, rate) {
+    const win = (A1, f = 1, w = 1) => {
+      const at = o => ({ ...o, r: { ...o.r, labor: o.r.labor * w }, first: o.first && { ...o.first, r: { ...o.first.r, labor: o.first.r.labor * w } } }), T = at(today), of = (o, g) => { if (o === today) return { m: money(T, T, A1, rate * w) }; const p = at(o); return { m: money({ ...p, buy: { ...p.buy, total: p.buy.total * g }, area: (p.area || 0) * g, keep: T.keep + (p.keep - T.keep) * g }, T, A1, rate * w) }; };
+      const x = of(a, 1).m, y = of(b, f).m, t = catches(y.line, x.line); return t != null && t <= A1.limit && y.npv > x.npv;
+    };
+    // the value where the answer turns, between one that does and one that does not
+    const edge = (yes, no, ok) => { for (let i = 0; i < 40; i++) { const m = (yes + no) / 2; if (ok(m)) yes = m; else no = m; } return yes; }, price = f => win(A, f), pay = w => win(A, 1, w);
+    return { price: !price(0) ? null : price(1) ? price(10) ? 10 : edge(1, 10, price) : edge(0, 1, price), pay: pay(1) ? 1 : pay(5) ? edge(5, 1, pay) : null, shifts: [A.shifts, 2, 3].find(s => s >= A.shifts && win({ ...A, shifts: s })) ?? null };
+  }
+  return { SOURCES, META, A0, read, buy, turn, lateOf, lateCost, money, catches, choose, work, test, WHAT_IFS };
 })();
 if (typeof module !== 'undefined') module.exports = WHS_CASE;

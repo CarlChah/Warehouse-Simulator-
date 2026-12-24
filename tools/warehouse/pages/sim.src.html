@@ -1801,7 +1801,15 @@ const short = L => L.length ? L.slice(0, 4).map(([l, x, y]) => ({ Picking: `${y}
 
 /* ---------- compare: the same days, setup by setup ---------- */
 app.nDays = 5; app.setups = []; app.cmpRes = new Map(); let setupId = 0;
-try { const d = JSON.parse(localStorage.getItem('whs.setups') || '[]'); if (Array.isArray(d)) app.setups = d.filter(x => x && x.st && x.st.set && SETUP_KEYS.every(k => x.st.set[k] !== undefined)).slice(0, 4).map(x => ({ id: ++setupId, name: String(x.name).slice(0, 40), st: x.st })); } catch (e) {}
+// a setup kept in the browser is rebuilt field by field: only what is known, numbers as numbers within their limits, choices from their lists
+const FLEET = { cranes: [0, 40], height: [30, 100], cells: [1, 40], afs: [1, 40], amrs: [0, 60], autoForks: [1, 40] };
+function readSetup(st) {
+  const from = st && typeof st === 'object' ? st : {}, S = from.set || {}, T = from.tech || {}, F = from.fleet || {}, now = setupNow(), num = (v, lo, hi, or) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : or;
+  const set = Object.fromEntries(SETUP_KEYS.map(k => { const [, , , lo, hi, , kind, of] = SD.SETTINGS.find(s => s[0] === k), v = S[k], or = now.set[k]; return [k, kind === 'choice' ? of.includes(v) ? v : or : kind === 'bool' ? typeof v === 'boolean' ? v : or : num(v, lo, hi, or)]; }));
+  const fleet = Object.fromEntries(Object.entries(FLEET).map(([k, [lo, hi]]) => [k, num(F[k], lo, hi, now.fleet[k])])); for (const k of ['amrsSet', 'cellsSet']) if (F[k] === true) fleet[k] = true;
+  return { set, mode: from.mode === 'auto' ? 'auto' : 'manual', tech: Object.fromEntries(Object.keys(now.tech).map(k => [k, T[k] === true])), fleet };
+}
+try { const d = JSON.parse(localStorage.getItem('whs.setups') || '[]'); if (Array.isArray(d)) app.setups = d.filter(x => x && x.st && x.st.set).slice(0, 4).map(x => ({ id: ++setupId, name: String(x.name).slice(0, 40), st: readSetup(x.st) })); } catch (e) {}
 const saveSetups = () => { try { localStorage.setItem('whs.setups', JSON.stringify(app.setups.map(({ name, st }) => ({ name, st })))); } catch (e) {} };
 function keepSetup(st, name) {
   const k = JSON.stringify(st.set) + st.mode + JSON.stringify(st.mode === 'auto' ? [st.tech, st.fleet] : 0), has = app.setups.find(x => JSON.stringify(x.st.set) + x.st.mode + JSON.stringify(x.st.mode === 'auto' ? [x.st.tech, x.st.fleet] : 0) === k); if (has) return has;
@@ -2093,7 +2101,7 @@ const VIEWS = {
 };
 const MAX_TILES = 6, MAX_PANELS = 3;
 app.dash = { view: 'floor', tiles: null, panels: null };
-try { const d = JSON.parse(localStorage.getItem('whs.dash') || 'null'); if (d && (VIEWS[d.view] || d.view === 'custom')) app.dash = d; } catch (e) {}
+try { const d = JSON.parse(localStorage.getItem('whs.dash') || 'null'); const list = v => Array.isArray(v) ? v.filter(k => typeof k === 'string') : null; if (d && (Object.hasOwn(VIEWS, d.view) || d.view === 'custom')) app.dash = { view: d.view, tiles: list(d.tiles), panels: list(d.panels) }; } catch (e) {}
 const one = (v, d = 1) => v == null || !isFinite(v) ? '—' : v.toFixed(d);
 const clk = (s, t) => t == null ? '—' : s.clock(Math.min(t, s.LEN + 12 * 3600));
 const stOf = (k, key) => { const b = E.benchItems(k).find(x => x.key === key); return SCORE.status(key, b && b.v); };
@@ -2125,7 +2133,7 @@ const PANELS = {
   hours: { l: 'Lines picked by hour', d: 'Output through the shift', f: c => { const H = OPS.hourly(c.s), mx = Math.max(1, ...H.map(x => x.v || 0)), W = 300, n = H.length, bw = W / n; return { sub: `${fmt(c.m.lph)} an hour on average`, h: `<svg viewBox="0 0 ${W} 112" role="img" aria-label="Lines picked by hour">${H.map((x, i) => x.v == null ? `<rect x="${(i * bw + 2).toFixed(1)}" y="96" width="${(bw - 4).toFixed(1)}" height="2" fill="#3a3d44"/>` : `<rect x="${(i * bw + 2).toFixed(1)}" y="${(98 - 82 * x.v / mx).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(82 * x.v / mx).toFixed(1)}" rx="2" fill="${x.live ? '#2f5c99' : '#4b92f1'}"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${(94 - 82 * x.v / mx).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c4c3bf">${fmt(x.v)}</text>`).join('')}${H.map((x, i) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="110" text-anchor="middle" font-size="9.5" fill="#8e8d89">${pad2(x.h)}</text>`).join('')}</svg>` }; } },
   events: { l: 'Events', d: 'What just happened, problems in red', f: c => ({ sub: '', h: `<ul class="feed">${c.s.log.slice(0, 30).map(e => `<li class="${e.kind === 'alert' ? 'alert' : ''}"><time>${c.s.clock(e.t)}</time><i style="background:${KIND[e.kind] || '#999'}"></i><span>${esc(e.text)}</span></li>`).join('')}</ul>` }) },
 };
-const dashSel = () => { const d = app.dash, v = VIEWS[d.view]; return v ? v : { tiles: (d.tiles || VIEWS.floor.tiles).filter(k => TILES[k]), panels: (d.panels || VIEWS.floor.panels).filter(k => PANELS[k]) }; };
+const dashSel = () => { const d = app.dash, v = VIEWS[d.view]; return v ? v : { tiles: (d.tiles || VIEWS.floor.tiles).filter(k => Object.hasOwn(TILES, k)).slice(0, MAX_TILES), panels: (d.panels || VIEWS.floor.panels).filter(k => Object.hasOwn(PANELS, k)).slice(0, MAX_PANELS) }; };
 function busiestOf(s) { return E.crew(s).filter(c => c.human && c.role !== 'clerk' && c.role !== 'supervisor').map(c => ({ ...c, u: roleUtil(s, c.role) || 0 })).sort((a, b) => b.u - a.u)[0]; }
 const SHORT = { forklift: 'Reach trucks', autofork: 'Auto forklifts', shipper: 'Shippers', receiver: 'Receivers', picker: 'Pickers', driver: 'Drivers', mover: 'Movers', station: 'Stations', amr: 'AMRs', agv: 'Auto forklifts', tech: 'Technician' };
 function resources(s) {   // people, vehicles and fixed machines, busiest first

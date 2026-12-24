@@ -226,7 +226,10 @@ const WHS_SIMDATA = (() => {
     { key: 'date', label: 'Ship date', what: 'each date becomes a day you can replay', aliases: ['shipped date', 'date shipped', 'ship day', 'planned ship date', 'requested ship date'] },
     { key: 'time', label: 'Released (HH:MM)', what: 'when the order reached the floor; blank = spread over the shift', aliases: ['released', 'release time', 'released at', 'order time', 'time', 'drop time', 'created'] },
     { key: 'route', label: 'Carrier', what: 'the departure it leaves on, named as in Carriers', aliases: ['route', 'departure', 'carrier name', 'route name', 'ship via', 'load', 'trailer'] },
-  ];
+    // extra: not in the template, where Products has them, but read when an export of orders carries them along
+    { key: 'desc', label: 'Description', extra: true, what: 'the name of the item, for the list of moves and the labels on the floor', aliases: ['item description', 'product description', 'material description', 'article description', 'sku description', 'item desc', 'product desc', 'item name', 'product name', 'lineitem name', 'item title', 'product title', 'desc', 'short text', 'arktx', 'maktx'] },
+    { key: 'cat', label: 'Category', extra: true, what: 'the product type', aliases: ['category name', 'product category', 'product type', 'product group', 'item group', 'material group', 'product family', 'family', 'department', 'commodity', 'matkl'] },
+  ], ORDER_SHEET = ORDER_COLS.filter(c => !c.extra);
   const MONTHLY_COLS = [
     { key: 'month', label: 'Month', required: true, what: 'the month, for example 2025-12 or Dec 2025', aliases: ['period', 'month year', 'month ending', 'month end', 'date', 'fiscal month', 'year month', 'yyyy mm'] },
     { key: 'days', label: 'Working days', what: 'shipping days in the month; blank = weekdays', aliases: ['days', 'work days', 'shipping days', 'operating days', 'business days', 'working days in month'] },
@@ -250,7 +253,7 @@ const WHS_SIMDATA = (() => {
     return [
       { name: 'Products', headers: PRODUCT_COLS.map(c => c.label), widths: [14, 38, 20, 14, 18, 15, 15, 14, 13, 14, 15, 17, 16], formats: { 3: 'dec', 4: 'dec2', 5: 'int', 6: 'int', 9: 'int', 10: 'int', 11: 'dec2', 12: 'int' },
         rows: data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.val ?? '', s.ph ?? '']) },
-      { name: 'Orders', headers: ORDER_COLS.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
+      { name: 'Orders', headers: ORDER_SHEET.map(c => c.label), widths: [16, 14, 11, 9, 13, 17, 22], formats: {}, rows: orders },
       { name: 'Carriers', headers: CARRIER_COLS.map(c => c.label), widths: [22, 14, 16, 16, 30], formats: { 3: 'pct' },
         rows: data.carriers.map(c => [c.name, c.type || '', hhmm(c.cutoff), c.share, c.arrive ?? 75]) },
       { name: 'Inbound', headers: INBOUND_COLS.map(c => c.label), widths: [20, 30, 10, 12], formats: { 2: 'int' }, rows: data.inbound.map(x => [hhmm(x.time), x.vendor || '', x.pallets ?? '', x.mode || '']) },
@@ -298,7 +301,7 @@ const WHS_SIMDATA = (() => {
   function csv(data) {
     return [PRODUCT_COLS.map(c => c.label).join(','), ...data.skus.map(s => [s.id, s.desc || '', s.cat || '', s.d, s.l, s.cpp, s.stock ?? '', s.loc || '', ptLabel(s.ptype), s.upc ?? '', s.wt ?? '', s.val ?? '', s.ph ?? ''].map(cell).join(','))].join('\n');
   }
-  function ordersCsv(data, plan) { return [ORDER_COLS.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(cell).join(','))].join('\n'); }
+  function ordersCsv(data, plan) { return [ORDER_SHEET.map(c => c.label).join(','), ...orderRows(data, plan).map(r => r.map(cell).join(','))].join('\n'); }
   function monthlyCsv(data) { return [MONTHLY_COLS.map(c => c.label).join(','), ...monthlyRows(data).map(r => r.join(','))].join('\n'); }
   function sampleData() {
     const skus = sample();
@@ -379,7 +382,7 @@ const WHS_SIMDATA = (() => {
     const { col, missing } = U.columns(R, name, sh.headers, ORDER_COLS, { extraOk: true, map: pick ? pick.cols : C.guess(sh, ORDER_COLS) }); if (missing.length) return null;
     const all = k => col[k] ? sh.rows.map(r => r[col[k]]) : [], text = (r, k) => col[k] && !U.blank(r[col[k]]) ? String(r[col[k]]).trim() : '';
     const unit = col.uom ? 'case' : (pick && pick.unit) || C.unitOf(col), dates = all('date'), dated = dates.some(v => !U.blank(v)), dmy = pick && pick.dmy != null ? pick.dmy : C.dayFirst(dates), comma = C.commas(all('qty'));
-    const skip = { blank: [], qty: [], neg: [], date: [], uom: [], open: [] }, rows = [], head = new Map(); let last = '', down = 0;
+    const skip = { blank: [], qty: [], neg: [], date: [], uom: [], open: [] }, rows = [], head = new Map(), names = rows.names = new Map(); let last = '', down = 0;
     sh.rows.forEach((r, i) => {
       const row = i + 2 + (sh.above || 0), sku = text(r, 'sku'), when = dated && text(r, 'date') ? r[col.date] : null, q = U.num(r[col.qty], comma); let no = text(r, 'no');
       if (!no && sku && last && when === null && Number.isFinite(q)) { no = last; down++; }   // only the first line of an order carries the order's own fields
@@ -389,6 +392,7 @@ const WHS_SIMDATA = (() => {
       const un = text(r, 'uom') ? U.norm(r[col.uom]) : unit; let uom = /^(ea|each|eaches|un|uni|unit|units|pc|pce|pcs|piece|pieces|st|stk)$/.test(un) ? 'each' : /pallet|^(plt|pl|pal|pll)$/.test(un) ? 'pallet' : 'case'; if (uom === 'case' && !/^(cs|ca|cse|case|cases|car|carton|cartons|crt|ctn|kar|box|boxes|bx)$/.test(un)) skip.uom.push(row);
       const t = col.time ? U.time(typeof r[col.time] === 'number' ? r[col.time] % 1 : r[col.time]) : null, car = text(r, 'route') || (h ? h.car : null); if (!h || h.date !== date) head.set(no, h = { date, car }); else if (!h.car) h.car = car;
       rows.push({ no, sku, q, uom, date, rel: t, car });
+      if (col.desc || col.cat) { const k = sku.toLowerCase(), was = names.get(k); if (!was || (!was.desc && !was.cat)) names.set(k, { desc: text(r, 'desc').slice(0, 90), cat: text(r, 'cat').slice(0, 40) }); }
     });
     const lost = skip.blank.length + skip.qty.length + skip.date.length, n = sh.rows.length;
     if (!rows.length || lost > n * 0.3) { R.error('orders', `${name}: ${lost.toLocaleString('en-US')} of ${n.toLocaleString('en-US')} rows could not be read (${[[skip.blank, 'no order number or SKU'], [skip.qty, 'quantity is not a number'], [skip.date, 'ship date is not a date']].filter(x => x[0].length).map(x => `${x[1]} on row ${x[0].slice(0, 3).join(', ')}`).join('; ') || 'no usable rows'}).`, 'Export one row per order line, with an order number, a SKU, a quantity and a date such as 2026-11-16.', name); return null; }
@@ -413,6 +417,7 @@ const WHS_SIMDATA = (() => {
       let o = D.m.get(r.no); if (!o) D.m.set(r.no, o = { id: r.no, rel: r.rel, car, l: new Map() }); if (o.rel == null) o.rel = r.rel; if (!o.car) o.car = car;
       if (!o.l.has(i)) D.lines++; o.l.set(i, (o.l.get(i) || 0) + c); D.cases += c;
     }
+    for (const [k, x] of rows.names || []) { const s = skus[at.get(k)]; if (s) { s.desc = s.desc || x.desc; s.cat = s.cat || x.cat; } }
     let list = [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1), total = list.reduce((a, d) => a + d.lines, 0); const had = list.length;
     while (list.length > 1 && (list.length > KEEP_DAYS || total > KEEP_LINES)) total -= list.shift().lines;
     if (list.length < had) R.warn('o-days', `${name} covers ${had} days; the latest ${list.length} were kept.`, 'Two to eight weeks is plenty.', name);

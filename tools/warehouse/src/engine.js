@@ -52,6 +52,7 @@ const WHS_ENGINE = (() => {
     placement: 'velocity', // today: as the data says; velocity: fastest movers closest; family: by category; smart: worked out from past orders; random
     battery: 'lead',       // lead: swap at 20%; lithium: tops up at breaks and when parked
     absentP: 0, newP: 0,   // sick calls and new hires, % of the floor crew
+    paceP: 100, paceF: 100, paceD: 100,   // pace of pickers, reach-truck drivers and the dock crew, % of the standard times
     trouble: 'none',       // surprises during the day: none, some or rough
     putRule: 'receipt',    // receipt: putaway waits until the receipt closes; pallet: each pallet is free once labeled
   };
@@ -333,6 +334,7 @@ const WHS_ENGINE = (() => {
       if (this.tech.ptl) this.std.pickLine *= 1 - this.T.ptlCut / 100;
       this.LEN = plan.shift.len; this.carriers = plan.carriers.map(c => ({ ...c }));
       this.ops = Object.fromEntries(Object.keys(OPS0).map(k => [k, (cfg.ops && cfg.ops[k]) ?? plan.set[k] ?? OPS0[k]]));
+      this.pace = { picker: this.ops.paceP / 100, forklift: this.ops.paceF / 100, driver: this.ops.paceF / 100, receiver: this.ops.paceD / 100, shipper: this.ops.paceD / 100, mover: this.ops.paceD / 100 };   // machines keep their own speed
       this.speed = { receiver: this.std.vRecv, forklift: this.std.vFork, autofork: this.std.vFork / this.T.afRatio, picker: this.std.vPick, shipper: this.std.vShip, clerk: this.std.vWalk, supervisor: this.std.vWalk, amr: this.T.amrSpeed, agv: 5.0, driver: this.std.vFork, mover: 4.6, tech: this.std.vWalk, station: this.std.vWalk };
       this.grid = new Grid(G); this.gridVer = 0;
       this.R = R32(plan.seed ^ 0x51ed27);
@@ -760,7 +762,7 @@ const WHS_ENGINE = (() => {
           }
           a.pi = 0; a.pathVer = this.gridVer; a.mode = 'move'; a.blockT = 0; a.rer = false; return;
         }
-        if (st.t === 'work') { st.d = typeof st.dur === 'function' ? st.dur() : st.dur; if (a.skill && a.job.busy) st.d /= a.skill; if (st.onStart) st.onStart(); a.mode = (st.kind === 'idle' || st.kind === 'break') ? 'idle' : 'work'; a.path = null; return; }
+        if (st.t === 'work') { st.d = typeof st.dur === 'function' ? st.dur() : st.dur; if (a.job.busy && !st.machine) st.d /= (a.skill || 1) * (this.pace[a.role] || 1); if (st.onStart) st.onStart(); a.mode = (st.kind === 'idle' || st.kind === 'break') ? 'idle' : 'work'; a.path = null; return; }
         if (st.t === 'wait') { if (st.onStart) st.onStart(); if (st.until()) continue; a.mode = 'wait'; a.path = null; return; }
       }
     }
@@ -798,7 +800,7 @@ const WHS_ENGINE = (() => {
           if (a.blockT > 18) f = 0.5;
         } else if (f === 1 && a.blockT > 0) { a.blockT = Math.max(0, a.blockT - 2 * dt); if (!a.blockT) a.rer = false; }   // one free step is not a way out: two people turning around each other must still get past
       }
-      const v = (a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2) * (a.skill ? 0.92 : 1);
+      const v = (a.onFoot && !PEDS.has(a.role) ? 4.2 : this.speed[a.role] || 4.2) * (a.skill ? 0.92 : 1) * (this.pace[a.role] || 1);
       let rem = v * dt * f * (a.carry && a.role !== 'forklift' && a.role !== 'autofork' ? 0.9 : 1);
       while (rem > 0 && a.pi < a.path.length) {
         const p = a.path[a.pi]; const dx = p.x - a.x, dy = p.y - a.y; const d = Math.hypot(dx, dy);
@@ -1185,7 +1187,7 @@ const WHS_ENGINE = (() => {
         { t: 'work', dur: std.handle, label: 'Pick up the picked pallet', done: () => { spot.p = null; a.carry = pal; } },
         { t: 'go', to: W.pt, label: 'To the stretch wrapper' },
         { t: 'work', dur: std.handle + 1, label: 'Load the turntable', done: () => { W.p = pal; a.carry = null; } },
-        { t: 'work', dur: std.wrap, label: 'Stretch-wrapping', onStart: () => { W.spin = true; }, done: () => { W.spin = false; pal.wrapped = true; this.k.wrapped++; } },
+        { t: 'work', dur: std.wrap, machine: true, label: 'Stretch-wrapping', onStart: () => { W.spin = true; }, done: () => { W.spin = false; pal.wrapped = true; this.k.wrapped++; } },
         { t: 'work', dur: std.handle, label: 'Unload the turntable', done: () => { W.p = null; W.res = false; a.carry = pal; } }]),
       ] };
       if (this.tech.amr) {
@@ -1685,8 +1687,8 @@ const WHS_ENGINE = (() => {
   }
   // how fast people and machines worked, in the units published figures use; null where the floor had none of that work
   function rates(s) {
-    const sum = (role, k) => s.agents.filter(a => a.role === role).reduce((x, a) => x + a.stats[k], 0), pick = sum('picker', 'busy') / 3600, reach = sum('forklift', 'busy') / 3600, wrap = (s.k.wrapBusy || 0) * (s.wrappers || []).length / 3600, K = score(s);
-    return { cases: pick > 1 ? (s.k.cases - s.k.fullCases) / pick : null, walk: pick > 1 ? 100 * sum('picker', 'walk') / 3600 / pick : null, moves: reach > 0.5 ? sum('forklift', 'jobs') / reach : null,
+    const sum = (role, k) => s.agents.filter(a => a.role === role).reduce((x, a) => x + a.stats[k], 0), pick = sum('picker', 'busy') / 3600, reach = sum('forklift', 'busy') / 3600, dock = (sum('receiver', 'busy') + sum('shipper', 'busy')) / 3600, wrap = (s.k.wrapBusy || 0) * (s.wrappers || []).length / 3600, K = score(s);
+    return { cases: pick > 1 ? (s.k.cases - s.k.fullCases) / pick : null, walk: pick > 1 ? 100 * sum('picker', 'walk') / 3600 / pick : null, moves: reach > 0.5 ? sum('forklift', 'jobs') / reach : null, dock: !s.auto && dock > 0.5 ? (s.k.received + s.k.loaded) / dock : null,
       wraps: !s.auto && wrap > 0.5 ? (s.k.wrapped - s.k.handWraps) / wrap : null, d2s: K.d2s, held: K.live ? 100 * K.heldPct : null };
   }
   // dock-to-stock, the industry definition: from the truck's arrival to the putaway scan; pallets not yet put away count up to now

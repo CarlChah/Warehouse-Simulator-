@@ -307,6 +307,18 @@ if (!isMainThread && workerData[0] === 'find') {
     }
     console.log(`ok   parcel: ${P.orders.length} orders on ${P.outT.reduce((a, T) => a + T.pallets, 0)} pallets, ${people} people and ${x.set.nOut} outbound door${x.set.nOut > 1 ? 's' : ''}`);
   }
+  if (on('pallets')) {
+    // a bottler's deliveries out of SAP: a few dozen customers a day, each with up to 35 full pallets. No trailer gets more than it holds, only an order larger than a trailer is split, and nothing runs out that must have been in stock
+    const R = E.R32(11), rows = ['Delivery,Material,Order Quantity,Sales Unit,Plnd Gds Mvmt Date,Forwarding Agent'], cars = ['Schneider', 'JB Hunt', 'Werner', 'Knight', 'Swift', 'Customer pickup']; for (let d = 9; d < 14; d++) for (let o = 0; o < 32; o++) { const c = cars[Math.floor(R() * 6)]; for (let l = 2 + Math.floor(R() * 5); l > 0; l--) rows.push(`80${d}${100 + o},4000${100 + Math.floor(140 * R() * R())},${1 + Math.floor(R() * 7)},PAL,2026-11-${String(d).padStart(2, '0')},${c}`); }
+    const read = SD.parseCsvText(rows.join('\n'), 'sap.csv', { data: DATA }), data = read.data; bad(data.carriers.length === 6, 'pallets: the forwarding agents were not read as carriers'); let trailers = 0;
+    for (const day of data.orders.days) for (const maxOut of [26, 22]) {
+      const P = E.makePlan(5, data, { ...D, ...(data.set || {}), orderDay: day.date, maxOut }), got = P.carriers.map(c => P.units.filter(u => u.carrier === c.id).length), parts = P.orders.map(o => new Set(o.units.map(u => P.units[u].carrier)).size); trailers += P.outT.length;
+      bad(P.full && P.outT.every((T, i) => T.pallets === got[i] && got[i] <= maxOut), `pallets: ${Math.max(...got)} on a trailer that holds ${maxOut}`); bad(P.orders.every((o, i) => parts[i] === 1 || o.units.length > maxOut), 'pallets: an order that fits on one trailer was split'); bad(P.outT.filter(T => !T.pallets).length <= 6 - new Set(P.orders.map(o => P.carriers[o.carrier].extraOf ?? o.carrier)).size, 'pallets: an empty trailer was sent');
+    }
+    const job = { ...base({ ...(data.set || {}), orderDay: '2026-11-13' }), sf: 1 }, x = await FIT.fit({ base: job, data, target: 0.99, run: async jobs => jobs.map(j => LAB.run(j, data)) }), S = x.set; bad(x.held, `pallets: no crew found, ${(100 * x.r.onTime).toFixed(0)}% on time`);
+    const s = LAB.build({ ...job, set: { ...job.set, ...S, forklifts: S.forklifts + 6 } }, data); while (!s.ended) s.step(0.5); bad(E.summary(s).onTime > 0.98, `pallets: six more reach trucks ship only ${(100 * E.summary(s).onTime).toFixed(0)}%`); bad(s.k.short === 0, `pallets: ${s.k.short} pallets had run out`);
+    console.log(`ok   pallets: ${s.units.length} full pallets on ${s.plan.outT.length} trailers with ${S.forklifts} reach trucks`);
+  }
   if (on('small')) {
     // a stock room with one person in every role that already ships everything: no what-if may answer with more people or a dearer day
     const R = E.R32(8), rows = ['Order,Item,Qty,Ship Date,Carrier']; for (let d = 2; d < 7; d++) for (let i = 0; i < 60; i++) rows.push(`${d}-${i >> 2},SKU${Math.floor(50 * R() ** 2)},${1 + Math.floor(R() * 8)},2026-11-0${d},C${(i >> 2) % 4}`);

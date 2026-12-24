@@ -166,9 +166,16 @@ const WHS_ENGINE = (() => {
     for (const o of orders) byCar[o.carrier].push(o);
     for (const c of carriers.slice()) {
       const os = byCar[c.id], n = Math.ceil(os.reduce((a, o) => a + w(o), 0) - 1e-6); if (n <= cap) continue;
-      const k = Math.ceil(n / cap), per = n / k; let acc = 0;
+      let k = Math.ceil(n / cap); const per = n / k, fill = Array(k).fill(0), at = []; let acc = 0;
+      for (const o of os) { const j = Math.min(k - 1, Math.floor(acc / per)); acc += w(o); fill[j] += w(o); for (const ui of o.units) at[ui] = j; }
+      // orders of many pallets do not share out that evenly: the largest go first, each where it leaves the least room, and only one that is larger than a trailer is split
+      if (fill.some(f => f === 0 || Math.ceil(f - 1e-6) > cap)) {
+        fill.length = 0; const put = (list, x) => { let b = -1; fill.forEach((f, j) => { if (f + x <= cap + 1e-6 && (b < 0 || f > fill[b])) b = j; }); if (b < 0) b = fill.push(0) - 1; fill[b] += x; for (const ui of list) at[ui] = b; };
+        for (const o of os.slice().sort((a, b) => w(b) - w(a) || a.i - b.i)) { let list = o.units, x = w(o); while (x > cap) { put(list.slice(0, cap), cap); list = list.slice(cap); x = list.length; } if (list.length) put(list, x); }
+        k = fill.length;
+      }
       const extra = []; for (let j = 1; j < k; j++) { const x = { ...c, id: carriers.length, name: `${c.name} · trailer ${j + 1}`, short: `${c.short.slice(0, 9)} #${j + 1}`, color: c.color, lane: (c.lane + j) % nL, w: 0, extraOf: c.id }; carriers.push(x); extra.push(x); }
-      for (const o of os) { const j = Math.min(k - 1, Math.floor(acc / per)); acc += w(o); if (j > 0) { o.carrier = extra[j - 1].id; for (const ui of o.units) units[ui].carrier = o.carrier; } }
+      for (const o of os) { for (const ui of o.units) if (at[ui] > 0) units[ui].carrier = extra[at[ui] - 1].id; if (o.units.length) o.carrier = units[o.units[0]].carrier; }
     }
     // inbound: the appointments, plus extra trucks when the day's pallets do not fit
     const palletsIn = Math.max(1, Math.round(skus.reduce((a, s) => a + s.v / s.cpp, 0) * sf.in / Math.max(0.05, sf.out)));
@@ -189,9 +196,9 @@ const WHS_ENGINE = (() => {
       const pallets = []; for (let q = 0; q < L.n; q++) pallets.push(pickCum(R, palCum));
       inT.push({ id: `IN-${pad2(k + 1)}`, vendor: a.vendor || vend[k % vend.length], po: 1 + Math.floor(R() * 3), appt, arrive, pallets, mode: a.mode });
     }
-    const load = carriers.map(() => []); for (const o of orders) load[o.carrier].push(o);
-    const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: Math.ceil(load[k].reduce((a, o) => a + w(o), 0) - 1e-6), carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
-    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, small, inT, outT, cases: totCases };
+    const load = carriers.map(() => 0); for (const o of orders) for (const ui of o.units) load[units[ui].carrier] += w(o) / o.units.length;
+    const outT = carriers.map((c, k) => { const appt = Math.max(60, c.depart - c.arriveMin * 60); return { id: `OUT-${pad2(k + 1)}`, pallets: Math.ceil(load[k] - 1e-6), carrier: c.id, appt, arrive: clamp(Math.round(appt + gauss(R) * (set.arrSd ?? 12) * 30), 120, c.depart - 30 * 60), depart: c.depart }; });
+    return { seed, date: real ? real.date : null, learn: set.placement === 'smart' ? learnFrom(data, set) : null, set: { ...set }, shift: sh, carriers, mult, sf, d: { day, lines, palletsIn, nIn, orders: orders.length, pickLines: units.reduce((a, u) => a + u.lines.length, 0) }, skus, orders, units, small, full: units.filter(u => u.full).length > units.length / 2, inT, outT, cases: totCases };
   }
 
   /* ---------- grid + A* ---------- */
@@ -920,9 +927,11 @@ const WHS_ENGINE = (() => {
       ] };
     }
     jobForklift(a) {
-      const cand = this.tasks.filter(t => !t.assigned); if (!cand.length) return null;
+      // where most of what ships is full pallets, reach trucks work by departure: the next truck first, and pallets for a later one wait while the wrap queue is filling up, or they block it for the trucks that leave first
+      const left = t => this.carriers[t.unit.carrier].depart - this.t, W = this.wrapSpots, by = this.plan.full, room = !by || W.filter(s => !s.p).length - this.tasks.filter(t => t.type === 'full' && t.assigned).length > W.length / 3;
+      const cand = this.tasks.filter(t => !t.assigned && (room || t.type !== 'full' || left(t) < 5400)); if (!cand.length) return null;
       const inFill = this.inSpots.filter(s => s.p || s.res).length / this.inSpots.length;
-      const base = t => t.type === 'putback' ? 0 : t.type === 'drop' ? 0.5 : t.type === 'full' ? (this.carriers[t.unit.carrier].depart - this.t < 3600 ? 0.6 : 1.6) : t.type === 'replen' ? (t.urgent ? 0.9 : 3) : (inFill > 0.55 ? 1.3 : t.pd ? 1.0 : 2.3);
+      const base = t => t.type === 'putback' ? 0 : t.type === 'drop' ? 0.5 : t.type === 'full' ? (left(t) < 3600 ? 0.6 : by ? 1.6 + Math.min(2, (left(t) - 3600) / 7200) : 1.6) : t.type === 'replen' ? (t.urgent ? 0.9 : 3) : (inFill > 0.55 ? 1.3 : t.pd ? 1.0 : 2.3);
       const sc = cand.map(t => ({ t, s: base(t) + Math.hypot(t.pt.x - a.x, t.pt.y - a.y) / 150 - Math.min(0.8, (this.t - t.created) / 1800) })).sort((x, y) => x.s - y.s);
       for (const { t } of sc) { const job = this.buildFork(a, t); if (job) { t.assigned = a; return job; } }
       return null;
